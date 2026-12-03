@@ -234,3 +234,19 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
 .crawl-log-details summary { cursor: pointer; width: fit-content; color: var(--ui-text); }
 .crawl-log-details summary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; border-radius: 3px; }
 .crawl-log-details p { margin-top: 6px; overflow-wrap: anywhere; }
+
+/* Warehouse supporting copy stays legible at reduced screen brightness. */
+:root[data-theme="dark"] .ocean-app .warehouse-page {
+  --ui-muted: #a8b7ca;
+  --color-muted: 168 183 202;
+}
+:root .ocean-app .warehouse-page :is(.activity-meta,.activity-score-caption,.warehouse-results-heading p) {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+:root .ocean-app .warehouse-page .activity-meta svg { opacity: 1; }
+:root .ocean-app .warehouse-page :is(.activity-score-caption,.ui-stat-label) {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+}

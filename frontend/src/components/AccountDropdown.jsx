@@ -55,7 +55,8 @@ export default function AccountDropdown({ onAccount, onLogout, onError }) {
       }}><ChevronDown size={16} aria-hidden="true" /></button>
     {open && <div className="account-dropdown-menu" id={id} role="menu" aria-label="Tài khoản" ref={menu} onKeyDown={keydown}>
       <button type="button" role="menuitem" tabIndex={-1} disabled={busy} onClick={() => { close(); onAccount(); }}><UserRound size={16} aria-hidden="true" />Tài khoản của bạn</button>
-      <button type="button" role="menuitem" tabIndex={-1} disabled={busy} onClick={logout}><LogOut size={16} aria-hidden="true" />{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>
+      <div className="account-menu-separator" role="separator" />
+      <button type="button" role="menuitem" className="account-menu-logout" tabIndex={-1} disabled={busy} onClick={logout}><LogOut size={16} aria-hidden="true" />{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>
     </div>}
   </div>;
 }

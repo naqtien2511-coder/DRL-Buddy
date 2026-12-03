@@ -273,3 +273,23 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
 .account-dropdown-menu > button:hover,.account-dropdown-menu > button:focus-visible { background: var(--ui-inset); }
 .account-dropdown-menu > button:disabled { opacity: .6; cursor: wait; }
 .account-menu-trigger:focus-visible,.account-dropdown-menu > button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+
+/* Wider desktop identity, visually separated sign-out and restrained menu entrance. */
+@media (min-width: 640px) {
+  .account-chip-shell.has-account-menu { width: 310px; }
+}
+.account-menu-separator { height: 1px; margin: 5px 8px; background: var(--ui-border); }
+.account-dropdown-menu > .account-menu-logout { color: #be123c; }
+.account-dropdown-menu > .account-menu-logout:is(:hover,:focus-visible) { background: #e11d480a; }
+[data-theme="dark"] .account-dropdown-menu > .account-menu-logout { color: #f87171; }
+[data-theme="dark"] .account-dropdown-menu > .account-menu-logout:is(:hover,:focus-visible) { background: #f8717114; }
+.account-menu-trigger svg { transition: transform 160ms ease-out; }
+.account-dropdown-menu { transform-origin: top right; animation: accountMenuEnter 170ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes accountMenuEnter {
+  from { opacity: 0; transform: translateY(-5px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+[data-buddy-motion="off"] :is(.account-dropdown-menu,.account-menu-trigger svg) { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .account-dropdown-menu,.account-menu-trigger svg { animation: none; transition: none; }
+}

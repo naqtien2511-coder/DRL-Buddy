@@ -250,3 +250,12 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
   font-weight: 500;
   line-height: 1.6;
 }
+
+/* Account navigation: explicit affordance, stable dimensions, centered two lines. */
+.account-toolbar .account-chip { padding-top: 8px; padding-bottom: 8px; }
+.account-chip .account-chip-copy { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.account-chip .account-chip-name { line-height: 20px; }
+.account-chip .account-chip-subtitle { font-size: 11px; line-height: 16px; }
+.account-chip .account-chip-chevron { flex-shrink: 0; color: var(--ui-muted); }
+.account-chip:hover .account-chip-chevron,.account-chip:focus-visible .account-chip-chevron { color: var(--ui-primary); }
+.account-toolbar .account-chip:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }

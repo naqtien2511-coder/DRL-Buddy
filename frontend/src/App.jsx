@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Moon, Sun, UserRound } from "lucide-react";
+import { Moon, Sun, UserRound, ChevronDown } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import BubbleEntrance from "./components/BubbleEntrance.jsx";
@@ -215,15 +215,15 @@ export default function App() {
             user ? initial : <UserRound size={17} aria-hidden="true" />
           )}
         </span>
-        <span className="min-w-0 flex-1 leading-tight">
-          <span className={`block text-[13.5px] font-extrabold text-ink ${user ? "truncate" : "whitespace-nowrap"}`} title={displayName}>
+        <span className="account-chip-copy min-w-0 flex-1">
+          <span className={`account-chip-name block text-[13.5px] font-extrabold text-ink ${user ? "truncate" : "whitespace-nowrap"}`} title={displayName}>
             {displayName}
           </span>
-          {user && <span className="block truncate text-[11.5px] text-muted" title={subtitle}>
+          {user && <span className="account-chip-subtitle block truncate text-muted" title={subtitle}>
             {subtitle}
           </span>}
         </span>
-
+        <ChevronDown className="account-chip-chevron" size={16} aria-hidden="true" />
       </button>
       </div>
 

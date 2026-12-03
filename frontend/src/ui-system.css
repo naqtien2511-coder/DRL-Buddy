@@ -203,3 +203,14 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
   .warehouse-page .activity-open,.warehouse-page .activity-open svg { transition: none; transform: none !important; }
 }
 [data-buddy-motion="off"] .warehouse-page .activity-open svg { transition: none; transform: none !important; }
+
+/* Inline marker ink: short literal excerpts, no block fill or layout change. */
+.activity-overview .activity-marker {
+  color: #115e59; background: #ccfbf1; border-radius: 3px;
+  padding: .06em 0; font-weight: 750;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.activity-overview .marker-time,.activity-overview .marker-notice { color: #78350f; background: #fef3c7; }
+[data-theme="dark"] .activity-overview .activity-marker { color: #99f6e4; background: #2dd4bf26; }
+[data-theme="dark"] .activity-overview :is(.marker-time,.marker-notice) { color: #fde68a; background: #fbbf2426; }
+@media (forced-colors: active) { .activity-overview .activity-marker { background: Mark; color: MarkText; } }

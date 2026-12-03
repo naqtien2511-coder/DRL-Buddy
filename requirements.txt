@@ -12,6 +12,8 @@ beautifulsoup4>=4.12
 # REST API ("Render API") — bao bọc tối ưu & dự đoán, deploy độc lập
 fastapi>=0.110
 uvicorn>=0.29
+# Required at startup by the OCR UploadFile route, even when OCR is unused.
+python-multipart>=0.0.18
 
 # Tự động hóa bằng Browser Use / Computer Use Agent (tùy chọn)
 # browser-use>=0.1

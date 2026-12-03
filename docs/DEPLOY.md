@@ -44,3 +44,9 @@ Giao diện tạo job qua `POST /api/v1/crawler/jobs`, đọc tiến độ bằn
 Mỗi nguồn có ngân sách mạng mềm 30 giây, timeout kết nối tối đa 4 giây và đọc tối đa 8 giây cho mỗi request. Request đang chạy hoặc DNS vẫn có thể vượt ngân sách; đây không phải cam kết toàn bộ job kết thúc trong 30 giây. Khi nguồn lỗi, giữ dữ liệu đã lấy được và hiện lỗi theo nguồn.
 
 Job ở bộ nhớ tiến trình, phù hợp một instance/worker. Chuyển trang trong cùng tab trình duyệt vẫn tiếp tục theo dõi job. Restart/redeploy làm mất tiến độ job trong bộ nhớ, không xóa bản ghi SQLite đã commit (trừ giới hạn filesystem tạm của gói hosting). Nếu mở rộng nhiều worker, cần job queue và kho trạng thái dùng chung thay cho bộ nhớ hiện tại.
+
+## Google Sign-In không mất Client ID sau deploy
+
+Đặt `GOOGLE_CLIENT_ID` trong Render > dịch vụ > Environment, giá trị là OAuth Client ID loại Web có đuôi `.apps.googleusercontent.com`. Không dùng Client Secret. Backend ưu tiên biến này cho cả `/auth/config` và xác minh token `/auth/google`. Cấu hình qua UI vẫn được hỗ trợ khi biến môi trường chưa được đặt, nhưng lưu trong SQLite tạm có thể mất sau deploy.
+
+Trong Google Cloud > OAuth client, thêm origin HTTPS chính xác của website vào Authorized JavaScript origins, không có path hoặc dấu `/` cuối. Không đưa Client Secret hay access token vào repo. Khi GOOGLE_CLIENT_ID được quản lý bằng biến môi trường, UI không thể ghi đè bằng ID khác.

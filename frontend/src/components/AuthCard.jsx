@@ -262,11 +262,13 @@ export default function AuthCard({ user, onAuthChange }) {
       .get("/auth/config")
       .then((c) => {
         const local = loadSettings().gid || localStorage.getItem(GID_KEY) || "";
-        const cid = c.google_client_id || local || DEFAULT_GID;
+        const cid = c.google_client_id || "";
+        setGid(cid || local || DEFAULT_GID);
         if (cid) {
-          setGid(cid);
+          setShowGis(false);
           initGis(cid);
         } else {
+          // A cached browser ID alone cannot configure server token verification.
           setShowGis(true);
         }
       })
@@ -506,7 +508,7 @@ export default function AuthCard({ user, onAuthChange }) {
           <div className="mt-1 text-[11px] leading-relaxed text-slate-500">
             Google <b>bắt buộc</b> có Client ID (tạo miễn phí tại Google Cloud
             Console, thêm <code>{window.location.origin}</code> vào Authorized
-            JavaScript origins). Người dùng cuối không phải làm gì.
+            JavaScript origins). Bấm Lưu để cấu hình cả backend. Trên Render, nên đặt biến môi trường GOOGLE_CLIENT_ID để không mất cấu hình sau deploy.
           </div>
           <div className="mt-2 flex gap-2">
             <input className="input flex-1" placeholder="xxxx.apps.googleusercontent.com"

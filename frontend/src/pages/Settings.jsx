@@ -140,7 +140,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
             <label className="fld">Google Client ID<input className="input" aria-label="Google Client ID" placeholder="123456789-xxxx.apps.googleusercontent.com" value={gid} onChange={e => { setGid(e.target.value); setGidNotice(null); }} autoComplete="off" spellCheck={false} /></label>
             <button className="btn btn-primary settings-save" onClick={saveGoogle} disabled={gidBusy}><Save size={15} />{gidBusy ? 'Đang lưu…' : 'Lưu Google Client ID'}</button>
             {gidNotice && <p role={gidNotice.error ? 'alert' : 'status'} className="workspace-note">{gidNotice.text}</p>}
-            <p className="workspace-note">Đây là cấu hình của chủ website, áp dụng chung cho backend. Render Free chưa có ổ lưu trữ bền vững nên cấu hình có thể mất sau restart hoặc deploy.</p>
+            <p className="workspace-note">Đây là cấu hình của chủ website. Trên Render, nên đặt biến môi trường GOOGLE_CLIENT_ID để giữ cấu hình qua các lần deploy. Biến môi trường được ưu tiên hơn giá trị lưu trong database.</p>
           </div>
           <details className="settings-advanced" open={!fb.configured || undefined}>
             <summary><SlidersHorizontal size={15} />Cấu hình kết nối nâng cao<ChevronDown size={15} className="ml-auto" /></summary>

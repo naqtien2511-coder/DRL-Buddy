@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from typing import Optional
 
 import requests as _requests
@@ -65,9 +66,14 @@ def me(request: Request) -> UserEnvelope:
     return UserEnvelope(user=_session_user(request))
 
 
+def _google_client_id() -> str:
+    # A deployment setting survives ephemeral SQLite rebuilds on free hosting.
+    return os.environ.get("GOOGLE_CLIENT_ID", "").strip() or auth_mod.get_setting("google_client_id")
+
+
 @router.get("/config", response_model=AuthConfigOut)
 def config_out() -> AuthConfigOut:
-    cid = auth_mod.get_setting("google_client_id")
+    cid = _google_client_id()
     return AuthConfigOut(google_client_id=cid, google_ready=bool(cid))
 
 
@@ -75,6 +81,11 @@ def config_out() -> AuthConfigOut:
 def google_config(body: GoogleConfigIn) -> AuthConfigOut:
     """Lưu Google Client ID (app_settings, hiệu lực ngay, không cần restart)."""
     cid = body.client_id.strip()
+    deployed = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    if deployed:
+        if cid != deployed:
+            raise HTTPException(status_code=409, detail="Client ID được quản lý bằng GOOGLE_CLIENT_ID trên Render. Hãy sửa trong Environment của dịch vụ.")
+        return AuthConfigOut(google_client_id=deployed, google_ready=True)
     auth_mod.set_setting("google_client_id", cid)
     return AuthConfigOut(google_client_id=cid, google_ready=bool(cid))
 
@@ -83,7 +94,7 @@ def google_config(body: GoogleConfigIn) -> AuthConfigOut:
 def google_sign_in(body: GoogleSignInIn, response: Response,
                    request: Request) -> UserEnvelope:
     """Google ID token → đã đăng nhập: GẮN profile; chưa: đăng nhập/đăng ký."""
-    client_id = auth_mod.get_setting("google_client_id")
+    client_id = _google_client_id()
     if not client_id:
         raise HTTPException(status_code=400,
                             detail="Chưa cấu hình Google Client ID trong Cài đặt.")

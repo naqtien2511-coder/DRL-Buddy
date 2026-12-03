@@ -3,6 +3,7 @@ import { api, loadSettings, saveSettings } from "../services/api.js";
 import { FB_MSG } from "../services/fbMsg.js";
 import { useToast } from "../context/ToastContext.jsx";
 import Skeleton from "./Skeleton.jsx";
+import AccountIdentity from "./AccountIdentity.jsx";
 import { LogIn, UserPlus, LogOut, KeyRound, Link2, Unlink, Trash2 } from "lucide-react";
 
 const GID_KEY = "drl_gid";
@@ -354,48 +355,29 @@ export default function AuthCard({ user, onAuthChange }) {
   /* ================= ĐÃ ĐĂNG NHẬP ================= */
   if (user) {
     return (
-      <div className="card p-5">
-        <div className="flex items-center gap-3">
-          <span
-            className="grid h-11 w-11 place-items-center rounded-xl text-lg font-extrabold text-white"
-            style={{ background: user.avatar_color || "#0284C7" }}
-          >
-            {(user.display_name || user.username || "?").trim().charAt(0).toUpperCase()}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="truncate font-bold">{user.display_name || user.username}</div>
-            <div className="truncate text-xs text-muted">
-              @{user.username} · {user.email || "chưa có email"}
-            </div>
-          </div>
-          <button className="btn btn-ghost" onClick={logout}>
+      <div className="card p-5 account-access-card is-signed-in">
+        <div className="account-access-identity">
+          <AccountIdentity user={user} />
+          <button className="btn btn-ghost account-access-logout" onClick={logout}>
             <LogOut size={15} /> Đăng xuất
           </button>
         </div>
 
-        <div className="mt-4 grid gap-3">
-          <label className="fld">
-            Họ tên
-            <input className="input" value={form.display_name || user.display_name || ""}
-              onChange={set("display_name")} />
-          </label>
-          <label className="fld">
-            Email
-            <input className="input" value={form.email || user.email || ""}
-              onChange={set("email")} />
-          </label>
-          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>
-            Lưu hồ sơ
-          </button>
-
-          {msg && (
-            <div className={msg.tone === "err" ? "msg-err" : "msg-ok"}>{msg.text}</div>
-          )}
-
-          <div className="border-t border-line pt-3">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-              <KeyRound size={13} /> Mật khẩu
+        <div className="account-settings-sections">
+          <section className="account-basics-card" aria-label="Thông tin hiển thị">
+            <h3>THÔNG TIN HIỂN THỊ</h3>
+            <p>Tên và email dùng cho tài khoản ĐRL Buddy, tách biệt với hồ sơ sinh viên.</p>
+            <div className="account-basics-grid">
+              <label className="fld">Tên hiển thị<input className="input" value={form.display_name || user.display_name || ""} onChange={set("display_name")} autoComplete="name" /></label>
+              <label className="fld">Email<input className="input" value={form.email || user.email || ""} onChange={set("email")} autoComplete="email" /></label>
             </div>
+            <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Đang lưu…" : "Lưu thông tin tài khoản"}</button>
+            {msg && <div role={msg.tone === "err" ? "alert" : "status"} className={msg.tone === "err" ? "msg-err" : "msg-ok"}>{msg.text}</div>}
+          </section>
+
+          <details className="account-security-section">
+            <summary><span className="account-security-icon"><KeyRound size={18} /></span><span>Mật khẩu<small>Thay đổi mật khẩu đăng nhập</small></span></summary>
+            <div className="account-security-content">
             <div className="grid gap-2">
               <input className="input" type="password" placeholder="Mật khẩu hiện tại"
                 value={form.current_password} onChange={set("current_password")} />
@@ -405,12 +387,12 @@ export default function AuthCard({ user, onAuthChange }) {
                 Đổi mật khẩu
               </button>
             </div>
-          </div>
-
-          <div className="border-t border-line pt-3">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-              <Link2 size={13} /> Google Sign-In
             </div>
+          </details>
+
+          <details className="account-security-section">
+            <summary><span className="account-security-icon"><Link2 size={18} /></span><span>Liên kết Google<small>{hasGoogle ? "Đã liên kết với Google" : "Quản lý phương thức đăng nhập"}</small></span></summary>
+            <div className="account-security-content">
             {hasGoogle ? (
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm text-emerald-700">
@@ -441,9 +423,12 @@ export default function AuthCard({ user, onAuthChange }) {
                 <Link2 size={14} /> Liên kết tài khoản Google
               </button>
             )}
-          </div>
+            </div>
+          </details>
 
-          <div className="border-t border-line pt-3">
+          <details className="account-security-section account-danger-section">
+            <summary><span className="account-security-icon"><Trash2 size={18} /></span><span>Xóa tài khoản<small>Thao tác không thể hoàn tác</small></span></summary>
+            <div className="account-security-content">
             {!confirmDel ? (
               <button className="flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-700"
                 onClick={() => setConfirmDel(true)}>
@@ -467,7 +452,8 @@ export default function AuthCard({ user, onAuthChange }) {
                 </div>
               </div>
             )}
-          </div>
+            </div>
+          </details>
         </div>
       </div>
     );
@@ -477,7 +463,7 @@ export default function AuthCard({ user, onAuthChange }) {
   const gName = lastG.name || "";
   const gEmail = lastG.email || "";
   return (
-    <div className="card p-5">
+    <div className="card p-5 account-access-card is-guest">
       {/* tab Đăng nhập / Đăng ký (đầu thẻ như Clawledge) */}
       <div className="flex rounded-lg border border-line bg-ice p-1">
         {[

@@ -227,7 +227,7 @@ export default function App() {
         </span>
         {!user && <ChevronDown className="account-chip-chevron" size={16} aria-hidden="true" />}
       </button>
-      {user && <AccountDropdown onAccount={() => nav("account")} onLogout={() => { setUser(null); setDashKey(k => k + 1); nav("account"); }} onError={message => toast(message, "err")} />}
+      {user && <AccountDropdown user={user} onAccount={() => nav("account")} onLogout={() => { setUser(null); setDashKey(k => k + 1); nav("account"); }} onError={message => toast(message, "err")} />}
       </div>
       </div>
 

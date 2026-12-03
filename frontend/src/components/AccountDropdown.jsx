@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, UserRound, LogOut } from 'lucide-react';
 import { api } from '../services/api.js';
+import AccountIdentity from './AccountIdentity.jsx';
 
-export default function AccountDropdown({ onAccount, onLogout, onError }) {
+export default function AccountDropdown({ user, onAccount, onLogout, onError }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const id = useId();
@@ -54,9 +55,10 @@ export default function AccountDropdown({ onAccount, onLogout, onError }) {
         }
       }}><ChevronDown size={16} aria-hidden="true" /></button>
     {open && <div className="account-dropdown-menu" id={id} role="menu" aria-label="Tài khoản" ref={menu} onKeyDown={keydown}>
-      <button type="button" role="menuitem" tabIndex={-1} disabled={busy} onClick={() => { close(); onAccount(); }}><UserRound size={16} aria-hidden="true" />Tài khoản của bạn</button>
+      <div className="account-menu-identity" role="presentation"><AccountIdentity user={user} compact /></div>
+      <button type="button" role="menuitem" aria-label="Tài khoản của bạn" tabIndex={-1} disabled={busy} onClick={() => { close(); onAccount(); }}><span className="account-menu-action-icon"><UserRound size={18} aria-hidden="true" /></span><span className="account-menu-action-copy">Tài khoản của bạn<small>Hồ sơ, bảo mật và dữ liệu</small></span></button>
       <div className="account-menu-separator" role="separator" />
-      <button type="button" role="menuitem" className="account-menu-logout" tabIndex={-1} disabled={busy} onClick={logout}><LogOut size={16} aria-hidden="true" />{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>
+      <button type="button" role="menuitem" className="account-menu-logout" tabIndex={-1} disabled={busy} onClick={logout}><span className="account-menu-action-icon"><LogOut size={18} aria-hidden="true" /></span>{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>
     </div>}
   </div>;
 }

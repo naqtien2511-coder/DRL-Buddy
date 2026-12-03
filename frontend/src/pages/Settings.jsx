@@ -11,6 +11,8 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
   const [ui, setUi] = useState({ pageAnim: true });
   const [ai, setAi] = useState({ provider: "GEMINI", api_key: "", model: "" });
   const [gid, setGid] = useState("");
+  const [gidBusy, setGidBusy] = useState(false);
+  const [gidNotice, setGidNotice] = useState(null);
   const [fb, setFb] = useState({
     configured: false,
     api_key: "",
@@ -28,11 +30,26 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
       model: s.ai?.model || "",
     });
     setGid(s.gid || localStorage.getItem("drl_gid") || "");
+    api.get("/auth/config").then(c => { if (c.google_client_id) setGid(c.google_client_id); }).catch(() => undefined);
     api
       .get("/auth/firebase-config")
       .then(setFb)
       .catch(() => undefined);
   }, []);
+
+  const saveGoogle = async () => {
+    const value = gid.trim();
+    if (!/^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(value)) {
+      setGidNotice({error:true, text:'Nhập OAuth Client ID loại Web, có đuôi .apps.googleusercontent.com, không phải Client Secret.'}); return;
+    }
+    setGidBusy(true); setGidNotice(null);
+    try {
+      await api.post('/auth/google-config', {client_id:value});
+      localStorage.setItem('drl_gid',value); saveSettings({gid:value});
+      setGidNotice({error:false,text:'Đã lưu Client ID trên máy chủ. Bạn có thể quay lại Tài khoản để đăng nhập Google.'});
+    } catch (e) { setGidNotice({error:true,text:e.message}); }
+    finally { setGidBusy(false); }
+  };
 
   const saveFb = async () => {
     if (!fb.api_key.trim() || !fb.auth_domain.trim()) {
@@ -117,6 +134,14 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
         <section id="settings-firebase" className="card feature-surface settings-panel p-5 sm:p-6">
           <header className="workspace-heading"><span className="workspace-icon settings-firebase-icon"><Flame size={22} /></span><div><h2>Kết nối đăng nhập</h2><p>Firebase Authentication</p></div><span className={`settings-connection ${fb.configured ? "is-ready" : ""}`}><i />{fb.configured ? "Đã cấu hình" : "Chưa cấu hình"}</span></header>
           <div className="settings-connection-note"><ShieldCheck size={19} /><p>Khi Firebase được cấu hình, đăng ký email và đăng nhập Google đều dùng Firebase. Không cần Google Client ID riêng.</p></div>
+          <div className="feature-form mt-5 grid gap-3 google-client-settings">
+            <h3 className="settings-field-title">Google Sign-In trực tiếp</h3>
+            <p className="workspace-note">Dùng OAuth Client ID loại Web nếu không dùng Firebase. Trong Google Cloud, thêm <code>{window.location.origin}</code> vào Authorized JavaScript origins. Không cần Client Secret.</p>
+            <label className="fld">Google Client ID<input className="input" aria-label="Google Client ID" placeholder="123456789-xxxx.apps.googleusercontent.com" value={gid} onChange={e => { setGid(e.target.value); setGidNotice(null); }} autoComplete="off" spellCheck={false} /></label>
+            <button className="btn btn-primary settings-save" onClick={saveGoogle} disabled={gidBusy}><Save size={15} />{gidBusy ? 'Đang lưu…' : 'Lưu Google Client ID'}</button>
+            {gidNotice && <p role={gidNotice.error ? 'alert' : 'status'} className="workspace-note">{gidNotice.text}</p>}
+            <p className="workspace-note">Đây là cấu hình của chủ website, áp dụng chung cho backend. Render Free chưa có ổ lưu trữ bền vững nên cấu hình có thể mất sau restart hoặc deploy.</p>
+          </div>
           <details className="settings-advanced" open={!fb.configured || undefined}>
             <summary><SlidersHorizontal size={15} />Cấu hình kết nối nâng cao<ChevronDown size={15} className="ml-auto" /></summary>
             <p className="workspace-note mt-4">Trong Firebase, vào Authentication → Sign-in method, bật Email/Password và Google, sau đó điền Web API Config.</p>

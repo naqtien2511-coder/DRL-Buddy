@@ -56,6 +56,7 @@ export default function AuthCard({ user, onAuthChange }) {
   });
   const [gid, setGid] = useState("");
   const [showGis, setShowGis] = useState(false);
+  const [gidBusy, setGidBusy] = useState(false);
   const [fbCfg, setFbCfg] = useState(null);
   const [linking, setLinking] = useState(false);
   const [linkEmail, setLinkEmail] = useState("");
@@ -277,14 +278,18 @@ export default function AuthCard({ user, onAuthChange }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const saveGid = () => {
+  const saveGid = async () => {
     const v = gid.trim();
-    if (!v) return;
-    localStorage.setItem(GID_KEY, v);
-    saveSettings({ gid: v });
-    initGis(v);
-    setShowGis(false);
-    toast("Đã lưu Google Client ID", "ok");
+    if (!v || gidBusy) return;
+    setGidBusy(true);
+    try {
+      await api.post('/auth/google-config', {client_id:v});
+      localStorage.setItem(GID_KEY, v);
+      saveSettings({ gid: v });
+      initGis(v); setShowGis(false);
+      toast('Đã lưu Google Client ID trên máy chủ', 'ok');
+    } catch (e) { setMsg({tone:'err',text:e.message}); toast(e.message,'err'); }
+    finally { setGidBusy(false); }
   };
 
   const linkGoogle = async () => {
@@ -500,13 +505,13 @@ export default function AuthCard({ user, onAuthChange }) {
           </div>
           <div className="mt-1 text-[11px] leading-relaxed text-slate-500">
             Google <b>bắt buộc</b> có Client ID (tạo miễn phí tại Google Cloud
-            Console, thêm <code>http://localhost:8000</code> vào Authorized
+            Console, thêm <code>{window.location.origin}</code> vào Authorized
             JavaScript origins). Người dùng cuối không phải làm gì.
           </div>
           <div className="mt-2 flex gap-2">
             <input className="input flex-1" placeholder="xxxx.apps.googleusercontent.com"
               value={gid} onChange={(e) => setGid(e.target.value)} />
-            <button className="btn btn-primary" onClick={saveGid}>Lưu</button>
+            <button className="btn btn-primary" disabled={gidBusy} onClick={saveGid}>{gidBusy ? "Đang lưu…" : "Lưu"}</button>
           </div>
         </div>
       ) : (

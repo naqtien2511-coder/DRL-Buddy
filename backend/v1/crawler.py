@@ -12,12 +12,14 @@ router = APIRouter(prefix="/crawler", tags=["crawler"])
 
 @router.get("/sources")
 def sources():
+    from drl import crawler
     from drl.math_crawler import ensure_sources
     ensure_sources()
     df = database.get_sources()
     rows = df.to_dict("records") if df is not None and not df.empty else []
     return {
         "sources": _clean(rows),
+        "supported_sources": [{"key": k, "name": v.name} for k, v in crawler.ALL_SOURCES.items()],
         "duplicates": _clean(database.count_duplicates()),
         "stats": _clean(database.dashboard_stats()),
     }

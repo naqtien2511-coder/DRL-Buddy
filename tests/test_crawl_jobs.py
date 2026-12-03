@@ -88,3 +88,27 @@ def test_math_quick_scan_skips_saved_details(monkeypatch):
     result = adapter.fetch(max_pages=1, per_page=10, known_urls={target}, session=Session())
     assert result.n == 0
     assert calls == [url]
+
+
+def test_structured_filter_counts_and_spacing(monkeypatch):
+    posts = [crawler.CrawledPost('fake', 'Fake', 'https://example.test', str(i), str(i), 'content', f'https://example.test/{i}') for i in range(10)]
+    adapter = SimpleNamespace(fetch=lambda **kwargs: crawler.CrawlResult('fake', 'Fake', True, posts, 'Đọc 10 bài.'))
+    monkeypatch.setattr(crawler, 'ALL_SOURCES', {'fake': adapter})
+    monkeypatch.setattr(crawler, 'is_activity_like', lambda title, content: int(title) < 9)
+    monkeypatch.setattr(crawler, 'is_upcoming', lambda record: int(record['title']) == 0)
+    monkeypatch.setattr(crawler.time, 'sleep', lambda _: None)
+    records, statuses = crawler.crawl_to_records(source_keys=['fake'])
+    row = statuses[0]
+    assert len(records) == row['kept'] == 1
+    assert row['scanned'] == 10 and row['expired'] == 8
+    assert '.Giữ' not in row['Ghi chú'] and '.Bỏ' not in row['Ghi chú']
+
+
+def test_sources_api_distinguishes_saved_and_supported(tmp_path, monkeypatch):
+    from drl import config, database
+    monkeypatch.setattr(config, 'DB_PATH', tmp_path / 'sources.db')
+    database.init_db()
+    data = TestClient(app).get('/api/v1/crawler/sources').json()
+    assert len(data['supported_sources']) == len(crawler.ALL_SOURCES) == 6
+    assert len(data['sources']) == 2
+    assert all(s['source_type'].startswith('math_') for s in data['sources'])

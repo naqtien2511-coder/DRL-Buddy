@@ -188,6 +188,8 @@ class CrawlResult:
     http_calls: int = 0
     elapsed_s: float = 0.0
     skipped_reason: str = ""
+    scanned_count: int = 0
+    expired_count: int = 0
 
     @property
     def n(self) -> int:
@@ -670,11 +672,12 @@ def crawl_all(source_keys: Optional[Iterable[str]] = None,
         else:
             res = adapter.fetch(max_pages=max_pages, per_page=per_page,
                                 progress=progress, session=sess)
+        res.scanned_count = len(res.posts)
         if activity_only and res.posts:
             before = len(res.posts)
             res.posts = [p for p in res.posts
                          if is_activity_like(p.title, p.content)]
-            res.message += f"Giữ lại {len(res.posts)}/{before} bài giống hoạt động."
+            res.message += f" Giữ lại {len(res.posts)}/{before} bài giống hoạt động."
         if upcoming_only and res.posts:
             before = len(res.posts)
             kept, expired, undated = [], 0, 0
@@ -687,8 +690,9 @@ def crawl_all(source_keys: Optional[Iterable[str]] = None,
                         undated += 1
                     kept.append(post)
             res.posts = kept
+            res.expired_count = expired
             res.message += (
-                f"Bỏ {expired} mục ĐÃ DIỄN RA"
+                f" Bỏ {expired} bài đã diễn ra"
                 + (f" (giữ {undated} mục không rõ ngày để bạn tự kiểm tra)"if undated else "")
                 + "."
             )
@@ -724,6 +728,9 @@ def crawl_to_records(source_keys: Optional[Iterable[str]] = None,
             "Số mục": res.n,
             "Thời gian (s)": round(res.elapsed_s, 1),
             "Ghi chú": res.message,
+            "scanned": res.scanned_count,
+            "kept": res.n,
+            "expired": res.expired_count,
         })
     return records, status
 

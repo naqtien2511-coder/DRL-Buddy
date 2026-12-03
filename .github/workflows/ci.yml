@@ -25,7 +25,7 @@ jobs:
       - name: Build frontend
         run: npm run build --prefix frontend
       - name: Test summary markers
-        run: node --test tests/activity_markers.test.mjs
+        run: node --test tests/*.test.mjs
       - name: Install backend dependencies
         run: pip install -r requirements-dev.txt
       - name: Run focused regression tests

@@ -100,7 +100,10 @@ def _run(jid):
                                      'Số mục': len(records), 'Ghi chú': 'Có lỗi khi lưu; dữ liệu đã ghi trước đó vẫn được giữ.'})
                 failed = any(s.get('Trạng thái') == 'Lỗi' for s in statuses)
                 note = ' '.join(str(s.get('Ghi chú') or '') for s in statuses)
-                _update(jid, key, state='error' if failed else 'done', message=note or 'Đã xử lý nguồn', collected=len(records))
+                counts = statuses[0] if statuses else {}
+                _update(jid, key, state='error' if failed else 'done', message=note or 'Đã xử lý nguồn',
+                        collected=len(records), scanned=counts.get('scanned'),
+                        kept=counts.get('kept', len(records)), expired=counts.get('expired'))
                 with _lock:
                     job = _jobs[jid]
                     job['completed'] += 1

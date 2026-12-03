@@ -228,3 +228,9 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
 .stage-fetching .crawl-stage-dot,.stage-saving .crawl-stage-dot,.stage-done .crawl-stage-dot { background: var(--ui-primary); }
 .stage-error .crawl-stage-dot { background: #f59e0b; }
 @media(max-width:639px) { .crawler-live-progress ul { grid-template-columns: minmax(0,1fr); } }
+.crawler-scope-hint { font-size: 12px; line-height: 1.8; color: var(--ui-muted); }
+.crawl-stage .crawl-stage-summary { margin-top: 3px; color: var(--ui-text); }
+.crawl-log-details { margin-top: 7px; font-size: 12px; line-height: 1.8; color: var(--ui-muted); }
+.crawl-log-details summary { cursor: pointer; width: fit-content; color: var(--ui-text); }
+.crawl-log-details summary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; border-radius: 3px; }
+.crawl-log-details p { margin-top: 6px; overflow-wrap: anywhere; }

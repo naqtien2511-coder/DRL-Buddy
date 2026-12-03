@@ -4,5 +4,5 @@ services:
     name: drl-buddy
     runtime: docker
     plan: free
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: commit
     healthCheckPath: /health

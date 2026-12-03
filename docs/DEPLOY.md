@@ -17,7 +17,7 @@ Cấu hình sẵn trong repo không có nghĩa dịch vụ hosting đã được
 
 1. Đăng nhập Render bằng tài khoản của bạn, cho phép truy cập repo `naqtien2511-coder/DRL-Buddy`.
 2. Chọn New > Blueprint và chọn repo; kiểm tra tài nguyên trước khi xác nhận.
-3. `render.yaml` cấu hình dịch vụ Docker miễn phí, health `/health`, tự deploy sau khi checks đạt (`checksPass`).
+3. `render.yaml` cấu hình dịch vụ Docker miễn phí, health `/health`, tự deploy mỗi khi có commit mới trên nhánh `main` (`autoDeployTrigger: commit`). GitHub Actions vẫn chạy kiểm tra độc lập nhưng không chặn triển khai.
 4. Sau khi deploy thành công, lấy URL HTTPS từ dashboard của dịch vụ. Không có URL hosting cố định nào được tạo chỉ bằng việc push GitHub.
 
 Gói miễn phí có thể ngủ khi không dùng. Filesystem không bền vững: database có thể mất khi restart hoặc redeploy. Không nhập dữ liệu quan trọng lên bản demo.

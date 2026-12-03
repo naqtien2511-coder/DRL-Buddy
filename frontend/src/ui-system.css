@@ -259,3 +259,17 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
 .account-chip .account-chip-chevron { flex-shrink: 0; color: var(--ui-muted); }
 .account-chip:hover .account-chip-chevron,.account-chip:focus-visible .account-chip-chevron { color: var(--ui-primary); }
 .account-toolbar .account-chip:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
+
+/* Split account navigation and menu trigger without nested buttons. */
+.account-chip-shell { position: relative; width: 280px; max-width: calc(100vw - 7rem); min-width: 0; }
+.account-toolbar .account-chip-shell .account-chip { width: 100%; max-width: 100%; transform: none; }
+.account-chip-shell.has-account-menu .account-chip { padding-right: 42px; }
+.account-dropdown { position: absolute; inset: 0; pointer-events: none; }
+.account-menu-trigger { position: absolute; right: 8px; top: 17px; display: grid; place-items: center; width: 30px; height: 32px; border-radius: 8px; pointer-events: auto; color: var(--ui-muted); }
+.account-menu-trigger:hover,.account-menu-trigger[aria-expanded="true"] { background: var(--ui-inset); color: var(--ui-primary); }
+.account-menu-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.account-dropdown-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 70; width: 100%; padding: 6px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-surface); box-shadow: 0 12px 32px #02061730; pointer-events: auto; }
+.account-dropdown-menu > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 10px 12px; text-align: left; border-radius: 8px; color: var(--ui-text); font-size: 13px; font-weight: 500; }
+.account-dropdown-menu > button:hover,.account-dropdown-menu > button:focus-visible { background: var(--ui-inset); }
+.account-dropdown-menu > button:disabled { opacity: .6; cursor: wait; }
+.account-menu-trigger:focus-visible,.account-dropdown-menu > button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }

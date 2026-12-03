@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Moon, Sun, UserRound, ChevronDown } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
+import AccountDropdown from "./components/AccountDropdown.jsx";
 import BubbleEntrance from "./components/BubbleEntrance.jsx";
 import DashboardBackdrop from "./components/DashboardBackdrop.jsx";
 import { BANNER_SESSION_KEY } from "./components/BannerOcean.jsx";
@@ -198,6 +199,7 @@ export default function App() {
           aria-pressed={resolvedTheme === "dark"}
           title={resolvedTheme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
         >{resolvedTheme === "dark" ? <Sun size={21} className="text-cyan-300" /> : <Moon size={21} className="text-cyan-700" />}</button>
+      <div className={`account-chip-shell ${user ? "has-account-menu" : ""}`}>
       <button
         onClick={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }}
         className="account-chip group flex h-[66px] w-[280px] max-w-[calc(100vw-7rem)] items-center gap-2 rounded-2xl border border-line bg-white py-2.5 pl-2.5 pr-3 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean hover:shadow-md"
@@ -223,8 +225,10 @@ export default function App() {
             {subtitle}
           </span>}
         </span>
-        <ChevronDown className="account-chip-chevron" size={16} aria-hidden="true" />
+        {!user && <ChevronDown className="account-chip-chevron" size={16} aria-hidden="true" />}
       </button>
+      {user && <AccountDropdown onAccount={() => nav("account")} onLogout={() => { setUser(null); setDashKey(k => k + 1); nav("account"); }} onError={message => toast(message, "err")} />}
+      </div>
       </div>
 
       <main className={`ocean-app product-editorial ${tab === "account" ? "account-editorial" : ""} relative isolate lg:ml-[264px]`}>

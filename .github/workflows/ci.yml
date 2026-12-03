@@ -24,7 +24,9 @@ jobs:
         run: npm ci --prefix frontend
       - name: Build frontend
         run: npm run build --prefix frontend
+      - name: Test summary markers
+        run: node --test tests/activity_markers.test.mjs
       - name: Install backend dependencies
         run: pip install -r requirements-dev.txt
       - name: Run focused regression tests
-        run: python -m pytest tests/test_activity_overview.py tests/test_verification_consistency.py tests/test_dashboard_participation_counts.py tests/test_registration_links.py -q
+        run: python -m pytest tests/test_crawl_jobs.py tests/test_math_crawler.py tests/test_activity_overview.py tests/test_verification_consistency.py tests/test_dashboard_participation_counts.py tests/test_registration_links.py -q

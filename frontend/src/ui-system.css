@@ -214,3 +214,17 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
 [data-theme="dark"] .activity-overview .activity-marker { color: #99f6e4; background: #2dd4bf26; }
 [data-theme="dark"] .activity-overview :is(.marker-time,.marker-notice) { color: #fde68a; background: #fbbf2426; }
 @media (forced-colors: active) { .activity-overview .activity-marker { background: Mark; color: MarkText; } }
+.activity-detail-card .detail-update > .detail-register-top { display: flex; width: 100%; margin: 0 0 18px; min-height: 44px; justify-content: center; gap: 8px; }
+.crawler-live-progress { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ui-border); }
+.crawler-live-summary { font-size: 13px; font-weight: 700; color: var(--ui-title); }
+.crawler-quick-hint { margin-top: 8px; font-size: 12px; line-height: 1.8; color: var(--ui-muted); }
+.crawler-live-progress progress { display: block; width: 100%; height: 6px; margin-top: 14px; accent-color: var(--ui-primary); }
+.crawler-live-progress ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+.crawl-stage { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 10px; border: 1px solid var(--ui-border); border-radius: 10px; }
+.crawl-stage > div { min-width: 0; }
+.crawl-stage strong { font-size: 12px; color: var(--ui-title); }
+.crawl-stage p { font-size: 12px; line-height: 1.75; color: var(--ui-muted); overflow-wrap: anywhere; }
+.crawl-stage-dot { margin-top: 5px; width: 8px; height: 8px; background: var(--ui-muted); border-radius: 50%; flex-shrink: 0; }
+.stage-fetching .crawl-stage-dot,.stage-saving .crawl-stage-dot,.stage-done .crawl-stage-dot { background: var(--ui-primary); }
+.stage-error .crawl-stage-dot { background: #f59e0b; }
+@media(max-width:639px) { .crawler-live-progress ul { grid-template-columns: minmax(0,1fr); } }

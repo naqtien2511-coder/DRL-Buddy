@@ -645,7 +645,8 @@ def crawl_all(source_keys: Optional[Iterable[str]] = None,
               activity_only: bool = True,
               upcoming_only: bool = True,
               progress: Optional[Callable[[str], None]] = None,
-              session: Optional[requests.Session] = None) -> list[CrawlResult]:
+              session: Optional[requests.Session] = None,
+              known_urls: Optional[set[str]] = None) -> list[CrawlResult]:
     """Chạy lần lượt các nguồn được chọn, trả về kết quả từng nguồn.
 
     Lọc ``activity_only=True`` chỉ giữ bài có từ khoá hoạt động (hội thảo, cuộc thi,
@@ -661,7 +662,10 @@ def crawl_all(source_keys: Optional[Iterable[str]] = None,
             continue
         if progress:
             progress(f"▶ Bắt đầu: {SOURCE_TYPE_LABELS.get(key, key)}")
-        if isinstance(adapter, FitNewsSource):
+        if isinstance(adapter, MathNewsSource):
+            res = adapter.fetch(max_pages=max_pages, per_page=per_page, progress=progress,
+                                session=sess, known_urls=known_urls)
+        elif isinstance(adapter, FitNewsSource):
             res = adapter.fetch(max_pages=1, per_page=per_page, progress=progress, session=sess)
         else:
             res = adapter.fetch(max_pages=max_pages, per_page=per_page,
@@ -699,11 +703,13 @@ def crawl_to_records(source_keys: Optional[Iterable[str]] = None,
                      max_pages: int = 2, per_page: int = 50,
                      activity_only: bool = True,
                      upcoming_only: bool = True,
-                     progress: Optional[Callable[[str], None]] = None) -> tuple[list[dict], list[dict]]:
+                     progress: Optional[Callable[[str], None]] = None,
+                     session: Optional[requests.Session] = None,
+                     known_urls: Optional[set[str]] = None) -> tuple[list[dict], list[dict]]:
     """Tiện dụng: trả về (records, status_rows) cho UI."""
     results = crawl_all(source_keys, max_pages=max_pages, per_page=per_page,
                         activity_only=activity_only, upcoming_only=upcoming_only,
-                        progress=progress)
+                        progress=progress, session=session, known_urls=known_urls)
     records: list[dict] = []
     status = []
     for res in results:

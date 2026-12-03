@@ -26,10 +26,10 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
             <div><dt><Clock3 size={17} />Hạn đăng ký</dt><dd>{dateText(a.registration_deadline)}</dd></div>
             <div><dt><MapPin size={17} />Địa điểm</dt><dd>{a.location || "Chưa cập nhật"}{a.campus && <span className="block mt-1">{a.campus}</span>}</dd></div>
           </dl>
-          {/^https?:\/\//i.test(a.registration_url || "") && <a className="activity-register-link detail-register-link" href={a.registration_url} target="_blank" rel="noopener noreferrer">Đăng ký tham gia <ArrowUpRight size={16} aria-hidden="true" /></a>}
           </ActivityOverview>
         </section>
         <section className="detail-update" aria-label="Cập nhật hoạt động">
+          {/^https?:\/\//i.test(a.registration_url || "") && <a className="btn btn-primary detail-register-link detail-register-top" href={a.registration_url} target="_blank" rel="noopener noreferrer">Đăng ký tham gia <ArrowUpRight size={16} aria-hidden="true" /></a>}
           <div className="detail-score-box"><span className="detail-score-icon"><Award size={26} /></span><div><span>Điểm dự kiến</span><strong>{a.score_range || "Chưa rõ"}</strong></div><span className="detail-score-caption">Theo kết quả xác minh</span></div>
           <h3><SlidersHorizontal size={16} />Cập nhật của bạn</h3>
           <div className="feature-form grid gap-4 mt-5">

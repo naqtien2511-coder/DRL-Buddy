@@ -23,6 +23,10 @@ export default function Crawler() {
   const [data, setData] = useState(null);
   const [health, setHealth] = useState(null);
   const [lastRun, setLastRun] = useState(null);
+  const [jobId, setJobId] = useState(() => sessionStorage.getItem('drl_crawl_job') || '');
+  const [job, setJob] = useState(null);
+  const [pollError, setPollError] = useState('');
+  const [elapsed, setElapsed] = useState(0);
   const [busy, setBusy] = useState("");
   const [result, setResult] = useState(null);
   const [loadError, setLoadError] = useState("");
@@ -47,9 +51,56 @@ export default function Crawler() {
     } catch (e) { setResult({ type: "err", text: e.message }); toast(e.message, "err"); return null; }
     finally { setBusy(""); actionLock.current = false; }
   };
+  // Poll small status responses instead of holding a multi-minute HTTP request.
+  useEffect(() => {
+    if (!jobId) return;
+    let active = true, timer;
+    actionLock.current = true; setBusy('run');
+    const poll = async () => {
+      try {
+        const next = await api.get(`/crawler/jobs/${jobId}`);
+        if (!active) return;
+        setJob(next); setPollError('');
+        if (next.state !== 'running') {
+          sessionStorage.removeItem('drl_crawl_job'); setJobId('');
+          actionLock.current = false; setBusy('');
+          if (next.state === 'done') {
+            const r = normalizeRun(next.result);
+            setLastRun(r);
+            const failed = next.sources.some(s => s.state === 'error');
+            setResult({type: failed ? 'warning' : 'ok', text: failed ? 'Đã xử lý xong; một số nguồn gặp lỗi. Các bài lấy được đã được lưu.' : 'Đã hoàn tất quét nhanh bài mới.'});
+          } else setResult({type:'err', text:next.error});
+          load(); return;
+        }
+      } catch (e) {
+        if (!active) return;
+        if (e.status === 404) {
+          sessionStorage.removeItem('drl_crawl_job'); setJobId('');
+          actionLock.current = false; setBusy(''); setJob(null);
+          setResult({type:'err',text:e.message}); return;
+        }
+        setPollError('Chưa nhận được tiến độ. Đang thử kết nối lại; không gửi thêm lượt quét.');
+      }
+      if (active) timer = setTimeout(poll, 1800);
+    };
+    poll();
+    return () => { active = false; clearTimeout(timer); };
+  }, [jobId, load]);
+  useEffect(() => {
+    if (!job || busy !== 'run') return;
+    const tick = () => setElapsed(Math.max(0, Math.floor(Date.now()/1000 - job.started_at)));
+    tick(); const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [job, busy]);
   const runCrawler = async () => {
-    const r = await act("run", () => api.post("/crawler/run").then(normalizeRun), "Đã hoàn tất thu thập");
-    if (r) { setLastRun(r); load(); }
+    if (actionLock.current) return;
+    actionLock.current = true; setBusy('run'); setResult(null); setJob(null); setPollError('');
+    try {
+      const next = await api.post('/crawler/jobs');
+      setJob(next); setJobId(next.id); sessionStorage.setItem('drl_crawl_job', next.id);
+    } catch (e) {
+      setResult({type:'err', text:e.message}); setBusy(''); actionLock.current = false;
+    }
   };
   const sources = data?.sources || [];
   const duplicateText = typeof data?.duplicates === "object" && data.duplicates ? `${data.duplicates.dup_by_post_id ?? 0} trùng mã bài · ${data.duplicates.dup_by_title ?? 0} trùng tiêu đề` : `${data?.duplicates ?? 0} mục trùng`;
@@ -70,6 +121,13 @@ export default function Crawler() {
           <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("merge", () => api.post("/activities/merge"), "Đã gộp bài trùng").then(r => r && load())}><Merge size={15} />Gộp bài trùng</button>
           <button className="btn btn-ghost" onClick={load} disabled={!!busy || refreshing}><RefreshCw size={15} />Tải lại</button>
         </div>
+        {busy === 'run' && <div className="crawler-live-progress" aria-label="Tiến độ thu thập">
+          <p className="crawler-live-summary" role="status">{job ? `${job.completed}/${job.total} nguồn đã xử lý · ${elapsed}s · ${job.n_records} bài qua bộ lọc` : 'Đang tạo lượt quét nhanh…'}</p>
+          <p className="crawler-quick-hint">Quét nhanh trang mới nhất, tối đa 10 bài mỗi nguồn; chạy tối đa 2 nguồn cùng lúc. Bài đã lưu được bỏ qua. Không phải lượt quét toàn bộ lịch sử.</p>
+          {job && <progress max={job.total} value={job.completed} aria-label="Số nguồn đã xử lý" />}
+          <ul>{job?.sources.map(s => <li key={s.key} className={`crawl-stage stage-${s.state}`}><span className="crawl-stage-dot" aria-hidden="true" /><div><strong>{s.name}</strong><p>{({queued:'Đang chờ',fetching:'Đang đọc',saving:'Đang lưu',done:'Đã xong',error:'Có lỗi'})[s.state]} · {s.collected} bài</p>{s.state !== 'queued' && <p className="crawl-stage-note">{s.message}</p>}</div></li>)}</ul>
+          {pollError && <p role="status" className="crawler-quick-hint">{pollError}</p>}
+        </div>}
         {busy && <div className="sr-only" role="progressbar" aria-label={ACTIONS[busy]} aria-valuetext="Đang chờ phản hồi từ máy chủ" />}
         <div role="status" aria-live="polite" aria-atomic="true" className={busy || !result ? "sr-only" : `crawler-action-status result-${result.type}`}>
           {busy ? ACTIONS[busy] : result && <>{result.type === "ok" ? <CheckCircle2 size={15} aria-hidden="true" /> : <AlertCircle size={15} aria-hidden="true" />}<span>{result.text}</span></>}

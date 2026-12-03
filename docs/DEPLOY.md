@@ -36,3 +36,11 @@ docker run --rm -p 8000:8000 -e SMART_DRL_DB=/var/data/drl-buddy.db -v drl-buddy
 Database nghiệp vụ hiện dùng chung, chưa tách theo tài khoản. Một số endpoint thay đổi dữ liệu/cấu hình chưa có kiểm tra quyền quản trị. Public demo chỉ dùng dữ liệu giả hoặc công khai. Cần bổ sung phân quyền, cô lập dữ liệu, rate limiting và bảo vệ cấu hình trước khi vận hành nhiều người dùng thật.
 
 OAuth/Firebase có thể cần thêm domain hosting vào danh sách cho phép. Cấu hình bí mật chỉ thực hiện ngoài repo sau khi bảo vệ quyền quản trị. OCR hoặc tự động hóa trình duyệt tùy chọn có thể cần thư viện hệ thống riêng; Dockerfile cơ bản chưa cài Tesseract/Playwright.
+
+## Thu thập nhanh
+
+Giao diện tạo job qua `POST /api/v1/crawler/jobs`, đọc tiến độ bằng `GET /api/v1/crawler/jobs/{id}`. Mỗi lượt lấy trang mới nhất, tối đa 10 bài mỗi nguồn, tối đa hai nguồn chạy đồng thời. Nguồn Toán bỏ qua URL đã lưu trước khi tải trang chi tiết; các nguồn khác bỏ qua URL đã lưu trước khi ghi vào database. Pipeline lọc/phân tích/ước tính điểm cũ được giữ nguyên. Endpoint đồng bộ `/api/v1/crawler/run` cũ vẫn còn để tương thích.
+
+Mỗi nguồn có ngân sách mạng mềm 30 giây, timeout kết nối tối đa 4 giây và đọc tối đa 8 giây cho mỗi request. Request đang chạy hoặc DNS vẫn có thể vượt ngân sách; đây không phải cam kết toàn bộ job kết thúc trong 30 giây. Khi nguồn lỗi, giữ dữ liệu đã lấy được và hiện lỗi theo nguồn.
+
+Job ở bộ nhớ tiến trình, phù hợp một instance/worker. Chuyển trang trong cùng tab trình duyệt vẫn tiếp tục theo dõi job. Restart/redeploy làm mất tiến độ job trong bộ nhớ, không xóa bản ghi SQLite đã commit (trừ giới hạn filesystem tạm của gói hosting). Nếu mở rộng nhiều worker, cần job queue và kho trạng thái dùng chung thay cho bộ nhớ hiện tại.

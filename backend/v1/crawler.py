@@ -35,3 +35,19 @@ def run():
     records, status = crawler.crawl_to_records(max_pages=2, per_page=50)
     saved = crawler.save_crawled_posts(records) if records else {}
     return {"status": _clean(status), "saved": _clean(saved), "n_records": len(records)}
+
+
+@router.post("/jobs")
+def start_job():
+    from .. import crawl_jobs
+    return _clean(crawl_jobs.start())
+
+
+@router.get("/jobs/{job_id}")
+def job_status(job_id: str):
+    from fastapi import HTTPException
+    from .. import crawl_jobs
+    job = crawl_jobs.snapshot(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Lượt thu thập không còn trong bộ nhớ, có thể máy chủ đã khởi động lại. Dữ liệu đã lưu vẫn được giữ.")
+    return _clean(job)

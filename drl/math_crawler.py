@@ -62,7 +62,7 @@ class MathNewsSource:
                 anchor.replace_with(anchor.get_text(' ', strip=True) + ' (' + target + ')')
         return body.get_text('\n', strip=True)[:20000]
 
-    def fetch(self, max_pages=2, per_page=50, progress=None, session=None):
+    def fetch(self, max_pages=2, per_page=50, progress=None, session=None, known_urls=None):
         from .crawler import CrawledPost, CrawlResult, _session, REQUEST_TIMEOUT, DEFAULT_DELAY, MAX_PAGES_HARD_LIMIT
         session = session or _session()
         start, calls, posts, seen, visited = time.time(), 0, [], set(), set()
@@ -84,12 +84,14 @@ class MathNewsSource:
                 items, offsets = self.listing_items(response.content)
                 pending.extend(offsets)
                 for url, title, published in items:
-                    if url in seen:
+                    if url in seen or url in (known_urls or set()):
                         continue
                     seen.add(url)
                     if len(posts) >= max(1, min(int(per_page), 100)):
                         break
                     try:
+                        if progress:
+                            progress(f'Đang đọc bài mới {len(posts) + 1}: {title[:70]}')
                         time.sleep(DEFAULT_DELAY)
                         response = session.get(url, timeout=REQUEST_TIMEOUT)
                         calls += 1

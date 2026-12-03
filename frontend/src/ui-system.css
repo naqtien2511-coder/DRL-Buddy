@@ -380,3 +380,15 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
   .account-redesign .account-shortcuts a { font-size: 11px; padding: 8px; }
   .account-menu-identity { padding: 14px 12px; }
 }
+
+/* Keep event names readable; only list previews are limited, never detail text. */
+.warehouse-page .activity-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  line-clamp: 3; overflow: hidden; white-space: normal; word-break: normal;
+  overflow-wrap: break-word; hyphens: none;
+}
+.warehouse-page .activity-detail-heading h2 {
+  display: block; -webkit-line-clamp: unset; line-clamp: unset;
+  max-height: none; overflow: visible; white-space: normal;
+  word-break: normal; overflow-wrap: break-word; hyphens: none;
+}

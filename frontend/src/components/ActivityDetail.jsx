@@ -14,7 +14,7 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
     <div className="card detail-editor warehouse-surface activity-detail-card overflow-hidden">
       <header className="activity-detail-heading">
         <div className="detail-heading-tags"><span className="detail-criterion"><Award size={12} />{criterion}</span><span className="detail-verification">{statusText[a.status] || a.status || "Chưa xác minh"}</span></div>
-        <h2 ref={titleRef} tabIndex={-1} className="outline-none">{a.title}</h2>
+        <h2 ref={titleRef} tabIndex={-1} className="outline-none" title={a.title}>{a.title}</h2>
         <p><Building2 size={14} aria-hidden="true" />{a.organizer || "Chưa rõ đơn vị tổ chức"}</p>
       </header>
       <div className="activity-detail-layout">

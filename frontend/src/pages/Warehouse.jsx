@@ -254,7 +254,7 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
                     aria-label={`Xem chi tiết ${it.title}`} onClick={() => pick(it)}>
                     <span className="activity-art" aria-hidden="true"><Icon size={25} strokeWidth={1.8} /></span>
                     <span className="activity-body">
-                      <span className="activity-title">{it.title}</span>
+                      <span className="activity-title" title={it.title}>{it.title}</span>
                       <span className="activity-meta"><Building2 size={12} aria-hidden="true" /><span>{it.organizer || "Chưa rõ đơn vị tổ chức"}</span></span>
                       <span className="activity-meta activity-location"><MapPin size={12} aria-hidden="true" /><span>{it.location || "Địa điểm sẽ được cập nhật"}</span></span>
 

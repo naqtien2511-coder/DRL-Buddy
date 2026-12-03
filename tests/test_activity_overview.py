@@ -49,3 +49,13 @@ def test_readonly_detail_api_and_not_found(tmp_path, monkeypatch):
     assert database.get_activity(aid, db) == before
     assert client.get('/api/v1/activities/9999999').status_code == 404
     assert client.get('/api/v1/activities').status_code == 200
+
+
+def test_short_imported_title_not_repeated_as_summary():
+    short = '[TIN TỐT] TUYÊN DƯƠNG 02 SINH VIÊN KHOA TOÁN - T...'
+    full = 'TUYÊN DƯƠNG 02 SINH VIÊN KHOA TOÁN - TIN HỌC ĐẠT DANH HIỆU SINH VIÊN 5 TỐT'
+    text = f'{short}\n{short}\n[TIN TỐT]\n{full}\nThông báo ghi nhận thành tích sinh viên trong năm học.'
+    result = activity_overview({'title':short,'description':text})
+    assert result['intro'] == full
+    assert result['source_text'] == text
+    assert short not in result['intro']

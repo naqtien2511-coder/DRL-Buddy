@@ -23,8 +23,16 @@ def activity_overview(activity):
     text = re.sub(r'<[^>]+>', '', text)
     text = html.unescape(text).replace('\r', '').strip()
     title = normalized(str(activity.get('title') or '')).strip()
+    title_key = re.sub(r'[^\w]', '', title, flags=re.UNICODE)
     lines = []
     for line in text.split('\n'):
+        # Imported posts can repeat a shortened title with different leading
+        # bullets/brackets. Never treat that fragment as the activity intro.
+        line_key = re.sub(r'[^\w]', '', normalized(line), flags=re.UNICODE)
+        if title_key and line_key == title_key:
+            continue
+        if re.fullmatch(r'(?:\s*\[[^\]]+\]\s*[-–]?\s*)+', line):
+            continue
         line = re.sub(r'^[\W_]+', '', line.strip(), flags=re.UNICODE).strip()
         if not line or normalized(line).strip() == title or re.match(r'https?://', line):
             continue

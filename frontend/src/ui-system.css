@@ -1,0 +1,205 @@
+/* ĐRL Buddy UI contract. Loaded last: one authoritative token and component layer.
+   Component states, calculations, interactions and stored data stay independent. */
+:root {
+  --ui-bg: #f8fafc; --ui-surface: #fff; --ui-inset: #f1f5f9;
+  --ui-border: #e2e8f0; --ui-title: #0f172a; --ui-text: #1e293b; --ui-muted: #64748b;
+  --ui-primary: #0d9488; --ui-primary-ink: #fff; --ui-primary-hover: #0f766e;
+  --ui-hero: linear-gradient(115deg,#e6f7f5,#eff6ff 75%,#f8fafc);
+  --color-ice: 248 250 252; --color-ink: 15 23 42; --color-muted: 100 116 139;
+  --color-line: 226 232 240;
+  --surface: var(--ui-surface); --surface-raised: var(--ui-surface); --surface-muted: var(--ui-inset);
+}
+:root[data-theme="dark"] {
+  --ui-bg: #0b1120; --ui-surface: #111827; --ui-inset: #0f172a;
+  --ui-border: #1e293b; --ui-title: #f8fafc; --ui-text: #e2e8f0; --ui-muted: #94a3b8;
+  --ui-primary: #2dd4bf; --ui-primary-ink: #020617; --ui-primary-hover: #5eead4;
+  --ui-hero: linear-gradient(115deg,#103139,#11273b 70%,#111827);
+  --color-ice: 11 17 32; --color-ink: 248 250 252; --color-muted: 148 163 184;
+  --color-line: 30 41 59;
+  --surface: var(--ui-surface); --surface-raised: var(--ui-surface); --surface-muted: var(--ui-inset);
+  --bg: var(--ui-bg); --card: var(--ui-surface); --ink: var(--ui-text); --muted: var(--ui-muted);
+  --line: var(--ui-border);
+}
+html, :root body { background: var(--ui-bg); color: var(--ui-text); }
+.ocean-app { --wh-panel: var(--ui-surface); --wh-subtle: var(--ui-inset); --wh-border: var(--ui-border); }
+.ocean-app :is(.warehouse-page,.ocean-feature,.studio-page,.account-page) {
+  --wh-panel: var(--ui-surface); --wh-subtle: var(--ui-inset); --wh-border: var(--ui-border);
+}
+.ocean-app .dashboard-backdrop { background-color: var(--ui-bg) !important; }
+/* Surfaces win over historical per-page theme overrides, not accent/state borders. */
+:root .ocean-app .card { background-color: var(--ui-surface) !important; color: var(--ui-text); border-color: var(--ui-border); box-shadow: 0 2px 8px -5px #0f172a12; }
+:root[data-theme="dark"] .ocean-app .card { border-color: var(--ui-border) !important; box-shadow: none; }
+.ocean-app :is(h1,h2,h3,h4) { color: var(--ui-title); }
+.ocean-app :is(.text-muted,.text-slate-400,.text-slate-500,.text-slate-600,.text-gray-400,.text-gray-500) { color: var(--ui-muted); }
+.ocean-app :is(.activity-meta,.activity-score-caption,.kpi-note,.page-subtitle,.studio-footnote,.workspace-note,.warehouse-disclaimer) { color: var(--ui-muted); }
+.ocean-app .input { background: var(--ui-inset); color: var(--ui-text); border-color: var(--ui-border); }
+.ocean-app .input::placeholder { color: var(--ui-muted); opacity: 1; }
+.ocean-app .input:focus { border-color: var(--ui-primary); }
+/* Strict CTA contract across every page; only explicit primary classes qualify. */
+:root .ocean-app .btn-primary,
+:root .account-toolbar .btn-primary {
+  background: var(--ui-primary) !important; background-image: none !important;
+  color: var(--ui-primary-ink) !important; border: 1px solid transparent !important;
+  font-weight: 600; box-shadow: 0 2px 0 #0f766e40 !important;
+}
+:root .ocean-app .btn-primary:hover:not(:disabled) { background: var(--ui-primary-hover) !important; }
+:root .ocean-app .btn-primary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
+.ocean-app .btn-primary:disabled { opacity: .6; }
+.ocean-app .btn-ghost { background: var(--ui-surface); color: var(--ui-text); border-color: var(--ui-border); }
+/* Shared overview Hero. Subtitle remains one line on desktop, readable on mobile. */
+:root .ocean-app .ui-page-hero {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  position: relative; overflow: hidden; padding: 24px; margin: 0 0 24px;
+  min-height: 148px; border: 1px solid var(--ui-border); border-radius: 16px;
+  background: var(--ui-hero) !important; box-shadow: none;
+}
+.ui-hero-copy { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; }
+:root .ocean-app .ui-hero-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #0d948812; color: #0f766e; }
+:root[data-theme="dark"] .ocean-app .ui-hero-icon { background: #2dd4bf15; color: #5eead4; }
+:root .ocean-app .ui-page-hero h1 { font-size: 28px; font-weight: 800; line-height: 1.25; letter-spacing: -.6px; color: var(--ui-title); }
+:root .ocean-app .ui-page-hero .page-subtitle { margin-top: 8px; font-size: 13px; line-height: 1.75; color: var(--ui-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root .ocean-app .ui-hero-whale { display: block; position: static; width: 108px; height: auto; flex-shrink: 0; opacity: .95; pointer-events: none; }
+:root .ocean-app .dashboard-hero { background: var(--ui-hero) !important; border-color: var(--ui-border) !important; border-radius: 16px; }
+/* All three-summary pages use exactly the same component and responsive structure. */
+.ui-summary-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+:root .ocean-app .ui-stat { display: flex; align-items: center; gap: 14px; padding: 16px; min-width: 0; min-height: 88px; border: 1px solid var(--ui-border); border-radius: 12px; }
+.ui-stat-icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 8px; background: rgba(var(--stat-rgb),.1); color: var(--stat-ink); }
+.ui-stat-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ui-stat-label { font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--ui-muted); }
+.ui-stat-value { font-family: 'Plus Jakarta Sans',sans-serif; font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--ui-title); font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .ui-stat-icon { background: rgba(var(--stat-rgb),.15); border: 1px solid rgba(var(--stat-rgb),.3); color: var(--stat-bright); }
+@media(min-width:768px) { .ui-summary-row { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+/* Dark labels use translucent category tint, never light solid pastel fills. */
+[data-theme="dark"] .ocean-app :is(.b-verified,.badge.b-verified,.status-done) { background: #34d39926; border-color: #34d3994d; color: #6ee7b7; }
+[data-theme="dark"] .ocean-app :is(.b-potential,.b-flag,.badge.b-potential,.status-needs_human_review) { background: #f59e0b26; border-color: #f59e0b4d; color: #fcd34d; }
+[data-theme="dark"] .ocean-app :is(.b-candidate,.badge.b-candidate) { background: #38bdf826; border-color: #38bdf84d; color: #7dd3fc; }
+[data-theme="dark"] .ocean-app :is(.b-insuff,.b-notrel,.badge.b-insuff,.badge.b-notrel) { background: #f472b626; border-color: #f472b64d; color: #f9a8d4; }
+[data-theme="dark"] .ocean-app :is(.workspace-chip,.studio-tag,.activity-criterion) { background: #38bdf815; border: 1px solid #38bdf830; color: #bae6fd; }
+[data-theme="dark"] .ocean-app :is(.page-icon,.studio-icon,.workspace-icon) { background: #2dd4bf20; color: #5eead4; }
+[data-theme="dark"] .ocean-app :is(.bg-amber-50,.bg-amber-100,.bg-yellow-50,.bg-yellow-100) { background-color: #f59e0b26; color: #fcd34d; }
+[data-theme="dark"] .ocean-app :is(.bg-sky-50,.bg-sky-100,.bg-cyan-50,.bg-cyan-100) { background-color: #38bdf826; color: #7dd3fc; }
+[data-theme="dark"] .ocean-app :is(.bg-pink-50,.bg-pink-100,.bg-rose-50) { background-color: #f472b626; color: #f9a8d4; }
+/* Clean participation surfaces preserve edge feedback and transient water overlays. */
+:root .ocean-app .activity-entry.is-participated { background: var(--ui-surface) !important; border-color: var(--ui-border) !important; box-shadow: inset 4px 0 0 var(--ui-primary) !important; }
+.ocean-app .activity-entry-footer { display: flex; align-items: center; justify-content: space-between; }
+.ocean-app .forecast-info-panel { background: var(--ui-surface); color: var(--ui-text); border-color: var(--ui-border); }
+.ocean-app .forecast-row-caption { color: var(--ui-muted); }
+.ocean-app .schedule-view-switch button[aria-pressed="true"] { background: var(--ui-primary); color: var(--ui-primary-ink); }
+.ocean-app .schedule-calendar .legend-class { background: #94a3b8; }
+/**** Reduced motion remains authoritative for all new presentation styles. ****/
+@media(max-width:767px) {
+  :root .ocean-app .ui-page-hero { padding: 20px 16px; gap: 12px; min-height: 132px; }
+  .ui-hero-copy { gap: 12px; }
+  :root .ocean-app .ui-page-hero h1 { font-size: 24px; }
+  :root .ocean-app .ui-page-hero .page-subtitle { white-space: normal; font-size: 12px; }
+  :root .ocean-app .ui-hero-icon { width: 36px; height: 36px; }
+  :root .ocean-app .ui-hero-whale { width: 68px; }
+}
+@media(max-width:399px) { :root .ocean-app .ui-hero-icon { display: none; } :root .ocean-app .ui-hero-whale { width: 56px; } }
+/* Shared metric colors must not inherit historical purple studio typography. */
+.ocean-app .ui-stat .ui-stat-value { color: var(--ui-title) !important; }
+.ocean-app .ui-stat .ui-stat-label { color: var(--ui-muted) !important; }
+.ocean-app .ui-stat .ui-stat-icon svg { color: inherit !important; }
+.ocean-app .ui-stat .ui-stat-icon { color: var(--stat-ink) !important; }
+[data-theme="dark"] .ocean-app .ui-stat .ui-stat-icon { color: var(--stat-bright) !important; }
+/* The fresh hero and standard cards have sharp but quiet hairline outlines. */
+.ocean-app .ui-page-hero { border-color: var(--ui-border) !important; }
+/* Four-result reports keep every real metric, sharing the same inner structure. */
+@media(min-width:768px) { .ui-summary-row.ui-summary-results { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(min-width:1280px) { .ui-summary-row.ui-summary-results { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+:root .sidebar-shell { background-color: var(--ui-surface); border-right-color: var(--ui-border); }
+/* Preserve all six full-card Dashboard links, with the same label/value stack. */
+.ocean-app .dashboard-proportions .dashboard-summary .kpi-main { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+.ocean-app .dashboard-proportions .dashboard-summary .kpi-label { font-size: 13px; line-height: 1.45; font-weight: 700; }
+.ocean-app .dashboard-proportions .dashboard-summary .summary-value { font-size: 28px; line-height: 1.2; margin-top: 0; color: var(--ui-title); }
+.ocean-app .dashboard-proportions .dashboard-summary .kpi-icon { width: 40px; height: 40px; border-radius: 8px; }
+/* 150ms bloom + 700ms fade, after successful server persistence only. */
+.activity-participation-wave { animation-duration: 850ms; }
+@keyframes participationWaterRise {
+  0% { transform: translateY(110%); opacity: 0; animation-timing-function: ease-out; }
+  17.65% { transform: translateY(0); opacity: 1; animation-timing-function: ease-in-out; }
+  100% { transform: translateY(-3%); opacity: 0; }
+}
+@keyframes participationWaterDrain {
+  0% { transform: translateY(0); opacity: 0; animation-timing-function: ease-out; }
+  17.65% { transform: translateY(0); opacity: 1; animation-timing-function: ease-in-out; }
+  100% { transform: translateY(110%); opacity: 0; }
+}
+@media(prefers-reduced-motion:reduce) { .activity-participation-wave { animation-duration: 1ms; } }
+[data-buddy-motion="off"] .activity-participation-wave { animation-duration: 1ms; }
+/* Long real-world post titles must not force a mobile route card wider. */
+.ocean-app .studio-route-heading { min-width: 0; }
+.ocean-app .studio-route-heading h3 { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+
+/* Content-first activity detail: source-grounded preview, not invented benefits. */
+.activity-overview { margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--ui-border); min-width: 0; }
+.activity-overview-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.activity-overview-heading > svg { color: #0d9488; flex-shrink: 0; }
+.activity-overview-heading h3 { font-size: 15px; line-height: 1.6; font-weight: 800; }
+.activity-overview-intro,.activity-overview-block :is(p,li),.activity-overview-notes li { font-size: 13px; line-height: 1.85; color: var(--ui-text); overflow-wrap: anywhere; }
+.activity-overview-block { margin-top: 12px; }
+.activity-overview-block h4 { margin-bottom: 4px; font-size: 12px; line-height: 1.6; font-weight: 750; }
+.activity-overview ul { list-style: disc; padding-left: 18px; }
+.activity-overview li + li { margin-top: 4px; }
+.activity-overview li::marker { color: #0d9488; }
+.activity-overview :is(.activity-overview-notes,.activity-overview-source) { margin-top: 12px; }
+.activity-overview summary { display: flex; width: fit-content; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; line-height: 1.6; font-weight: 700; color: #0f766e; list-style: none; }
+.activity-overview summary::-webkit-details-marker { display: none; }
+.activity-overview summary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 4px; border-radius: 3px; }
+.activity-overview details[open] > summary svg { transform: rotate(180deg); }
+.activity-overview-notes ul { margin-top: 8px; }
+.activity-overview-source > p { margin-top: 10px; padding: 12px; max-height: 340px; overflow-y: auto; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-inset); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.85; color: var(--ui-text); }
+.activity-overview .activity-overview-attribution { font-size: 11px; line-height: 1.75; margin-top: 12px; color: var(--ui-muted); }
+.activity-overview-muted,.activity-overview-unavailable { font-size: 12px; line-height: 1.8; color: var(--ui-muted); }
+.activity-overview-unavailable .btn { min-height: 32px; font-size: 12px; margin-top: 6px; }
+[data-theme="dark"] .activity-overview-heading > svg,[data-theme="dark"] .activity-overview summary { color: #5eead4; }
+
+/* Consistent activity detail structure, readable summaries and explicit state. */
+.activity-detail-card .detail-update > .detail-score-box { margin-bottom: 24px; }
+.activity-detail-card .detail-score-box > div > span { font-size: 12px; }
+.activity-detail-card .detail-score-caption { font-size: 12px; white-space: normal; }
+.activity-detail-card .activity-overview { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.activity-overview-intro,.activity-overview-block,.activity-overview-notes { max-width: 65ch; }
+.activity-overview-intro,.activity-overview-block :is(p,li),.activity-overview-notes li { line-height: 1.9; }
+.activity-overview li + li,.activity-overview-block p + p { margin-top: 10px; }
+.activity-overview-block { margin-top: 18px; }
+.activity-overview-block h4 { margin-bottom: 8px; }
+.activity-overview-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; margin-top: 22px; }
+.activity-overview-actions > .activity-overview-source { display: contents; }
+.activity-overview-actions > .activity-overview-source > summary { order: 0; }
+.activity-overview-actions > .activity-overview-source > p { order: 2; flex: 1 0 100%; min-width: 0; margin-top: 0; max-width: 100%; }
+.warehouse-detail .activity-overview-actions > .detail-source-link { margin: 0; padding: 0; line-height: 1.6; }
+.activity-detail-card .detail-done { position: relative; gap: 10px; font-size: 12px; min-height: 46px; }
+.activity-detail-card .detail-done input { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
+.detail-done .detail-checkbox-visual { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--ui-muted); background: var(--ui-surface); border-radius: 5px; flex-shrink: 0; }
+.detail-checkbox-visual svg { opacity: 0; }
+.detail-done input:checked + .detail-checkbox-visual { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-primary-ink, #020617); }
+.detail-done input:checked + .detail-checkbox-visual svg { opacity: 1; }
+.detail-done input:focus-visible + .detail-checkbox-visual { outline: 2px solid var(--ui-primary); outline-offset: 4px; }
+.activity-detail-card .detail-done.is-done { border-color: #0d948880; background: #0d948810; }
+[data-theme="light"] .detail-done input:checked + .detail-checkbox-visual { color: white; }
+
+/* Small onboarding hints and non-displacing activity selection affordance. */
+.pathway-studio .studio-advanced + .studio-checkbox { margin-top: 14px; }
+.effort-help { font-size: 12px; line-height: 1.8; color: var(--ui-muted); }
+.effort-help summary { display: flex; align-items: center; gap: 6px; width: fit-content; color: var(--ui-text); cursor: pointer; list-style: none; font-weight: 600; }
+.effort-help summary::-webkit-details-marker { display: none; }
+.effort-help summary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 4px; border-radius: 4px; }
+.effort-help p { margin-top: 8px; max-width: 65ch; }
+.ml-studio .studio-empty .ml-runtime-hint { font-size: 12px; margin-top: 12px; color: var(--ui-muted); }
+.settings-theme-options + .settings-theme-hint { margin-top: 12px; }
+.warehouse-page .activity-open svg { transition: transform 180ms ease-out; }
+.warehouse-page .activity-open { transition: color 180ms ease-out; }
+.warehouse-page .activity-entry:has(.activity-tile:focus-visible) { border-color: var(--ui-primary); }
+.warehouse-page .activity-tile:focus-visible .activity-open { color: var(--ui-primary); }
+.warehouse-page .activity-tile:focus-visible .activity-open svg { transform: translate(3px,-2px); }
+@media (hover: hover) and (pointer: fine) {
+  .warehouse-page .activity-entry:has(.activity-tile:hover) { border-color: var(--ui-primary); }
+  .warehouse-page .activity-tile:hover { background: color-mix(in srgb, var(--ui-primary) 6%, transparent); }
+  .warehouse-page .activity-tile:hover .activity-open { color: var(--ui-primary); }
+  .warehouse-page .activity-tile:hover .activity-open svg { transform: translate(3px,-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .warehouse-page .activity-open,.warehouse-page .activity-open svg { transition: none; transform: none !important; }
+}
+[data-buddy-motion="off"] .warehouse-page .activity-open svg { transition: none; transform: none !important; }

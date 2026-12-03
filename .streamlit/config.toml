@@ -1,0 +1,18 @@
+# Theme SÁNG cố định.
+# Lý do: các khối cảnh báo dùng nền nhạt (hồng/vàng/xanh) + chữ đậm. Nếu để
+# theme theo hệ điều hành, máy dùng dark mode sẽ khiến Streamlit tô chữ TRẮNG
+# trên nền nhạt → gần như không đọc được. Khoá theme sáng để màu chữ luôn khớp.
+[theme]
+base = "light"
+primaryColor = "#1f6feb"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f8fb"
+textColor = "#0f172a"
+font = "sans serif"
+
+[server]
+headless = true
+maxUploadSize = 50
+
+[browser]
+gatherUsageStats = false

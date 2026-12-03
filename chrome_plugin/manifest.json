@@ -1,0 +1,82 @@
+{
+  "manifest_version": 3,
+  "name": "Smart DRL Extension | Portal + Web ĐRL + Facebook",
+  "version": "1.1.3",
+  "description": "Đồng bộ TKB và điểm ĐRL, quét bài Facebook bạn có quyền xem. Chỉ gửi về Web do bạn cấu hình khi bạn yêu cầu.",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "downloads",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://hcmus.drl.vn/*",
+    "https://portal.ctdb.hcmus.edu.vn/*",
+    "https://new-portal3.hcmus.edu.vn/*",
+    "https://ctsv.hcmus.edu.vn/*",
+    "https://*.facebook.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Smart DRL Extension (3-trong-1)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://portal.ctdb.hcmus.edu.vn/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://hcmus.drl.vn/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://new-portal3.hcmus.edu.vn/*",
+        "https://ctsv.hcmus.edu.vn/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.facebook.com/*"
+      ],
+      "js": [
+        "shared.js",
+        "facebook.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

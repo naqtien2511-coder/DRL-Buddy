@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart DRL Assistant</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- Nền động: bong bóng biển (canvas) + quầng sáng trôi -->
+<canvas id="ocean-bg" aria-hidden="true"></canvas>
+<div class="orb orb1" aria-hidden="true"></div>
+<div class="orb orb2" aria-hidden="true"></div>
+<div class="orb orb3" aria-hidden="true"></div>
+
+<aside class="sidebar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0077B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 8l10-4 10 4-10 4z"/><path d="M6 10.5V15c0 1.6 2.9 3 6 3s6-1.4 6-3v-4.5"/><path d="M22 8v6"/>
+    </svg>
+    <div class="brand-txt"><strong>Smart DRL</strong><span>HCMUS</span></div>
+  </div>
+
+  <nav id="nav">
+    <button class="nav-btn active" data-page="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2.4"/></svg>
+      Tổng quan</button>
+    <button class="nav-btn" data-page="crawler">
+      <svg viewBox="0 0 24 24"><path fill="none" stroke-width="2.3" d="M12 3.8v7.4M8.6 7.8 12 11.2l3.4-3.4"/><path d="M4 14.6V18a3.2 3.2 0 0 0 3.2 3.2h9.6A3.2 3.2 0 0 0 20 18v-3.4h-2.7V18a.5.5 0 0 1-.5.5H7.2a.5.5 0 0 1-.5-.5v-3.4Z"/></svg>
+      Thu thập tự động</button>
+    <button class="nav-btn" data-page="ingest">
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.6 6h10.8a2.6 2.6 0 0 1 2.6 2.6v6.8a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 15.4V8.6A2.6 2.6 0 0 1 6.6 6Zm.2 3v1.5h10.4V9Zm0 3.6v1.5h7v-1.5Z"/></svg>
+      Thu thập OSA</button>
+    <button class="nav-btn" data-page="warehouse">
+      <svg viewBox="0 0 24 24"><path d="M4 7.4h16v1.5H4z"/><path fill-rule="evenodd" d="M5.8 10.4h12.4a2 2 0 0 1 2 2v4.4a2 2 0 0 1-2 2H5.8a2 2 0 0 1-2-2v-4.4a2 2 0 0 1 2-2Zm6.2 2a1.3 1.3 0 0 0-1.3 1.3v3.3h2.6v-3.3A1.3 1.3 0 0 0 12 12.4Z"/></svg>
+      Kho hoạt động</button>
+    <button class="nav-btn" data-page="schedule">
+      <svg viewBox="0 0 24 24"><rect x="6.6" y="2.8" width="2.3" height="5.4" rx="1.15"/><rect x="15.1" y="2.8" width="2.3" height="5.4" rx="1.15"/><path fill-rule="evenodd" d="M4.8 7.6h14.4a2.6 2.6 0 0 1 2.6 2.6v8.2a2.6 2.6 0 0 1-2.6 2.6H4.8a2.6 2.6 0 0 1-2.6-2.6v-8.2a2.6 2.6 0 0 1 2.6-2.6Zm2.4 3.2v6.6h9.6v-6.6Z"/><circle cx="9.4" cy="14.4" r="1.5"/></svg>
+      Thời khóa biểu</button>
+    <button class="nav-btn" data-page="pathway">
+      <svg viewBox="0 0 24 24"><path fill="none" stroke-width="2.6" d="M4 17.8l4.6-5.6 4.2 4.2 7-9"/><circle cx="4.4" cy="18.2" r="1.8"/><circle cx="19.6" cy="7.2" r="2.3"/></svg>
+      Lộ trình tối ưu</button>
+    <button class="nav-btn" data-page="criteria">
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.4 5.6a2.2 2.2 0 0 1 2.2-2.2h5.9l4.3 4.3v10.7a2.2 2.2 0 0 1-2.2 2.2H6.4a2.2 2.2 0 0 1-2.2-2.2V5.6Zm2.4 5.2v1.6h6.8v-1.6Zm0 3.4v1.6h5.2v-1.6Z"/><path d="M14.3 3.6l4.3 4.3h-4.3z" opacity=".45"/></svg>
+      Quy chế ĐRL</button>
+    <button class="nav-btn" data-page="ml">
+      <svg viewBox="0 0 24 24"><rect x="4.2" y="12.6" width="3.8" height="8" rx="1.9"/><rect x="10.1" y="8.2" width="3.8" height="12.4" rx="1.9"/><rect x="16" y="4.6" width="3.8" height="16" rx="1.9"/><rect x="3.4" y="20.8" width="17.2" height="1.9" rx=".95"/></svg>
+      Đánh giá ML</button>
+    <button class="nav-btn" data-page="settings">
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 1.9a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8Z"/><rect x="10.9" y="4" width="2.2" height="4.4" rx="1.1"/><rect x="10.9" y="4" width="2.2" height="4.4" rx="1.1" transform="rotate(45 12 12)"/><rect x="10.9" y="4" width="2.2" height="4.4" rx="1.1" transform="rotate(90 12 12)"/><rect x="10.9" y="4" width="2.2" height="4.4" rx="1.1" transform="rotate(135 12 12)"/><rect x="10.9" y="4" width="2.2" height="4.4" rx="1.1" transform="rotate(180 12 12)"/><rect x="10.9" y="4" width="2.2" height="4.4" rx="1.1" transform="rotate(225 12 12)"/><rect x="10.9" y="4" width="2.2" height="4.4" rx="1.1" transform="rotate(270 12 12)"/><rect x="10.9" y="4" width="2.2" height="4.4" rx="1.1" transform="rotate(315 12 12)"/></svg>
+      Cài đặt</button>
+  </nav>
+
+  <div class="side-foot">HTML · CSS · FastAPI<br>màu xanh biển</div>
+</aside>
+
+<button class="user-chip" id="user-chip" type="button" title="Tài khoản của bạn">
+  <span class="uc-avatar" id="uc-avatar">?</span>
+  <span class="uc-txt">
+    <strong id="uc-name">Đăng nhập</strong>
+    <span id="uc-sub">tạo tài khoản</span>
+  </span>
+</button>
+
+<main>
+
+<!-- ============ 1. TỔNG QUAN ============ -->
+<section id="page-dashboard" class="page active">
+  <header class="hero hero-greet">
+    <div>
+      <span class="greet-kicker">TỔNG QUAN</span>
+      <h1 id="greet-hello">Chào bạn,</h1>
+      <p id="greet-line">Hôm nay bạn thế nào? Xem điểm ĐRL, tiến độ và dữ liệu OSA tại đây.</p>
+    </div>
+    <svg class="greet-mascot" viewBox="0 0 130 110" fill="none" aria-hidden="true">
+      <!-- vòi nước -->
+      <path d="M48 30 C46 18, 56 10, 64 8" stroke="#00B4D8" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="45" cy="16" r="4.5" fill="#90E0EF"/>
+      <circle cx="66" cy="7" r="5.5" fill="#CAF0F8"/>
+      <!-- mình cá -->
+      <ellipse cx="58" cy="64" rx="45" ry="30" fill="#0096C7"/>
+      <!-- đuôi -->
+      <path d="M100 66 C112 52, 126 50, 124 62 C116 70, 110 78, 100 80 Z" fill="#0077B6"/>
+      <!-- bụng -->
+      <ellipse cx="50" cy="77" rx="30" ry="14" fill="#CAF0F8"/>
+      <!-- fin -->
+      <path d="M66 74 C78 80, 82 88, 70 90 Z" fill="#0077B6"/>
+      <!-- mắt + miệng -->
+      <circle cx="32" cy="56" r="4.5" fill="#023E8A"/>
+      <circle cx="33.5" cy="54.5" r="1.5" fill="#ffffff"/>
+      <path d="M28 68 Q36 75 46 72" stroke="#023E8A" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- má hồng -->
+      <circle cx="41" cy="64" r="4" fill="#FF8FA3" opacity=".5"/>
+    </svg>
+  </header>
+
+  <div class="stats" id="dash-stats">
+    <div class="stat"><span class="stat-num" id="st-activities">–</span><span class="stat-lbl">Hoạt động</span></div>
+    <div class="stat"><span class="stat-num" id="st-verified">–</span><span class="stat-lbl">Đã xác minh</span></div>
+    <div class="stat"><span class="stat-num" id="st-posts">–</span><span class="stat-lbl">Bài đăng</span></div>
+    <div class="stat"><span class="stat-num" id="st-criteria">–</span><span class="stat-lbl">Tiêu chí</span></div>
+    <div class="stat"><span class="stat-num" id="st-schedule">–</span><span class="stat-lbl">Tiết TKB</span></div>
+    <div class="stat"><span class="stat-num" id="st-done">–</span><span class="stat-lbl">Đã tham gia</span></div>
+  </div>
+
+  <div class="card" id="profile-card">
+    <h3>Hồ sơ sinh viên</h3>
+    <p class="muted" id="profile-line">Chưa có hồ sơ — điền thông tin bên dưới.</p>
+    <form id="profile-form">
+      <div class="field-row">
+        <div class="fld"><label>MSSV *</label>
+          <input name="student_id" type="text" required placeholder="00000002"></div>
+        <div class="fld"><label>Họ và tên</label>
+          <input name="full_name" type="text" placeholder="Nguyễn Văn A"></div>
+      </div>
+      <div class="field-row">
+        <div class="fld"><label>Khoa</label>
+          <input name="faculty" type="text" placeholder="Công nghệ Thông tin"></div>
+        <div class="fld"><label>Học kỳ *</label>
+          <input name="semester" type="text" required placeholder="HK1_2026_2027"></div>
+      </div>
+      <div class="field-row">
+        <div class="fld"><label>Điểm ĐRL hiện tại</label>
+          <input name="current_total_score" type="number" step="0.01" min="0" max="100"
+                 placeholder="chưa có — để trống nếu chưa biết"></div>
+        <div class="fld"><label>ĐRL mong muốn</label>
+          <input name="target_score" type="number" step="0.01" min="0" max="100"
+                 placeholder="vd: 90"></div>
+      </div>
+      <div class="field-row">
+        <div class="fld"><label>Nguồn điểm</label>
+          <select name="score_type" id="profile-score-type">
+            <option value="SELF_DECLARED">Tự khai chưa xác minh</option>
+          </select></div>
+      </div>
+      <div class="acct-actions">
+        <button class="btn" type="submit">Lưu hồ sơ</button>
+        <span class="muted small" id="profile-updated"></span>
+      </div>
+    </form>
+    <div id="profile-msg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>Đồng bộ Chrome Extension</h3>
+    <p class="muted">Dán nội dung <code>hcmus_sync.json</code> hoặc chọn file.</p>
+    <textarea id="sync-json" rows="7" placeholder='{"sync_source": "...", "student_profile": {...}, ...}'></textarea>
+    <div class="row">
+      <button class="btn primary" id="btn-sync">Đồng bộ</button>
+      <button class="btn" id="btn-sync-file">Chọn file JSON</button>
+      <input type="file" id="sync-file" accept=".json,application/json" hidden>
+    </div>
+    <div id="sync-msg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>Tiến độ dự đoán theo tiêu chí</h3>
+    <div id="progress-rows" class="prog-list"><span class="muted">Đang tải…</span></div>
+    <p class="muted small" id="progress-summary"></p>
+  </div>
+</section>
+
+<!-- ============ 2. THU THẬP TỰ ĐỘNG ============ -->
+<section id="page-crawler" class="page">
+  <header class="hero"><h1>Thu thập tự động</h1><p>Tự tìm hoạt động trên web trường, không cần đăng nhập.</p></header>
+
+  <div class="row">
+    <button class="btn primary" id="btn-crawl">Bắt đầu thu thập</button>
+    <button class="btn" id="btn-crawl-health">Kiểm tra nguồn</button>
+    <button class="btn" id="btn-purge">Dọn hoạt động hết hạn</button>
+    <button class="btn" id="btn-merge">Gộp trùng lặp</button>
+  </div>
+  <div id="crawl-msg" class="msg"></div>
+
+  <div class="card">
+    <h3>Nguồn công khai</h3>
+    <div id="crawl-sources" class="table-wrap"><span class="muted">Đang tải…</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Lượt thu thập gần nhất</h3>
+    <div id="crawl-status" class="table-wrap"><span class="muted">Chưa chạy lượt nào.</span></div>
+  </div>
+</section>
+
+<!-- ============ 3. THU THẬT OSA ============ -->
+<section id="page-ingest" class="page">
+  <header class="hero"><h1>Thu thập OSA</h1><p>Dán bài đăng hoạt động, hệ thống tự bóc tách.</p></header>
+
+  <div class="card">
+    <h3>Bài đăng mới</h3>
+    <label class="fld">URL (không bắt buộc)
+      <input type="text" id="ing-url" placeholder="https://www.facebook.com/osa.hcmus/...">
+    </label>
+    <label class="fld">Nội dung bài đăng
+      <textarea id="ing-text" rows="9" placeholder="Thời gian: …&#10;Địa điểm: …&#10;Nội dung: …"></textarea>
+    </label>
+    <p class="muted small">Cấu hình AI (nhà cung cấp · API key · model) nằm ở
+      <a href="#" id="lnk-ai-settings" style="color:var(--primary);font-weight:600">Cài đặt</a>.</p>
+    <div class="row">
+      <button class="btn primary" id="btn-ingest">Phân tích &amp; lưu</button>
+      <button class="btn" id="btn-ingest-clear">Làm trống</button>
+    </div>
+    <div id="ing-msg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>Hoặc tải ảnh bài đăng (OCR)</h3>
+    <p class="muted">Ảnh chụp màn hình bài OSA → nhận diện chữ tiếng Việt (Tesseract) → tự điền vào ô trên.</p>
+    <div class="row">
+      <button class="btn" id="btn-ocr">Chọn ảnh &amp; OCR</button>
+      <input type="file" id="ocr-file" accept="image/*" hidden>
+      <span id="ocr-info" class="muted small"></span>
+    </div>
+    <div id="ocr-msg" class="msg"></div>
+  </div>
+
+  <div class="card" id="ing-report" hidden>
+    <h3>Kết quả phân tích</h3>
+    <div id="ing-report-body"></div>
+  </div>
+</section>
+
+<!-- ============ 4. KHO HOẠT ĐỘNG ============ -->
+<section id="page-warehouse" class="page">
+  <header class="hero"><h1>Kho hoạt động</h1><p>Duyệt, dán nhãn và đánh dấu đã tham gia.</p></header>
+
+  <div class="filters">
+    <select id="wh-label">
+      <option value="">Tất cả nhãn</option>
+      <option value="VERIFIED_DRL">VERIFIED_DRL</option>
+      <option value="POTENTIAL_DRL">POTENTIAL_DRL</option>
+      <option value="INSUFFICIENT_INFO">INSUFFICIENT_INFO</option>
+      <option value="NOT_RELEVANT">NOT_RELEVANT</option>
+    </select>
+    <input type="search" id="wh-q" placeholder="Tìm theo tiêu đề…">
+    <button class="btn" id="btn-wh-reload">Tải lại</button>
+  </div>
+
+  <div class="card">
+    <div id="wh-table" class="table-wrap"><span class="muted">Đang tải…</span></div>
+  </div>
+
+  <div class="card" id="wh-detail" hidden>
+    <h3>Chi tiết <span id="wh-detail-id" class="muted"></span></h3>
+    <div id="wh-detail-body"></div>
+    <div class="row" id="wh-actions">
+      <label class="fld">Nhãn
+        <select id="wh-d-label">
+          <option value="VERIFIED_DRL">VERIFIED_DRL</option>
+          <option value="POTENTIAL_DRL">POTENTIAL_DRL</option>
+          <option value="INSUFFICIENT_INFO">INSUFFICIENT_INFO</option>
+          <option value="NOT_RELEVANT">NOT_RELEVANT</option>
+        </select>
+      </label>
+      <label class="fld">Trạng thái
+        <select id="wh-d-status">
+          <option value="UNVERIFIED">UNVERIFIED</option>
+          <option value="NEEDS_HUMAN_REVIEW">NEEDS_HUMAN_REVIEW</option>
+          <option value="ADMIN_APPROVED">ADMIN_APPROVED</option>
+          <option value="RULE_CITED">RULE_CITED</option>
+        </select>
+      </label>
+      <button class="btn primary" id="btn-wh-save">Lưu</button>
+      <button class="btn" id="btn-wh-done">Đánh dấu đã tham gia</button>
+    </div>
+    <div id="wh-msg" class="msg"></div>
+  </div>
+</section>
+
+<!-- ============ 5. THỜI KHÓA BIỂU ============ -->
+<section id="page-schedule" class="page">
+  <header class="hero"><h1>Thời khóa biểu</h1><p>Lịch tuần và việc bận cá nhân.</p></header>
+
+  <div class="card">
+    <div class="cal-bar">
+      <div class="cal-toggle">
+        <button class="btn sm active" id="cal-v-month" type="button">Tháng</button>
+        <button class="btn sm" id="cal-v-week" type="button">Tuần</button>
+      </div>
+      <div class="cal-nav">
+        <button class="btn sm" id="cal-today" type="button">Hôm nay</button>
+        <button class="btn sm icon" id="cal-prev" type="button" aria-label="Trước">‹</button>
+        <button class="btn sm icon" id="cal-next" type="button" aria-label="Sau">›</button>
+        <span id="cal-label" class="cal-label">…</span>
+      </div>
+    </div>
+    <div id="cal-box" class="cal-box"><span class="muted">Đang tải lịch…</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Thêm việc bận</h3>
+    <div class="row">
+      <label class="fld grow">Tên việc / môn học
+        <input type="text" id="sc-name" placeholder="Đi làm thêm / Học tiếng Anh…">
+      </label>
+      <label class="fld">Ngày
+        <select id="sc-day">
+          <option>MON</option><option>TUE</option><option>WED</option>
+          <option>THU</option><option>FRI</option><option>SAT</option><option>SUN</option>
+        </select>
+      </label>
+      <label class="fld">Bắt đầu <input type="time" id="sc-start" value="18:00"></label>
+      <label class="fld">Kết thúc <input type="time" id="sc-end" value="20:00"></label>
+      <button class="btn primary" id="btn-sc-add" style="align-self:flex-end">Thêm</button>
+    </div>
+    <div id="sc-msg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>Danh sách</h3>
+    <div id="sc-table" class="table-wrap"><span class="muted">Đang tải…</span></div>
+  </div>
+</section>
+
+<!-- ============ 6. LỘ TRÌNH TỐI ƯU ============ -->
+<section id="page-pathway" class="page">
+  <header class="hero"><h1>Lộ trình tối ưu</h1><p>Gợi ý lịch tham gia tối đa điểm, có tính chi phí.</p></header>
+
+  <div class="card">
+    <h3>Tham số</h3>
+    <div class="row params">
+      <label class="fld">Ngân sách thời gian (phút)
+        <input type="number" id="p-budget" value="600" min="0" step="30"></label>
+      <label class="fld">Trần nỗ lực (effort)
+        <input type="number" id="p-effort" value="40" min="0" step="5"></label>
+      <label class="fld">λ thời gian
+        <input type="number" id="p-ltime" value="1.0" step="0.1"></label>
+      <label class="fld">λ khoảng cách
+        <input type="number" id="p-ldist" value="0.5" step="0.1"></label>
+      <label class="fld">λ độ khó
+        <input type="number" id="p-ldiff" value="0.3" step="0.1"></label>
+      <label class="fld">Cơ sở ở lại
+        <select id="p-campus">
+          <option value="Nguyễn Văn Cừ">Nguyễn Văn Cừ</option>
+          <option value="Linh Trung">Linh Trung</option>
+        </select></label>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btn-optimize">Giải bài toán</button>
+      <label class="chk"><input type="checkbox" id="p-past"> Bao gồm hoạt động đã qua</label>
+    </div>
+    <div id="opt-msg" class="msg"></div>
+  </div>
+
+  <div id="opt-result" hidden>
+    <div class="stats" id="opt-stats">
+      <div class="stat"><span class="stat-num" id="opt-n">–</span><span class="stat-lbl">Hoạt động chọn</span></div>
+      <div class="stat"><span class="stat-num" id="opt-gross">–</span><span class="stat-lbl">Điểm gộp</span></div>
+      <div class="stat"><span class="stat-num" id="opt-net">–</span><span class="stat-lbl">Giá trị ròng</span></div>
+      <div class="stat"><span class="stat-num" id="opt-excl">–</span><span class="stat-lbl">Loại trùng giờ</span></div>
+    </div>
+    <div class="card">
+      <h3>Lộ trình đề xuất</h3>
+      <div id="opt-route" class="route"></div>
+    </div>
+    <div class="card">
+      <h3>Chi phí</h3>
+      <div id="opt-cost" class="cost-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. QUY CHẾ ĐRL ============ -->
+<section id="page-criteria" class="page">
+  <header class="hero"><h1>Quy chế ĐRL</h1><p>Danh mục tiêu chí và minh chứng.</p></header>
+
+  <div class="row">
+    <button class="btn primary" id="btn-framework">Nạp khung quy chế</button>
+    <button class="btn" id="btn-crit-reload">Tải lại</button>
+  </div>
+  <div id="crit-msg" class="msg"></div>
+
+  <div class="card">
+    <div id="crit-table" class="table-wrap"><span class="muted">Đang tải…</span></div>
+  </div>
+</section>
+
+<!-- ============ 8. ĐÁNH GIÁ ML ============ -->
+<section id="page-ml" class="page">
+  <header class="hero"><h1>Đánh giá ML</h1><p>So sánh Baseline với mô hình học máy.</p></header>
+
+  <div class="row">
+    <button class="btn primary" id="btn-ml">Chạy benchmark</button>
+  </div>
+  <div id="ml-msg" class="msg"></div>
+
+  <div id="ml-result" hidden>
+    <div class="stats" id="ml-stats"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Ma trận nhầm lẫn — ML</h3>
+        <div id="ml-conf" class="table-wrap"></div>
+      </div>
+      <div class="card">
+        <h3>Ma trận nhầm lẫn — Baseline</h3>
+        <div id="ml-conf-bl" class="table-wrap"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Classification report — ML</h3><pre id="ml-report" class="code"></pre></div>
+      <div class="card"><h3>Classification report — Baseline</h3><pre id="ml-report-bl" class="code"></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. CÀI ĐẶT ============ -->
+<section id="page-settings" class="page">
+  <header class="hero"><h1>Cài đặt</h1><p>Giao diện và cấu hình AI.</p></header>
+
+  <div class="card" id="account-card">
+    <h3>Tài khoản</h3>
+    <div id="account-body"><p class="muted">Đang tải…</p></div>
+    <div id="account-msg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>Giao diện</h3>
+    <div class="switch-row">
+      <div class="txt"><strong>Nền động</strong><span>Bong bóng biển + quầng sáng trôi phía sau trang</span></div>
+      <label class="switch"><input type="checkbox" id="set-bg" checked><span class="slider"></span></label>
+    </div>
+    <div class="switch-row">
+      <div class="txt"><strong>Chuyển trang mượt</strong><span>Hiệu ứng trượt qua lại khi đổi trang</span></div>
+      <label class="switch"><input type="checkbox" id="set-anim" checked><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Trí tuệ nhân tạo</h3>
+    <p class="muted">Dùng ở Thu thập OSA — NLP nội bộ không cần key.</p>
+    <div class="row">
+      <label class="fld">Nhà cung cấp
+        <select id="ai-provider">
+          <option value="LOCAL">NLP nội bộ (không cần key)</option>
+          <option value="GEMINI">Google Gemini</option>
+          <option value="OPENAI">OpenAI</option>
+        </select>
+      </label>
+      <label class="fld">API Key
+        <input type="password" id="ai-key" placeholder="để trống nếu dùng NLP nội bộ">
+      </label>
+      <label class="fld">Model
+        <input type="text" id="ai-model" placeholder="gemini-2.5-flash / gpt-4o-mini">
+      </label>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btn-save-ai">Lưu cấu hình</button>
+      <span class="muted small">Lưu ngay trên máy bạn (localStorage).</span>
+    </div>
+    <div id="set-msg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>Thông tin</h3>
+    <dl class="report-kv">
+      <dt>Ứng dụng</dt><dd>Smart DRL Assistant — tối ưu lộ trình rèn luyện kỹ lực</dd>
+      <dt>Phiên bản</dt><dd>3.0 · HTML/CSS/FastAPI · OCR Tesseract · lịch Google Calendar</dd>
+      <dt>Giao diện</dt><dd>Ocean Blue · Plus Jakarta Sans · mascot cá voi</dd>
+      <dt>Dữ liệu</dt><dd>SQLite nội bộ — không rời khỏi máy chủ</dd>
+    </dl>
+  </div>
+</section>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<!-- overlay kéo-thả JSON -->
+<div id="drop-overlay" aria-hidden="true">
+  <div class="drop-box">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0096C7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="M7.5 8.5 12 13l4.5-4.5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+    <div>Thả file <strong>hcmus_sync.json</strong> vào đây<br>
+      <span>trang sẽ nạp và đồng bộ tự động — không cần bấm gì</span></div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+
+</body>
+</html>

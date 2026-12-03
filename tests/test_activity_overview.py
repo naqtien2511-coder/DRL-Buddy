@@ -1,0 +1,51 @@
+from fastapi.testclient import TestClient
+from backend.main import app
+from backend.activity_overview import activity_overview
+from drl import config, database
+
+
+def test_extracts_actual_agenda_audience_and_warnings():
+    text = '''Tham quan doanh nghiệp
+Nội dung chương trình:
+- Giới thiệu sản phẩm
+- Giao lưu cùng kỹ sư
+- Tham quan văn phòng
+Thông tin chương trình:
+- Số lượng: 45 sinh viên (từ năm 2 trở lên)
+- Phương tiện: tự túc
+Thời hạn đăng ký: hết ngày 18/11/2026
+Lưu ý:
+- Sinh viên vắng mặt không phép sẽ bị đưa vào Blacklist.
+'''
+    result = activity_overview({'title': 'Tham quan doanh nghiệp', 'description': text})
+    assert result['highlights'] == ['Giới thiệu sản phẩm', 'Giao lưu cùng kỹ sư', 'Tham quan văn phòng']
+    assert result['audience'] == ['Số lượng: 45 sinh viên (từ năm 2 trở lên)']
+    assert result['notes'][0] == 'Sinh viên vắng mặt không phép sẽ bị đưa vào Blacklist.'
+    assert 'Thời hạn đăng ký: hết ngày 18/11/2026' in result['notes']
+    assert result['source_text'] == text.strip()
+    assert result['method'] == 'EXTRACTIVE_SAVED_TEXT'
+
+
+def test_missing_content_does_not_invent_benefits_or_requirements():
+    result = activity_overview({'title': 'Hội thảo', 'expected_score': 5, 'ai_explanation': 'Unsupported claim'})
+    assert result['has_content'] is False
+    assert result['intro'] == ''
+    assert result['highlights'] == result['audience'] == result['notes'] == []
+    result = activity_overview({'raw_text': '<p>Đối tượng: sinh viên năm 3</p><p>Địa điểm: Phòng B12</p>'})
+    assert result['audience'] == ['Đối tượng: sinh viên năm 3']
+    assert result['highlights'] == []
+
+
+def test_readonly_detail_api_and_not_found(tmp_path, monkeypatch):
+    db = tmp_path / 'detail.db'
+    monkeypatch.setattr(config, 'DB_PATH', db)
+    database.init_db(db)
+    aid = database.insert_activity({'title': 'Workshop', 'description': 'Nội dung:\n- Thực hành kỹ năng làm việc nhóm'}, db)
+    before = database.get_activity(aid, db)
+    client = TestClient(app)
+    response = client.get(f'/api/v1/activities/{aid}')
+    assert response.status_code == 200
+    assert response.json()['overview']['highlights'] == ['Thực hành kỹ năng làm việc nhóm']
+    assert database.get_activity(aid, db) == before
+    assert client.get('/api/v1/activities/9999999').status_code == 404
+    assert client.get('/api/v1/activities').status_code == 200

@@ -1,0 +1,89 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api } from "../services/api.js";
+import { useToast } from "../context/ToastContext.jsx";
+import { TableSkeleton } from "../components/Skeleton.jsx";
+import ExtensionConnect from "../components/ExtensionConnect.jsx";
+import PageHeader from "../components/PageHeader.jsx";
+import SummaryStats from "../components/SummaryStats.jsx";
+import EdgeLoading from "../components/EdgeLoading.jsx";
+import { Play, Activity, Trash2, Merge, RefreshCw, Radar, Globe2, FileText, CheckCircle2, AlertCircle, Database, CirclePause, Server } from "lucide-react";
+
+const ACTIONS = { run: "Đang thu thập bài đăng", health: "Đang kiểm tra kết nối nguồn", purge: "Đang dọn bài hết hạn", merge: "Đang gộp bài trùng" };
+const runStatus = s => ({ OK: "Thành công", ERROR: "Có lỗi", SKIPPED: "Đã bỏ qua", DISABLED: "Đã tắt" }[s] || s);
+const sourceIsApi = s => String(s.source_type || "").toLowerCase().includes("api");
+const sourceAutomatic = s => s.enabled != null ? !!Number(s.enabled) : s.connection_status === "AUTO_CRAWL";
+const normalizeRun = r => ({ ...r, status: (r.status || []).map(s => ({
+  ...s, name: s.name ?? s["Nguồn"],
+  status: (s.status ?? s["Trạng thái"]) === "Lỗi" ? "ERROR" : (s.status ?? s["Trạng thái"]),
+  collected: s["Số mục"], elapsed: s["Thời gian (s)"], note: s["Ghi chú"],
+})) });
+const normalizeHealth = r => (r.items || []).map(h => ({ ...h, name: h.name ?? h["Nguồn"], http_status: h.http_status ?? h["HTTP"], note: h.note ?? h["Chi tiết"], url: h["URL"], ms: h.ms }));
+export default function Crawler() {
+  const toast = useToast();
+  const [data, setData] = useState(null);
+  const [health, setHealth] = useState(null);
+  const [lastRun, setLastRun] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [result, setResult] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const actionLock = useRef(false);
+  const load = useCallback(async () => {
+    setRefreshing(true); setLoadError("");
+    try { setData(await api.get("/crawler/sources")); }
+    catch (e) { setLoadError(e.message); toast(e.message, "err"); }
+    finally { setRefreshing(false); }
+  }, [toast]);
+  useEffect(() => { load(); }, [load]);
+  const act = async (name, fn, okMsg) => {
+    if (actionLock.current) return null;
+    actionLock.current = true; setBusy(name); setResult(null);
+    try {
+      const r = await fn();
+      const partial = name === "run" && r.status?.some(s => s.status === "ERROR");
+      const message = partial ? "Đã xử lý xong, một số nguồn gặp lỗi. Xem kết quả bên dưới." : okMsg;
+      setResult({ type: partial ? "warning" : "ok", text: message }); toast(message, partial ? "err" : "ok");
+      return r;
+    } catch (e) { setResult({ type: "err", text: e.message }); toast(e.message, "err"); return null; }
+    finally { setBusy(""); actionLock.current = false; }
+  };
+  const runCrawler = async () => {
+    const r = await act("run", () => api.post("/crawler/run").then(normalizeRun), "Đã hoàn tất thu thập");
+    if (r) { setLastRun(r); load(); }
+  };
+  const sources = data?.sources || [];
+  const duplicateText = typeof data?.duplicates === "object" && data.duplicates ? `${data.duplicates.dup_by_post_id ?? 0} trùng mã bài · ${data.duplicates.dup_by_title ?? 0} trùng tiêu đề` : `${data?.duplicates ?? 0} mục trùng`;
+  return (
+    <div className="crawler-page ocean-feature space-y-5">
+      <PageHeader title="Thu thập tự động" subtitle="Kết nối nguồn, tìm bài đăng mới và giữ kho hoạt động luôn gọn gàng." icon={Radar} />
+      <SummaryStats label="Tổng quan nguồn thu thập" items={[
+        { Icon: Database, title: "Nguồn dữ liệu", value: data ? sources.length : null, tone: "sky" },
+        { Icon: Activity, title: "Nguồn tự động", value: data ? sources.filter(sourceAutomatic).length : null, tone: "mint" },
+        { Icon: FileText, title: "Bài trong kho", value: data?.stats?.n_posts, tone: "violet" },
+      ]} />
+      <section className={`card feature-surface crawler-control p-5 sm:p-6 ${busy ? "is-processing" : ""}`} aria-label="Điều khiển thu thập" aria-busy={!!busy}>
+        {busy && <EdgeLoading />}
+        <div className="crawler-control-top"><header className="workspace-heading"><span className="workspace-icon profile-icon"><Radar size={23} aria-hidden="true" /></span><div><h2>Sẵn sàng tìm hoạt động mới?</h2><p>Tìm bài đăng mới từ các nguồn tự động được hỗ trợ.</p></div></header><button className="btn btn-primary crawler-run" onClick={runCrawler} disabled={!!busy || !data}><Play size={16} />{busy === "run" ? "Đang thu thập…" : "Bắt đầu thu thập"}</button></div>
+        <div className="crawler-tools" role="group" aria-label="Công cụ bảo trì dữ liệu">
+          <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("health", () => api.post("/crawler/health"), "Đã kiểm tra nguồn").then(r => r && setHealth(normalizeHealth(r)))}><Activity size={15} />Kiểm tra nguồn</button>
+          <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("purge", () => api.post("/activities/purge"), "Đã dọn bài hết hạn").then(r => r && load())}><Trash2 size={15} />Dọn bài hết hạn</button>
+          <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("merge", () => api.post("/activities/merge"), "Đã gộp bài trùng").then(r => r && load())}><Merge size={15} />Gộp bài trùng</button>
+          <button className="btn btn-ghost" onClick={load} disabled={!!busy || refreshing}><RefreshCw size={15} />Tải lại</button>
+        </div>
+        {busy && <div className="sr-only" role="progressbar" aria-label={ACTIONS[busy]} aria-valuetext="Đang chờ phản hồi từ máy chủ" />}
+        <div role="status" aria-live="polite" aria-atomic="true" className={busy || !result ? "sr-only" : `crawler-action-status result-${result.type}`}>
+          {busy ? ACTIONS[busy] : result && <>{result.type === "ok" ? <CheckCircle2 size={15} aria-hidden="true" /> : <AlertCircle size={15} aria-hidden="true" />}<span>{result.text}</span></>}
+        </div>
+      </section>
+      <section className="card feature-surface overflow-hidden" aria-label="Nguồn thu thập">
+        <div className="feature-section-heading"><div><h2>Nguồn đã lưu</h2><p>{data ? duplicateText : "Đang tải danh sách nguồn…"}</p></div><span className="workspace-chip">{data ? sources.length : "..."} nguồn</span></div>
+        {refreshing && <div className="crawler-progress-track source-loading" role="progressbar" aria-label="Đang tải nguồn"><span className="is-indeterminate" /></div>}
+        {loadError && <div role="alert" className="m-4 rounded-xl bg-red-50 p-4 text-xs text-red-700">Không tải được nguồn: {loadError}<button className="ml-3 underline" onClick={load}>Thử lại</button></div>}
+        {!data && !loadError ? <TableSkeleton rows={3} cols={3} /> : !sources.length ? <div className="feature-empty"><Database size={30} /><h3>Chưa có nguồn đã lưu</h3><p>Nguồn được ghi nhận sau khi đồng bộ hoặc thu thập dữ liệu.</p></div> : <div className="crawler-sources">{sources.map((s, i) => <article key={s.id || i} className="crawler-source"><span className={`source-art ${String(s.source_type).toLowerCase().includes("pdf") ? "is-pdf" : ""}`}>{sourceIsApi(s) ? <Server size={22} aria-hidden="true" /> : String(s.source_type).toLowerCase().includes("html") ? <Globe2 size={22} aria-hidden="true" /> : <FileText size={22} aria-hidden="true" />}</span><div className="min-w-0 flex-1"><h3>{s.name}</h3><p>{sourceIsApi(s) ? "Kết nối API trực tiếp" : s.base_url || s.path || s.url || "Chưa có đường dẫn"}</p><div className="source-tags"><span className="workspace-chip">{s.source_type || "Chưa rõ loại"}</span><span className={`source-enabled ${sourceAutomatic(s) ? "is-on" : s.connection_status?.startsWith("MANUAL_ONLY") ? "is-manual" : "is-off"}`}>{sourceAutomatic(s) ? <CheckCircle2 size={12} /> : <CirclePause size={12} />}{sourceAutomatic(s) ? "Tự động" : s.connection_status?.startsWith("MANUAL_ONLY") ? "Nhập thủ công" : "Đã tắt"}</span></div></div><span className="source-posts">{s.posts != null ? <><strong>{s.posts}</strong><span>bài đăng</span></> : <><span>Đồng bộ gần nhất</span><span>{s.last_synced_at ? new Date(s.last_synced_at).toLocaleDateString("vi-VN") : "Chưa đồng bộ"}</span></>}</span></article>)}</div>}
+      </section>
+      <ExtensionConnect />
+      {lastRun && <section className="card feature-surface overflow-hidden" aria-label="Lần chạy gần nhất"><div className="feature-section-heading"><div><h2>Kết quả lần chạy gần nhất</h2><p>{lastRun.n_records ?? 0} bản ghi thu thập được từ phản hồi máy chủ.</p></div></div><div className="crawler-result-list">{(lastRun.status || []).map((s, i) => <article className="crawler-result" key={i}><span className={`result-state ${s.status === "ERROR" ? "has-error" : ""}`}>{s.status === "ERROR" ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}</span><div className="min-w-0 flex-1"><h3>{s.name}</h3><p>{runStatus(s.status)}{s.collected != null ? ` · ${s.collected} mục thu thập` : s.new_posts != null ? ` · ${s.new_posts} bài mới` : ""}{s.updated != null ? ` · ${s.updated} cập nhật` : ""}{s.elapsed != null ? ` · ${s.elapsed}s` : ""}</p>{(s.error || s.note) && <p className="text-red-600 break-words">{s.error || s.note}</p>}</div></article>)}{!lastRun.status?.length && <div className="feature-empty"><p>Máy chủ không trả chi tiết theo nguồn.</p></div>}</div></section>}
+      {health && <section className="card feature-surface overflow-hidden" aria-label="Sức khỏe nguồn"><div className="feature-section-heading"><div><h2>Sức khỏe kết nối</h2><p>Kết quả kiểm tra từng nguồn dữ liệu.</p></div></div>{health.map((h, i) => <article className="crawler-result" key={i}><span className={`result-state ${h.error || h.http_status === 0 || Number(h.http_status) >= 400 ? "has-error" : ""}`}><Activity size={18} /></span><div className="min-w-0 flex-1"><h3>{h.name}</h3><p>HTTP {h.http_status ?? "Chưa rõ"}{h.posts_today != null ? ` · ${h.posts_today} bài trong ngày` : ""}{h.ms != null ? ` · ${h.ms}ms` : ""}</p>{(h.note || h.error) && <p className="break-words">{h.note || h.error}</p>}</div></article>)}{!health.length && <div className="feature-empty"><p>Chưa có kết quả kiểm tra nguồn.</p></div>}</section>}
+    </div>
+  );
+}

@@ -1,0 +1,32 @@
+/* Original character motion: idle breathing, blinks, fin waves and springy taps. */
+.mascot-alive .buddy-pop-body { display: block; width: 100%; height: 100%; transform-origin: 54% 70%; will-change: transform; }
+.mascot-alive .buddy-play { pointer-events: auto; user-select: none; -webkit-user-select: none; }
+.mascot-alive .buddy-whale-float { animation: buddyIdleBob 4.6s ease-in-out infinite; }
+.mascot-alive .buddy-eyes { transform-box: fill-box; transform-origin: center; animation: buddyEyeBlink 5.2s linear infinite; }
+.mascot-alive .buddy-tail { transform-box: fill-box; transform-origin: 85% 85%; animation: buddyTailWiggle 4.6s ease-in-out infinite; }
+.mascot-alive .buddy-fin { transform-box: fill-box; transform-origin: 15% 65%; animation: buddyFinHello 5.8s ease-in-out infinite; }
+.mascot-alive .buddy-spout { transform-box: fill-box; transform-origin: center bottom; animation: buddySpoutBreathe 4.6s ease-in-out infinite; }
+.mascot-alive[data-mood="sleepy"] .buddy-whale-float { animation-duration: 7s; }
+.mascot-alive[data-mood="sleepy"] :is(.buddy-tail,.buddy-fin) { animation: none; }
+.mascot-alive.is-compact .buddy-speech { opacity: 0; visibility: hidden; transform: translateY(4px) scale(.96); transition: opacity 160ms ease,transform 220ms ease,visibility 160ms; pointer-events: none; }
+.mascot-alive.is-compact:is(:hover,:focus-within) .buddy-speech,
+.mascot-alive.is-compact[data-speaking="true"] .buddy-speech { visibility: visible; opacity: 1; transform: none; }
+.buddy-pop-burst { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.buddy-pop-burst i { position: absolute; left: 53%; top: 55%; width: var(--bubble-size); height: var(--bubble-size); border-radius: 50%; border: 1.5px solid #67e8f9; background: #2dd4bf38; box-shadow: inset 1px 1px 2px #ffffff9c; animation: buddyPopBubble 690ms cubic-bezier(.15,.65,.3,1) both; }
+.buddy-pop-ring { position: absolute; left: calc(53% - 28px); top: calc(55% - 28px); width: 56px; height: 56px; border: 2px solid #5eead4; border-radius: 50%; animation: buddyPopRipple 780ms ease-out both; }
+.mascot-alive.is-mini { width: 100%; margin: 0; }
+.mascot-alive.is-mini .buddy-play { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 30%; }
+.mascot-alive.is-mini .buddy-speech { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); min-width: 0; border: 0; }
+.mascot-alive.is-mini .buddy-pop-burst { transform: scale(.68); transform-origin: 53% 55%; }
+.mascot-alive.is-mini :is(.buddy-energy,.buddy-play-hint) { display: none; }
+.mascot-alive.is-mini .buddy-zzz { top: 0; right: 0; font-size: 12px; }
+@keyframes buddyIdleBob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
+@keyframes buddyEyeBlink { 0%,42%,45%,76%,79%,100% { transform: scaleY(1); } 43.5%,77.5% { transform: scaleY(.08); } }
+@keyframes buddyTailWiggle { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
+@keyframes buddyFinHello { 0%,62%,100% { transform: rotate(0); } 68%,80% { transform: rotate(-15deg); } 74%,86% { transform: rotate(6deg); } }
+@keyframes buddySpoutBreathe { 0%,100% { transform: scaleY(.96); } 50% { transform: scaleY(1.06); } }
+@keyframes buddyPopBubble { 0% { opacity: 0; transform: translate(0,0) scale(.3); } 15% { opacity: 1; } 80% { opacity: .65; } 100% { opacity: 0; transform: translate(var(--bubble-x),var(--bubble-y)) scale(1.1); } }
+@keyframes buddyPopRipple { 0% { opacity: .7; transform: scale(.3); } 70%,100% { opacity: 0; transform: scale(2); } }
+@media(prefers-reduced-motion:reduce) { .mascot-alive * { animation: none !important; transition: none !important; } .buddy-pop-burst { display: none; } }
+[data-buddy-motion="off"] .mascot-alive *, .no-buddy-motion.mascot-alive * { animation: none !important; transition: none !important; }
+[data-buddy-motion="off"] .buddy-pop-burst { display: none; }

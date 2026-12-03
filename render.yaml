@@ -1,0 +1,8 @@
+# Free demo only: filesystem resets on redeploy. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: drl-buddy
+    runtime: docker
+    plan: free
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health

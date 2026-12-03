@@ -1,0 +1,42 @@
+"""Hồ sơ sinh viên: GET/PUT /api/v1/profile (sinh viên tự điền)."""
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+from drl import config, database
+
+from ..schemas import ProfileEnvelope, StudentProfileIn
+
+router = APIRouter(tags=["profile"])
+
+
+@router.get("/profile", response_model=ProfileEnvelope)
+def get_profile() -> ProfileEnvelope:
+    return ProfileEnvelope(
+        profile=database.latest_profile() or {},
+        score_type_labels=config.SCORE_TYPE_LABELS,
+    )
+
+
+@router.put("/profile", response_model=ProfileEnvelope)
+def put_profile(body: StudentProfileIn) -> ProfileEnvelope:
+    """Sinh viên tự điền/sửa hồ sơ: MSSV, họ tên, khoa, học kỳ, điểm, ĐRL mong muốn…"""
+    old = database.latest_profile() or {}
+    score_type = body.score_type.strip()
+    if score_type not in config.SCORE_TYPE_LABELS:
+        score_type = str(old.get("score_type") or config.SCORE_TYPE_SELF_DECLARED)
+
+    database.upsert_profile({
+        "student_id": body.student_id,
+        "semester": body.semester,
+        "full_name": body.full_name.strip(),
+        "faculty": body.faculty.strip(),
+        "current_total_score": body.current_total_score,
+        "score_type": score_type,
+        "target_score": body.target_score or 0.0,
+        "has_detailed_criteria": bool(old.get("has_detailed_criteria")),
+    })
+    return ProfileEnvelope(
+        profile=database.latest_profile() or {},
+        score_type_labels=config.SCORE_TYPE_LABELS,
+    )

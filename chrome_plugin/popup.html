@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart DRL Extension (3-trong-1)</title>
+  <link rel="stylesheet" href="popup.css" />
+  <style>
+    /* Chữ đậm trên nền sáng  /  tránh mất chữ khi trình duyệt dùng dark mode */
+    body {color: #0f172a;}
+    .status {color: #0f172a; background: #f1f5f9; border-radius: 8px;
+             padding: .45rem .6rem; font-size: .82rem;}
+    .status.status-ok {background: #dcfce7; color: #14532d;}
+    .status.status-err {background: #fee2e2; color: #7f1d1d;}
+    .status.status-idle {background: #f1f5f9; color: #334155;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-top">
+      <span class="logo" aria-hidden="true">DRL</span>
+      <div>
+        <h1>Smart DRL Extension</h1>
+        <p class="sub">3-trong-1: Portal + Web ĐRL + Facebook</p>
+      </div>
+    </div>
+    <p class="privacy">
+      Không lưu mật khẩu · không vượt CAPTCHA · chỉ đọc DOM khi bạn đã tự đăng nhập
+    </p>
+  </header>
+
+  <main>
+    <!-- Trạng thái trang hiện tại -->
+    <section class="card">
+      <h2>1. Trạng thái trang</h2>
+      <div id="pageStatus" class="status status-idle">Đang kiểm tra trang hiện tại…</div>
+      <div id="urlBox" class="mono small"></div>
+      <details class="hint">
+        <summary>Quy trình đồng bộ (2 bước)</summary>
+        <ol>
+          <li>Mở <b>portal.ctdb.hcmus.edu.vn</b> → tự đăng nhập → mở trang <b>Thời khóa biểu</b> → bấm <b>Quét trang</b>.</li>
+          <li>Mở <b>hcmus.drl.vn</b> → tự đăng nhập → mở trang <b>Điểm rèn luyện</b> → bấm <b>Quét trang</b>.</li>
+          <li>Bấm <b>Xuất hcmus_sync.json</b> → tải file lên Web App (Tab 1) hoặc dán JSON.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="card" aria-label="Kết nối Smart DRL">
+      <h2>Smart DRL Web URL</h2>
+      <label class="field" for="webUrl"><span>Địa chỉ Web nhận dữ liệu</span><input id="webUrl" type="url" placeholder="http://localhost:3000" /></label>
+      <button id="saveWebUrl" class="btn">Lưu URL & cấp quyền kết nối</button>
+      <div id="webStatus" class="status status-idle" role="status"></div>
+    </section>
+    <section id="quickLinks" class="card" hidden>
+      <h2>Mở một nguồn để bắt đầu</h2>
+      <p>Tự đăng nhập, mở trang cần đọc rồi bấm biểu tượng extension.</p>
+      <div class="btn-row"><a class="btn" href="https://new-portal3.hcmus.edu.vn/" target="_blank" rel="noopener noreferrer">Portal HCMUS</a><a class="btn" href="https://ctsv.hcmus.edu.vn/" target="_blank" rel="noopener noreferrer">Web ĐRL / CTSV</a><a class="btn" href="https://www.facebook.com/osa.hcmus" target="_blank" rel="noopener noreferrer">Facebook</a></div>
+      <p class="small">Cổng đang hỗ trợ bộ đọc: portal.ctdb.hcmus.edu.vn và hcmus.drl.vn. Hai tên miền mới dùng cùng bộ đọc, cần đúng cấu trúc DOM.</p>
+    </section>
+    <section id="facebookPanel" class="card" hidden>
+      <h2>Facebook Fanpage / Group · v1.1.3</h2>
+      <label class="field" for="facebookScrolls"><span>Số lần cuộn trang</span><select id="facebookScrolls"><option value="1">1 lần</option><option value="2">2 lần</option><option value="3">3 lần</option><option value="4">4 lần</option><option value="5">5 lần</option><option value="6">6 lần</option><option value="7">7 lần</option><option value="8">8 lần</option><option value="9">9 lần</option><option value="10" selected>10 lần</option><option value="11">11 lần</option><option value="12">12 lần</option><option value="13">13 lần</option><option value="14">14 lần</option><option value="15">15 lần</option><option value="16">16 lần</option><option value="17">17 lần</option><option value="18">18 lần</option><option value="19">19 lần</option><option value="20">20 lần</option><option value="21">21 lần</option><option value="22">22 lần</option><option value="23">23 lần</option><option value="24">24 lần</option><option value="25">25 lần</option><option value="26">26 lần</option><option value="27">27 lần</option><option value="28">28 lần</option><option value="29">29 lần</option><option value="30">30 lần</option><option value="31">31 lần</option><option value="32">32 lần</option><option value="33">33 lần</option><option value="34">34 lần</option><option value="35">35 lần</option><option value="36">36 lần</option><option value="37">37 lần</option><option value="38">38 lần</option><option value="39">39 lần</option><option value="40">40 lần</option><option value="41">41 lần</option><option value="42">42 lần</option><option value="43">43 lần</option><option value="44">44 lần</option><option value="45">45 lần</option><option value="46">46 lần</option><option value="47">47 lần</option><option value="48">48 lần</option><option value="49">49 lần</option><option value="50">50 lần</option></select></label>
+      <p class="small">Chỉ đọc bài đang hiển thị mà bạn có quyền xem. Không tự đăng nhập, không vượt giới hạn truy cập. Tối đa 100 bài/lượt.</p>
+      <button id="facebookScan" class="btn btn-primary">Quét bài đăng Facebook & Gửi về Smart DRL</button>
+      <div id="facebookResult" class="status status-idle" role="status" aria-live="polite">Chưa quét Facebook.</div>
+      <div class="btn-row"><button id="facebookRetry" class="btn" hidden>Gửi lại bài đã quét</button><button id="facebookClear" class="btn btn-ghost">Xóa dữ liệu Facebook tạm</button></div>
+      <p class="small">Có thể đóng popup khi đang quét. Mở lại để xem kết quả. Bài đã gửi thành công sẽ được xóa khỏi bộ nhớ tạm của extension.</p>
+    </section>
+    <!-- Hành động quét -->
+    <section id="schoolScanPanel" class="card">
+      <h2>2. Quét dữ liệu</h2>
+      <div class="btn-row">
+        <button id="scanBtn" class="btn btn-primary">Quét trang</button>
+        <button id="clearBtn" class="btn btn-ghost">Xoá dữ liệu tạm</button>
+      </div>
+      <div id="scanResult" class="status status-idle">Chưa quét.</div>
+      <ul id="notesList" class="notes"></ul>
+    </section>
+
+    <!-- Gói dữ liệu đã gom -->
+    <section id="schoolPayloadPanel" class="card">
+      <h2>3. Gói dữ liệu <span id="payloadBadge" class="badge badge-off">Rỗng</span></h2>
+      <div class="grid-2">
+        <div class="kv"><span>TKB (môn học)</span><b id="statTimetable">0</b></div>
+        <div class="kv"><span>Tiêu chí ĐRL</span><b id="statCriteria">0</b></div>
+        <div class="kv"><span>Tổng điểm</span><b id="statTotal"> / </b></div>
+        <div class="kv"><span>Học kỳ</span><b id="statSemester"> / </b></div>
+      </div>
+      <label class="field">
+        <span>MSSV <i>(bắt buộc để xuất gói)</i></span>
+        <input id="studentId" type="text" placeholder="VD: 00000001" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Học kỳ</span>
+        <input id="semester" type="text" placeholder="VD: HK1_2026_2027" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Cơ sở mặc định <i>(bảng CTĐB không ghi cơ sở)</i></span>
+        <select id="defaultCampus">
+          <option value=""> /  Không xác định (để trống)  / </option>
+          <option value="NVC">Nguyễn Văn Cừ (Q.5)</option>
+          <option value="Linh Trung">Linh Trung (Thủ Đức)</option>
+          <option value="Online">Trực tuyến</option>
+        </select>
+      </label>
+      <pre id="jsonPreview" class="json-preview mono">(chưa có dữ liệu)</pre>
+      <div class="btn-row">
+        <button id="exportBtn" class="btn btn-success">Xuất hcmus_sync.json</button>
+        <button id="sendSchool" class="btn btn-primary">Gửi gói về Smart DRL</button>
+        <button id="copyBtn" class="btn">Copy JSON</button>
+      </div>
+      <div id="exportMsg" class="status status-idle"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>Chỉ gửi bài đăng/gói đồng bộ về Web bạn cấu hình khi bạn bấm gửi. Không đọc cookie hoặc mật khẩu.</span>
+  </footer>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+  <script src="integration.js"></script>
+</body>
+</html>

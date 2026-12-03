@@ -1,0 +1,120 @@
+import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { api } from "../services/api.js";
+import Skeleton from "../components/Skeleton.jsx";
+import BannerOcean from "../components/BannerOcean.jsx";
+import ProjectedProgress from "../components/ProjectedProgress.jsx";
+import HeroForecast from "../components/HeroForecast.jsx";
+import DashboardSummary from "../components/DashboardSummary.jsx";
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Chào buổi sáng";
+  if (h < 18) return "Chào buổi chiều";
+  return "Chào buổi tối";
+}
+
+export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAccount, onOpenCriteria, isGuest = true }) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState("");
+
+  const load = () => {
+    api
+      .get("/dashboard")
+      .then(setD)
+      .catch((e) => setErr(e.message));
+  };
+  useEffect(() => {
+    load();
+    const visible = () => { if (!document.hidden) load(); };
+    window.addEventListener("focus", load);
+    window.addEventListener("activities:changed", load);
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      window.removeEventListener("focus", load);
+      window.removeEventListener("activities:changed", load);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, []);
+
+  if (err)
+    return (
+      <div className="card border-red-200 p-6 text-sm text-red-600">{err}</div>
+    );
+  if (!d)
+    return (
+      <div className="space-y-5">
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-24 rounded-xl" />
+          ))}
+        </div>
+        <div className="grid gap-5 xl:grid-cols-5">
+          <Skeleton className="h-72 rounded-xl" />
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+      </div>
+    );
+
+  const stats = d.stats || {};
+  const scrollToProgress = event => {
+    const target = document.getElementById("dashboard-progress");
+    if (!target) return;
+    event.preventDefault();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionOff = document.querySelector("[data-buddy-motion]")?.dataset.buddyMotion === "off";
+    target.scrollIntoView({ behavior: reduceMotion || motionOff ? "instant" : "smooth", block: "start" });
+  };
+
+  return (
+    <div className="dashboard-flow dashboard-editorial dashboard-proportions">
+      {/* Hero Banner + Cá voi góc phải trên */}
+      <section
+        className="dashboard-hero relative px-2 py-4 sm:px-4"
+      >
+        <div className="hero-copy relative z-10">
+          <span className="dashboard-kicker">GÓC RÈN LUYỆN CỦA BẠN</span>
+          <h1 className="hero-greeting font-extrabold tracking-tight">
+            {greeting()}
+            {d.profile?.full_name ? `, ${d.profile.full_name}` : ""}
+          </h1>
+          <p className="hero-message mt-3 text-sky-100">
+            {Number(stats.n_completed) > 0
+              ? `Bạn đã tham gia ${stats.n_completed} hoạt động. Xem lại tiến độ hoặc chọn hoạt động tiếp theo.`
+              : "Bắt đầu với một hoạt động phù hợp lịch học của bạn."}
+          </p>
+          <div className="dashboard-next-step">
+            <button className="btn btn-primary dashboard-explore-cta" onClick={() => onOpenWarehouse()}>Khám phá hoạt động <ArrowRight size={16} aria-hidden="true" /></button>
+            <a href="#dashboard-progress" onClick={scrollToProgress} className="dashboard-progress-link">Xem tiến độ của tôi</a>
+          </div>
+        </div>
+        <HeroForecast totals={d.totals || {}} onViewDetails={scrollToProgress} />
+        <BannerOcean />
+      </section>
+
+      {isGuest && <aside className="dashboard-guest-note"><span><strong>Chế độ khách</strong> · Dữ liệu bản chạy thử được lưu trên máy chủ dùng chung, không chỉ trong trình duyệt.</span><button type="button" onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={14} aria-hidden="true" /></button></aside>}
+      <div className="dashboard-stat-section">
+        <div className="dashboard-section-heading dashboard-stat-heading"><h2>TỔNG QUAN HỌC KỲ</h2><span>Dữ liệu hiện có của bạn</span></div>
+        <DashboardSummary stats={stats} onNavigate={onSummaryNavigate} />
+      </div>
+
+      <div id="dashboard-progress" className="dashboard-progress-anchor">
+      <ProjectedProgress
+        rows={d.progress_rows || []}
+        totals={d.totals || {}}
+        participationStats={stats}
+        overflow={d.overflow || []}
+        onExplore={onOpenWarehouse}
+      />
+      </div>
+
+      <footer className="dashboard-footer" aria-label="Thông tin và hướng dẫn">
+        <div className="dashboard-footer-top"><div><strong>ĐRL Buddy</strong><p>Hồ sơ sinh viên & dữ liệu HCMUS</p></div><nav aria-label="Liên kết cuối trang"><button onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={15} aria-hidden="true" /></button><button onClick={onOpenCriteria}>Quy chế ĐRL</button></nav></div>
+        <details className="dashboard-footer-help"><summary>Hướng dẫn nhanh</summary><ol><li>Mở Tài khoản để cập nhật hồ sơ và đồng bộ dữ liệu.</li><li>Tìm hoạt động theo tiêu chí trong Kho hoạt động, xem chi tiết trước khi chọn tham gia.</li><li>Đánh dấu “Đã tham gia” để cập nhật phân bổ điểm dự kiến. Đây không phải điểm chính thức.</li></ol></details>
+      </footer>
+
+
+    </div>
+  );
+}

@@ -1,0 +1,19 @@
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import { ToastProvider } from "./context/ToastContext.jsx";
+import "./index.css";
+import "./theme.css";
+import "./pages/dashboard-proportions.css";
+import "./ui-system.css";
+import { ThemeProvider } from "./context/ThemeContext.jsx";
+
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <ThemeProvider>
+    <ToastProvider>
+      <App />
+    </ToastProvider>
+    </ThemeProvider>
+  </React.StrictMode>
+);

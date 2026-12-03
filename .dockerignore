@@ -1,0 +1,16 @@
+.git
+.arena
+.env
+.env.*
+*.pem
+*.key
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+data/*
+!data/README.md
+devtests
+.streamlit/secrets.toml
+*service-account*.json
+*serviceAccount*.json

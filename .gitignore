@@ -1,0 +1,29 @@
+__pycache__/
+*.pyc
+data/*.db
+data/*.db-wal
+data/*.db-shm
+node_modules/
+.pytest_cache/
+.DS_Store
+
+# Local credentials, personal data and generated artifacts
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.arena/
+*.pem
+*.key
+*service-account*.json
+*serviceAccount*.json
+frontend/dist/
+frontend/.vite/
+coverage/
+playwright-report/
+test-results/
+# Captured portal fixtures can contain real student records.
+devtests/fixtures_real_ctdb.html
+devtests/fixtures_sync_real.json
+devtests/*_before*/
+devtests/extension_baseline/

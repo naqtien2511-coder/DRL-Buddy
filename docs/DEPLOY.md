@@ -1,0 +1,38 @@
+# Triển khai ĐRL Buddy
+
+## Trạng thái
+
+Cấu hình sẵn trong repo không có nghĩa dịch vụ hosting đã được tạo. Chủ repo phải kết nối tài khoản hosting và xác nhận các tài nguyên trước khi triển khai.
+
+## GitHub và tự cập nhật
+
+- Nhánh xuất bản: `main`.
+- GitHub Actions chạy build frontend và nhóm test hồi quy khi có commit.
+- Quyền SSH deploy key chỉ dành cho repo này. Private key không được đưa vào repo.
+- Trong môi trường Arena hiện tại, mã làm việc ở `/home/user/smart_drl_assistant`; repo xuất bản sạch ở `/home/user/DRL-Buddy-publish`.
+- Dùng `python scripts/export_public.py /home/user/DRL-Buddy-publish`, rà soát diff, chạy kiểm tra, sau đó commit/push bản thay đổi đã duyệt. Script không tự xóa file đã bị xóa ở nguồn; cần xử lý thủ công khi rà soát.
+- Assistant chỉ cập nhật trong các lượt làm việc được yêu cầu. Không có tác vụ tự theo dõi khi phiên dừng. Private key có thể không tồn tại khi môi trường được tạo lại; khi đó tạo key mới và thu hồi key cũ.
+
+## Public demo trên Render
+
+1. Đăng nhập Render bằng tài khoản của bạn, cho phép truy cập repo `naqtien2511-coder/DRL-Buddy`.
+2. Chọn New > Blueprint và chọn repo; kiểm tra tài nguyên trước khi xác nhận.
+3. `render.yaml` cấu hình dịch vụ Docker miễn phí, health `/health`, tự deploy sau khi checks đạt (`checksPass`).
+4. Sau khi deploy thành công, lấy URL HTTPS từ dashboard của dịch vụ. Không có URL hosting cố định nào được tạo chỉ bằng việc push GitHub.
+
+Gói miễn phí có thể ngủ khi không dùng. Filesystem không bền vững: database có thể mất khi restart hoặc redeploy. Không nhập dữ liệu quan trọng lên bản demo.
+
+Muốn giữ SQLite, cần chọn dịch vụ có persistent disk, mount ví dụ `/var/data`, rồi đặt `SMART_DRL_DB=/var/data/drl-buddy.db`. Persistent disk có thể yêu cầu trả phí. Không có dịch vụ trả phí nào được tự động tạo trong cấu hình này. Sao lưu database định kỳ. Chỉ chạy một instance với thiết kế SQLite hiện tại.
+
+## Docker trên máy/VPS
+
+```bash
+docker build -t drl-buddy .
+docker run --rm -p 8000:8000 -e SMART_DRL_DB=/var/data/drl-buddy.db -v drl-buddy-data:/var/data drl-buddy
+```
+
+## Cảnh báo trước khi dùng thật
+
+Database nghiệp vụ hiện dùng chung, chưa tách theo tài khoản. Một số endpoint thay đổi dữ liệu/cấu hình chưa có kiểm tra quyền quản trị. Public demo chỉ dùng dữ liệu giả hoặc công khai. Cần bổ sung phân quyền, cô lập dữ liệu, rate limiting và bảo vệ cấu hình trước khi vận hành nhiều người dùng thật.
+
+OAuth/Firebase có thể cần thêm domain hosting vào danh sách cho phép. Cấu hình bí mật chỉ thực hiện ngoài repo sau khi bảo vệ quyền quản trị. OCR hoặc tự động hóa trình duyệt tùy chọn có thể cần thư viện hệ thống riêng; Dockerfile cơ bản chưa cài Tesseract/Playwright.

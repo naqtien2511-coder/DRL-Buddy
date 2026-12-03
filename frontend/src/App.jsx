@@ -1,0 +1,256 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Moon, Sun, UserRound } from "lucide-react";
+import { useTheme } from "./context/ThemeContext.jsx";
+import Sidebar from "./components/Sidebar.jsx";
+import BubbleEntrance from "./components/BubbleEntrance.jsx";
+import DashboardBackdrop from "./components/DashboardBackdrop.jsx";
+import { BANNER_SESSION_KEY } from "./components/BannerOcean.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import Crawler from "./pages/Crawler.jsx";
+import Ingest from "./pages/Ingest.jsx";
+import Warehouse from "./pages/Warehouse.jsx";
+import Schedule from "./pages/Schedule.jsx";
+import Pathway from "./pages/Pathway.jsx";
+import Criteria from "./pages/Criteria.jsx";
+import ML from "./pages/ML.jsx";
+import Account from "./pages/Account.jsx";
+import Settings from "./pages/Settings.jsx";
+import { api } from "./services/api.js";
+import { useToast } from "./context/ToastContext.jsx";
+
+const TAB_ORDER = [
+  "dashboard", "crawler", "ingest", "warehouse", "schedule",
+  "pathway", "criteria", "ml", "settings", "account",
+];
+
+export default function App() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [tab, setTab] = useState("dashboard");
+  const [dir, setDir] = useState("fwd");
+  const [dashKey, setDashKey] = useState(0);
+  const [warehouseEntry, setWarehouseEntry] = useState({});
+  const [drag, setDrag] = useState(false);
+  const [user, setUser] = useState(null);
+  const [pageAnim, setPageAnim] = useState(true);
+  const dragDepth = useRef(0);
+  const toast = useToast();
+
+  /* Đồng bộ tùy chọn chuyển động. */
+  useEffect(() => {
+    const sync = () => {
+      try {
+        const s = JSON.parse(localStorage.getItem("drl_settings") || "{}");
+        setPageAnim(s.pageAnim !== false);
+      } catch {
+        setPageAnim(true);
+      }
+    };
+    sync();
+    window.addEventListener("settings:changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("settings:changed", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const refreshAuth = useCallback(() => {
+    api
+      .get("/auth/me")
+      .then((r) => setUser(r.user))
+      .catch(() => setUser(null));
+  }, []);
+
+  useEffect(() => {
+    refreshAuth();
+  }, [refreshAuth]);
+
+  // Reset only on section changes. Detail/back navigation inside Warehouse
+  // keeps its own focus and list-scroll restoration unchanged.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [tab]);
+
+  /* Điều hướng có chiều: tiến → trượt từ phải, lùi → trượt từ trái */
+  const nav = useCallback(
+    (t, options) => {
+      if (t === "warehouse") setWarehouseEntry(options || {});
+      setTab((cur) => {
+        if (t === cur) return cur;
+        setDir(TAB_ORDER.indexOf(t) > TAB_ORDER.indexOf(cur) ? "fwd" : "back");
+        return t;
+      });
+    },
+    []
+  );
+
+  /* Kéo-thả hcmus_sync.json vào BẤT KỲ đâu trên trang → tự động đồng bộ */
+  useEffect(() => {
+    const hasFile = (e) =>
+      Array.from(e.dataTransfer?.types || []).includes("Files");
+    const onDragEnter = (e) => {
+      if (!hasFile(e)) return;
+      e.preventDefault();
+      dragDepth.current += 1;
+      setDrag(true);
+    };
+    const onDragOver = (e) => {
+      if (hasFile(e)) e.preventDefault();
+    };
+    const onDragLeave = (e) => {
+      e.preventDefault();
+      dragDepth.current = Math.max(0, dragDepth.current - 1);
+      if (dragDepth.current === 0) setDrag(false);
+    };
+    const onDrop = async (e) => {
+      if (!hasFile(e)) return;
+      e.preventDefault();
+      dragDepth.current = 0;
+      setDrag(false);
+      const f = e.dataTransfer.files?.[0];
+      if (!f) return;
+      if (!f.name.toLowerCase().endsWith(".json")) {
+        toast("Chỉ nhận file .json (hcmus_sync.json)", "err");
+        return;
+      }
+      try {
+        const payload = JSON.parse(await f.text());
+        setTab("account");
+        const r = await api.post("/sync", { payload });
+        if (r.ok) {
+          toast(
+            `Đồng bộ OK, sinh viên ${r.result?.student_id || "?"}, ${r.result?.n_progress ?? 0} tiến độ, ${r.result?.n_timetable ?? 0} tiết TKB`,
+            "ok"
+          );
+          setDashKey((k) => k + 1);
+        } else {
+          toast("Thiếu trường dữ liệu: " + (r.errors || []).join(", "), "err");
+        }
+      } catch (err) {
+        toast("Không đọc được JSON: " + err.message, "err");
+      }
+    };
+    window.addEventListener("dragenter", onDragEnter);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onDragEnter);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [toast]);
+
+  const page = (() => {
+    switch (tab) {
+      case "dashboard":
+        return <Dashboard key={dashKey} isGuest={!user} onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
+          if (key === "n_verified") nav("warehouse", { label: "VERIFIED_DRL" });
+          else if (key === "n_completed") nav("warehouse", { doneOnly: true });
+          else nav(({ n_activities: "warehouse", n_posts: "crawler", n_criteria: "criteria", n_schedule: "schedule" })[key] || "dashboard");
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }} />;
+      case "crawler":
+        return <Crawler />;
+      case "ingest":
+        return <Ingest />;
+      case "warehouse":
+        return <Warehouse key={`${warehouseEntry.label || "all"}-${!!warehouseEntry.doneOnly}-${warehouseEntry.criterion || "all"}`} initialCriterion={warehouseEntry.criterion || ""} initialLabel={warehouseEntry.label || ""} initialDoneOnly={!!warehouseEntry.doneOnly} />;
+      case "schedule":
+        return <Schedule />;
+      case "pathway":
+        return <Pathway />;
+      case "criteria":
+        return <Criteria />;
+      case "ml":
+        return <ML />;
+      case "account":
+        return <Account user={user} onAuthChange={refreshAuth} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
+      case "settings":
+        return <Settings onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onMeetBuddy={() => { try { sessionStorage.removeItem(BANNER_SESSION_KEY); } catch {} nav("dashboard"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
+      default:
+        return null;
+    }
+  })();
+
+  const displayName = user ? user.display_name || user.student_id || user.username || user.email : "Đăng nhập";
+  const initial = (displayName || "?").trim().charAt(0).toUpperCase();
+  const subtitle = user
+    ? user.google_email || user.email || "Tài khoản của bạn"
+    : "";
+
+  return (
+    <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>
+      <BubbleEntrance enabled={pageAnim} home={tab === "dashboard"} />
+      <Sidebar tab={tab} onNav={nav} motion={pageAnim} />
+
+      {/* Chip tài khoản GÓC PHẢI: dài theo chiều ngang, avatar +2 dòng */}
+      <div className="account-toolbar absolute right-4 top-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2.5">
+        <button
+          type="button"
+          className="theme-toggle grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+          onClick={e => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setTheme(resolvedTheme === "dark" ? "light" : "dark", { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+          }}
+          aria-label={resolvedTheme === "dark" ? "Bật giao diện sáng" : "Bật giao diện tối"}
+          aria-pressed={resolvedTheme === "dark"}
+          title={resolvedTheme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+        >{resolvedTheme === "dark" ? <Sun size={21} className="text-cyan-300" /> : <Moon size={21} className="text-cyan-700" />}</button>
+      <button
+        onClick={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }}
+        className="account-chip group flex h-[66px] w-[280px] max-w-[calc(100vw-7rem)] items-center gap-2 rounded-2xl border border-line bg-white py-2.5 pl-2.5 pr-3 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean hover:shadow-md"
+        title="Mở tài khoản, hồ sơ và đồng bộ"
+        aria-label="Mở tài khoản, hồ sơ và đồng bộ"
+        aria-current={tab === "account" ? "page" : undefined}
+      >
+        <span
+          className={`grid ${user ? "h-11 w-11" : "h-7 w-7"} shrink-0 place-items-center overflow-hidden rounded-full text-base font-extrabold text-white ring-2 ring-white`}
+          style={{ background: user?.avatar_color || "#0284C7" }}
+        >
+          {user?.google_picture ? (
+            <img src={user.google_picture} alt="" className="h-full w-full object-cover" />
+          ) : (
+            user ? initial : <UserRound size={17} aria-hidden="true" />
+          )}
+        </span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className={`block text-[13.5px] font-extrabold text-ink ${user ? "truncate" : "whitespace-nowrap"}`} title={displayName}>
+            {displayName}
+          </span>
+          {user && <span className="block truncate text-[11.5px] text-muted" title={subtitle}>
+            {subtitle}
+          </span>}
+        </span>
+
+      </button>
+      </div>
+
+      <main className={`ocean-app product-editorial ${tab === "account" ? "account-editorial" : ""} relative isolate lg:ml-[264px]`}>
+        {["dashboard", "warehouse", "schedule", "crawler", "ingest", "pathway", "criteria", "ml", "settings", "account"].includes(tab) && <DashboardBackdrop />}
+        {/* Chừa chỗ cho tài khoản; trang tổng quan có khoảng đầu gọn hơn. */}
+        <div className={`mx-auto flex min-h-[80vh] max-w-[1040px] flex-col px-5 pb-24 sm:px-6 ${(tab === "dashboard" || tab === "crawler" || tab === "account") ? "pt-[84px] lg:pt-[92px]" : "pt-[104px] lg:pt-28"}`}>
+          <div
+            key={tab}
+            data-page={tab}
+            className={`${pageAnim ? "page-content page-fade-in" : "page-content"} ${tab === "dashboard" ? "dark:[&_.card]:!border dark:[&_.card]:!border-[#1E293B] dark:[&_.card]:!bg-[#0F172A]/95 dark:[&_.card]:backdrop-blur-sm dark:[&_.card]:!shadow-none" : ""}`}
+          >
+            {page}
+          </div>
+        </div>
+      </main>
+
+      {/* Overlay kéo-thả JSON */}
+      <div className={`drop-overlay ${drag ? "on" : ""}`}>
+        <div className="drop-box">
+          Thả file <b>hcmus_sync.json</b> vào đây
+          <br />
+          <span style={{ color: "#64748B", fontSize: 13 }}>
+            Hệ thống sẽ đồng bộ và cập nhật dữ liệu ngay
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

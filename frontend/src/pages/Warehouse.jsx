@@ -1,0 +1,292 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { api } from "../services/api.js";
+import { useToast } from "../context/ToastContext.jsx";
+import { TableSkeleton } from "../components/Skeleton.jsx";
+import PageHeader from "../components/PageHeader.jsx";
+import SummaryStats from "../components/SummaryStats.jsx";
+import ActivityDetail from "../components/ActivityDetail.jsx";
+import { Search, Save, Archive, ArrowLeft, ChevronLeft, ChevronRight, ArrowUpRight, CalendarDays, Award, MapPin, Building2, BadgeCheck, Sparkles, CheckCircle2, RefreshCw, SlidersHorizontal, Inbox } from "lucide-react";
+
+const LABELS = [
+  ["", "Tất cả nhãn"],
+  ["VERIFIED_DRL", "Đã xác minh ĐRL"],
+  ["POTENTIAL_DRL", "Có tiềm năng ĐRL"],
+  ["EVENT_CANDIDATE", "Ứng viên sự kiện"],
+  ["INSUFFICIENT_INFO", "Chưa đủ thông tin"],
+  ["NOT_RELEVANT", "Không phù hợp ĐRL"],
+];
+const LABEL_BADGES = {
+  VERIFIED_DRL: "b-verified",
+  POTENTIAL_DRL: "b-potential",
+  EVENT_CANDIDATE: "b-candidate",
+  INSUFFICIENT_INFO: "b-insuff",
+  NOT_RELEVANT: "b-notrel",
+};
+const STATUS_TEXT = { ADMIN_APPROVED: "Đã được duyệt", RULE_CITED: "Đã đối chiếu quy chế", UNVERIFIED: "Chưa xác minh", NONE: "Chưa xác minh", VERIFIED: "Đã xác minh", REJECTED: "Đã từ chối", NEEDS_HUMAN_REVIEW: "Cần kiểm tra" };
+const STATUSES = ["NONE", "NEEDS_HUMAN_REVIEW", "VERIFIED", "REJECTED"];
+const LABEL_TEXT = Object.fromEntries(LABELS);
+const LABEL_ICONS = { VERIFIED_DRL: BadgeCheck, POTENTIAL_DRL: Sparkles, EVENT_CANDIDATE: CalendarDays, INSUFFICIENT_INFO: Search, NOT_RELEVANT: Archive };
+
+function WarehousePagination({ position, page, pageSize, totalPages, total, onPageChange }) {
+  return (<nav aria-label={position === "top" ? "Phân trang hoạt động phía trên" : "Phân trang hoạt động"} className="card warehouse-surface warehouse-pagination flex flex-wrap items-center justify-between gap-3 p-4">
+              <span className="text-xs text-muted">{(page - 1) * pageSize + 1} đến {Math.min(page * pageSize, total)} / {total} hoạt động</span>
+              <div className="flex items-center gap-2">
+                <button className="btn btn-ghost" aria-label="Trang trước" disabled={page <= 1} onClick={() => onPageChange(page - 1, position)}><ChevronLeft size={16} /></button>
+                <span className="rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-ocean" aria-live={position === "top" ? "polite" : "off"}>Trang {page} / {totalPages}</span>
+                <button className="btn btn-ghost" aria-label="Trang sau" disabled={page >= totalPages} onClick={() => onPageChange(page + 1, position)}><ChevronRight size={16} /></button>
+              </div>
+            </nav>);
+}
+
+export default function Warehouse({ initialLabel = "", initialDoneOnly = false, initialCriterion = "" }) {
+  const toast = useToast();
+  const [criterion, setCriterion] = useState(initialCriterion);
+  const [label, setLabel] = useState(initialLabel);
+  const [doneOnly, setDoneOnly] = useState(initialDoneOnly);
+  const [pendingDone, setPendingDone] = useState(new Set());
+  const doneLocks = useRef(new Set());
+  const [participationWaves, setParticipationWaves] = useState({});
+  const waveSequence = useRef(0);
+  const [q, setQ] = useState("");
+  const [items, setItems] = useState(null);
+  const [sel, setSel] = useState(null);
+  const [form, setForm] = useState({ label: "POTENTIAL_DRL", status: "NONE", note: "", done: false });
+  const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(1);
+  const listScroll = useRef(0);
+  const sceneRef = useRef(null);
+  const sceneAnimation = useRef(null);
+  const changingView = useRef(false);
+  const returningToList = useRef(false);
+  const motionEnabled = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.querySelector("[data-buddy-motion]")?.dataset.buddyMotion !== "off";
+  const changeView = commit => {
+    if (changingView.current) return;
+    changingView.current = true;
+    sceneAnimation.current?.cancel();
+    if (!motionEnabled() || !sceneRef.current) { commit(); return; }
+    const animation = sceneRef.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "ease-out", fill: "forwards" });
+    sceneAnimation.current = animation;
+    animation.onfinish = commit;
+  };
+  useEffect(() => () => { sceneAnimation.current?.cancel(); }, []);
+  const detailTitle = useRef(null);
+  const resultsHeading = useRef(null);
+  const scrollAfterPageChange = useRef(false);
+  const pageSize = 10;
+  const filteredItems = items ? items.filter(it => (!doneOnly || it.done || participationWaves[it.id]?.direction === "leave") && (!criterion || it.criterion_code === criterion)) : null;
+  const totalPages = Math.max(1, Math.ceil((filteredItems?.length || 0) / pageSize));
+  const visibleItems = (filteredItems || []).slice((page - 1) * pageSize, page * pageSize);
+  const paginationProps = { page, pageSize, totalPages, total: filteredItems?.length || 0, onPageChange: (next, position) => {
+    scrollAfterPageChange.current = position === "bottom";
+    setPage(Math.max(1, Math.min(totalPages, next)));
+  } };
+
+  useEffect(() => {
+    if (!scrollAfterPageChange.current) return;
+    scrollAfterPageChange.current = false;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionOff = document.querySelector("[data-buddy-motion]")?.dataset.buddyMotion === "off";
+    resultsHeading.current?.scrollIntoView({ behavior: reduced || motionOff ? "instant" : "smooth", block: "start" });
+  }, [page]);
+  useEffect(() => { setPage(1); }, [q, label, doneOnly, criterion]);
+  useEffect(() => { setPage(p => Math.min(p, totalPages)); }, [totalPages]);
+  useLayoutEffect(() => {
+    sceneAnimation.current?.cancel();
+    changingView.current = false;
+    if (sel) {
+      detailTitle.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else if (returningToList.current) {
+      returningToList.current = false;
+      window.scrollTo({ top: listScroll.current, behavior: "instant" });
+      document.querySelector('[data-activity-id="' + selectedId.current + '"]')?.focus({ preventScroll: true });
+    }
+    if (sceneRef.current && motionEnabled()) {
+      sceneAnimation.current = sceneRef.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "cubic-bezier(.22,.8,.25,1)" });
+    }
+  }, [sel?.id]);
+
+  const backToList = () => changeView(() => {
+    returningToList.current = true;
+    setSel(null);
+  });
+  const selectedId = useRef(null);
+
+  const load = useCallback(() => {
+    const params = new URLSearchParams();
+    if (label) params.set("label", label);
+    if (q) params.set("q", q);
+    api
+      .get("/activities?" + params.toString())
+      .then((r) => setItems(r.items || []))
+      .catch((e) => toast(e.message, "err"));
+  }, [label, q, toast]);
+
+  useEffect(() => {
+    const t = setTimeout(load, 250);
+    return () => clearTimeout(t);
+  }, [load]);
+
+  const pick = (it) => {
+    if (changingView.current) return;
+    listScroll.current = window.scrollY;
+    selectedId.current = it.id;
+    changeView(() => setSel(it));
+    setForm({
+      label: it.label || "POTENTIAL_DRL",
+      status: it.status || "NONE",
+      note: "",
+      done: !!it.done,
+    });
+  };
+
+  const toggleDone = async (it) => {
+    if (doneLocks.current.has(it.id)) return;
+    doneLocks.current.add(it.id);
+    setPendingDone(new Set(doneLocks.current));
+    const done = !it.done;
+    try {
+      const response = await api.post(`/activities/${it.id}`, { done });
+      if (response?.ok === false) throw new Error("Chưa lưu được trạng thái tham gia");
+      setItems(current => current?.map(row => row.id === it.id ? { ...row, done } : row));
+      const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.querySelector("[data-buddy-motion]")?.dataset.buddyMotion !== "off";
+      setParticipationWaves(current => {
+        const next = { ...current };
+        if (animate) next[it.id] = { id: ++waveSequence.current, direction: done ? "enter" : "leave" };
+        else delete next[it.id];
+        return next;
+      });
+      window.dispatchEvent(new Event("activities:changed"));
+      if (!done && doneOnly) toast("Đã bỏ đánh dấu tham gia", "info", {
+        label: "Hoàn tác",
+        onClick: () => toggleDone({ ...it, done: false }),
+      });
+    } catch (e) { toast(e.message, "err"); }
+    finally { doneLocks.current.delete(it.id); setPendingDone(new Set(doneLocks.current)); }
+  };
+
+  const save = async () => {
+    if (!sel) return;
+    setSaving(true);
+    try {
+      await api.post(`/activities/${sel.id}`, {
+        label: form.label,
+        status: form.status,
+        note: form.note,
+        done: form.done,
+      });
+      setSel(current => ({ ...current, label: form.label, status: form.status, done: form.done }));
+      window.dispatchEvent(new Event("activities:changed"));
+      toast("Đã cập nhật hoạt động", "ok");
+      load();
+    } catch (e) {
+      toast(e.message, "err");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="warehouse-page space-y-5">
+      {!sel && <PageHeader
+        title="Kho hoạt động"
+        subtitle="Tìm hoạt động, khám phá chi tiết và lưu tiến độ tham gia của bạn."
+        icon={Archive}
+      />}
+
+      {sel ? (
+        <section ref={sceneRef} key="detail" className="warehouse-detail space-y-4" aria-label="Chi tiết hoạt động">
+          <button className="btn btn-ghost" onClick={backToList}>
+            <ArrowLeft size={17} className="text-ocean" /> Quay lại danh sách
+          </button>
+          <ActivityDetail activity={sel} form={form} setForm={setForm} saving={saving} onSave={save} titleRef={detailTitle} labels={LABELS.slice(1)} statuses={STATUSES} statusText={STATUS_TEXT} />
+        </section>
+      ) : (
+        <section ref={sceneRef} key="list" className="warehouse-list space-y-5" aria-label="Danh sách hoạt động">
+          <SummaryStats label="Thống kê kết quả đang lọc" items={[
+            { title: "Kết quả", value: filteredItems?.length, Icon: Archive, tone: "sky" },
+            { title: "Đã xác minh", value: filteredItems?.filter(it => it.is_verified ?? (["VERIFIED", "ADMIN_APPROVED", "RULE_CITED"].includes(it.status) || (it.status !== "REJECTED" && it.label === "VERIFIED_DRL"))).length, Icon: BadgeCheck, tone: "mint" },
+            { title: "Đã tham gia", value: filteredItems?.filter(it => it.done).length, Icon: CheckCircle2, tone: "violet" },
+          ]} />
+
+          <div className="card warehouse-surface warehouse-filters">
+            <label className="fld warehouse-search min-w-0 flex-1">
+              <span>Tìm hoạt động của bạn</span>
+              <div className="relative">
+                <Search size={17} className="absolute left-3.5 top-3.5 text-muted" aria-hidden="true" />
+                <input className="input pl-10" placeholder="Tên hoạt động, chủ đề bạn quan tâm…" value={q} onChange={e => setQ(e.target.value)} />
+              </div>
+            </label>
+            <label className="fld warehouse-label-filter">
+              <span className="flex items-center gap-1.5"><SlidersHorizontal size={12} aria-hidden="true" /> Phân loại ĐRL</span>
+              <select aria-label="Phân loại ĐRL" className="input" value={label} onChange={e => setLabel(e.target.value)}>
+                {LABELS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+            </label>
+            <label className="fld warehouse-criterion-filter"><span>Tiêu chí</span><select className="input" aria-label="Lọc theo tiêu chí" value={criterion} onChange={e => setCriterion(e.target.value)}><option value="">Tất cả tiêu chí</option>{[1,2,3,4,5].map(n => <option key={n} value={`TC_${n}`}>Tiêu chí {n}</option>)}{criterion && !/^TC_[1-5]$/.test(criterion) && <option value={criterion}>{criterion.replace(/^TC_(\d+)$/, "Tiêu chí $1")}</option>}</select></label>
+            <button type="button" className="btn btn-ghost warehouse-done-filter" aria-pressed={doneOnly} onClick={() => setDoneOnly(v => !v)}><CheckCircle2 size={15} />Đã tham gia</button>
+            <button className="btn btn-ghost warehouse-refresh" onClick={load} aria-label="Tải lại hoạt động" title="Tải lại hoạt động"><RefreshCw size={17} /></button>
+          </div>
+
+          <div ref={resultsHeading} className="warehouse-results-heading" style={{ scrollMarginTop: 24 }}>
+            <div><h2>Khám phá hoạt động</h2><p>Chọn một hoạt động để xem chi tiết và cập nhật tiến độ.</p></div>
+            <span>{filteredItems?.length ?? "..."} kết quả</span>
+          </div>
+          {filteredItems?.length > 0 && <WarehousePagination position="top" {...paginationProps} />}
+          {!items ? (
+            <TableSkeleton rows={6} cols={5} />
+          ) : !filteredItems.length ? (
+            <div className="card warehouse-surface warehouse-empty">
+              <span><Inbox size={30} aria-hidden="true" /></span>
+              <h3>Chưa tìm thấy hoạt động phù hợp</h3>
+              <p>Thử từ khóa ngắn hơn hoặc đổi bộ lọc phân loại, tiêu chí nhé.</p>
+              {(q || label || doneOnly || criterion) && <button className="btn btn-ghost mt-4" onClick={() => { setQ(""); setLabel(""); setDoneOnly(false); setCriterion(""); }}>Xóa bộ lọc</button>}
+            </div>
+          ) : (
+            <div className="warehouse-activity-list space-y-3">
+              {visibleItems.map(it => {
+                const Icon = LABEL_ICONS[it.label] || CalendarDays;
+                return (
+                  <article key={it.id} className={`card warehouse-surface activity-entry ${it.done ? "is-participated" : participationWaves[it.id]?.direction === "leave" ? "is-leaving" : ""}`} data-done={!!it.done}>
+                  {participationWaves[it.id] && <span key={participationWaves[it.id].id} className={`activity-participation-wave is-${participationWaves[it.id].direction}`} aria-hidden="true" onAnimationEnd={() => setParticipationWaves(current => { const next = { ...current }; if (next[it.id]?.id === participationWaves[it.id]?.id) delete next[it.id]; return next; })} />}
+                  <button type="button" data-activity-id={it.id}
+                    className={`activity-tile tone-${it.label || "EVENT_CANDIDATE"}`}
+                    aria-label={`Xem chi tiết ${it.title}`} onClick={() => pick(it)}>
+                    <span className="activity-art" aria-hidden="true"><Icon size={25} strokeWidth={1.8} /></span>
+                    <span className="activity-body">
+                      <span className="activity-title">{it.title}</span>
+                      <span className="activity-meta"><Building2 size={12} aria-hidden="true" /><span>{it.organizer || "Chưa rõ đơn vị tổ chức"}</span></span>
+                      <span className="activity-meta activity-location"><MapPin size={12} aria-hidden="true" /><span>{it.location || "Địa điểm sẽ được cập nhật"}</span></span>
+
+                    </span>
+                    <span className="activity-aside">
+                      <span className="activity-score"><Award size={16} aria-hidden="true" /><strong>{it.score_range || "Chưa rõ"}</strong></span>
+                      <span className="activity-score-caption">điểm dự kiến</span>
+                      <span className="activity-open">Chi tiết <ArrowUpRight size={14} aria-hidden="true" /></span>
+                    </span>
+                  </button>
+                  <div className="activity-entry-footer">
+                      <span className="activity-tags">
+                        <span className={`activity-label ${LABEL_BADGES[it.label] || "b-candidate"}`}>{LABEL_TEXT[it.label] || it.label || "Chưa phân loại"}</span>
+                        {it.criterion_code && <span className="activity-criterion">{it.criterion_code.replace("TC_", "Tiêu chí ")}</span>}
+                        {!it.done && <span className={`activity-status status-${it.status?.toLowerCase()}`}><span className="status-dot" />{STATUS_TEXT[it.status] || it.status || "Chưa xác minh"}</span>}
+                      </span>
+                  <div className="activity-entry-actions">
+                  {/^https?:\/\//i.test(it.registration_url || "") && <a className="activity-register-link" href={it.registration_url} target="_blank" rel="noopener noreferrer" aria-label={`Đăng ký tham gia: ${it.title}`}>Đăng ký tham gia <ArrowUpRight size={14} aria-hidden="true" /></a>}
+                  <button type="button" className="activity-mark-done" aria-label={`${it.done ? "Bỏ đánh dấu tham gia" : "Đánh dấu đã tham gia"}: ${it.title}`} aria-pressed={!!it.done} disabled={pendingDone.has(it.id)} onClick={() => toggleDone(it)}>
+                    <CheckCircle2 size={15} aria-hidden="true" />{pendingDone.has(it.id) ? "Đang lưu…" : it.done ? "Đã tham gia" : "Đánh dấu tham gia"}
+                  </button>
+                  </div>
+                  </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+          <p className="warehouse-disclaimer"><Award size={13} aria-hidden="true" /> Điểm hiển thị là dự kiến, tùy thuộc tiêu chí và kết quả xác minh.</p>
+          {filteredItems?.length > 0 && <WarehousePagination position="bottom" {...paginationProps} />}
+        </section>
+      )}
+    </div>
+  );
+}

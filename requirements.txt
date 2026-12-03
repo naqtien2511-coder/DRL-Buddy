@@ -1,0 +1,23 @@
+# Bắt buộc
+pandas>=2.1
+networkx>=3.2
+scikit-learn>=1.4
+matplotlib>=3.8
+google-generativeai>=0.8
+
+# Thu thập tự động từ cổng công khai HCMUS (Tab 2)
+requests>=2.31
+beautifulsoup4>=4.12
+
+# REST API ("Render API") — bao bọc tối ưu & dự đoán, deploy độc lập
+fastapi>=0.110
+uvicorn>=0.29
+
+# Tự động hóa bằng Browser Use / Computer Use Agent (tùy chọn)
+# browser-use>=0.1
+# playwright>=1.40
+
+# Tuỳ chọn (có fallback nếu thiếu)
+openai>=1.40
+openpyxl>=3.1
+pytest>=8.0

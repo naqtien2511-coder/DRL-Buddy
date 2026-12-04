@@ -29,7 +29,7 @@ const LABEL_TEXT = Object.fromEntries(LABELS);
 const LABEL_ICONS = { VERIFIED_DRL: BadgeCheck, POTENTIAL_DRL: Sparkles, EVENT_CANDIDATE: CalendarDays, INSUFFICIENT_INFO: Search, NOT_RELEVANT: Archive };
 
 function WarehousePagination({ position, page, pageSize, totalPages, total, onPageChange }) {
-  return (<nav aria-label={position === "top" ? "Phân trang hoạt động phía trên" : "Phân trang hoạt động"} className="card warehouse-surface warehouse-pagination flex flex-wrap items-center justify-between gap-3 p-4">
+  return (<nav aria-label={position === "top" ? "Phân trang hoạt động phía trên" : "Phân trang hoạt động"} data-position={position} className="card warehouse-surface warehouse-pagination flex flex-wrap items-center justify-between gap-3 p-4">
               <span className="text-xs text-muted">{(page - 1) * pageSize + 1} đến {Math.min(page * pageSize, total)} / {total} hoạt động</span>
               <div className="flex items-center gap-2">
                 <button className="btn btn-ghost" aria-label="Trang trước" disabled={page <= 1} onClick={() => onPageChange(page - 1, position)}><ChevronLeft size={16} /></button>
@@ -49,6 +49,8 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
   const [participationWaves, setParticipationWaves] = useState({});
   const waveSequence = useRef(0);
   const [q, setQ] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount = Number(Boolean(label)) + Number(Boolean(criterion)) + Number(doneOnly);
   const [items, setItems] = useState(null);
   const [sel, setSel] = useState(null);
   const [form, setForm] = useState({ label: "POTENTIAL_DRL", status: "NONE", note: "", done: false });
@@ -234,7 +236,7 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
             { title: "Đã tham gia", value: filteredItems?.filter(it => it.done).length, Icon: CheckCircle2, tone: "violet" },
           ]} />
 
-          <div className="card warehouse-surface warehouse-filters">
+          <div className={`card warehouse-surface warehouse-filters ${filtersOpen ? "is-expanded" : ""}`}>
             <label className="fld warehouse-search min-w-0 flex-1">
               <span>Tìm hoạt động của bạn</span>
               <div className="relative">
@@ -242,6 +244,9 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
                 <input className="input pl-10" placeholder="Tên hoạt động, chủ đề bạn quan tâm…" value={q} onChange={e => setQ(e.target.value)} />
               </div>
             </label>
+            <button type="button" className="btn btn-ghost mobile-filter-toggle" aria-expanded={filtersOpen} aria-controls="warehouse-advanced-filters" onClick={() => setFiltersOpen(v => !v)}><SlidersHorizontal size={17} /><span>Lọc{activeFilterCount ? ` (${activeFilterCount})` : ""}</span></button>
+            <button className="btn btn-ghost warehouse-refresh" onClick={load} aria-label="Tải lại hoạt động" title="Tải lại hoạt động"><RefreshCw size={17} /></button>
+            <div id="warehouse-advanced-filters" className="warehouse-advanced-filters">
             <label className="fld warehouse-label-filter">
               <span className="flex items-center gap-1.5"><SlidersHorizontal size={12} aria-hidden="true" /> Phân loại ĐRL</span>
               <select aria-label="Phân loại ĐRL" className="input" value={label} onChange={e => setLabel(e.target.value)}>
@@ -250,7 +255,8 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
             </label>
             <label className="fld warehouse-criterion-filter"><span>Tiêu chí</span><select className="input" aria-label="Lọc theo tiêu chí" value={criterion} onChange={e => setCriterion(e.target.value)}><option value="">Tất cả tiêu chí</option>{[1,2,3,4,5].map(n => <option key={n} value={`TC_${n}`}>Tiêu chí {n}</option>)}{criterion && !/^TC_[1-5]$/.test(criterion) && <option value={criterion}>{criterion.replace(/^TC_(\d+)$/, "Tiêu chí $1")}</option>}</select></label>
             <button type="button" className="btn btn-ghost warehouse-done-filter" aria-pressed={doneOnly} onClick={() => setDoneOnly(v => !v)}><CheckCircle2 size={15} />Đã tham gia</button>
-            <button className="btn btn-ghost warehouse-refresh" onClick={load} aria-label="Tải lại hoạt động" title="Tải lại hoạt động"><RefreshCw size={17} /></button>
+            {activeFilterCount > 0 && <button type="button" className="btn btn-ghost mobile-filter-clear" onClick={() => { setLabel(""); setCriterion(""); setDoneOnly(false); }}>Xóa bộ lọc ({activeFilterCount})</button>}
+            </div>
           </div>
 
           <div ref={resultsHeading} className="warehouse-results-heading" style={{ scrollMarginTop: 24 }}>

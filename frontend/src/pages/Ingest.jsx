@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, loadSettings } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import ExtensionConnect from "../components/ExtensionConnect.jsx";
+import MobileDisclosure from "../components/MobileDisclosure.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { Sparkles, Eraser, Camera, Settings2, ClipboardPaste, FileText, ScanLine, ArrowRight, CheckCircle2, Info, Link2 } from "lucide-react";
 
@@ -78,7 +79,7 @@ export default function Ingest() {
   return (
     <div className="studio-page ingest-studio space-y-5">
       <PageHeader variant="ingest" title="Thu thập OSA" subtitle="Từ một bài đăng đến hoạt động có cấu trúc. Bạn cung cấp nội dung, Buddy hỗ trợ phân tích." icon={ClipboardPaste} />
-      <ExtensionConnect compact />
+      <MobileDisclosure label="Extension & nhập RSS / Atom"><ExtensionConnect compact /></MobileDisclosure>
       <div className="studio-split">
         <section className="card studio-panel" aria-labelledby="ingest-editor-title">
           <div className="studio-section-heading"><span className="studio-icon"><FileText size={21} /></span><div><span className="studio-eyebrow">01 / NỘI DUNG ĐẦU VÀO</span><h2 id="ingest-editor-title">Bài đăng của bạn</h2></div><span className="studio-tag">{hasAi ? ai.provider || "LOCAL" : "LOCAL"}</span></div>

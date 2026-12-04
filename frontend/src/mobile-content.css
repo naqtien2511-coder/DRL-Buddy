@@ -1,0 +1,114 @@
+/* Mobile content-first layer. Desktop banner/art direction is unchanged. */
+.mobile-page-intro, .mobile-filter-toggle, .mobile-filter-clear, .mobile-disclosure-toggle { display: none; }
+.warehouse-advanced-filters, .mobile-disclosure, .mobile-disclosure-content { display: contents; }
+/* Preserve top-level space-y rhythm on desktop despite the new tool wrapper. */
+.ingest-studio > .mobile-disclosure, .crawler-page > .mobile-disclosure { display: block; }
+.warehouse-filters > .warehouse-refresh { order: 1; }
+@media(max-width:1023px) {
+  :root .account-toolbar { top: 12px; right: 20px; gap: 8px; }
+  :root .account-toolbar .theme-toggle { width: 44px; height: 44px; }
+  :root .account-toolbar .account-chip { height: 44px; width: 190px; padding-top: 4px; padding-bottom: 4px; }
+  :root .account-toolbar .account-chip-shell { max-width: calc(100vw - 100px); }
+  :root .account-toolbar .account-chip > span:first-child { width: 30px; height: 30px; }
+  :root .account-toolbar .account-chip-name { font-size: 12px; }
+  :root .account-toolbar .account-chip-subtitle { font-size: 10px; }
+  :root main.ocean-app > div:has(> [data-page]) { padding-top: 68px; }
+  :root .ocean-app [data-page] > :is(.warehouse-page,.studio-page,.ocean-feature,.account-page) > * + *,
+  :root .ocean-app .warehouse-list > * + * { margin-top: 8px; }
+
+  :root .ocean-app .ui-page-hero.section-banner { min-height: 0; padding: 12px 14px; border-radius: 14px; }
+  :root .ocean-app .section-banner .ui-hero-copy { width: 100%; min-width: 0; padding: 0; }
+  :root .ocean-app .section-banner .banner-text { padding: 0 68px 0 0; }
+  :root .ocean-app .section-banner .banner-eyebrow { font-size: 9px; padding: 2px 7px; line-height: 1.5; letter-spacing: .08em; margin: 0 0 5px; }
+  :root .ocean-app .section-banner .banner-title-row { gap: 7px; margin: 0; }
+  :root .ocean-app .section-banner .banner-title-row .ui-hero-icon { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+  :root .ocean-app .section-banner .ui-hero-icon svg { width: 17px; height: 17px; }
+  :root .ocean-app .section-banner .banner-title-row h1 { margin: 0; font-size: 21px; line-height: 1.35; letter-spacing: -.5px; }
+  :root .ocean-app .section-banner .page-subtitle { display: none; }
+  :root .ocean-app .section-banner .ui-hero-whale { position: absolute; width: 82px; height: 70px; top: 10px; right: 4px; bottom: auto; transform: none; opacity: .9; pointer-events: none; }
+  :root .ocean-app .section-banner .mobile-page-intro { display: block; margin-top: 2px; color: var(--ui-muted); font-size: 11px; line-height: 1.6; }
+  .mobile-page-intro summary { cursor: pointer; width: fit-content; min-height: 28px; display: flex; align-items: center; gap: 5px; }
+  .mobile-page-intro summary::before { content: '+'; font-weight: 750; }
+  .mobile-page-intro[open] summary::before { content: '−'; }
+  .mobile-page-intro p { margin: 4px 0 0; }
+
+  :root .ocean-app .ui-summary-row { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  :root .ocean-app .ui-summary-row.ui-summary-results { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  :root .ocean-app .ui-summary-row .ui-stat { min-height: 54px; padding: 7px 8px; gap: 0; border-radius: 10px; }
+  :root .ocean-app .ui-stat .ui-stat-icon { display: none; }
+  :root .ocean-app .ui-stat .ui-stat-copy { gap: 3px; }
+  :root .ocean-app .ui-stat .ui-stat-label { font-size: 10px; line-height: 1.3; }
+  :root .ocean-app .ui-stat .ui-stat-value { font-size: 18px; line-height: 1.2; }
+
+  :root .ocean-app .warehouse-filters { display: flex; flex-wrap: wrap; align-items: center; padding: 8px; gap: 6px; }
+  :root .ocean-app .warehouse-filters .warehouse-search { flex: 1; width: auto; min-width: 0; }
+  .warehouse-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root .ocean-app .warehouse-search input { font-size: 12px; min-height: 44px; }
+  :root .ocean-app .warehouse-filters .mobile-filter-toggle { display: inline-flex; min-height: 44px; padding: 8px; gap: 4px; font-size: 11px; }
+  :root .ocean-app .warehouse-refresh { order: 0; min-width: 44px; min-height: 44px; padding: 8px; }
+  :root .ocean-app .warehouse-advanced-filters { display: none; }
+  :root .ocean-app .is-expanded > .warehouse-advanced-filters { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 10px; padding-top: 8px; border-top: 1px solid var(--ui-border); }
+  :root .ocean-app .warehouse-advanced-filters > .fld { flex: 1 1 120px; width: auto; }
+  :root .ocean-app .warehouse-advanced-filters .input { width: 100%; min-height: 44px; }
+  .warehouse-advanced-filters .btn { min-height: 44px; }
+  :root .ocean-app .mobile-filter-clear { display: inline-flex; color: var(--ui-primary); }
+  :root .ocean-app .warehouse-results-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root .ocean-app .warehouse-results-heading h2 { font-size: 14px; }
+  :root .ocean-app .warehouse-results-heading p { display: none; }
+  :root .ocean-app .warehouse-pagination[data-position="top"] { display: none; }
+
+  .mobile-disclosure { display: block; }
+  .mobile-disclosure > .mobile-disclosure-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 10px 12px; font-size: 12px; border: 1px solid var(--ui-border); background: var(--ui-surface); }
+  .mobile-disclosure.is-expanded > .mobile-disclosure-toggle svg { transform: rotate(180deg); }
+  .mobile-disclosure > .mobile-disclosure-content { display: none; }
+  .mobile-disclosure.is-expanded > .mobile-disclosure-content { display: block; margin-top: 8px; }
+  :root .ocean-app .studio-panel { padding: 14px; }
+  :root .ocean-app .studio-section-heading { margin-bottom: 12px; }
+  :root .ocean-app .studio-fields { gap: 12px; }
+  :root .ocean-app .ingest-textarea { min-height: 180px; }
+  :root .ocean-app .criteria-search-panel { padding: 10px; }
+  .criteria-search-panel > [aria-label="Lọc theo nhóm"] { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; }
+  .criteria-search-panel .criteria-filter { flex-shrink: 0; min-height: 36px; }
+  :root .ocean-app .settings-rail { padding: 8px; }
+  :root .ocean-app .settings-rail-label { display: none; }
+  :root .ocean-app .settings-rail nav { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 5px; }
+  :root .ocean-app .settings-rail nav a { flex-shrink: 0; min-height: 44px; padding: 8px; font-size: 11px; white-space: nowrap; }
+  :root .ocean-app .settings-rail nav a > svg:last-child { display: none; }
+  :root .ocean-app .settings-layout { gap: 12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mobile-disclosure-toggle svg { transition: none; }
+}
+
+@media(max-width:479px) {
+  :root .ocean-app .section-banner .banner-title-row .ui-hero-icon { display: none; }
+  :root .ocean-app .section-banner .banner-text { padding-right: 46px; }
+  :root .ocean-app .section-banner .banner-eyebrow { max-width: 100%; }
+  :root .ocean-app .section-banner .ui-hero-whale { width: 62px; height: 60px; }
+}
+@media(max-width:1023px) {
+  :root .ocean-app .section-banner .banner-eyebrow { vertical-align: top; }
+  :root .ocean-app .warehouse-list > .ui-summary-row { margin-top: 0; }
+  :root .ocean-app .criteria-search-panel > div:first-child { gap: 6px; flex-wrap: nowrap; }
+  :root .ocean-app .criteria-search-panel > div:first-child > label { min-width: 0; }
+  .criteria-search-panel .mobile-disclosure-toggle { width: auto; font-size: 10px; gap: 4px; padding-inline: 7px; }
+  .criteria-search-panel .mobile-disclosure.is-expanded { flex: 1; }
+  .criteria-search-panel .mobile-disclosure-content > button { margin-top: 6px; width: 100%; }
+  :root .ocean-app .schedule-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px; }
+  :root .ocean-app .schedule-toolbar > div:first-child { min-width: 0; }
+  :root .ocean-app .schedule-toolbar > div:first-child > .feature-eyebrow { display: none; }
+  :root .ocean-app .schedule-toolbar h2 { font-size: 14px; margin: 0; }
+  :root .ocean-app .schedule-view-switch { margin: 0; padding: 2px; }
+  :root .ocean-app .schedule-view-switch button { min-height: 40px; padding: 6px; font-size: 10px; }
+  :root .ocean-app .schedule-date-nav { grid-column: 1; grid-row: 2; gap: 3px; }
+  :root .ocean-app .schedule-date-nav .btn { min-height: 44px; min-width: 32px; padding: 6px; }
+  :root .ocean-app .schedule-add-shortcut { grid-column: 2; grid-row: 2; min-height: 44px; padding: 6px; max-width: 92px; font-size: 10px; }
+}
+@media(max-width:1023px) {
+  :root .ocean-app .crawler-control { padding: 12px; }
+  :root .ocean-app .crawler-control-top { gap: 10px; }
+  :root .ocean-app .crawler-control-top .workspace-heading p { display: none; }
+  :root .ocean-app .crawler-control-top .workspace-heading { gap: 10px; }
+  :root .ocean-app .crawler-run { min-height: 44px; }
+  .crawler-control > .mobile-disclosure { margin-top: 10px; }
+}

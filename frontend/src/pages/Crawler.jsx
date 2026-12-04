@@ -3,6 +3,7 @@ import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { TableSkeleton } from "../components/Skeleton.jsx";
 import ExtensionConnect from "../components/ExtensionConnect.jsx";
+import MobileDisclosure from "../components/MobileDisclosure.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import SummaryStats from "../components/SummaryStats.jsx";
 import EdgeLoading from "../components/EdgeLoading.jsx";
@@ -121,16 +122,17 @@ export default function Crawler() {
         { Icon: Activity, title: "Nguồn hỗ trợ quét", value: data?.supported_sources ? scope.total : null, tone: "mint" },
         { Icon: FileText, title: "Bài trong kho", value: data?.stats?.n_posts, tone: "violet" },
       ]} />
-      {data?.supported_sources && <p className="crawler-scope-hint">Hệ thống quét từ <strong>{scope.total} nguồn mặc định của trường</strong> (bao gồm <strong>{scope.saved} nguồn đã lưu</strong> bên dưới). Bạn không cần thêm từng nguồn trước khi bắt đầu.</p>}
+      {data?.supported_sources && <MobileDisclosure label="Phạm vi nguồn thu thập"><p className="crawler-scope-hint">Hệ thống quét từ <strong>{scope.total} nguồn mặc định của trường</strong> (bao gồm <strong>{scope.saved} nguồn đã lưu</strong> bên dưới). Bạn không cần thêm từng nguồn trước khi bắt đầu.</p></MobileDisclosure>}
       <section className={`card feature-surface crawler-control p-5 sm:p-6 ${busy ? "is-processing" : ""}`} aria-label="Điều khiển thu thập" aria-busy={!!busy}>
         {busy && <EdgeLoading />}
         <div className="crawler-control-top"><header className="workspace-heading"><span className="workspace-icon profile-icon"><Radar size={23} aria-hidden="true" /></span><div><h2>Sẵn sàng tìm hoạt động mới?</h2><p>Quét bài đăng mới từ các kênh thông tin của trường để lọc hoạt động ĐRL.</p></div></header><button className="btn btn-primary crawler-run" onClick={runCrawler} disabled={!!busy || !data}><Play size={16} />{busy === "run" ? "Đang thu thập…" : "Bắt đầu thu thập"}</button></div>
-        <div className="crawler-tools" role="group" aria-label="Công cụ bảo trì dữ liệu">
+        <MobileDisclosure label="Bảo trì dữ liệu"><div className="crawler-tools" role="group" aria-label="Công cụ bảo trì dữ liệu">
           <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("health", () => api.post("/crawler/health"), null).then(r => r && setHealth(normalizeHealth(r)))}><Activity size={15} />Kiểm tra nguồn</button>
           <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("purge", () => api.post("/activities/purge"), r => maintenanceFeedback("purge", r)).then(r => r && load())}><Trash2 size={15} />Dọn hoạt động đã kết thúc</button>
           <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("merge", () => api.post("/activities/merge"), r => maintenanceFeedback("merge", r)).then(r => r && load())}><Merge size={15} />Gộp bài trùng</button>
           <button className="btn btn-ghost" onClick={reload} disabled={!!busy || refreshing}><RefreshCw size={15} />Tải lại</button>
         </div>
+        </MobileDisclosure>
         {busy === 'run' && <div className="crawler-live-progress" aria-label="Tiến độ thu thập">
           <p className="crawler-live-summary" role="status">{job ? `${job.completed}/${job.total} nguồn đã xử lý · ${elapsed}s · ${job.n_records} bài qua bộ lọc` : 'Đang tạo lượt quét nhanh…'}</p>
           <p className="crawler-quick-hint">Quét nhanh trang mới nhất, tối đa 10 bài mỗi nguồn; chạy tối đa 2 nguồn cùng lúc. Bài đã lưu được bỏ qua. Không phải lượt quét toàn bộ lịch sử.</p>

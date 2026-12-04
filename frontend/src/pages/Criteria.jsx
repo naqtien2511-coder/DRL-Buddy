@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { TableSkeleton } from "../components/Skeleton.jsx";
+import MobileDisclosure from "../components/MobileDisclosure.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import SummaryStats from "../components/SummaryStats.jsx";
 import { BookOpen, RefreshCw, Search, Layers, ShieldCheck, ChevronDown, FileCheck2, Info, ArrowUpRight } from "lucide-react";
@@ -67,8 +68,10 @@ export default function Criteria() {
       <section className="card studio-panel criteria-search-panel space-y-4" aria-label="Tìm kiếm tiêu chí">
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative min-w-[180px] flex-1"><span className="sr-only">Tìm tiêu chí</span><Search size={17} className="absolute left-3 top-3 text-violet-500" /><input className="input pl-10" placeholder="Tìm mã, tên tiêu chí hoặc minh chứng…" value={query} onChange={e=>setQuery(e.target.value)} /></label>
+          <MobileDisclosure label="Công cụ">
           <button className="btn btn-ghost" onClick={load} aria-label="Tải lại tiêu chí"><RefreshCw size={16} className="text-ocean" /> Tải lại</button>
           <button className="btn btn-primary criteria-load-framework" onClick={loadFramework} disabled={busy}><BookOpen size={15} />{busy ? "Đang nạp…" : "Nạp khung quy chế"}</button>
+          </MobileDisclosure>
         </div>
         <div className="flex flex-wrap gap-2" aria-label="Lọc theo nhóm">
           {["",...groups].map((g,i)=><button key={g} aria-pressed={group===g} onClick={()=>setGroup(g)} className={`criteria-filter ${group===g ? "active" : ""}`} style={{"--filter-color":g ? TONES[(i-1)%TONES.length] : "#0284c7"}}>{g || "Tất cả"}</button>)}

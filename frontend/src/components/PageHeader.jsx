@@ -17,7 +17,10 @@ export default function PageHeader({ title, subtitle, icon: Icon, variant = 'war
           {Icon && <span className="page-icon ui-hero-icon"><Icon size={24} aria-hidden="true" /></span>}
           <h1>{title}</h1>
         </div>
-        {subtitle && <p className="page-subtitle" title={subtitle}>{subtitle}</p>}
+        {subtitle && <>
+          <p className="page-subtitle" title={subtitle}>{subtitle}</p>
+          <details className="mobile-page-intro"><summary>Giới thiệu mục này</summary><p>{subtitle}</p></details>
+        </>}
       </div>
     </div>
     <div className="ui-hero-whale"><BannerScene kind={kind} /></div>

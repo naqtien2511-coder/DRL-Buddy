@@ -53,6 +53,8 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
   const [sel, setSel] = useState(null);
   const [form, setForm] = useState({ label: "POTENTIAL_DRL", status: "NONE", note: "", done: false });
   const [saving, setSaving] = useState(false);
+  const savedForm = useRef(null);
+  const exitDialog = useRef(null);
   const [page, setPage] = useState(1);
   const listScroll = useRef(0);
   const sceneRef = useRef(null);
@@ -97,6 +99,38 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
     setSel(null);
   }, { from: sceneRef.current?.querySelector('.activity-brief-card'), to: () => selectedTile()?.closest('.activity-entry'), direction: 'back' });
 
+  const requestBackToList = () => {
+    if (saving || morph.busy()) return;
+    const dirty = savedForm.current && Object.keys(form).some(key => form[key] !== savedForm.current[key]);
+    if (dirty) exitDialog.current?.showModal();
+    else backToList();
+  };
+
+  useEffect(() => {
+    if (!sel) return;
+    let press = null;
+    const isBlank = target => target instanceof Element && target.closest('main.ocean-app') &&
+      !document.querySelector('dialog[open], [aria-modal="true"]') &&
+      !target.closest('.activity-brief-card, .activity-morph-overlay, button, a, input, select, textarea, label, summary, [role="button"], [contenteditable="true"]');
+    const down = event => { press = event.button === 0 && isBlank(event.target) ? {x:event.clientX, y:event.clientY} : null; };
+    const click = event => {
+      const origin = press; press = null;
+      if (!origin || event.button !== 0 || !isBlank(event.target) ||
+          Math.hypot(event.clientX-origin.x, event.clientY-origin.y) > 6 || window.getSelection()?.toString()) return;
+      event.preventDefault(); event.stopPropagation();
+      requestBackToList();
+    };
+    const cancel = () => { press = null; };
+    document.addEventListener('pointerdown', down, true);
+    document.addEventListener('pointercancel', cancel, true);
+    document.addEventListener('click', click, true);
+    return () => {
+      document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('pointercancel', cancel, true);
+      document.removeEventListener('click', click, true);
+    };
+  }, [sel, form, saving]);
+
   const load = useCallback(() => {
     const params = new URLSearchParams();
     if (label) params.set("label", label);
@@ -118,7 +152,9 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
     selectedId.current = it.id;
     morph.run(() => {
       setSel(it);
-      setForm({ label: it.label || "POTENTIAL_DRL", status: it.status || "NONE", note: "", done: !!it.done });
+      const initial = { label: it.label || "POTENTIAL_DRL", status: it.status || "NONE", note: "", done: !!it.done };
+      savedForm.current = initial;
+      setForm(initial);
     }, { from: selectedTile()?.closest('.activity-entry'), to: () => sceneRef.current?.querySelector('.activity-brief-card') });
   };
 
@@ -150,6 +186,7 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
   const save = async () => {
     if (!sel) return;
     setSaving(true);
+    const submitted = { ...form };
     try {
       await api.post(`/activities/${sel.id}`, {
         label: form.label,
@@ -157,7 +194,8 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
         note: form.note,
         done: form.done,
       });
-      setSel(current => ({ ...current, label: form.label, status: form.status, done: form.done }));
+      savedForm.current = submitted;
+      setSel(current => ({ ...current, label: submitted.label, status: submitted.status, done: submitted.done }));
       window.dispatchEvent(new Event("activities:changed"));
       toast("Đã cập nhật hoạt động", "ok");
       load();
@@ -178,10 +216,15 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
 
       {sel ? (
         <section ref={sceneRef} key="detail" className="warehouse-detail space-y-4" aria-label="Chi tiết hoạt động">
-          <button className="btn btn-ghost" onClick={backToList}>
+          <button className="btn btn-ghost" onClick={requestBackToList} disabled={saving} title="Bạn cũng có thể bấm vùng trống bên ngoài khung để quay lại">
             <ArrowLeft size={17} className="text-ocean" /> Quay lại danh sách
           </button>
           <ActivityDetail activity={sel} form={form} setForm={setForm} saving={saving} onSave={save} titleRef={detailTitle} labels={LABELS.slice(1)} statuses={STATUSES} statusText={STATUS_TEXT} />
+          <dialog ref={exitDialog} className="activity-exit-dialog" aria-labelledby="activity-exit-title">
+            <h3 id="activity-exit-title">Bỏ thay đổi chưa lưu?</h3>
+            <p>Nhãn, trạng thái hoặc ghi chú của bạn đã thay đổi. Quay lại lúc này sẽ không lưu các thay đổi đó.</p>
+            <div><button type="button" className="btn btn-ghost" onClick={() => exitDialog.current?.close()}>Tiếp tục chỉnh sửa</button><button type="button" className="btn btn-primary" onClick={() => { exitDialog.current?.close(); backToList(); }}>Bỏ thay đổi và quay lại</button></div>
+          </dialog>
         </section>
       ) : (
         <section ref={sceneRef} key="list" className="warehouse-list space-y-5" aria-label="Danh sách hoạt động">

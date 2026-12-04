@@ -62,3 +62,18 @@ the footer now contains only source/verification attribution. On mobile the same
 single registration link stacks below the title at full width. Its URL, new-tab
 behavior and security attributes are unchanged. Desktop fit (including the
 1366×768 fixture), long title wrapping and the shared-element morph are retested.
+
+## Blank-background exit
+
+A primary click that starts and ends in the main page's blank background returns
+to the list through the existing reverse morph. The main backdrop has real
+full-viewport height, not just a decorative fixed background. Inside-card clicks,
+interactive controls, dialogs, selection/drag gestures and sidebar/account toolbar
+navigation are excluded. The explicit Back button remains available for keyboard
+and assistive technology users.
+
+Back and blank exit both ask before discarding changed label/status/note/done
+fields. A native dialog defaults to continuing edits and supports Escape. Pending
+saves block exit; successful saves update the comparison baseline. No draft is
+auto-saved and a discard performs no write. Tests live in
+`devtests/activity_blank_exit_test.cjs` (all writes mocked).

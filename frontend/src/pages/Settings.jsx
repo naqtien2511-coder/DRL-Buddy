@@ -25,6 +25,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
   const [role, setRole] = useState('settings');
   const [activeSection, setActiveSection] = useState('appearance');
   const anchorTarget = useRef(null);
+  const scrollSettleTimer = useRef(null);
   useEffect(() => {
     const sections = SETTINGS_SECTIONS.map(id => document.getElementById(`settings-${id}`)).filter(Boolean);
     let frame = 0;
@@ -37,8 +38,9 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
       if (anchor) {
         const target = sections.find(section => section.id === `settings-${anchor.id}`);
         const rect = target?.getBoundingClientRect();
-        if (rect && rect.bottom > 0 && rect.top < innerHeight && (anchor.y === null || Math.abs(scrollY - anchor.y) < 2)) {
-          anchor.y = scrollY; setActiveSection(anchor.id); return;
+        if (rect && (anchor.scrolling || (rect.bottom > 0 && rect.top < innerHeight)) && (anchor.scrolling || anchor.y === null || Math.abs(scrollY - anchor.y) < 2)) {
+          if (!anchor.scrolling) anchor.y = scrollY;
+          setActiveSection(anchor.id); return;
         }
         anchorTarget.current = null;
       }
@@ -53,13 +55,43 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
     sections.forEach(section => observer?.observe(section));
-    window.addEventListener('scroll', schedule, { passive: true });
+    const settle = () => {
+      const anchor = anchorTarget.current;
+      if (anchor) { anchor.scrolling = false; anchor.y = scrollY; }
+      schedule();
+    };
+    const onScroll = () => {
+      if (anchorTarget.current?.scrolling) {
+        clearTimeout(scrollSettleTimer.current);
+        scrollSettleTimer.current = setTimeout(settle, 160);
+      }
+      schedule();
+    };
+    const interrupt = event => {
+      if (event.type === 'keydown' && !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) return;
+      if (anchorTarget.current?.scrolling) {
+        anchorTarget.current = null;
+        clearTimeout(scrollSettleTimer.current);
+        window.scrollTo({ top: scrollY, behavior: 'instant' });
+        schedule();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', interrupt, { passive: true });
+    window.addEventListener('touchstart', interrupt, { passive: true });
+    window.addEventListener('keydown', interrupt);
     window.addEventListener('resize', schedule);
     window.addEventListener('hashchange', schedule);
     schedule();
     return () => {
       cancelAnimationFrame(frame); observer?.disconnect();
-      window.removeEventListener('scroll', schedule);
+      clearTimeout(scrollSettleTimer.current);
+      if (anchorTarget.current?.scrolling) window.scrollTo({ top: scrollY, behavior: 'instant' });
+      anchorTarget.current = null;
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', interrupt);
+      window.removeEventListener('touchstart', interrupt);
+      window.removeEventListener('keydown', interrupt);
       window.removeEventListener('resize', schedule);
       window.removeEventListener('hashchange', schedule);
     };
@@ -68,6 +100,19 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
     setGid(loadSettings().gid || localStorage.getItem('drl_gid') || '');
     api.get('/auth/config').then(c => { setReady(!!c.google_ready); if (c.google_client_id) setGid(c.google_client_id); }).catch(() => setGidNotice({ error: true, text: 'Chưa tải được trạng thái kết nối Google. Bạn có thể thử lại khi lưu cấu hình.' }));
   }, []);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const stopMotion = () => {
+      const anchor = anchorTarget.current;
+      if (!anchor?.scrolling || (ui.pageAnim && !media.matches)) return;
+      const target = document.getElementById(`settings-${anchor.id}`);
+      clearTimeout(scrollSettleTimer.current);
+      if (target) window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + scrollY - 24), behavior: 'instant' });
+      anchor.scrolling = false; anchor.y = scrollY;
+    };
+    stopMotion(); media.addEventListener('change', stopMotion);
+    return () => media.removeEventListener('change', stopMotion);
+  }, [ui.pageAnim]);
   const saveGoogle = async () => {
     const value = gid.trim();
     if (!/^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(value)) return setGidNotice({ error: true, text: 'Nhập OAuth Client ID loại Web, có đuôi .apps.googleusercontent.com, không phải Client Secret.' });
@@ -79,6 +124,25 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
       setGidNotice({ error: false, text: 'Đã lưu cấu hình Google. Bạn có thể đăng nhập tại trang Tài khoản.' });
     } catch (e) { setGidNotice({ error: true, text: e.message }); }
     finally { setGidBusy(false); }
+  };
+  const navigateSection = (event, id) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const target = document.getElementById(`settings-${id}`);
+    if (!target) return;
+    event.preventDefault();
+    const motion = ui.pageAnim && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const top = Math.max(0, target.getBoundingClientRect().top + scrollY - 24);
+    anchorTarget.current = { id, y: null, scrolling: motion };
+    setActiveSection(id);
+    if (location.hash !== `#settings-${id}`) history.pushState(null, '', `#settings-${id}`);
+    target.focus({ preventScroll: true });
+    window.scrollTo({ top, behavior: motion ? 'smooth' : 'instant' });
+    clearTimeout(scrollSettleTimer.current);
+    scrollSettleTimer.current = setTimeout(() => {
+      if (anchorTarget.current?.id === id) {
+        anchorTarget.current.scrolling = false; anchorTarget.current.y = scrollY;
+      }
+    }, 180);
   };
   const persistMotion = value => {
     saveSettings({ pageAnim: value }); setUi({ pageAnim: value });
@@ -94,20 +158,20 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
       <aside className="settings-rail">
         <span className="settings-rail-label">KHÔNG GIAN CỦA BẠN</span>
         <nav aria-label="Nhóm cài đặt">
-          {[[ 'appearance', 'Giao diện', Palette ], [ 'buddy', 'Buddy & chuyển động', Waves ], [ 'connections', 'Đăng nhập', ShieldCheck ], [ 'ai', 'Trợ lý AI', Sparkles ]].map(([id, label, Icon]) => <a key={id} href={`#settings-${id}`} aria-current={activeSection === id ? 'location' : undefined} onClick={event => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { anchorTarget.current = { id, y: null }; setActiveSection(id); } }}><Icon size={16} /><span>{label}</span><ChevronDown size={13} /></a>)}
+          {[[ 'appearance', 'Giao diện', Palette ], [ 'buddy', 'Buddy & chuyển động', Waves ], [ 'connections', 'Đăng nhập', ShieldCheck ], [ 'ai', 'Trợ lý AI', Sparkles ]].map(([id, label, Icon]) => <a key={id} href={`#settings-${id}`} aria-current={activeSection === id ? 'location' : undefined} onClick={event => navigateSection(event, id)}><Icon size={16} /><span>{label}</span><ChevronDown size={13} /></a>)}
         </nav>
         <div className="settings-rail-account"><UserRound size={22} /><strong>Thông tin cá nhân?</strong><p>Quản lý hồ sơ, mật khẩu và dữ liệu HCMUS tại Tài khoản.</p><button onClick={onOpenAccount}>Mở Tài khoản<ArrowUpRight size={15} /></button></div>
         <p className="settings-device-note"><ShieldCheck size={14} />Giao diện và cấu hình AI chỉ lưu trên trình duyệt này.</p>
       </aside>
       <div className="settings-sections">
-        <section id="settings-appearance" className="card settings-room">
+        <section tabIndex={-1} id="settings-appearance" className="card settings-room">
           <RoomHeading number="01" title="Một sắc màu hợp với bạn" subtitle="Sáng rõ để tập trung, tối dịu để thư giãn." Icon={Palette} />
           <div role="group" aria-label="Chế độ giao diện" className="settings-theme-options settings-theme-gallery">
             {[[ 'light', 'Sáng', 'Trong trẻo & thoáng', Sun ], [ 'dark', 'Tối', 'Êm dịu & sâu lắng', Moon ], [ 'system', 'Hệ thống', 'Theo nhịp thiết bị', Monitor ]].map(([id, label, hint, Icon]) => <button key={id} type="button" aria-label={label} aria-pressed={theme === id} onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} className={`settings-theme-choice preview-${id}`}><span className="settings-mini-window" aria-hidden="true"><i /><span><b /><b /><b /></span></span><span className="settings-theme-label"><Icon size={14} />{label}<span className="settings-choice-check" aria-hidden="true">{theme === id && <Check size={13} />}</span></span><small>{hint}</small></button>)}
           </div>
           <p className="settings-inline-note"><Check size={14} />Tự động lưu ngay khi chọn. Không cần bấm lưu.</p>
         </section>
-        <section id="settings-buddy" className="card settings-room">
+        <section tabIndex={-1} id="settings-buddy" className="card settings-room">
           <RoomHeading number="02" title="Một Buddy, nhiều cá tính" subtitle="Mỗi góc nhỏ có một bộ đồ và nhịp chuyển động riêng." Icon={Waves} />
           <div className="settings-buddy-studio">
             <div className="settings-mascot-stage" data-preview-role={role}><span className="settings-stage-orbit" aria-hidden="true" /><InteractiveWhale key={role} compact role={role} motion={ui.pageAnim} /><span className="settings-stage-caption">{ROLES.find(([id]) => id === role)?.[1]}</span></div>
@@ -116,7 +180,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
           <div className="settings-motion-control"><div><strong>Chuyển động mượt</strong><p>Buddy cử động, chuyển trang và phản hồi khi thao tác. Tôn trọng chế độ giảm chuyển động của thiết bị.</p></div><button type="button" role="switch" aria-checked={ui.pageAnim} aria-label="Chuyển động mượt" onClick={() => persistMotion(!ui.pageAnim)} className="settings-switch"><i /></button></div>
           <button className="settings-text-action" onClick={onMeetBuddy}><RotateCcw size={14} />Gặp lại Buddy ở Tổng quan<ArrowUpRight size={14} /></button>
         </section>
-        <section id="settings-connections" className="card settings-room">
+        <section tabIndex={-1} id="settings-connections" className="card settings-room">
           <RoomHeading number="03" title="Đăng nhập, thật đơn giản" subtitle="Tài khoản và mật khẩu của ĐRL Buddy, hoặc Google trực tiếp." Icon={ShieldCheck} />
           <div className="settings-login-status"><span className="settings-google-letter" aria-hidden="true">G</span><div><strong>Google Sign-In</strong><p>Đăng nhập bằng tài khoản Google của bạn.</p></div><span className={`settings-status-pill ${ready ? 'is-ready' : ''}`}><i />{ready ? 'Đã cấu hình' : 'Chưa cấu hình'}</span></div>
           <button className="btn btn-ghost settings-account-cta" onClick={onOpenAccount}><UserRound size={15} />Mở Tài khoản<ArrowUpRight size={14} /></button>
@@ -130,7 +194,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
           </details>
           {gidNotice && <p role={gidNotice.error ? 'alert' : 'status'} className={gidNotice.error ? 'msg-err' : 'msg-ok'}>{gidNotice.text}</p>}
         </section>
-        <section id="settings-ai" className="card settings-room">
+        <section tabIndex={-1} id="settings-ai" className="card settings-room">
           <RoomHeading number="04" title="Trợ lý theo cách bạn chọn" subtitle="Tùy chọn nâng cao cho phân tích nội dung hoạt động." Icon={Sparkles} />
           <div className="feature-form settings-ai-form grid gap-4">
             <label className="fld">Nhà cung cấp<select aria-label="Nhà cung cấp AI" className="input" value={ai.provider} onChange={e => setAi({ ...ai, provider: e.target.value })}>{['GEMINI', 'OPENROUTER', 'LOCAL'].map(p => <option key={p} value={p}>{p}</option>)}</select></label>

@@ -143,3 +143,18 @@
 [data-theme="dark"] .settings-rail nav a[aria-current="location"] {
   color: #5eead4; background: #14b8a61a; border-left-color: #2dd4bf;
 }
+
+/* Settings rail micro-interactions; scrolling is explicitly motion-aware in JS. */
+.settings-rail nav a {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+.settings-rail nav a > svg:first-child { transition: transform 180ms ease; }
+@media(hover:hover) and (pointer:fine) {
+  [data-buddy-motion="on"] .settings-rail nav a:hover > svg:first-child { transform: translateY(-2px) rotate(-5deg); }
+}
+[data-buddy-motion="on"] .settings-rail nav a:active { transform: scale(.98); }
+.settings-redesign .settings-room:focus { outline: none; }
+.settings-redesign .settings-room:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
+@media(prefers-reduced-motion:reduce) {
+  .settings-rail nav a:is(:hover,:active), .settings-rail nav a:hover > svg:first-child { transform: none !important; }
+}

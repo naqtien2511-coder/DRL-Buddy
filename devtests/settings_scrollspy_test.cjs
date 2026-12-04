@@ -58,6 +58,15 @@ const assert = require('node:assert/strict');
   await p.locator('[data-nav-id="warehouse"]').click();
   await p.locator('[data-nav-id="settings"]').click();
   await expectCurrent('appearance');
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await nav.locator('a[href="#settings-ai"]').click();
+  await expectCurrent('ai');
+  await p.waitForTimeout(80);
+  const during = await p.evaluate(() => scrollY);
+  await p.waitForTimeout(1000);
+  assert.ok(await p.evaluate(() => scrollY) > during, 'Smooth scroll advances over multiple frames');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'settings-ai');
+  assert.equal(await p.evaluate(() => location.hash), '#settings-ai');
   assert.deepEqual(writes, []); assert.deepEqual(errors, []);
   console.log('PASS scrollspy four sections,manual scroll/native links/keyboard/bottom/resize/disclosure changes/remount,3x3 wardrobe,light+dark320–1440,no writes/errors');
  } finally { await b.close(); }

@@ -468,3 +468,11 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
 .account-redesign :is(#account-login,#account-profile,#account-sync):focus { outline: none; }
 .account-redesign :is(#account-login,#account-profile,#account-sync):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 4px; border-radius: 14px; }
 @media(prefers-reduced-motion:reduce) { .account-shortcuts a:is(:hover,:active), .account-shortcuts a:hover > svg { transform: none !important; } }
+/* Keep local-login disclosure affordance visible beside long labels. */
+.account-local-login > summary > span { flex: 1; min-width: 0; }
+.account-local-login > summary > .account-local-chevron { color: var(--ui-text); opacity: 1; padding: 3px; box-sizing: content-box; border-radius: 7px; background: var(--ui-inset); }
+.detail-info-list dt { flex-wrap: wrap; }
+.detail-campus-badge { display: inline-flex; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--ui-border); background: var(--ui-inset); color: var(--ui-muted); font-size: 10px; font-weight: 600; line-height: 1.6; }
+.detail-address-full { margin-top: 6px; font-size: 11px; line-height: 1.8; color: var(--ui-muted); }
+.detail-address-full summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.detail-address-full p { margin-top: 6px; overflow-wrap: anywhere; }

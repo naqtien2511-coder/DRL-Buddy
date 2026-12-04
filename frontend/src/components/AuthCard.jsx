@@ -470,7 +470,7 @@ export default function AuthCard({ user, onAuthChange }) {
 
       <details className="account-migration-help mt-4"><summary>Bạn từng dùng phương thức đăng nhập cũ?</summary><p>Nếu trước đây bạn dùng dịch vụ đăng nhập cũ: thử Google trực tiếp với cùng email Google đã xác minh. Nếu không có tài khoản Google tương ứng và đã hết phiên, hãy liên hệ chủ website để xác minh và hỗ trợ khôi phục; không gửi mật khẩu. Mật khẩu của dịch vụ cũ không được chuyển tự động.</p></details>
       {mode === "login" && googleReady === true ? <details className="account-local-login" open={localOpen} onToggle={e => setLocalOpen(e.currentTarget.open)}>
-        <summary><KeyRound size={15} aria-hidden="true" /><span>Đăng nhập bằng tài khoản cục bộ</span><ChevronDown size={15} aria-hidden="true" /></summary>
+        <summary><KeyRound size={15} aria-hidden="true" /><span>Đăng nhập bằng tài khoản cục bộ</span><ChevronDown className="account-local-chevron" size={18} strokeWidth={2.2} aria-hidden="true" /></summary>
         <div className="account-local-content">{localForm}</div>
       </details> : localForm}
       {msg && <div role={msg.tone === "err" ? "alert" : "status"} className={msg.tone === "err" ? "msg-err" : "msg-ok"}>{msg.text}</div>}

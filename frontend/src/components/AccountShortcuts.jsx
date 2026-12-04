@@ -10,6 +10,7 @@ export default function AccountShortcuts({ signedIn }) {
   const nav = useRef(null);
   const target = useRef(null);
   const timer = useRef(null);
+  const intent = useRef(null);
   useLayoutEffect(() => {
     let alive = true;
     const measure = () => {
@@ -26,9 +27,34 @@ export default function AccountShortcuts({ signedIn }) {
   }, [active, signedIn]);
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const syncHash = () => { const id = location.hash.slice(1); if (valid(id)) setActive(id); };
-    const finish = () => { clearTimeout(timer.current); target.current = null; };
-    const scrolling = () => { if (target.current) { clearTimeout(timer.current); timer.current = setTimeout(finish, 160); } };
+    let frame = 0;
+    const sections = ITEMS.map(([id]) => document.getElementById(id));
+    const updateSpy = () => {
+      frame = 0;
+      if (target.current) { setActive(target.current); return; }
+      if (intent.current && (intent.current.y === null || Math.abs(scrollY - intent.current.y) < 2)) {
+        intent.current.y = scrollY; setActive(intent.current.id); return;
+      }
+      const line = Math.min(160, innerHeight * .25);
+      const [login, profile, sync] = sections.map(section => section?.getBoundingClientRect());
+      if (!login || !profile || !sync) return;
+      if (login.bottom > line) { intent.current = null; setActive('account-login'); return; }
+      // Side-by-side profile/sync share a vertical position: retain the last
+      // explicit choice there, but never retain it over the login section above.
+      if (Math.abs(profile.top - sync.top) < 3) {
+        setActive(previous => previous === 'account-sync' ? previous : 'account-profile');
+      } else {
+        setActive(sync.top <= line || (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) ? 'account-sync' : 'account-profile');
+      }
+    };
+    const scheduleSpy = () => { if (!frame) frame = requestAnimationFrame(updateSpy); };
+    const syncHash = () => { const id = location.hash.slice(1); if (valid(id)) { intent.current = { id, y: scrollY }; setActive(id); } };
+    const finish = () => { clearTimeout(timer.current); target.current = null; if (intent.current) intent.current.y = scrollY; scheduleSpy(); };
+    const scrolling = () => { if (target.current) { clearTimeout(timer.current); timer.current = setTimeout(finish, 160); } scheduleSpy(); };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleSpy) : null;
+    sections.filter(Boolean).forEach(section => observer?.observe(section));
+    window.addEventListener('resize', scheduleSpy);
+    scheduleSpy();
     const stop = () => { if (target.current) window.scrollTo({ top: scrollY, behavior: 'instant' }); finish(); };
     const interrupt = event => {
       if (event.type !== 'keydown' || ['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) stop();
@@ -49,7 +75,9 @@ export default function AccountShortcuts({ signedIn }) {
     window.addEventListener('settings:changed', preference);
     media.addEventListener('change', preference);
     return () => {
-      stop(); window.removeEventListener('hashchange', syncHash);
+      stop(); cancelAnimationFrame(frame); observer?.disconnect();
+      window.removeEventListener('resize', scheduleSpy);
+      window.removeEventListener('hashchange', syncHash);
       window.removeEventListener('scroll', scrolling); window.removeEventListener('wheel', interrupt);
       window.removeEventListener('touchstart', interrupt); window.removeEventListener('keydown', interrupt);
       window.removeEventListener('settings:changed', preference); media.removeEventListener('change', preference);
@@ -59,7 +87,7 @@ export default function AccountShortcuts({ signedIn }) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const section = document.getElementById(id);
     if (!section) return;
-    event.preventDefault(); setActive(id);
+    event.preventDefault(); intent.current = { id, y: null }; setActive(id);
     if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
     let motion = true;
     try { motion = JSON.parse(localStorage.getItem('drl_settings') || '{}').pageAnim !== false; } catch { /* default on */ }
@@ -67,7 +95,7 @@ export default function AccountShortcuts({ signedIn }) {
     target.current = smooth ? id : null;
     section.focus({ preventScroll: true });
     section.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
-    clearTimeout(timer.current); timer.current = setTimeout(() => { target.current = null; }, 180);
+    clearTimeout(timer.current); timer.current = setTimeout(() => { target.current = null; if (intent.current) intent.current.y = scrollY; }, 180);
   };
   return <nav ref={nav} className="account-shortcuts" aria-label="Mục trong tài khoản">
     {pill && <span className="account-shortcut-indicator" aria-hidden="true" style={{ width: pill.width, height: pill.height, transform: `translate(${pill.x}px,${pill.y}px)` }} />}

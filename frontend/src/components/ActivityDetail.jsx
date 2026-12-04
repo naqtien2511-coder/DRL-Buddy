@@ -1,3 +1,4 @@
+import { activityLocation } from "./activityLocation.mjs";
 import ActivityOverview from "./ActivityOverview.jsx";
 import { Award, CalendarDays, Clock3, MapPin, Building2, ArrowUpRight, Save, SlidersHorizontal, Check } from "lucide-react";
 
@@ -8,6 +9,7 @@ function dateText(value) {
   return d.toLocaleDateString("vi-VN") + (String(value).length > 10 ? ` · ${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}` : "");
 }
 export default function ActivityDetail({ activity: a, form, setForm, saving, onSave, titleRef, labels, statuses, statusText }) {
+  const location = activityLocation(a.location, a.campus);
   const criterion = a.criterion_code?.replace("TC_", "Tiêu chí ") || "Chưa phân loại";
   const source = /^https?:\/\//i.test(a.url || "") ? a.url : null;
   return (
@@ -24,7 +26,7 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
           <dl className="detail-info-list">
             <div><dt><CalendarDays size={17} />Thời gian</dt><dd>{dateText(a.start_time)}</dd></div>
             <div><dt><Clock3 size={17} />Hạn đăng ký</dt><dd>{dateText(a.registration_deadline)}</dd></div>
-            <div><dt><MapPin size={17} />Địa điểm</dt><dd>{a.location || "Chưa cập nhật"}{a.campus && <span className="block mt-1">{a.campus}</span>}</dd></div>
+            <div><dt><MapPin size={17} />Địa điểm{location.badge && <span className="detail-campus-badge">{location.badge}</span>}</dt><dd><span title={location.full || undefined}>{location.short || "Chưa cập nhật"}</span>{location.shortened && <details className="detail-address-full"><summary>Xem địa chỉ đầy đủ</summary><p>{location.full}</p></details>}</dd></div>
           </dl>
           </ActivityOverview>
         </section>

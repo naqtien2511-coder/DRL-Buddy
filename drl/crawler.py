@@ -753,22 +753,33 @@ def health_check() -> list[dict]:
             r = sess.get(url, timeout=REQUEST_TIMEOUT)
             ok = r.status_code == 200
             detail = ""
+            json_readable = None
             if ok and kind == "json":
                 try:
                     data = r.json()
+                    json_readable = True
                     if isinstance(data, dict):
-                        detail = f"total={data.get('total') or data.get('meta', {}).get('total') or '?'}"
+                        meta = data.get('meta')
+                        total = data.get('total')
+                        if total is None and isinstance(meta, dict):
+                            total = meta.get('total')
+                        detail = f"total={total if total is not None else '?'}"
                     elif isinstance(data, list):
                         detail = f"{len(data)} bản ghi"
                 except Exception: # noqa: BLE001
+                    json_readable = False
                     detail = "JSON không đọc được"
             elif ok:
-                n = len(FitNewsSource._ITEM_RE.findall(r.text))
-                detail = f"{n} tiêu đề"
+                # A returned HTML page (including anti-bot/login pages) does
+                # not establish that this source can yield activity records.
+                detail = "Đã tải trang HTML; chưa xác minh bài đăng"
             rows.append({
                 "Nguồn": SOURCE_TYPE_LABELS.get(key, key),
                 "URL": url.split("?")[0],
                 "HTTP": r.status_code,
+                "connection_ok": ok,
+                "json_readable": json_readable,
+                "probe_kind": kind,
                 "Sống": ""if ok else "",
                 "Chi tiết": detail,
                 "ms": int((time.time() - t0) * 1000),
@@ -776,6 +787,7 @@ def health_check() -> list[dict]:
         except Exception as exc: # noqa: BLE001
             rows.append({"Nguồn": SOURCE_TYPE_LABELS.get(key, key),
                          "URL": url.split("?")[0], "HTTP": 0, "Sống": "",
+                         "connection_ok": False, "json_readable": None, "probe_kind": kind,
                          "Chi tiết": f"{type(exc).__name__}", "ms": 0})
     return rows
 

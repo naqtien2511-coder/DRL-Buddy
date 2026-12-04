@@ -13,7 +13,7 @@ whale rather than a third-party character or remotely hosted illustration.
 | ingest | Lavender source document transformed into a structured card |
 | schedule | Cream-orange calendar and clock |
 | pathway | Green route with milestones and a destination flag |
-| criteria | Warm paper-colored open rulebook and checklist seal |
+| criteria | Indigo-violet library, open rulebook and checklist seal; ambient glow and subtle dots |
 | ml | Periwinkle graph board and data note |
 | settings | Teal control desk with sliders |
 | account | Rose identity badge and privacy shield |

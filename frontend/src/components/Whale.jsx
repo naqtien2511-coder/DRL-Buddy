@@ -7,7 +7,7 @@ export default function Whale({ className = "hero-whale", mood = "happy", role =
     dashboard: ['#9beaff', '#25b4e4'], warehouse: ['#a5f3cf', '#26b995'],
     crawler: ['#97dcff', '#408ede'], ingest: ['#ddbdff', '#9b73df'],
     schedule: ['#ffd8a3', '#eeaa54'], pathway: ['#c9eda3', '#79ba63'],
-    criteria: ['#ffe7a3', '#d6ac46'], ml: ['#bbc5ff', '#7487e1'],
+    criteria: ['#c7d2fe', '#818cf8'], ml: ['#bbc5ff', '#7487e1'],
     settings: ['#9ce7dd', '#3bb4aa'], account: ['#ffc9de', '#de8cb6'],
   };
   const [light, shade] = skins[role] || skins.dashboard;
@@ -80,9 +80,9 @@ function WhaleOutfit({ role }) {
       <path d="m111 119 18 16-8 15-17-23m22 7 24-11" fill="#dc8e54" stroke="#a8673c" strokeWidth="2" /><circle cx="167" cy="135" r="12" fill="#fff2be" stroke="#8e713c" strokeWidth="2" /><path d="m167 125 4 10-4 8-4-8Z" fill="#d37c50" />
     </g>;
     case 'criteria': return <g className="whale-costume">
-      <path d="M115 47v18q31 15 62-3V44" fill="#5d536b" /><path d="m93 43 51-23 57 18-51 23Z" fill="#71647e" stroke="#4d4358" strokeWidth="2" /><path d="m190 41 4 30" stroke="#e0b441" strokeWidth="3" /><path d="M190 68h8l2 14h-12Z" fill="#e0b441" />
-      {glasses('#75562c')}
-      <path d="M119 135q14-6 29 3 15-9 28-3v19q-13-5-28 3-15-8-29-3Z" fill="#fff4cf" stroke="#a3803e" strokeWidth="2" /><path d="M148 139v17" stroke="#a3803e" strokeWidth="1.5" />
+      <path d="M115 47v18q31 15 62-3V44" fill="#5d536b" /><path d="m93 43 51-23 57 18-51 23Z" fill="#71647e" stroke="#4d4358" strokeWidth="2" /><path d="m190 41 4 30" stroke="#b8b4ff" strokeWidth="3" /><path d="M190 68h8l2 14h-12Z" fill="#b8b4ff" />
+      {glasses('#494078')}
+      <path d="M119 135q14-6 29 3 15-9 28-3v19q-13-5-28 3-15-8-29-3Z" fill="#ecebff" stroke="#6962a8" strokeWidth="2" /><path d="M148 139v17" stroke="#6962a8" strokeWidth="1.5" />
     </g>;
     case 'ml': return <g className="whale-costume">
       {glasses('#36496f', true)}

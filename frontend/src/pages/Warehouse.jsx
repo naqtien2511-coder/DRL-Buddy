@@ -188,7 +188,7 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
 
   return (
     <div className="warehouse-page space-y-5">
-      {!sel && <PageHeader
+      {!sel && <PageHeader variant="warehouse"
         title="Kho hoạt động"
         subtitle="Tìm hoạt động, khám phá chi tiết và lưu tiến độ tham gia của bạn."
         icon={Archive}

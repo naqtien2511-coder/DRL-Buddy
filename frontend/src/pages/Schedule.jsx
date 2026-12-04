@@ -84,7 +84,7 @@ export default function Schedule() {
   const title = cal?.label || (cal?.week_start ? `Tuần từ ${new Date(cal.week_start + "T00:00:00").toLocaleDateString("vi-VN")}` : "Đang tải lịch…");
   return (
     <div className="schedule-page ocean-feature space-y-5">
-      <PageHeader title="Thời khóa biểu" subtitle="Dành chỗ cho việc học, hoạt động và cả thời gian của bạn." icon={CalendarDays} />
+      <PageHeader variant="schedule" title="Thời khóa biểu" subtitle="Dành chỗ cho việc học, hoạt động và cả thời gian của bạn." icon={CalendarDays} />
       <SummaryStats label="Tổng quan thời khóa biểu" items={[
         { Icon: BookOpen, title: "Mục trong lịch", value: list?.length, tone: "sky" },
         { Icon: CalendarDays, title: "Ngày có lịch", value: list ? new Set(list.map(i => i.day_of_week?.toLowerCase().slice(0, 3)).filter(Boolean)).size : null, tone: "mint" },

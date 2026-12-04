@@ -85,7 +85,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
 
   return (
     <div className="settings-page ocean-feature space-y-5">
-      <PageHeader title="Cài đặt" subtitle="Một góc nhỏ để ĐRL Buddy trở thành người bạn hợp với bạn hơn." icon={SettingsIcon} />
+      <PageHeader variant="settings" title="Cài đặt" subtitle="Một góc nhỏ để ĐRL Buddy trở thành người bạn hợp với bạn hơn." icon={SettingsIcon} />
       <nav className="settings-shortcuts" aria-label="Nhóm cài đặt">
         {[{ id: "appearance", title: "Giao diện", Icon: Palette }, { id: "ai", title: "Trợ lý AI", Icon: Sparkles }, { id: "firebase", title: "Kết nối", Icon: ShieldCheck }].map(({ id, title, Icon }) => <a key={id} href={`#settings-${id}`}><Icon size={14} aria-hidden="true" />{title}</a>)}
       </nav>

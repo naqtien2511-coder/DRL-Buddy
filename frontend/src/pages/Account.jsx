@@ -27,7 +27,7 @@ export default function Account({ user, onAuthChange, onDataChanged, refreshToke
   };
 
   return <div className="account-page account-redesign ocean-feature space-y-5">
-    <PageHeader quiet title="Tài khoản của bạn" subtitle="Đăng nhập, cập nhật hồ sơ và đồng bộ dữ liệu HCMUS tại một nơi." icon={UserRound} />
+    <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Đăng nhập, cập nhật hồ sơ và đồng bộ dữ liệu HCMUS tại một nơi." icon={UserRound} />
     <nav className="account-shortcuts" aria-label="Mục trong tài khoản">
       <a href="#account-login"><UserRound size={15} aria-hidden="true" />{user ? "Tài khoản & bảo mật" : "Đăng nhập / Đăng ký"}</a>
       <a href="#account-profile"><ContactRound size={15} aria-hidden="true" />Hồ sơ sinh viên</a>

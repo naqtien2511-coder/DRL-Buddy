@@ -7,6 +7,7 @@ import "./theme.css";
 import "./pages/dashboard-proportions.css";
 import "./ui-system.css";
 import "./motion-system.css";
+import "./section-banners.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

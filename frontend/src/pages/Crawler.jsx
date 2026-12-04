@@ -110,7 +110,7 @@ export default function Crawler() {
   const duplicateText = typeof data?.duplicates === "object" && data.duplicates ? `${data.duplicates.dup_by_post_id ?? 0} trùng mã bài · ${data.duplicates.dup_by_title ?? 0} trùng tiêu đề` : `${data?.duplicates ?? 0} mục trùng`;
   return (
     <div className="crawler-page ocean-feature space-y-5">
-      <PageHeader title="Thu thập tự động" subtitle="Kết nối nguồn, tìm bài đăng mới và giữ kho hoạt động luôn gọn gàng." icon={Radar} />
+      <PageHeader variant="crawler" title="Thu thập tự động" subtitle="Kết nối nguồn, tìm bài đăng mới và giữ kho hoạt động luôn gọn gàng." icon={Radar} />
       <SummaryStats label="Tổng quan nguồn thu thập" items={[
         { Icon: Database, title: "Nguồn đã lưu", value: data ? sources.length : null, tone: "sky" },
         { Icon: Activity, title: "Nguồn hỗ trợ quét", value: data?.supported_sources ? scope.total : null, tone: "mint" },

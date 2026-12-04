@@ -77,7 +77,7 @@ export default function Ingest() {
 
   return (
     <div className="studio-page ingest-studio space-y-5">
-      <PageHeader title="Thu thập OSA" subtitle="Từ một bài đăng đến hoạt động có cấu trúc. Bạn cung cấp nội dung, Buddy hỗ trợ phân tích." icon={ClipboardPaste} />
+      <PageHeader variant="ingest" title="Thu thập OSA" subtitle="Từ một bài đăng đến hoạt động có cấu trúc. Bạn cung cấp nội dung, Buddy hỗ trợ phân tích." icon={ClipboardPaste} />
       <ExtensionConnect compact />
       <div className="studio-split">
         <section className="card studio-panel" aria-labelledby="ingest-editor-title">

@@ -58,7 +58,7 @@ export default function Criteria() {
   };
   return (
     <div className="studio-page criteria-studio space-y-5">
-      <PageHeader title="Quy chế ĐRL" subtitle="Hiểu tiêu chí, chuẩn bị minh chứng và theo dõi đúng mục tiêu rèn luyện của bạn." icon={BookOpen} />
+      <PageHeader variant="criteria" title="Quy chế ĐRL" subtitle="Hiểu tiêu chí, chuẩn bị minh chứng và theo dõi đúng mục tiêu rèn luyện của bạn." icon={BookOpen} />
       <SummaryStats label="Tổng quan quy chế" items={[
         { title: "Tiêu chí", value: items?.length, Icon: BookOpen, tone: "violet" },
         { title: "Nhóm nội dung", value: items ? groups.length : null, Icon: Layers, tone: "sky" },

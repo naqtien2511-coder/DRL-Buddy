@@ -11,6 +11,7 @@ import "./section-banners.css";
 import "./character-rooms.css";
 import "./activity-brief.css";
 import "./activity-morph.css";
+import "./account-tutorial.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

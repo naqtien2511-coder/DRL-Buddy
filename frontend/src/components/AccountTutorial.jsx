@@ -1,0 +1,85 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { accountTutorialSteps } from './accountTutorialSteps.mjs';
+
+/** Opt-in, view-only walkthrough. Native modal keeps focus in its real controls;
+ * the highlighted underlying form is inert until Skip/Finish. No auth/write API. */
+export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
+  const dialog = useRef(null), panel = useRef(null);
+  const [googleStatus, setGoogleStatus] = useState('loading');
+  const [rect, setRect] = useState(null);
+  const descriptor = accountTutorialSteps({ signedIn, googleStatus })[step];
+  const close = () => { dialog.current?.close(); onClose(); };
+  useEffect(() => {
+    const modal = dialog.current;
+    modal.showModal();
+    return () => { modal.close(); };
+  }, []);
+  useLayoutEffect(() => {
+    let frame = 0, lastTarget = null;
+    setRect(null);
+    const measure = () => {
+      frame = 0;
+      const status = document.querySelector('[data-tutorial="auth-card"]')?.dataset.googleReady;
+      if (status) setGoogleStatus(previous => previous === status ? previous : status);
+      const target = document.querySelector(descriptor.target);
+      if (!target || !target.getBoundingClientRect().height) { setRect(null); return; }
+      const bottom = panel.current?.getBoundingClientRect().top ?? innerHeight - 240;
+      const top = step === 0 ? 8 : Math.min(90, Math.max(16, bottom / 5));
+      let box = target.getBoundingClientRect();
+      // Position the current target above the caption, not underneath its buttons.
+      // Tall regions are clipped to the available spotlight viewport, never scaled.
+      if (lastTarget !== target || box.top < top || box.top > bottom - 60 || box.bottom > bottom - 20) {
+        window.scrollTo({ top: Math.max(0, scrollY + box.top - top - 10), behavior: 'instant' });
+        box = target.getBoundingClientRect(); lastTarget = target;
+      }
+      const left = Math.max(6, box.left - 10), right = Math.min(innerWidth - 6, box.right + 10);
+      const y = Math.max(6, box.top - 10), end = Math.min(bottom - 14, box.bottom + 10);
+      const next = end > y && right > left ? { left, top: y, width: right - left, height: end - y } : null;
+      setRect(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    // Auth config and tab content can arrive after Account mounts. Observe only
+    // child changes and the explicit ready attribute, not ring/style mutations.
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.querySelector('[data-page="account"]') || document.querySelector('main'), { subtree: true, childList: true, attributes: true, attributeFilter: ['data-google-ready'] });
+    const resize = new ResizeObserver(schedule);
+    if (panel.current) resize.observe(panel.current);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    schedule();
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); resize.disconnect(); window.removeEventListener('resize', schedule); window.removeEventListener('scroll', schedule); };
+  }, [step, descriptor.target]);
+  const move = direction => { const next = step + direction; if (next >= 0 && next < 4) onStep(next); else if (next === 4) close(); };
+  return <dialog ref={dialog} className="account-tutorial" aria-labelledby="account-tutorial-title" aria-describedby="account-tutorial-description" onCancel={event => { event.preventDefault(); close(); }} onKeyDown={event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    if (event.key === 'Tab') {
+      const controls = [...dialog.current.querySelectorAll('button:not(:disabled)')];
+      const first = controls[0], last = controls.at(-1);
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog.current)) { event.preventDefault(); first?.focus(); }
+    }
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1); }
+  }}>
+    <div className={`tutorial-shade ${rect ? 'has-spotlight' : ''}`} aria-hidden="true" />
+    {rect && <div className="tutorial-spotlight" style={rect} aria-hidden="true" />}
+    <section className="tutorial-caption" ref={panel}>
+      <div className="tutorial-copy" aria-live="polite" aria-atomic="true">
+        <div className="tutorial-label">BẮT ĐẦU VỚI ĐRL BUDDY · BƯỚC {step + 1}/4</div>
+        <h2 id="account-tutorial-title">{descriptor.title}</h2>
+        <p id="account-tutorial-description">{descriptor.body}</p>
+      </div>
+      <div className="tutorial-footer">
+        <p className="tutorial-tip">Mẹo: Nhấn ← → để chuyển bước hoặc Esc để thoát.</p>
+        <div className="tutorial-navigation">
+          <div className="tutorial-controls">
+            <button type="button" className="tutorial-skip" onClick={close}>Bỏ qua</button>
+            <button type="button" className="tutorial-prev" disabled={step === 0} onClick={() => move(-1)}><ChevronLeft size={16} aria-hidden="true" />Trước</button>
+            <button type="button" className="tutorial-next" onClick={() => move(1)}>{step === 3 ? <>Hoàn tất<Check size={16} aria-hidden="true" /></> : <>Tiếp theo<ChevronRight size={16} aria-hidden="true" /></>}</button>
+          </div>
+          <ol className="tutorial-progress" aria-label="Tiến độ hướng dẫn">{[0,1,2,3].map(index => <li key={index} aria-label={`Bước ${index+1}`} aria-current={index === step ? 'step' : undefined} className={index <= step ? 'is-reached' : ''} />)}</ol>
+        </div>
+      </div>
+    </section>
+  </dialog>;
+}

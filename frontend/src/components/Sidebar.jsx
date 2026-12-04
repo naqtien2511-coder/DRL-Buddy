@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import SidebarIcon from "./SidebarIcon.jsx";
+import { CircleHelp } from "lucide-react";
 
 const NAV = [
   { id: "dashboard", label: "Tổng quan" },
@@ -41,7 +42,7 @@ function BrandMark() {
   );
 }
 
-export default function Sidebar({ tab, onNav, motion = true }) {
+export default function Sidebar({ tab, onNav, motion = true, onHelp }) {
   const listRef = useRef(null);
   const buttonsRef = useRef({});
   const [pill, setPill] = useState({ top: 0, height: 60, ready: false });
@@ -111,7 +112,7 @@ export default function Sidebar({ tab, onNav, motion = true }) {
         })}
         </div>
       </nav>
-
+      <button type="button" className="account-tutorial-launcher tutorial-launcher-desktop" onClick={onHelp} aria-label="Mở hướng dẫn bắt đầu"><CircleHelp size={18} aria-hidden="true" />Hướng dẫn bắt đầu</button>
     </aside>
   );
 }

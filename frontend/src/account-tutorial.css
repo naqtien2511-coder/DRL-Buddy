@@ -1,0 +1,51 @@
+/* Opt-in real walkthrough, not an autoplay overlay. Theme-independent CTA color
+   is intentional: the requested turquoise #2DD4BF with dark, readable ink. */
+.account-tutorial-launcher { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 9px 13px; border: 1px solid var(--ui-border); border-radius: 11px; background: var(--ui-surface); color: var(--ui-text); font-size: 12px; font-weight: 700; }
+.account-tutorial-launcher:hover { border-color: var(--ui-primary); }
+.account-tutorial-launcher:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
+.tutorial-launcher-desktop { flex-shrink: 0; margin: 8px 16px 18px; }
+.tutorial-launcher-mobile { display: none; }
+html:has(.account-tutorial[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.account-tutorial { --tour-panel:#101e30; --tour-ink:#f8fafc; --tour-description:#dce9f1; --tour-muted:#a1b7c6; --tour-border:#36505f; --tour-tint:#99f6e4; --tour-dim:#0206179c; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--tour-ink); overflow: hidden; }
+.account-tutorial::backdrop { background: transparent; }
+[data-theme="light"] .account-tutorial { --tour-panel:#fff; --tour-ink:#0f172a; --tour-description:#334155; --tour-muted:#53667b; --tour-border:#bbd4df; --tour-tint:#0f766e; --tour-dim:#0f172a42; }
+.tutorial-shade { position: absolute; inset: 0; background: var(--tour-dim); }
+.tutorial-shade.has-spotlight { background: transparent; }
+.tutorial-spotlight { position: fixed; pointer-events: none; box-sizing: border-box; border: 2px solid #2dd4bf; border-radius: 14px; box-shadow: 0 0 0 9999px var(--tour-dim), 0 0 24px rgba(45,212,191,.25); transition: top 260ms cubic-bezier(.22,.8,.25,1),left 260ms cubic-bezier(.22,.8,.25,1),width 260ms cubic-bezier(.22,.8,.25,1),height 260ms cubic-bezier(.22,.8,.25,1); }
+.tutorial-caption { position: fixed; bottom: 28px; left: 300px; right: 32px; max-width: 1100px; max-height: calc(100dvh - 32px); overflow-y: auto; padding: 20px 24px; border: 1px solid var(--tour-border); border-radius: 18px; background: var(--tour-panel); box-shadow: 0 15px 60px #0004; }
+.tutorial-label { font-size: 11px; line-height: 1.6; letter-spacing: 1.4px; font-weight: 750; color: var(--tour-tint); }
+.tutorial-caption h2 { margin: 9px 0 7px; font-size: 26px; line-height: 1.3; font-weight: 800; color: var(--tour-ink); letter-spacing: -.5px; }
+.tutorial-copy > p { margin: 0; max-width: 900px; font-size: 15px; line-height: 1.8; color: var(--tour-description); }
+.tutorial-footer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 18px; }
+.tutorial-tip { flex: 1 1 240px; font-size: 11px; line-height: 1.8; color: var(--tour-muted); margin: 0; padding-bottom: 7px; }
+.tutorial-navigation { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.tutorial-controls { display: flex; gap: 8px; align-items: center; }
+.tutorial-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 38px; padding: 7px 12px; border: 1px solid var(--tour-border); border-radius: 9px; color: var(--tour-ink); font-size: 12px; font-weight: 700; background: transparent; white-space: nowrap; }
+.tutorial-controls .tutorial-skip { border-color: transparent; font-weight: 500; color: var(--tour-muted); }
+.tutorial-controls .tutorial-next { background: #2dd4bf; border-color: #2dd4bf; color: #042f2e; }
+.tutorial-controls button:hover:not(:disabled) { filter: brightness(1.07); border-color: #2dd4bf; }
+.tutorial-controls button:disabled { opacity: .4; cursor: not-allowed; }
+.tutorial-controls button:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 3px; }
+.tutorial-progress { display: flex; list-style: none; gap: 6px; margin: 0; padding: 0; }
+.tutorial-progress li { display: block; width: 22px; height: 4px; border-radius: 9px; background: var(--tour-border); }
+.tutorial-progress li.is-reached { background: #2dd4bf; }
+@media(max-width:1023px) {
+  .tutorial-launcher-mobile { display: inline-flex; position: fixed; right: 16px; bottom: 16px; z-index: 45; box-shadow: 0 4px 16px #02061720; }
+  .tutorial-caption { left: 16px; right: 16px; bottom: 16px; }
+}
+@media(max-width:600px) {
+  .tutorial-caption { padding: 17px; border-radius: 15px; }
+  .tutorial-caption h2 { font-size: 22px; line-height: 1.4; }
+  .tutorial-label { font-size: 9px; letter-spacing: .8px; }
+  .tutorial-copy > p { font-size: 13px; line-height: 1.8; }
+  .tutorial-footer { gap: 12px; margin-top: 14px; }
+  .tutorial-tip { flex-basis: 100%; font-size: 10px; padding-bottom: 0; }
+  .tutorial-navigation { width: 100%; }
+  .tutorial-controls { width: 100%; justify-content: flex-end; gap: 6px; }
+  .tutorial-controls button { min-height: 40px; padding-inline: 10px; }
+}
+@media(prefers-reduced-motion:reduce) { .tutorial-spotlight { transition: none; } }
+@media(max-width:1023px) {
+  /* Keep the floating help entry clear of the detail view's final controls. */
+  .ocean-app > div:has(> [data-page="warehouse"] > .has-activity-detail) { padding-bottom: 76px; }
+}

@@ -8,7 +8,7 @@ import SyncCard from "../components/SyncCard.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import { api } from "../services/api.js";
 
-export default function Account({ user, onAuthChange, onDataChanged, refreshToken, onOpenSettings }) {
+export default function Account({ tutorialStage = null, user, onAuthChange, onDataChanged, refreshToken, onOpenSettings }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -34,7 +34,7 @@ export default function Account({ user, onAuthChange, onDataChanged, refreshToke
     <section tabIndex={-1} id="account-login" className="account-login-grid" aria-labelledby="account-access-title">
       <div className="account-auth-panel">
         <div className="product-section-label"><span>01</span><h2 id="account-access-title">TÀI KHOẢN & BẢO MẬT</h2></div>
-        <AuthCard user={user} onAuthChange={onAuthChange} />
+        <AuthCard tutorialStage={tutorialStage} user={user} onAuthChange={onAuthChange} />
       </div>
       <aside className="account-guide card" aria-label="Hướng dẫn tài khoản">
         <div className="account-guide-top"><span className="account-guide-icon" aria-hidden="true"><ShieldCheck size={23} /></span><span className="account-guide-kicker">GÓC THÔNG TIN</span></div>

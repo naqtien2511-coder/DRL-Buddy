@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Moon, Sun, UserRound, ChevronDown } from "lucide-react";
+import { Moon, Sun, UserRound, ChevronDown, CircleHelp } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import AccountDropdown from "./components/AccountDropdown.jsx";
+import AccountTutorial from "./components/AccountTutorial.jsx";
 import DashboardBackdrop from "./components/DashboardBackdrop.jsx";
 import { BANNER_SESSION_KEY } from "./components/BannerOcean.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -32,6 +33,8 @@ export default function App() {
   const [drag, setDrag] = useState(false);
   const [user, setUser] = useState(null);
   const [pageAnim, setPageAnim] = useState(true);
+  const [tutorialStep, setTutorialStep] = useState(null);
+  const startTutorial = () => { window.scrollTo({top:0, behavior:"instant"}); setTutorialStep(0); };
   const dragDepth = useRef(0);
   const toast = useToast();
 
@@ -166,7 +169,7 @@ export default function App() {
       case "ml":
         return <ML />;
       case "account":
-        return <Account user={user} onAuthChange={refreshAuth} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
+        return <Account tutorialStage={tutorialStep} user={user} onAuthChange={refreshAuth} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       case "settings":
         return <Settings onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onMeetBuddy={() => { try { sessionStorage.removeItem(BANNER_SESSION_KEY); } catch {} nav("dashboard"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       default:
@@ -182,7 +185,9 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>
-      <Sidebar tab={tab} onNav={nav} motion={pageAnim} />
+      <Sidebar tab={tab} onNav={nav} motion={pageAnim} onHelp={startTutorial} />
+      <button type="button" className="account-tutorial-launcher tutorial-launcher-mobile" onClick={startTutorial} aria-label="Mở hướng dẫn bắt đầu"><CircleHelp size={18} aria-hidden="true" />Hướng dẫn</button>
+      {tutorialStep !== null && <AccountTutorial step={tutorialStep} signedIn={!!user} onStep={next => { if (next > 0) nav("account"); setTutorialStep(next); }} onClose={() => setTutorialStep(null)} />}
 
       {/* Chip tài khoản GÓC PHẢI: dài theo chiều ngang, avatar +2 dòng */}
       <div className="account-toolbar absolute right-4 top-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2.5">

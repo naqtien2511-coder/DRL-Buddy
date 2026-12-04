@@ -40,7 +40,7 @@ function GLogo({ size = 18 }) {
 }
 
 /** Thẻ tài khoản: đăng ký/đăng nhập (cookie) + Google + hồ sơ + mật khẩu. */
-export default function AuthCard({ user, onAuthChange }) {
+export default function AuthCard({ tutorialStage = null, user, onAuthChange }) {
   const toast = useToast();
   const [mode, setMode] = useState("login");
   const [busy, setBusy] = useState(false);
@@ -56,6 +56,12 @@ export default function AuthCard({ user, onAuthChange }) {
   const [gidBusy, setGidBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [delPass, setDelPass] = useState("");
+  useEffect(() => {
+    if (tutorialStage === null || tutorialStage === 0) return;
+    // Walkthrough changes visible tabs only; never fills fields or submits auth.
+    setMode(tutorialStage === 3 ? "register" : "login");
+    setLocalOpen(tutorialStage === 2);
+  }, [tutorialStage]);
   const gisRef = useRef(null);
   const gisInit = useRef("");
   const promptRef = useRef(null);
@@ -371,7 +377,7 @@ export default function AuthCard({ user, onAuthChange }) {
   const gName = lastG.name || "";
   const gEmail = lastG.email || "";
   const localForm = (
-      <div className="grid gap-2.5">
+      <div data-tutorial="local-form" className="grid gap-2.5">
         <input className="input" placeholder="Tên đăng nhập (3–24 ký tự, a-z0-9_.)"
           value={form.username} onChange={set("username")} />
         {mode === "register" && (
@@ -391,14 +397,14 @@ export default function AuthCard({ user, onAuthChange }) {
       </div>
   );
   return (
-    <div className="card p-5 account-access-card is-guest">
+    <div className="card p-5 account-access-card is-guest" data-tutorial="auth-card" data-google-ready={googleReady === null ? 'loading' : String(googleReady)}>
       {/* tab Đăng nhập / Đăng ký (đầu thẻ như Clawledge) */}
       <div className="flex rounded-lg border border-line bg-ice p-1">
         {[
           ["login", "Đăng nhập", LogIn],
           ["register", "Đăng ký", UserPlus],
         ].map(([m, t, Icon]) => (
-          <button key={m}
+          <button key={m} data-tutorial={m === "register" ? "register-tab" : "login-tab"}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-sm font-semibold transition ${
               mode === m ? "bg-white text-ink shadow-xs" : "text-slate-500 hover:text-ocean"}`}
             onClick={() => { setMode(m); setLocalOpen(false); setMsg(null); }}>

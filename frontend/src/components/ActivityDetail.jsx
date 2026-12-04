@@ -17,14 +17,14 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
     <div className="card detail-editor warehouse-surface activity-detail-card activity-brief-card">
       <header className="activity-detail-heading">
         <div className="brief-header-top"><div className="detail-heading-tags"><span className="detail-criterion"><Award size={12} />{criterion}</span><span className="detail-verification">{statusText[a.status] || a.status || "Chưa xác minh"}</span></div><span className="brief-eyebrow">CHI TIẾT HOẠT ĐỘNG</span></div>
-        <h2 ref={titleRef} tabIndex={-1} className="outline-none" title={a.title}>{a.title}</h2>
+        <h2 data-morph-part="title" ref={titleRef} tabIndex={-1} className="outline-none" title={a.title}>{a.title}</h2>
         <p><Building2 size={14} aria-hidden="true" />{a.organizer || "Chưa rõ đơn vị tổ chức"}</p>
       </header>
       <dl className="detail-info-list brief-fact-strip" aria-label="Thông tin chính">
         <div className="brief-fact-time"><dt><CalendarDays size={17} />Thời gian</dt><dd>{dateText(a.start_time)}</dd>{a.end_time && a.end_time !== a.start_time && <dd className="brief-end-time">Đến {dateText(a.end_time)}</dd>}</div>
         <div className="brief-fact-deadline"><dt><Clock3 size={17} />Hạn đăng ký</dt><dd>{dateText(a.registration_deadline)}</dd></div>
         <div className="brief-fact-place"><dt><MapPin size={17} />Địa điểm{location.badge && <span className="detail-campus-badge">{location.badge}</span>}</dt><dd><span title={location.full || undefined}>{location.short || "Chưa cập nhật"}</span>{location.shortened && <details className="detail-address-full"><summary>Xem địa chỉ đầy đủ</summary><p>{location.full}</p></details>}</dd></div>
-        <div className="brief-fact-score"><dt><Award size={17} />Điểm dự kiến</dt><dd>{a.score_range || "Chưa rõ"}<span className="brief-score-note">Theo kết quả xác minh</span></dd></div>
+        <div className="brief-fact-score"><dt><Award size={17} />Điểm dự kiến</dt><dd><span data-morph-part="score">{a.score_range || "Chưa rõ"}</span><span className="brief-score-note">Theo kết quả xác minh</span></dd></div>
       </dl>
       <div className="activity-detail-layout">
         <section className="detail-facts" aria-label="Thông tin hoạt động">

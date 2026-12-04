@@ -5,6 +5,7 @@ import { TableSkeleton } from "../components/Skeleton.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import SummaryStats from "../components/SummaryStats.jsx";
 import ActivityDetail from "../components/ActivityDetail.jsx";
+import useActivityMorph from "../components/useActivityMorph.js";
 import { Search, Save, Archive, ArrowLeft, ChevronLeft, ChevronRight, ArrowUpRight, CalendarDays, Award, MapPin, Building2, BadgeCheck, Sparkles, CheckCircle2, RefreshCw, SlidersHorizontal, Inbox } from "lucide-react";
 
 const LABELS = [
@@ -55,20 +56,10 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
   const [page, setPage] = useState(1);
   const listScroll = useRef(0);
   const sceneRef = useRef(null);
-  const sceneAnimation = useRef(null);
-  const changingView = useRef(false);
+  const morph = useActivityMorph();
   const returningToList = useRef(false);
-  const motionEnabled = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.querySelector("[data-buddy-motion]")?.dataset.buddyMotion !== "off";
-  const changeView = commit => {
-    if (changingView.current) return;
-    changingView.current = true;
-    sceneAnimation.current?.cancel();
-    if (!motionEnabled() || !sceneRef.current) { commit(); return; }
-    const animation = sceneRef.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "ease-out", fill: "forwards" });
-    sceneAnimation.current = animation;
-    animation.onfinish = commit;
-  };
-  useEffect(() => () => { sceneAnimation.current?.cancel(); }, []);
+  const selectedId = useRef(null);
+  const selectedTile = () => document.querySelector('[data-activity-id="' + selectedId.current + '"]');
   const detailTitle = useRef(null);
   const resultsHeading = useRef(null);
   const scrollAfterPageChange = useRef(false);
@@ -91,8 +82,6 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
   useEffect(() => { setPage(1); }, [q, label, doneOnly, criterion]);
   useEffect(() => { setPage(p => Math.min(p, totalPages)); }, [totalPages]);
   useLayoutEffect(() => {
-    sceneAnimation.current?.cancel();
-    changingView.current = false;
     if (sel) {
       detailTitle.current?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -101,16 +90,12 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
       window.scrollTo({ top: listScroll.current, behavior: "instant" });
       document.querySelector('[data-activity-id="' + selectedId.current + '"]')?.focus({ preventScroll: true });
     }
-    if (sceneRef.current && motionEnabled()) {
-      sceneAnimation.current = sceneRef.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "cubic-bezier(.22,.8,.25,1)" });
-    }
   }, [sel?.id]);
 
-  const backToList = () => changeView(() => {
+  const backToList = () => morph.run(() => {
     returningToList.current = true;
     setSel(null);
-  });
-  const selectedId = useRef(null);
+  }, { from: sceneRef.current?.querySelector('.activity-brief-card'), to: () => selectedTile()?.closest('.activity-entry'), direction: 'back' });
 
   const load = useCallback(() => {
     const params = new URLSearchParams();
@@ -128,16 +113,13 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
   }, [load]);
 
   const pick = (it) => {
-    if (changingView.current) return;
+    if (morph.busy()) return;
     listScroll.current = window.scrollY;
     selectedId.current = it.id;
-    changeView(() => setSel(it));
-    setForm({
-      label: it.label || "POTENTIAL_DRL",
-      status: it.status || "NONE",
-      note: "",
-      done: !!it.done,
-    });
+    morph.run(() => {
+      setSel(it);
+      setForm({ label: it.label || "POTENTIAL_DRL", status: it.status || "NONE", note: "", done: !!it.done });
+    }, { from: selectedTile()?.closest('.activity-entry'), to: () => sceneRef.current?.querySelector('.activity-brief-card') });
   };
 
   const toggleDone = async (it) => {
@@ -254,13 +236,13 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
                     aria-label={`Xem chi tiết ${it.title}`} onClick={() => pick(it)}>
                     <span className="activity-art" aria-hidden="true"><Icon size={25} strokeWidth={1.8} /></span>
                     <span className="activity-body">
-                      <span className="activity-title" title={it.title}>{it.title}</span>
+                      <span className="activity-title" data-morph-part="title" title={it.title}>{it.title}</span>
                       <span className="activity-meta"><Building2 size={12} aria-hidden="true" /><span>{it.organizer || "Chưa rõ đơn vị tổ chức"}</span></span>
                       <span className="activity-meta activity-location"><MapPin size={12} aria-hidden="true" /><span>{it.location || "Địa điểm sẽ được cập nhật"}</span></span>
 
                     </span>
                     <span className="activity-aside">
-                      <span className="activity-score"><Award size={16} aria-hidden="true" /><strong>{it.score_range || "Chưa rõ"}</strong></span>
+                      <span className="activity-score"><Award size={16} aria-hidden="true" /><strong data-morph-part="score">{it.score_range || "Chưa rõ"}</strong></span>
                       <span className="activity-score-caption">điểm dự kiến</span>
                       <span className="activity-open">Chi tiết <ArrowUpRight size={14} aria-hidden="true" /></span>
                     </span>

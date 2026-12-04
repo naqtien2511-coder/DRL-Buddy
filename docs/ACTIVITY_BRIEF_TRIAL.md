@@ -30,3 +30,26 @@ Find the isolated commit via `git log --oneline --grep='Trial compact activity b
 Use `git revert <that-commit>` and push; never reset or force-push main. Copy the
 reverted files back into the authoritative working source before future exports.
 Render must deploy the revert separately. No data restoration is required.
+
+## Selected-card morph follow-up
+
+Baseline for this isolated follow-up: `4d24244` (the approved compact brief).
+
+- Native same-document View Transitions share exactly one selected card surface,
+  title and score. The card expands over 520 ms; return contracts over 450 ms.
+  Unrelated list cards do not get shared names. Brief content fades in without
+  delaying network requests. No new dependencies or data writes.
+- The React update, focus and scroll restoration occur before capturing the new
+  state. List scroll, current page and existing filter state are retained.
+- A noninteractive, aria-hidden geometric shell is the fallback when the API is
+  unavailable. OS reduced-motion or Settings motion-off bypasses both versions.
+- Re-entry is single-flight. Escape, resizing, preference changes and navigating
+  away skip/cancel the transient effect and clean up names, shells and locks.
+- Existing details, full-source dialog, registration links and Save are unchanged.
+- Regression: `devtests/activity_morph_test.cjs` plus the compact-brief and existing
+  Account/Crawler UI suites. Test activity writes are intercepted (zero writes
+  expected for navigation). Native ready/finished and shared names are verified.
+
+Rollback only this animation via `git log --oneline --grep='Morph selected activity'`
+and `git revert <that-commit>`. This keeps the compact brief redesign intact.
+Synchronize reverted files back to the authoritative source before exporting.

@@ -11,10 +11,13 @@ export default function PageHeader({ title, subtitle, icon: Icon, variant = 'war
   };
   return <header className={`page-header product-page-header ui-page-hero section-banner banner-${kind}`} data-banner={kind} style={style}>
     <div className="ui-hero-copy">
-      {Icon && <span className="page-icon ui-hero-icon"><Icon size={24} aria-hidden="true" /></span>}
+      {kind !== 'criteria' && Icon && <span className="page-icon ui-hero-icon"><Icon size={24} aria-hidden="true" /></span>}
       <div className="min-w-0 banner-text">
         <span className="banner-eyebrow">{theme.label}</span>
-        <h1>{title}</h1>
+        {kind === 'criteria' ? <div className="banner-title-row">
+          {Icon && <span className="page-icon ui-hero-icon"><Icon size={24} aria-hidden="true" /></span>}
+          <h1>{title}</h1>
+        </div> : <h1>{title}</h1>}
         {subtitle && <p className="page-subtitle" title={subtitle}>{subtitle}</p>}
       </div>
     </div>

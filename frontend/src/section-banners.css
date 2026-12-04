@@ -121,3 +121,55 @@
 :root[data-theme="dark"] .ocean-app .section-banner.banner-criteria .ui-hero-icon { background: #6366f126; border-color: #818cf84d; color: #a5b4fc; }
 :root[data-theme="dark"] .ocean-app .section-banner.banner-criteria .page-subtitle { color: #cbd5e1; }
 @media(max-width:479px) { .ocean-app .section-banner.banner-criteria::after { width: 220px; height: 190px; right: -30px; top: -35px; } }
+
+/* Rulebook hierarchy: library badge, aligned icon/title, readable description. */
+:root .ocean-app .ui-page-hero.section-banner.banner-criteria { min-height: 206px; padding-block: 25px; }
+.ocean-app .banner-criteria .ui-hero-copy { align-items: flex-start; }
+.ocean-app .banner-criteria .banner-eyebrow {
+  display: inline-flex; align-items: center; width: fit-content; max-width: 100%;
+  border-radius: 999px; padding: 4px 11px; margin: 0 0 12px;
+  border: 1px solid #818cf84d; background: #ffffff80; color: #4338ca;
+  font-size: 11px; line-height: 1.7; font-weight: 650; letter-spacing: .12em;
+}
+.ocean-app .banner-criteria .banner-title-row { display: flex; align-items: center; gap: 13px; }
+:root .ocean-app .banner-criteria .banner-title-row .ui-hero-icon {
+  display: grid; width: 44px; height: 44px; border-radius: 12px;
+  background: #ffffff70; border-color: #818cf84d; color: #4338ca;
+}
+:root .ocean-app .banner-criteria .banner-title-row h1 { font-size: 30px; margin: 0; line-height: 1.3; }
+:root .ocean-app .section-banner.banner-criteria .page-subtitle {
+  font-size: 15px; line-height: 1.75; margin-top: 12px; color: #334155;
+}
+:root[data-theme="dark"] .ocean-app .banner-criteria .banner-eyebrow {
+  background: #6366f133; border-color: #818cf84d; color: #c7d2fe;
+}
+:root[data-theme="dark"] .ocean-app .banner-criteria .banner-title-row .ui-hero-icon {
+  background: #6366f133; border-color: #818cf84d; color: #a5b4fc;
+  box-shadow: inset 0 1px 0 #ffffff08;
+}
+:root[data-theme="dark"] .ocean-app .banner-criteria .banner-title-row h1 {
+  color: #f8fafc;
+}
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  :root[data-theme="dark"] .ocean-app .banner-criteria .banner-title-row h1 {
+    background: linear-gradient(100deg,#ffffff 0%,#ffffff 55%,#c7d2fe 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+:root[data-theme="dark"] .ocean-app .section-banner.banner-criteria .page-subtitle { color: #e2e8f0; }
+:root:not([data-theme="dark"]) .ocean-app .criteria-studio .ui-stat .ui-stat-label { color: #475569 !important; font-weight: 650; }
+:root:not([data-theme="dark"]) .ocean-app .criteria-studio .criterion-category { color: #475569; font-weight: 500; }
+:root:not([data-theme="dark"]) .ocean-app .criteria-studio .criteria-score-disclosure small { color: #475569; }
+@media(min-width:480px) and (max-width:767px) {
+  :root .ocean-app .banner-criteria .ui-hero-whale { width: 130px; height: 100px; }
+  :root .ocean-app .banner-criteria .banner-title-row h1 { font-size: 28px; }
+}
+@media(max-width:479px) {
+  .ocean-app .banner-criteria .banner-text { padding-top: 64px; }
+  :root .ocean-app .banner-criteria .banner-title-row { gap: 10px; }
+  :root .ocean-app .banner-criteria .banner-title-row .ui-hero-icon { width: 36px; height: 36px; }
+  :root .ocean-app .banner-criteria .banner-title-row h1 { font-size: 26px; }
+}
+@media(forced-colors:active) {
+  :root[data-theme="dark"] .ocean-app .banner-criteria .banner-title-row h1 { background: none; color: CanvasText; }
+}

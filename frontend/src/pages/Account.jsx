@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ContactRound, FileJson, Settings2, ShieldCheck, UserRound, LockKeyhole, CircleHelp } from "lucide-react";
 import AuthCard from "../components/AuthCard.jsx";
+import AccountShortcuts from "../components/AccountShortcuts.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ProfileCard from "../components/ProfileCard.jsx";
 import SyncCard from "../components/SyncCard.jsx";
@@ -28,13 +29,9 @@ export default function Account({ user, onAuthChange, onDataChanged, refreshToke
 
   return <div className="account-page account-redesign ocean-feature space-y-5">
     <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Đăng nhập, cập nhật hồ sơ và đồng bộ dữ liệu HCMUS tại một nơi." icon={UserRound} />
-    <nav className="account-shortcuts" aria-label="Mục trong tài khoản">
-      <a href="#account-login"><UserRound size={15} aria-hidden="true" />{user ? "Tài khoản & bảo mật" : "Đăng nhập / Đăng ký"}</a>
-      <a href="#account-profile"><ContactRound size={15} aria-hidden="true" />Hồ sơ sinh viên</a>
-      <a href="#account-sync"><FileJson size={15} aria-hidden="true" />Đồng bộ HCMUS</a>
-    </nav>
+    <AccountShortcuts signedIn={!!user} />
 
-    <section id="account-login" className="account-login-grid" aria-labelledby="account-access-title">
+    <section tabIndex={-1} id="account-login" className="account-login-grid" aria-labelledby="account-access-title">
       <div className="account-auth-panel">
         <div className="product-section-label"><span>01</span><h2 id="account-access-title">TÀI KHOẢN & BẢO MẬT</h2></div>
         <AuthCard user={user} onAuthChange={onAuthChange} />
@@ -53,8 +50,8 @@ export default function Account({ user, onAuthChange, onDataChanged, refreshToke
     <div className="account-data-heading"><div className="product-section-label"><span>02</span><h2>HỒ SƠ & DỮ LIỆU HỌC KỲ</h2></div><p>Giữ hồ sơ đầy đủ, đặt mục tiêu phù hợp và nhập dữ liệu từ HCMUS.</p></div>
     {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
     <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
-      <div id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <div className="card p-6" aria-label="Đang tải hồ sơ"><Skeleton className="h-5 w-44" /><Skeleton className="mt-5 h-80 w-full" /></div>}</div>
-      <div id="account-sync" className="min-w-0"><SyncCard onSynced={synced} /></div>
+      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <div className="card p-6" aria-label="Đang tải hồ sơ"><Skeleton className="h-5 w-44" /><Skeleton className="mt-5 h-80 w-full" /></div>}</div>
+      <div tabIndex={-1} id="account-sync" className="min-w-0"><SyncCard onSynced={synced} /></div>
     </section>
   </div>;
 }

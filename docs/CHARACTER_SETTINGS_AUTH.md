@@ -67,3 +67,13 @@ by the normal npm ci build. No schema/data deletion needs reversing. A user who
 already migrated to direct Google or set a local password should keep using that
 method even after a UI rollback. Keep the authoritative source synchronized with
 reverted public files to avoid reintroducing the change on a future export.
+
+## Linked-email and shortcut polish
+
+Direct-Google-linked users now see a read-only email field with a lock and
+explanation. The profile API also rejects changing that email while linked;
+display name updates and unchanged-email submissions continue to work. Local
+accounts (and unmigrated legacy external identities) retain editable email.
+The three native security disclosures have rotating chevrons. Account shortcut
+anchors have a wrapping-safe moving selection pill, motion-aware smooth scrolling,
+keyboard focus transfer, and immediate navigation when reduced motion is enabled.

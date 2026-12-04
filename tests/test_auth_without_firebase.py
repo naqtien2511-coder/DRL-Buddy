@@ -85,3 +85,24 @@ def test_local_registration_and_password_change_still_work(isolated_auth):
     assert registered.json()['user']['has_password'] is True
     assert client.post('/api/v1/auth/password', json={'old_password': 'wrong-password', 'new_password': 'new-password'}).status_code == 400
     assert client.post('/api/v1/auth/password', json={'old_password': 'fixture-password', 'new_password': 'new-password'}).status_code == 200
+
+
+def test_google_linked_email_readonly_but_display_name_editable(isolated_auth, monkeypatch):
+    token_response(monkeypatch)
+    signed = isolated_auth.post('/api/v1/auth/google', json={'credential': 'fixture-valid-google-token-not-real'})
+    user = signed.json()['user']
+    changed = isolated_auth.put('/api/v1/auth/profile', json={'email': 'other@example.test', 'display_name': 'Must not save'})
+    assert changed.status_code == 400
+    unchanged = isolated_auth.get('/api/v1/auth/me').json()['user']
+    assert unchanged['email'] == user['email']
+    assert unchanged['display_name'] == user['display_name']
+    allowed = isolated_auth.put('/api/v1/auth/profile', json={'email': user['email'], 'display_name': 'Updated display'})
+    assert allowed.status_code == 200
+    assert allowed.json()['user']['display_name'] == 'Updated display'
+
+
+def test_local_email_still_editable(isolated_auth):
+    isolated_auth.post('/api/v1/auth/register', json={'username': 'fixture_user', 'password': 'fixture-password', 'display_name': 'Test user', 'email': 'local@example.test'})
+    result = isolated_auth.put('/api/v1/auth/profile', json={'email': 'updated@example.test'})
+    assert result.status_code == 200
+    assert result.json()['user']['email'] == 'updated@example.test'

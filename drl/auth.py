@@ -162,6 +162,10 @@ def update_profile(user_id: int, display_name: Optional[str] = None,
             raise ValueError("Tên hiển thị tối đa60 ký tự.")
         sets.append("display_name=?"); args.append(name)
     if email is not None:
+        with _conn() as conn:
+            account = conn.execute("SELECT email, google_sub FROM users WHERE id=?", (user_id,)).fetchone()
+        if account and account["google_sub"] and not str(account["google_sub"]).startswith("fb_") and email.strip().casefold() != account["email"].strip().casefold():
+            raise ValueError("Email đang liên kết với Google, không chỉnh sửa tại đây.")
         sets.append("email=?"); args.append(email.strip())
     if avatar_color is not None and re.match(r"^#[0-9a-fA-F]{6}$", avatar_color):
         sets.append("avatar_color=?"); args.append(avatar_color)

@@ -441,3 +441,30 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
   .account-redesign .account-workspace > div { display: flex; align-items: stretch; min-width: 0; }
   .account-redesign .account-workspace > div > .workspace-card { flex: 1; width: 100%; height: auto; min-width: 0; }
 }
+
+/* Real disclosure affordances, replacing the historical plus/minus marker. */
+.account-security-section > summary::after { content: none; }
+.account-security-section[open] > summary::after { content: none; }
+.account-security-chevron { margin-left: auto; flex-shrink: 0; color: var(--ui-muted); transition: transform 180ms ease, color 180ms ease; }
+.account-security-section[open] > summary .account-security-chevron { transform: rotate(180deg); color: var(--ui-primary); }
+.account-email-field { display: block; position: relative; }
+.account-email-field .input { width: 100%; }
+.account-email-field.is-locked .input { padding-right: 36px; color: var(--ui-muted); background: var(--ui-inset); border-style: dashed; cursor: default; }
+.account-email-field > svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--ui-muted); pointer-events: none; }
+.account-email-lock-note { display: block; font-size: 10px; line-height: 1.8; font-weight: 400; color: var(--ui-muted); margin-top: 5px; }
+/* Shortcut indicator follows measured link positions, including wrapped rows. */
+.account-redesign .account-shortcuts { position: relative; isolation: isolate; }
+.account-shortcut-indicator { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; background: #14b8a615; border: 1px solid #0d94883d; border-radius: 9px; transition: transform 240ms var(--motion-ease,ease-out), width 240ms ease, height 240ms ease; }
+[data-theme="dark"] .account-shortcut-indicator { background: #2dd4bf16; border-color: #2dd4bf3d; }
+.account-redesign .account-shortcuts a { position: relative; transition: color 160ms ease, transform 160ms ease; }
+.account-redesign .account-shortcuts a[aria-current="location"] { color: var(--ui-primary); }
+.account-redesign .account-shortcuts a:is(:hover,:focus-visible) { background: transparent; }
+.account-redesign .account-shortcuts a > svg { transition: transform 160ms ease; }
+@media(hover:hover) and (pointer:fine) {
+  [data-buddy-motion="on"] .account-shortcuts a:hover > svg { transform: translateY(-2px); }
+}
+[data-buddy-motion="on"] .account-shortcuts a:active { transform: scale(.98); }
+.account-redesign :is(#account-login,#account-profile,#account-sync) { scroll-margin-top: 24px; }
+.account-redesign :is(#account-login,#account-profile,#account-sync):focus { outline: none; }
+.account-redesign :is(#account-login,#account-profile,#account-sync):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 4px; border-radius: 14px; }
+@media(prefers-reduced-motion:reduce) { .account-shortcuts a:is(:hover,:active), .account-shortcuts a:hover > svg { transform: none !important; } }

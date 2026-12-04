@@ -1,0 +1,76 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { UserRound, ContactRound, FileJson } from 'lucide-react';
+
+const ITEMS = [['account-login', UserRound], ['account-profile', ContactRound], ['account-sync', FileJson]];
+const valid = id => ITEMS.some(([key]) => key === id);
+/** Real anchors with a measured, wrapping-safe selection pill. No data writes. */
+export default function AccountShortcuts({ signedIn }) {
+  const [active, setActive] = useState('account-login');
+  const [pill, setPill] = useState(null);
+  const nav = useRef(null);
+  const target = useRef(null);
+  const timer = useRef(null);
+  useLayoutEffect(() => {
+    let alive = true;
+    const measure = () => {
+      const link = nav.current?.querySelector(`a[href="#${active}"]`);
+      if (!alive || !link) return;
+      const next = { x: link.offsetLeft, y: link.offsetTop, width: link.offsetWidth, height: link.offsetHeight };
+      setPill(previous => previous && Object.keys(next).every(key => next[key] === previous[key]) ? previous : next);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    if (nav.current) { observer?.observe(nav.current); nav.current.querySelectorAll('a').forEach(el => observer?.observe(el)); }
+    document.fonts?.ready.then(measure);
+    return () => { alive = false; observer?.disconnect(); };
+  }, [active, signedIn]);
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const syncHash = () => { const id = location.hash.slice(1); if (valid(id)) setActive(id); };
+    const finish = () => { clearTimeout(timer.current); target.current = null; };
+    const scrolling = () => { if (target.current) { clearTimeout(timer.current); timer.current = setTimeout(finish, 160); } };
+    const stop = () => { if (target.current) window.scrollTo({ top: scrollY, behavior: 'instant' }); finish(); };
+    const interrupt = event => {
+      if (event.type !== 'keydown' || ['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) stop();
+    };
+    const preference = () => {
+      if (!target.current) return;
+      let motion = true;
+      try { motion = JSON.parse(localStorage.getItem('drl_settings') || '{}').pageAnim !== false; } catch { /* default on */ }
+      if (!motion || media.matches) {
+        document.getElementById(target.current)?.scrollIntoView({ behavior: 'instant', block: 'start' }); finish();
+      }
+    };
+    window.addEventListener('hashchange', syncHash);
+    window.addEventListener('scroll', scrolling, { passive: true });
+    window.addEventListener('wheel', interrupt, { passive: true });
+    window.addEventListener('touchstart', interrupt, { passive: true });
+    window.addEventListener('keydown', interrupt);
+    window.addEventListener('settings:changed', preference);
+    media.addEventListener('change', preference);
+    return () => {
+      stop(); window.removeEventListener('hashchange', syncHash);
+      window.removeEventListener('scroll', scrolling); window.removeEventListener('wheel', interrupt);
+      window.removeEventListener('touchstart', interrupt); window.removeEventListener('keydown', interrupt);
+      window.removeEventListener('settings:changed', preference); media.removeEventListener('change', preference);
+    };
+  }, []);
+  const navigate = (event, id) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(id);
+    if (!section) return;
+    event.preventDefault(); setActive(id);
+    if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+    let motion = true;
+    try { motion = JSON.parse(localStorage.getItem('drl_settings') || '{}').pageAnim !== false; } catch { /* default on */ }
+    const smooth = motion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.current = smooth ? id : null;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
+    clearTimeout(timer.current); timer.current = setTimeout(() => { target.current = null; }, 180);
+  };
+  return <nav ref={nav} className="account-shortcuts" aria-label="Mục trong tài khoản">
+    {pill && <span className="account-shortcut-indicator" aria-hidden="true" style={{ width: pill.width, height: pill.height, transform: `translate(${pill.x}px,${pill.y}px)` }} />}
+    {ITEMS.map(([id, Icon], i) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={event => navigate(event, id)}><Icon size={15} aria-hidden="true" />{i === 0 ? signedIn ? 'Tài khoản & bảo mật' : 'Đăng nhập / Đăng ký' : i === 1 ? 'Hồ sơ sinh viên' : 'Đồng bộ HCMUS'}</a>)}
+  </nav>;
+}

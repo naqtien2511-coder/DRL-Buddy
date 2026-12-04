@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, loadSettings, saveSettings } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import AccountIdentity from "./AccountIdentity.jsx";
-import { LogIn, UserPlus, LogOut, KeyRound, Link2, Unlink, Trash2, ChevronDown } from "lucide-react";
+import { LogIn, UserPlus, LogOut, KeyRound, Link2, Unlink, Trash2, ChevronDown, LockKeyhole } from "lucide-react";
 
 const GID_KEY = "drl_gid";
 const LAST_G_KEY = "drl_last_google";
@@ -114,12 +114,13 @@ export default function AuthCard({ user, onAuthChange }) {
   };
 
   const saveProfile = () => {
-    if (!form.email.trim() || !EMAIL_OK.test(form.email.trim()))
+    const email = hasGoogle ? user.email || "" : form.email;
+    if (!email.trim() || !EMAIL_OK.test(email.trim()))
       return setMsgTone("Email không hợp lệ");
     finishAuth(() =>
       api.put("/auth/profile", {
         display_name: form.display_name,
-        email: form.email,
+        email: hasGoogle ? user.email : form.email,
         avatar_color: user?.avatar_color,
       })
     );
@@ -289,14 +290,14 @@ export default function AuthCard({ user, onAuthChange }) {
             <p>Tên và email dùng cho tài khoản ĐRL Buddy, tách biệt với hồ sơ sinh viên.</p>
             <div className="account-basics-grid">
               <label className="fld">Tên hiển thị<input className="input" value={form.display_name || user.display_name || ""} onChange={set("display_name")} autoComplete="name" /></label>
-              <label className="fld">Email<input className="input" value={form.email || user.email || ""} onChange={set("email")} autoComplete="email" /></label>
+              <label className="fld">Email<span className={`account-email-field ${hasGoogle ? "is-locked" : ""}`}><input className="input" type="email" aria-label="Email" value={hasGoogle ? user.email || "" : form.email || user.email || ""} onChange={set("email")} autoComplete="email" readOnly={hasGoogle} aria-describedby={hasGoogle ? "account-email-lock-note" : undefined} />{hasGoogle && <LockKeyhole size={15} aria-hidden="true" />}</span>{hasGoogle && <small id="account-email-lock-note" className="account-email-lock-note">Email đang liên kết với Google, không chỉnh sửa tại đây.</small>}</label>
             </div>
             <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Đang lưu…" : "Lưu thông tin tài khoản"}</button>
             {msg && <div role={msg.tone === "err" ? "alert" : "status"} className={msg.tone === "err" ? "msg-err" : "msg-ok"}>{msg.text}</div>}
           </section>
 
           <details className="account-security-section">
-            <summary><span className="account-security-icon"><KeyRound size={18} /></span><span>Mật khẩu<small>Thay đổi mật khẩu đăng nhập</small></span></summary>
+            <summary><span className="account-security-icon"><KeyRound size={18} /></span><span>Mật khẩu<small>Thay đổi mật khẩu đăng nhập</small></span><ChevronDown className="account-security-chevron" size={17} aria-hidden="true" /></summary>
             <div className="account-security-content">
             <div className="grid gap-2">
               {user.has_password === false ? <p className="workspace-note">Tên đăng nhập của bạn: <strong>{user.username}</strong>. Đặt mật khẩu riêng tại ĐRL Buddy để lần sau đăng nhập không cần dịch vụ bên ngoài. Mật khẩu từ dịch vụ cũ không được chuyển tự động.</p> : <input className="input" type="password" placeholder="Mật khẩu hiện tại" autoComplete="current-password"
@@ -311,7 +312,7 @@ export default function AuthCard({ user, onAuthChange }) {
           </details>
 
           <details className="account-security-section">
-            <summary><span className="account-security-icon"><Link2 size={18} /></span><span>Liên kết Google<small>{hasGoogle ? "Đã liên kết với Google" : "Quản lý phương thức đăng nhập"}</small></span></summary>
+            <summary><span className="account-security-icon"><Link2 size={18} /></span><span>Liên kết Google<small>{hasGoogle ? "Đã liên kết với Google" : "Quản lý phương thức đăng nhập"}</small></span><ChevronDown className="account-security-chevron" size={17} aria-hidden="true" /></summary>
             <div className="account-security-content">
             {hasGoogle ? (
               <div className="flex items-center justify-between gap-2">
@@ -334,7 +335,7 @@ export default function AuthCard({ user, onAuthChange }) {
           </details>
 
           <details className="account-security-section account-danger-section">
-            <summary><span className="account-security-icon"><Trash2 size={18} /></span><span>Xóa tài khoản<small>Thao tác không thể hoàn tác</small></span></summary>
+            <summary><span className="account-security-icon"><Trash2 size={18} /></span><span>Xóa tài khoản<small>Thao tác không thể hoàn tác</small></span><ChevronDown className="account-security-chevron" size={17} aria-hidden="true" /></summary>
             <div className="account-security-content">
             {!confirmDel ? (
               <button className="flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-700"

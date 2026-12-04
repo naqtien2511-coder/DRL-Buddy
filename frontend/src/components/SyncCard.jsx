@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
-import { FileJson, UploadCloud, Zap, Check, ArrowUpRight } from "lucide-react";
+import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download } from "lucide-react";
 
 /** Thẻ đồng bộ: textarea 90px (3-4 dòng) + kéo-thả file JSON + nút chạy. */
 export default function SyncCard({ onSynced }) {
@@ -100,6 +100,20 @@ export default function SyncCard({ onSynced }) {
         onChange={e => { onFile(e.target.files?.[0]); e.target.value = ""; }}
       />
       <div className="sync-auto-note"><Check size={14} aria-hidden="true" /> Chọn hoặc thả file là tự động đồng bộ</div>
+      <details className="sync-json-guide">
+        <summary><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
+        <div className="sync-json-guide-content">
+          <p>Dùng <strong>Smart DRL Extension</strong> trên Chrome để xuất dữ liệu bạn đang xem thành file Schema 2.</p>
+          <a className="sync-extension-download" href="/api/extension/download" download="smart-drl-extension.zip"><Download size={14} aria-hidden="true" />Tải Smart DRL Extension (.zip)</a>
+          <ol>
+            <li>Giải nén gói tải về. Mở <code>chrome://extensions</code>, bật <strong>Developer mode</strong>, chọn <strong>Load unpacked</strong> và chọn thư mục có <code>manifest.json</code>.</li>
+            <li>Tự đăng nhập portal HCMUS, mở trang <strong>Thời khóa biểu</strong> hoặc trang <strong>điểm/tiêu chí ĐRL</strong> bạn cần lấy dữ liệu.</li>
+            <li>Mở popup Smart DRL Extension → bấm <strong>Quét trang</strong>. Kiểm tra dữ liệu, MSSV và học kỳ trước khi xuất. Nếu portal đổi cấu trúc, bộ đọc có thể cần cập nhật.</li>
+            <li>Bấm <strong>Xuất hcmus_sync.json</strong>, quay lại đây và thả file vào khung trên. Hoặc chọn <strong>Copy JSON</strong> rồi dán vào ô bên dưới.</li>
+          </ol>
+          <p className="sync-guide-privacy">Bạn tự đăng nhập trên cổng trường; không nhập mật khẩu HCMUS vào ĐRL Buddy. File có dữ liệu cá nhân, chỉ dùng trên thiết bị tin cậy. Dữ liệu nhập hiện lưu chung trên máy chủ.</p>
+        </div>
+      </details>
 
       <div className="sync-divider"><span>hoặc dán nội dung JSON</span></div>
       <label className="sr-only" htmlFor="sync-json">Nội dung JSON</label>

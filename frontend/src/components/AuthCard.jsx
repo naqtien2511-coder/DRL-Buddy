@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, loadSettings, saveSettings } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import AccountIdentity from "./AccountIdentity.jsx";
-import { LogIn, UserPlus, LogOut, KeyRound, Link2, Unlink, Trash2 } from "lucide-react";
+import { LogIn, UserPlus, LogOut, KeyRound, Link2, Unlink, Trash2, ChevronDown } from "lucide-react";
 
 const GID_KEY = "drl_gid";
 const LAST_G_KEY = "drl_last_google";
@@ -51,6 +51,8 @@ export default function AuthCard({ user, onAuthChange }) {
   });
   const [gid, setGid] = useState("");
   const [showGis, setShowGis] = useState(false);
+  const [googleReady, setGoogleReady] = useState(null);
+  const [localOpen, setLocalOpen] = useState(false);
   const [gidBusy, setGidBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [delPass, setDelPass] = useState("");
@@ -232,6 +234,7 @@ export default function AuthCard({ user, onAuthChange }) {
       .then((c) => {
         const local = loadSettings().gid || localStorage.getItem(GID_KEY) || "";
         const cid = c.google_client_id || "";
+        setGoogleReady(!!cid);
         setGid(cid || local || DEFAULT_GID);
         if (cid) {
           setShowGis(false);
@@ -241,7 +244,7 @@ export default function AuthCard({ user, onAuthChange }) {
           setShowGis(true);
         }
       })
-      .catch(() => setShowGis(true));
+      .catch(() => { setShowGis(true); setGoogleReady(false); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
@@ -253,7 +256,7 @@ export default function AuthCard({ user, onAuthChange }) {
       await api.post('/auth/google-config', {client_id:v});
       localStorage.setItem(GID_KEY, v);
       saveSettings({ gid: v });
-      initGis(v); setShowGis(false);
+      initGis(v); setShowGis(false); setGoogleReady(true);
       toast('Đã lưu Google Client ID trên máy chủ', 'ok');
     } catch (e) { setMsg({tone:'err',text:e.message}); toast(e.message,'err'); }
     finally { setGidBusy(false); }
@@ -366,6 +369,26 @@ export default function AuthCard({ user, onAuthChange }) {
   /* ================= CHƯA ĐĂNG NHẬP ================= */
   const gName = lastG.name || "";
   const gEmail = lastG.email || "";
+  const localForm = (
+      <div className="grid gap-2.5">
+        <input className="input" placeholder="Tên đăng nhập (3–24 ký tự, a-z0-9_.)"
+          value={form.username} onChange={set("username")} />
+        {mode === "register" && (
+          <>
+            <input className="input" placeholder="Họ tên" value={form.display_name}
+              onChange={set("display_name")} />
+            <input className="input" type="email" placeholder="Email" value={form.email}
+              onChange={set("email")} />
+          </>
+        )}
+        <input className="input" type="password" placeholder="Mật khẩu"
+          value={form.password} onChange={set("password")}
+          onKeyDown={(e) => e.key === "Enter" && submit()} />
+        <button className="btn btn-primary w-full" onClick={submit} disabled={busy}>
+          {busy ? "Đang xử lý…" : mode === "login" ? "Đăng nhập" : "Đăng ký"}
+        </button>
+      </div>
+  );
   return (
     <div className="card p-5 account-access-card is-guest">
       {/* tab Đăng nhập / Đăng ký (đầu thẻ như Clawledge) */}
@@ -377,7 +400,7 @@ export default function AuthCard({ user, onAuthChange }) {
           <button key={m}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-sm font-semibold transition ${
               mode === m ? "bg-white text-ink shadow-xs" : "text-slate-500 hover:text-ocean"}`}
-            onClick={() => { setMode(m); setMsg(null); }}>
+            onClick={() => { setMode(m); setLocalOpen(false); setMsg(null); }}>
             <Icon size={14} /> {t}
           </button>
         ))}
@@ -387,7 +410,7 @@ export default function AuthCard({ user, onAuthChange }) {
         {mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-muted">
-        Dùng email hoặc tài khoản được hỗ trợ để đăng nhập. Hồ sơ sinh viên và phần nhập dữ liệu HCMUS ở bên dưới.
+        {googleReady ? "Tiếp tục với Google hoặc dùng tài khoản cục bộ." : "Dùng tên đăng nhập và mật khẩu đã tạo tại ĐRL Buddy."} Hồ sơ sinh viên và phần nhập dữ liệu HCMUS ở bên dưới.
       </p>
 
       {showGis ? (
@@ -406,7 +429,7 @@ export default function AuthCard({ user, onAuthChange }) {
             <button className="btn btn-primary" disabled={gidBusy} onClick={saveGid}>{gidBusy ? "Đang lưu…" : "Lưu"}</button>
           </div>
         </div>
-      ) : (
+      ) : googleReady === null ? <p className="workspace-note mt-4" role="status">Đang kiểm tra phương thức đăng nhập…</p> : (
         <>
           {/* Nút Google kiểu Clawledge: avatar + “Tiếp tục bằng…” + G logo */}
           <button
@@ -431,7 +454,7 @@ export default function AuthCard({ user, onAuthChange }) {
                     Tiếp tục bằng <b>{gName}</b>
                   </>
                 ) : (
-                  "Tiếp tục bằng Google"
+                  "Tiếp tục với Google"
                 )}
               </span>
               {gEmail && <span className="g-sub">{gEmail}</span>}
@@ -444,31 +467,12 @@ export default function AuthCard({ user, onAuthChange }) {
         </>
       )}
 
-      <div className="my-4 flex items-center gap-3 text-[11px] font-medium lowercase text-muted">
-        <div className="h-px flex-1 bg-line" /> hoặc dùng tài khoản{" "}
-        <div className="h-px flex-1 bg-line" />
-      </div>
-
-      <details className="account-migration-help"><summary>Bạn từng dùng phương thức đăng nhập cũ?</summary><p>Nếu trước đây bạn dùng dịch vụ đăng nhập cũ: thử Google trực tiếp với cùng email Google đã xác minh. Nếu không có tài khoản Google tương ứng và đã hết phiên, hãy liên hệ chủ website để xác minh và hỗ trợ khôi phục; không gửi mật khẩu. Mật khẩu của dịch vụ cũ không được chuyển tự động.</p></details>
-      <div className="grid gap-2.5">
-        <input className="input" placeholder="Tên đăng nhập (3–24 ký tự, a-z0-9_.)"
-          value={form.username} onChange={set("username")} />
-        {mode === "register" && (
-          <>
-            <input className="input" placeholder="Họ tên" value={form.display_name}
-              onChange={set("display_name")} />
-            <input className="input" type="email" placeholder="Email" value={form.email}
-              onChange={set("email")} />
-          </>
-        )}
-        <input className="input" type="password" placeholder="Mật khẩu"
-          value={form.password} onChange={set("password")}
-          onKeyDown={(e) => e.key === "Enter" && submit()} />
-        <button className="btn btn-primary w-full" onClick={submit} disabled={busy}>
-          {busy ? "Đang xử lý…" : mode === "login" ? "Đăng nhập" : "Đăng ký"}
-        </button>
-        {msg && <div className={msg.tone === "err" ? "msg-err" : "msg-ok"}>{msg.text}</div>}
-      </div>
+      <details className="account-migration-help mt-4"><summary>Bạn từng dùng phương thức đăng nhập cũ?</summary><p>Nếu trước đây bạn dùng dịch vụ đăng nhập cũ: thử Google trực tiếp với cùng email Google đã xác minh. Nếu không có tài khoản Google tương ứng và đã hết phiên, hãy liên hệ chủ website để xác minh và hỗ trợ khôi phục; không gửi mật khẩu. Mật khẩu của dịch vụ cũ không được chuyển tự động.</p></details>
+      {mode === "login" && googleReady === true ? <details className="account-local-login" open={localOpen} onToggle={e => setLocalOpen(e.currentTarget.open)}>
+        <summary><KeyRound size={15} aria-hidden="true" /><span>Đăng nhập bằng tài khoản cục bộ</span><ChevronDown size={15} aria-hidden="true" /></summary>
+        <div className="account-local-content">{localForm}</div>
+      </details> : localForm}
+      {msg && <div role={msg.tone === "err" ? "alert" : "status"} className={msg.tone === "err" ? "msg-err" : "msg-ok"}>{msg.text}</div>}
     </div>
   );
 }

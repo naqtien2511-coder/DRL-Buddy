@@ -409,3 +409,35 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
   -webkit-mask-image: radial-gradient(ellipse 100% 90% at 50% 15%,#000 15%,#0006 100%);
   mask-image: radial-gradient(ellipse 100% 90% at 50% 15%,#000 15%,#0006 100%);
 }
+
+/* Account onboarding: Google first when configured, local auth always available. */
+.account-redesign .account-access-card.is-guest .google-btn {
+  min-height: 66px; padding: 13px 16px; border-color: #0d94884d;
+  background: #f0fdfa; box-shadow: 0 3px 10px #0d94880a;
+}
+[data-theme="dark"] .account-redesign .account-access-card.is-guest .google-btn { background: #123236; border-color: #2dd4bf4d; }
+.account-local-login { margin-top: 16px; border-top: 1px solid var(--ui-border); }
+.account-local-login > summary { display: flex; align-items: center; gap: 8px; padding: 16px 0 2px; cursor: pointer; font-size: 12px; color: var(--ui-text); list-style: none; }
+.account-local-login > summary::-webkit-details-marker { display: none; }
+.account-local-login > summary > svg { flex-shrink: 0; color: var(--ui-muted); }
+.account-local-login > summary > svg:last-child { margin-left: auto; transition: transform 180ms ease; }
+.account-local-login[open] > summary > svg:last-child { transform: rotate(180deg); }
+.account-local-content { padding-top: 14px; }
+.sync-json-guide { margin-top: 14px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-inset); }
+.sync-json-guide > summary { display: flex; align-items: center; gap: 7px; padding: 11px; color: var(--ui-primary); font-size: 11px; line-height: 1.7; font-weight: 600; cursor: pointer; list-style: none; }
+.sync-json-guide > summary::-webkit-details-marker { display: none; }
+.sync-json-guide > summary > svg { flex-shrink: 0; }
+.sync-json-guide > summary > svg:last-child { margin-left: auto; transition: transform 180ms ease; }
+.sync-json-guide[open] > summary > svg:last-child { transform: rotate(180deg); }
+.sync-json-guide-content { padding: 0 13px 13px; color: var(--ui-text); font-size: 11px; line-height: 1.9; }
+.sync-json-guide-content ol { padding-left: 18px; list-style: decimal; display: grid; gap: 10px; margin-top: 12px; }
+.sync-json-guide-content code { overflow-wrap: anywhere; color: var(--ui-primary); }
+.sync-extension-download { display: inline-flex; align-items: center; gap: 7px; color: var(--ui-primary); text-decoration: underline; text-underline-offset: 3px; margin-top: 10px; font-weight: 650; }
+.sync-guide-privacy { margin-top: 12px; color: var(--ui-muted); }
+.account-redesign :is(.account-local-login,.sync-json-guide) > summary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; border-radius: 6px; }
+[data-buddy-motion="on"] :is(.account-local-login[open] .account-local-content,.sync-json-guide[open] .sync-json-guide-content) { animation: buddy-disclosure-in 200ms ease-out; }
+@media(min-width:1280px) {
+  .account-redesign .account-workspace { align-items: stretch; }
+  .account-redesign .account-workspace > div { display: flex; align-items: stretch; min-width: 0; }
+  .account-redesign .account-workspace > div > .workspace-card { flex: 1; width: 100%; height: auto; min-width: 0; }
+}

@@ -392,3 +392,20 @@ html, :root body { background: var(--ui-bg); color: var(--ui-text); }
   max-height: none; overflow: visible; white-space: normal;
   word-break: normal; overflow-wrap: break-word; hyphens: none;
 }
+
+/* Light ocean backdrop: readable grid and atmosphere, dark palette unchanged. */
+:root:not([data-theme="dark"]) .ocean-app .dashboard-backdrop {
+  background-color: #f1f6fa !important;
+}
+:root:not([data-theme="dark"]) .ocean-app .ocean-ambient {
+  height: 680px;
+  opacity: .85;
+  background-image: radial-gradient(ellipse 85% 75% at 52% 20%,#bae6fd99 0%,#d8f1f866 46%,transparent 85%);
+}
+:root:not([data-theme="dark"]) .ocean-app .ocean-grid {
+  opacity: 1;
+  background-image: linear-gradient(to right,#0e74901f 1px,transparent 1px),linear-gradient(to bottom,#0e74901f 1px,transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 100% 90% at 50% 15%,#000 15%,#0006 100%);
+  mask-image: radial-gradient(ellipse 100% 90% at 50% 15%,#000 15%,#0006 100%);
+}

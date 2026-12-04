@@ -27,18 +27,18 @@ const assert = require('node:assert/strict');
         await banner.waitFor();
         assert.equal(await banner.getAttribute('data-banner'), id);
         assert.equal(await banner.locator('[data-banner-scene]').getAttribute('data-banner-scene'), id);
-        colors.add(await banner.evaluate(e => getComputedStyle(e).backgroundColor));
+        colors.add(await banner.evaluate(e => getComputedStyle(e).backgroundImage));
         artwork.add(await banner.locator('.banner-scene-props').innerHTML());
         assert.equal(await page.locator('main h1').count(), 1);
-        if (id === 'criteria') {
+        {
           assert.equal(await banner.locator('.banner-title-row .ui-hero-icon').count(), 1);
           assert.equal(await banner.locator('.banner-title-row h1').count(), 1);
           const subtitle = await banner.locator('.page-subtitle').evaluate(e => ({ size: getComputedStyle(e).fontSize, color: getComputedStyle(e).color }));
           assert.equal(subtitle.size, '15px');
           assert.equal(subtitle.color, theme === 'dark' ? 'rgb(226, 232, 240)' : 'rgb(51, 65, 85)');
           assert.equal(await banner.locator('.banner-eyebrow').evaluate(e => getComputedStyle(e).borderRadius), '999px');
-          assert.equal(await banner.locator('.banner-eyebrow').evaluate(e => getComputedStyle(e).color), theme === 'dark' ? 'rgb(199, 210, 254)' : 'rgb(67, 56, 202)');
-          if (theme === 'light') assert.equal(await page.locator('.ui-stat-label').first().evaluate(e => getComputedStyle(e).color), 'rgb(71, 85, 105)');
+          if (id === 'criteria') assert.equal(await banner.locator('.banner-eyebrow').evaluate(e => getComputedStyle(e).color), theme === 'dark' ? 'rgb(199, 210, 254)' : 'rgb(67, 56, 202)');
+          if (id === 'criteria' && theme === 'light') assert.equal(await page.locator('.ui-stat-label').first().evaluate(e => getComputedStyle(e).color), 'rgb(71, 85, 105)');
         }
         for (const width of [1440, 1024, 768, 640, 480, 390, 320]) {
           await page.setViewportSize({ width, height: 1000 });

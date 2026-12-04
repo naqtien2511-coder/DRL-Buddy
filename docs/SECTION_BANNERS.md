@@ -33,3 +33,12 @@ are illustrations, not real measurements, verification or security guarantees.
 Rollback: revert the isolated section-banner commit, push main and let Render
 redeploy. Reverting does not remove the prior light-background or motion commits.
 Keep the authoritative source in sync with reverted files before future exports.
+
+## Shared typography template
+
+All nine section headers now use the rulebook-approved hierarchy: pill eyebrow,
+icon and title on one row, then a full 15px description. Desktop titles are 30px,
+with responsive 28/26px sizing. Dark titles fade from white toward each room's
+accent, descriptions use #E2E8F0; light descriptions use #334155. Dot texture and
+static ambient glow are shared, but room palettes/costumes/animations stay unique.
+The special Dashboard greeting/forecast/actions are intentionally unchanged.

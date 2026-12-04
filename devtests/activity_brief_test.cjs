@@ -20,6 +20,12 @@ const assert = require('node:assert/strict');
   await p.getByRole('button',{name:'Kho hoạt động',exact:true}).click();
   const open = () => p.getByRole('button',{name:`Xem chi tiết ${activity.title}`,exact:true}).click();
   await open(); await p.getByRole('button',{name:'Đọc nội dung đầy đủ'}).waitFor();
+  const registration = p.locator('.activity-detail-heading .detail-register-link');
+  assert.equal(await registration.count(), 1);
+  assert.equal(await registration.getAttribute('href'), activity.registration_url);
+  assert.equal(await registration.getAttribute('target'), '_blank');
+  assert.match(await registration.getAttribute('rel'), /noopener/);
+  assert.equal(await p.locator('.brief-footer :is(a,button)').count(), 0);
   const checkFit = async (width,height) => {
    await p.setViewportSize({width,height}); await p.waitForTimeout(100);
    const info=await p.locator('.activity-brief-card').evaluate(el => ({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom, height:innerHeight,scroll:scrollY}));
@@ -30,6 +36,13 @@ const assert = require('node:assert/strict');
    for(const selector of ['.brief-fact-strip','.detail-save','.detail-register-link']) {
     const box=await p.locator(selector).boundingBox(); assert.ok(box.y>=0 && box.y+box.height<=height,selector);
    }
+   const cta = await registration.boundingBox();
+   const title = await p.locator('.activity-detail-heading h2').boundingBox();
+   const eyebrow = await p.locator('.brief-header-action .brief-eyebrow').boundingBox();
+   const save = await p.locator('.detail-save').boundingBox();
+   assert.ok(cta.x >= title.x + title.width, 'registration stays beside, not over, the title');
+   assert.ok(cta.y >= eyebrow.y + eyebrow.height && cta.y < title.y + title.height, 'CTA below eyebrow, beside title');
+   assert.ok(cta.y + cta.height < save.y, 'global registration is separate from form save');
    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   };
   for (const theme of ['dark','light']) {
@@ -62,11 +75,12 @@ const assert = require('node:assert/strict');
   for(const width of [768,390,320]) {
    await p.setViewportSize({width,height:900});
    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+   assert.ok(await registration.isVisible());
    await p.locator('.detail-save').scrollIntoViewIfNeeded(); assert.ok(await p.locator('.detail-save').isVisible());
    await full.click(); assert.ok(await dialog.isVisible()); await p.keyboard.press('Escape');
   }
   await p.screenshot({path:'/home/user/pwtest/activity-brief-mobile.png',fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('PASS brief above-fold desktop,source highlights,full-source dialog/Escape/focus,full address,mobile320–768,no overflow,save unchanged (mocked)');
+  console.log('PASS header registration CTA,footer note only,above-fold desktop,source highlights,full-source dialog/Escape/focus,full address,mobile320–768,no overflow,save unchanged (mocked)');
  } finally {await b.close();}
 })().catch(e => {console.error(e);process.exit(1);});

@@ -53,3 +53,12 @@ Baseline for this isolated follow-up: `4d24244` (the approved compact brief).
 Rollback only this animation via `git log --oneline --grep='Morph selected activity'`
 and `git revert <that-commit>`. This keeps the compact brief redesign intact.
 Synchronize reverted files back to the authoritative source before exporting.
+
+## Header registration action refinement
+
+Move the external registration link from the footer into the header, below the
+page eyebrow and beside the full title. Save remains inside the personal form;
+the footer now contains only source/verification attribution. On mobile the same
+single registration link stacks below the title at full width. Its URL, new-tab
+behavior and security attributes are unchanged. Desktop fit (including the
+1366×768 fixture), long title wrapping and the shared-element morph are retested.

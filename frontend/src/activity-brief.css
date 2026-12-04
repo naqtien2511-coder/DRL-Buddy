@@ -5,15 +5,19 @@
 .has-activity-detail .warehouse-detail > * { margin-top: 0; }
 .has-activity-detail .warehouse-detail > .btn { align-self: flex-start; min-height: 32px; padding: 5px 10px; font-size: 12px; }
 .warehouse-page .activity-brief-card { overflow: visible; border-radius: 18px; }
-.activity-brief-card .activity-detail-heading { position: relative; overflow: hidden; padding: 18px 22px 16px; border-radius: 18px 18px 0 0; background: linear-gradient(110deg,#0d948810,transparent 70%); }
+.activity-brief-card .activity-detail-heading { display: flex; align-items: flex-start; gap: 22px; position: relative; overflow: hidden; padding: 18px 22px 16px; border-radius: 18px 18px 0 0; background: linear-gradient(110deg,#0d948810,transparent 70%); }
 .activity-brief-card .activity-detail-heading::after { content: ''; position: absolute; left: 0; top: 18px; width: 3px; height: 38px; border-radius: 0 3px 3px 0; background: var(--ui-primary); }
-.brief-header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.brief-header-copy { flex: 1; min-width: 0; }
+.brief-header-action { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; flex-shrink: 0; padding-top: 4px; }
+.activity-brief-card .brief-header-action .detail-register-link { width: auto; margin: 0; min-height: 38px; padding: 8px 14px; font-size: 12px; white-space: nowrap; }
+.activity-brief-card .brief-header-copy h2 { margin-top: 9px; }
 .activity-brief-card .detail-heading-tags { margin: 0; gap: 8px; }
 .activity-brief-card .detail-criterion { font-size: 10px; }
 .activity-brief-card .detail-verification { font-size: 11px; }
 .brief-eyebrow { color: var(--ui-muted); font-size: 9px; font-weight: 700; letter-spacing: 1.3px; white-space: nowrap; }
 .warehouse-page .activity-brief-card .activity-detail-heading h2 { font-size: 21px; line-height: 1.4; letter-spacing: -.5px; }
-.activity-brief-card .activity-detail-heading > p { margin-top: 8px; font-size: 11px; }
+.activity-brief-card .brief-header-copy > p { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 11px; line-height: 1.7; color: var(--ui-muted); }
+.brief-header-copy > p svg { flex-shrink: 0; }
 .activity-brief-card .brief-fact-strip { display: grid; grid-template-columns: 1.05fr 1fr 1.3fr .85fr; gap: 10px; padding: 14px 20px; background: var(--ui-inset); border-bottom: 1px solid var(--ui-border); }
 .activity-brief-card .brief-fact-strip > div { min-width: 0; border: 1px solid var(--ui-border); border-radius: 10px; padding: 11px 12px; background: var(--ui-surface); }
 .activity-brief-card .brief-fact-strip dt { gap: 5px; font-size: 10px; line-height: 1.5; }
@@ -66,7 +70,6 @@
 .brief-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--ui-border); }
 .brief-footer > p { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--ui-muted); }
 .brief-footer > p svg { flex-shrink: 0; }
-.activity-brief-card .brief-footer .detail-register-link { width: auto; margin: 0; min-height: 36px; font-size: 12px; padding: 7px 16px; }
 .brief-no-registration { font-size: 10px; color: var(--ui-muted); }
 .brief-source-dialog { padding: 0; width: min(760px,calc(100vw - 32px)); max-height: min(760px,calc(100dvh - 48px)); margin: auto; border: 1px solid var(--ui-border); border-radius: 16px; background: var(--ui-surface); color: var(--ui-text); box-shadow: 0 24px 100px #0005; }
 .brief-source-dialog[open] { display: flex; flex-direction: column; }
@@ -93,12 +96,13 @@
   .ocean-app > div:has(> [data-page="warehouse"] > .has-activity-detail) { padding-top: 94px; }
   .activity-brief-card .brief-fact-strip { grid-template-columns: 1fr 1fr; padding: 12px; gap: 8px; }
   .activity-brief-card .activity-detail-layout { grid-template-columns: 1fr; }
-  .activity-brief-card .activity-detail-heading { padding: 16px; }
+  .activity-brief-card .activity-detail-heading { flex-direction: column; gap: 14px; padding: 16px; }
   .warehouse-page .activity-brief-card .activity-detail-heading h2 { font-size: 19px; }
   .activity-brief-card .detail-facts,.activity-brief-card .detail-update { padding: 16px; }
   .brief-eyebrow { display: none; }
   .brief-footer { padding: 14px 16px; }
-  .activity-brief-card .brief-footer .detail-register-link { width: 100%; min-height: 42px; }
+  .brief-header-action { width: 100%; align-items: flex-start; padding-top: 0; }
+  .activity-brief-card .brief-header-action .detail-register-link { width: 100%; min-height: 42px; }
   .brief-insights { grid-template-columns: 1fr; }
   .brief-excerpt-label { font-size: 7px; }
 }

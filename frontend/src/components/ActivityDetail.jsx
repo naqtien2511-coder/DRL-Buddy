@@ -16,9 +16,15 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
   return (
     <div className="card detail-editor warehouse-surface activity-detail-card activity-brief-card">
       <header className="activity-detail-heading">
-        <div className="brief-header-top"><div className="detail-heading-tags"><span className="detail-criterion"><Award size={12} />{criterion}</span><span className="detail-verification">{statusText[a.status] || a.status || "Chưa xác minh"}</span></div><span className="brief-eyebrow">CHI TIẾT HOẠT ĐỘNG</span></div>
-        <h2 data-morph-part="title" ref={titleRef} tabIndex={-1} className="outline-none" title={a.title}>{a.title}</h2>
-        <p><Building2 size={14} aria-hidden="true" />{a.organizer || "Chưa rõ đơn vị tổ chức"}</p>
+        <div className="brief-header-copy">
+          <div className="detail-heading-tags"><span className="detail-criterion"><Award size={12} />{criterion}</span><span className="detail-verification">{statusText[a.status] || a.status || "Chưa xác minh"}</span></div>
+          <h2 data-morph-part="title" ref={titleRef} tabIndex={-1} className="outline-none" title={a.title}>{a.title}</h2>
+          <p><Building2 size={14} aria-hidden="true" />{a.organizer || "Chưa rõ đơn vị tổ chức"}</p>
+        </div>
+        <div className="brief-header-action">
+          <span className="brief-eyebrow">CHI TIẾT HOẠT ĐỘNG</span>
+          {registration ? <a className="btn btn-primary detail-register-link" href={registration} target="_blank" rel="noopener noreferrer">Đăng ký tham gia <ArrowUpRight size={16} aria-hidden="true" /></a> : <span className="brief-no-registration">Chưa có liên kết đăng ký</span>}
+        </div>
       </header>
       <dl className="detail-info-list brief-fact-strip" aria-label="Thông tin chính">
         <div className="brief-fact-time"><dt><CalendarDays size={17} />Thời gian</dt><dd>{dateText(a.start_time)}</dd>{a.end_time && a.end_time !== a.start_time && <dd className="brief-end-time">Đến {dateText(a.end_time)}</dd>}</div>
@@ -41,7 +47,7 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
           </div>
         </section>
       </div>
-      <footer className="brief-footer"><p><CircleHelp size={15} aria-hidden="true" />Thông tin trích từ bài đã lưu. Điểm ĐRL cần được xác minh.</p>{registration ? <a className="btn btn-primary detail-register-link" href={registration} target="_blank" rel="noopener noreferrer">Đăng ký tham gia <ArrowUpRight size={16} aria-hidden="true" /></a> : <span className="brief-no-registration">Chưa có liên kết đăng ký</span>}</footer>
+      <footer className="brief-footer"><p><CircleHelp size={15} aria-hidden="true" />Thông tin trích từ bài đã lưu. Điểm ĐRL cần được xác minh.</p></footer>
     </div>
   );
 }

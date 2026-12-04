@@ -36,7 +36,7 @@ export function ToastProvider({ children }) {
             <div
               key={t.id}
               role="status"
-              className={`card flex items-start gap-2.5 border-l-4 px-3.5 py-3 text-sm leading-snug text-ink ${TONES[t.type] || TONES.info} animate-[fadeIn_.2s_ease]`}
+              className={`buddy-toast card flex items-start gap-2.5 border-l-4 px-3.5 py-3 text-sm leading-snug text-ink ${TONES[t.type] || TONES.info}`}
             >
               <Icon
                 size={16}

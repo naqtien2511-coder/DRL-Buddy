@@ -1,0 +1,100 @@
+/* Reversible ocean motion trial. Presentation only, loaded after ui-system.css.
+   No scroll observers, hidden-until-scroll content, autoplay audio or new packages. */
+:root {
+  --motion-fast: 150ms;
+  --motion-panel: 240ms;
+  --motion-page: 280ms;
+  --motion-ease: cubic-bezier(.22,.61,.36,1);
+}
+/* One modest entrance for page sections, capped stagger (no long waterfall).
+   Animate only opacity/transform; final content is visible even without CSS/JS. */
+[data-buddy-motion="on"] .page-fade-in > div > :not(:first-child) {
+  animation: buddy-section-in var(--motion-page) var(--motion-ease) both;
+}
+[data-buddy-motion="on"] .page-fade-in > div > :nth-child(2) { animation-delay: 20ms; }
+[data-buddy-motion="on"] .page-fade-in > div > :nth-child(3) { animation-delay: 45ms; }
+[data-buddy-motion="on"] .page-fade-in > div > :nth-child(n+4) { animation-delay: 65ms; }
+@keyframes buddy-section-in {
+  from { opacity: .35; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+/* Restrained hero atmosphere. Decoration never covers controls or eats clicks. */
+.ocean-app .ui-page-hero { isolation: isolate; }
+.ocean-app .ui-page-hero::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  width: 240px; height: 240px; right: -35px; top: -95px; border-radius: 50%;
+  background: radial-gradient(circle at 55% 55%,#2dd4bf12 0 36%,transparent 37%),
+    radial-gradient(circle at 20% 75%,#38bdf814 0 8%,transparent 9%),
+    radial-gradient(circle at 85% 45%,#38bdf812 0 13%,transparent 14%);
+}
+[data-buddy-motion="on"] .ui-hero-whale {
+  animation: buddy-hello 650ms var(--motion-ease) 80ms both;
+}
+@keyframes buddy-hello {
+  0% { opacity: .4; transform: translateY(7px) rotate(3deg); }
+  65% { opacity: 1; transform: translateY(-2px) rotate(-1deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* Consistent tactile controls. Static information cards deliberately don't lift. */
+.ocean-app :is(.btn,.activity-tile,.settings-theme-choice,.forecast-explore),
+.account-toolbar :is(.account-chip,.account-menu-trigger) {
+  transition: transform var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) ease, border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease, color var(--motion-fast) ease;
+}
+.ocean-app .input {
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+}
+.ocean-app .input:focus-visible { outline: none; box-shadow: 0 0 0 3px #14b8a61c; }
+.ocean-app :is(.btn,.forecast-explore):active:not(:disabled),
+.account-toolbar .account-menu-trigger:active:not(:disabled) { transform: scale(.98); }
+.ocean-app :is(.btn,.activity-tile):disabled { transform: none; cursor: not-allowed; }
+@media(hover:hover) and (pointer:fine) {
+  [data-buddy-motion="on"] .ocean-app :is(.btn,.forecast-explore):hover:not(:disabled) { transform: translateY(-1px); }
+  [data-buddy-motion="on"] .ocean-app .activity-tile:hover {
+    transform: translateY(-2px); border-color: var(--ui-primary);
+    box-shadow: 0 6px 18px -12px #0d948860;
+  }
+}
+/* Small panels and disclosures share the same timing, no measured-height jumps. */
+[data-buddy-motion="on"] .account-dropdown-menu { animation-duration: var(--motion-panel); animation-timing-function: var(--motion-ease); }
+[data-buddy-motion="on"] .ocean-app :is(.account-security-content,.settings-advanced > .feature-form) {
+  animation: buddy-disclosure-in 200ms var(--motion-ease);
+}
+@keyframes buddy-disclosure-in {
+  from { opacity: .3; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+.ocean-app :is(.forecast-meter-solid,.forecast-meter-range,.buddy-energy-track i) {
+  transition: width var(--motion-panel) var(--motion-ease);
+}
+[data-buddy-motion="on"] .sidebar-shell .sidebar-active-pill {
+  transition-duration: var(--motion-panel); transition-timing-function: var(--motion-ease);
+}
+/* Toast lives beside App rather than inside data-buddy-motion. Body :has is
+   supported by current Chrome/Safari/Firefox; unsupported browsers stay static. */
+body:has([data-buddy-motion="on"]) .buddy-toast {
+  animation: buddy-toast-in 220ms var(--motion-ease);
+}
+@keyframes buddy-toast-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+/* Faster initial dashboard greeting, leave the existing interactive mascot intact. */
+[data-buddy-motion="on"] .dashboard-hero > .banner-buddy-arriving {
+  animation-duration: 650ms; animation-delay: 80ms;
+}
+/* Accessibility is authoritative, including historical CSS/Tailwind animations.
+   No smooth scrolling: keyboard navigation and long data pages stay immediate. */
+[data-buddy-motion="off"] *,
+[data-buddy-motion="off"] *::before,
+[data-buddy-motion="off"] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+[data-buddy-motion="off"] :is(.btn,.activity-tile,.account-chip,.account-menu-trigger):is(:hover,:active) { transform: none !important; }
+body:has([data-buddy-motion="off"]) .buddy-toast { animation: none !important; }
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .ocean-app :is(.btn,.activity-tile,.forecast-explore):is(:hover,:active),
+  .account-toolbar :is(.account-chip,.account-menu-trigger):is(:hover,:active) { transform: none !important; }
+}

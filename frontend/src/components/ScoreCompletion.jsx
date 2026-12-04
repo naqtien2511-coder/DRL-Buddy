@@ -10,16 +10,27 @@ export default function ScoreCompletion({ score, target }) {
     let frame;
     const start = performance.now(), from = previous.current;
     const stop = () => { cancelAnimationFrame(frame); previous.current = percent; setDisplay(percent); };
-    if (media.matches) { stop(); return; }
+    const motionOff = () => {
+      try { return JSON.parse(localStorage.getItem("drl_settings") || "{}").pageAnim === false; }
+      catch { return false; }
+    };
+    if (media.matches || motionOff()) { stop(); return; }
+    const settingsChange = () => { if (motionOff()) stop(); };
     const tick = now => {
-      const t = Math.min(1, (now - start) / 650);
+      const t = Math.min(1, (now - start) / 280);
       const value = from + (percent - from) * (1 - Math.pow(1 - t, 3));
       previous.current = value; setDisplay(value);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     media.addEventListener("change", stop);
-    return () => { cancelAnimationFrame(frame); media.removeEventListener("change", stop); };
+    window.addEventListener("settings:changed", settingsChange);
+    window.addEventListener("storage", settingsChange);
+    return () => {
+      cancelAnimationFrame(frame); media.removeEventListener("change", stop);
+      window.removeEventListener("settings:changed", settingsChange);
+      window.removeEventListener("storage", settingsChange);
+    };
   }, [percent]);
   const complete = percent === 100;
   return (

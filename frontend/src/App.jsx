@@ -3,7 +3,6 @@ import { Moon, Sun, UserRound, ChevronDown } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import AccountDropdown from "./components/AccountDropdown.jsx";
-import BubbleEntrance from "./components/BubbleEntrance.jsx";
 import DashboardBackdrop from "./components/DashboardBackdrop.jsx";
 import { BANNER_SESSION_KEY } from "./components/BannerOcean.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -183,7 +182,6 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>
-      <BubbleEntrance enabled={pageAnim} home={tab === "dashboard"} />
       <Sidebar tab={tab} onNav={nav} motion={pageAnim} />
 
       {/* Chip tài khoản GÓC PHẢI: dài theo chiều ngang, avatar +2 dòng */}

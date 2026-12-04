@@ -16,7 +16,7 @@ export function revealTheme(apply, origin, nextTheme) {
   // Clean up masks from the previous implementation in an already open tab.
   root.getAnimations().filter(a => a.effect?.pseudoElement?.includes("view-transition") && a.constructor.name !== "CSSAnimation").forEach(a => a.cancel());
   const commit = () => { if (version === generation) apply(); };
-  if (!origin || window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof document.startViewTransition !== "function") {
+  if (document.querySelector('[data-buddy-motion="off"]') || !origin || window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof document.startViewTransition !== "function") {
     commit(); return;
   }
   const x = Math.max(0, Math.min(innerWidth, origin.x));

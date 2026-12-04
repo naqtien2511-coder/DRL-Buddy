@@ -512,7 +512,6 @@ html.theme-reveal::view-transition { pointer-events: none; }
 .settings-buddy-panel > p { color: rgb(var(--color-muted)); font-size: 12px; line-height: 1.9; }
 .settings-buddy-panel .btn { border-radius: 10px; padding: 11px 15px; font-size: 12px; }
 .settings-ai-icon { background: #ede9fe; color: #7c3aed; }
-.settings-firebase-icon { background: #ffedd5; color: #ea580c; }
 .settings-save { min-height: 43px; border-radius: 10px; font-size: 12px; }
 .settings-security-note { display: flex; align-items: flex-start; gap: 7px; font-size: 10px; line-height: 1.8; color: rgb(var(--color-muted)); padding: 12px; background: var(--wh-subtle); border-radius: 10px; }
 .settings-security-note svg { flex-shrink: 0; margin-top: 3px; }
@@ -534,7 +533,6 @@ html.theme-reveal::view-transition { pointer-events: none; }
 [data-theme="dark"] .settings-buddy-panel { background: radial-gradient(ellipse at top right,#10334a,transparent 80%),#0f172a !important; }
 [data-theme="dark"] .settings-buddy-emblem { color: #7dd3fc; background: #10334a; }
 [data-theme="dark"] .settings-ai-icon { background: #2b2445; color: #c4b5fd; }
-[data-theme="dark"] .settings-firebase-icon { background: #3a271d; color: #fdba74; }
 [data-theme="dark"] .settings-connection.is-ready { color: #6ee7b7; }
 @media(max-width: 420px) {
   .settings-theme-choice { padding: 8px; }

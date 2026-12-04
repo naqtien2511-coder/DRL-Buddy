@@ -1,169 +1,107 @@
-import { useEffect, useState } from "react";
-import { useTheme } from "../context/ThemeContext.jsx";
-import { api, loadSettings, saveSettings } from "../services/api.js";
-import { useToast } from "../context/ToastContext.jsx";
-import PageHeader from "../components/PageHeader.jsx";
-import { Sun, Moon, Monitor, Palette, Sparkles, Info, Save, Flame, Settings as SettingsIcon, UserRound, Waves, RotateCcw, ShieldCheck, SlidersHorizontal, KeyRound, ChevronDown } from "lucide-react";
+import { useEffect, useState } from 'react';
+import { useTheme } from '../context/ThemeContext.jsx';
+import { api, loadSettings, saveSettings } from '../services/api.js';
+import { useToast } from '../context/ToastContext.jsx';
+import PageHeader from '../components/PageHeader.jsx';
+import InteractiveWhale from '../components/InteractiveWhale.jsx';
+import { Sun, Moon, Monitor, Palette, Sparkles, Info, Save, Settings as SettingsIcon, UserRound, Waves, RotateCcw, ShieldCheck, KeyRound, ArrowUpRight, ChevronDown, Check } from 'lucide-react';
 
+const ROLES = [
+  ['warehouse', 'Thủ kho'], ['crawler', 'Dò tín hiệu'], ['ingest', 'Lập trình viên'],
+  ['schedule', 'Quản lý thời gian'], ['pathway', 'Nhà thám hiểm'], ['criteria', 'Học giả'],
+  ['ml', 'Nhà khoa học'], ['settings', 'Kỹ thuật viên'], ['account', 'Bạn đồng hành'],
+];
 export default function Settings({ onOpenAccount, onMeetBuddy }) {
   const toast = useToast();
   const { theme, setTheme } = useTheme();
-  const [ui, setUi] = useState({ pageAnim: true });
-  const [ai, setAi] = useState({ provider: "GEMINI", api_key: "", model: "" });
-  const [gid, setGid] = useState("");
+  const [ui, setUi] = useState({ pageAnim: loadSettings().pageAnim !== false });
+  const [ai, setAi] = useState(() => ({ provider: 'GEMINI', api_key: '', model: '', ...loadSettings().ai }));
+  const [gid, setGid] = useState('');
+  const [ready, setReady] = useState(false);
   const [gidBusy, setGidBusy] = useState(false);
   const [gidNotice, setGidNotice] = useState(null);
-  const [fb, setFb] = useState({
-    configured: false,
-    api_key: "",
-    auth_domain: "",
-    project_id: "",
-  });
-  const [fbBusy, setFbBusy] = useState(false);
-
+  const [role, setRole] = useState('settings');
   useEffect(() => {
-    const s = loadSettings();
-    setUi({ pageAnim: s.pageAnim !== false });
-    setAi({
-      provider: s.ai?.provider || "GEMINI",
-      api_key: s.ai?.api_key || "",
-      model: s.ai?.model || "",
-    });
-    setGid(s.gid || localStorage.getItem("drl_gid") || "");
-    api.get("/auth/config").then(c => { if (c.google_client_id) setGid(c.google_client_id); }).catch(() => undefined);
-    api
-      .get("/auth/firebase-config")
-      .then(setFb)
-      .catch(() => undefined);
+    setGid(loadSettings().gid || localStorage.getItem('drl_gid') || '');
+    api.get('/auth/config').then(c => { setReady(!!c.google_ready); if (c.google_client_id) setGid(c.google_client_id); }).catch(() => setGidNotice({ error: true, text: 'Chưa tải được trạng thái kết nối Google. Bạn có thể thử lại khi lưu cấu hình.' }));
   }, []);
-
   const saveGoogle = async () => {
     const value = gid.trim();
-    if (!/^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(value)) {
-      setGidNotice({error:true, text:'Nhập OAuth Client ID loại Web, có đuôi .apps.googleusercontent.com, không phải Client Secret.'}); return;
-    }
+    if (!/^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(value)) return setGidNotice({ error: true, text: 'Nhập OAuth Client ID loại Web, có đuôi .apps.googleusercontent.com, không phải Client Secret.' });
     setGidBusy(true); setGidNotice(null);
     try {
-      await api.post('/auth/google-config', {client_id:value});
-      localStorage.setItem('drl_gid',value); saveSettings({gid:value});
-      setGidNotice({error:false,text:'Đã lưu Client ID trên máy chủ. Bạn có thể quay lại Tài khoản để đăng nhập Google.'});
-    } catch (e) { setGidNotice({error:true,text:e.message}); }
+      const c = await api.post('/auth/google-config', { client_id: value });
+      localStorage.setItem('drl_gid', value); saveSettings({ gid: value });
+      setReady(!!c.google_ready);
+      setGidNotice({ error: false, text: 'Đã lưu cấu hình Google. Bạn có thể đăng nhập tại trang Tài khoản.' });
+    } catch (e) { setGidNotice({ error: true, text: e.message }); }
     finally { setGidBusy(false); }
   };
-
-  const saveFb = async () => {
-    if (!fb.api_key.trim() || !fb.auth_domain.trim()) {
-      toast("Cần ít nhất apiKey và authDomain", "err");
-      return;
-    }
-    setFbBusy(true);
-    try {
-      const r = await api.post("/auth/firebase-config", {
-        api_key: fb.api_key.trim(),
-        auth_domain: fb.auth_domain.trim(),
-        project_id: fb.project_id.trim(),
-      });
-      setFb(r);
-      toast("Đã lưu cấu hình Firebase", "ok");
-    } catch (e) {
-      toast(e.message, "err");
-    } finally {
-      setFbBusy(false);
-    }
+  const persistMotion = value => {
+    saveSettings({ pageAnim: value }); setUi({ pageAnim: value });
+    window.dispatchEvent(new Event('settings:changed'));
   };
-
-  const persistUi = (patch) => {
-    const next = saveSettings(patch);
-    setUi({ pageAnim: next.pageAnim !== false });
-    window.dispatchEvent(new Event("settings:changed"));
-  };
-
   const saveAi = () => {
-    saveSettings({ ai: { ...ai, model: ai.model || "" } });
-    toast("Đã lưu cấu hình AI (localStorage)", "ok");
+    saveSettings({ ai: { ...ai, model: ai.model || '' } });
+    toast('Đã lưu cấu hình AI trên trình duyệt này', 'ok');
   };
-
-  return (
-    <div className="settings-page ocean-feature space-y-5">
-      <PageHeader variant="settings" title="Cài đặt" subtitle="Một góc nhỏ để ĐRL Buddy trở thành người bạn hợp với bạn hơn." icon={SettingsIcon} />
-      <nav className="settings-shortcuts" aria-label="Nhóm cài đặt">
-        {[{ id: "appearance", title: "Giao diện", Icon: Palette }, { id: "ai", title: "Trợ lý AI", Icon: Sparkles }, { id: "firebase", title: "Kết nối", Icon: ShieldCheck }].map(({ id, title, Icon }) => <a key={id} href={`#settings-${id}`}><Icon size={14} aria-hidden="true" />{title}</a>)}
-      </nav>
-      <section id="settings-appearance" className="card feature-surface settings-panel p-5 sm:p-6">
-        <header className="workspace-heading"><span className="workspace-icon profile-icon"><Palette size={22} aria-hidden="true" /></span><div><h2>Đại dương theo cách của bạn</h2><p>Màu sắc và chuyển động phù hợp với nhịp của bạn.</p></div><span className="workspace-chip">Tự động lưu</span></header>
-        <div className="settings-appearance-grid mt-6 grid gap-6 lg:grid-cols-2">
-          <div>
-            <h3 className="settings-field-title">Chế độ giao diện</h3>
-            <div role="group" aria-label="Chế độ giao diện" className="settings-theme-options mt-3 grid grid-cols-3 gap-3">
-              {[{ id: "light", title: "Sáng", Icon: Sun }, { id: "dark", title: "Tối", Icon: Moon }, { id: "system", title: "Hệ thống", Icon: Monitor }].map(({ id, title, Icon }) => <button key={id} type="button" aria-pressed={theme === id} onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} className={`settings-theme-choice preview-${id}`}><span className="settings-mini-window" aria-hidden="true"><i /><span><b /><b /><b /></span></span><span className="settings-theme-label"><Icon size={13} />{title}</span><span className="settings-choice-dot" aria-hidden="true" /></button>)}
+  return <div className="settings-page settings-redesign ocean-feature space-y-5">
+    <PageHeader variant="settings" title="Cài đặt" subtitle="Chọn sắc màu, gặp các phiên bản Buddy và tinh chỉnh không gian của riêng bạn." icon={SettingsIcon} />
+    <div className="settings-layout">
+      <aside className="settings-rail">
+        <span className="settings-rail-label">KHÔNG GIAN CỦA BẠN</span>
+        <nav aria-label="Nhóm cài đặt">
+          {[[ 'appearance', 'Giao diện', Palette ], [ 'buddy', 'Buddy & chuyển động', Waves ], [ 'connections', 'Đăng nhập', ShieldCheck ], [ 'ai', 'Trợ lý AI', Sparkles ]].map(([id, label, Icon]) => <a key={id} href={`#settings-${id}`}><Icon size={16} /><span>{label}</span><ChevronDown size={13} /></a>)}
+        </nav>
+        <div className="settings-rail-account"><UserRound size={22} /><strong>Thông tin cá nhân?</strong><p>Quản lý hồ sơ, mật khẩu và dữ liệu HCMUS tại Tài khoản.</p><button onClick={onOpenAccount}>Mở Tài khoản<ArrowUpRight size={15} /></button></div>
+        <p className="settings-device-note"><ShieldCheck size={14} />Giao diện và cấu hình AI chỉ lưu trên trình duyệt này.</p>
+      </aside>
+      <div className="settings-sections">
+        <section id="settings-appearance" className="card settings-room">
+          <RoomHeading number="01" title="Một sắc màu hợp với bạn" subtitle="Sáng rõ để tập trung, tối dịu để thư giãn." Icon={Palette} />
+          <div role="group" aria-label="Chế độ giao diện" className="settings-theme-options settings-theme-gallery">
+            {[[ 'light', 'Sáng', 'Trong trẻo & thoáng', Sun ], [ 'dark', 'Tối', 'Êm dịu & sâu lắng', Moon ], [ 'system', 'Hệ thống', 'Theo nhịp thiết bị', Monitor ]].map(([id, label, hint, Icon]) => <button key={id} type="button" aria-label={label} aria-pressed={theme === id} onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} className={`settings-theme-choice preview-${id}`}><span className="settings-mini-window" aria-hidden="true"><i /><span><b /><b /><b /></span></span><span className="settings-theme-label"><Icon size={14} />{label}<span className="settings-choice-check" aria-hidden="true">{theme === id && <Check size={13} />}</span></span><small>{hint}</small></button>)}
+          </div>
+          <p className="settings-inline-note"><Check size={14} />Tự động lưu ngay khi chọn. Không cần bấm lưu.</p>
+        </section>
+        <section id="settings-buddy" className="card settings-room">
+          <RoomHeading number="02" title="Một Buddy, nhiều cá tính" subtitle="Mỗi góc nhỏ có một bộ đồ và nhịp chuyển động riêng." Icon={Waves} />
+          <div className="settings-buddy-studio">
+            <div className="settings-mascot-stage" data-preview-role={role}><span className="settings-stage-orbit" aria-hidden="true" /><InteractiveWhale key={role} compact role={role} motion={ui.pageAnim} /><span className="settings-stage-caption">{ROLES.find(([id]) => id === role)?.[1]}</span></div>
+            <div className="settings-role-picker" role="group" aria-label="Xem thử ngoại hình Buddy">{ROLES.map(([id, label]) => <button key={id} aria-pressed={role === id} onClick={() => setRole(id)}>{label}{role === id && <Check size={13} />}</button>)}<p>Chọn để xem thử, không thay nhân vật của các trang. Chạm Buddy để xem phản hồi.</p></div>
+          </div>
+          <div className="settings-motion-control"><div><strong>Chuyển động mượt</strong><p>Buddy cử động, chuyển trang và phản hồi khi thao tác. Tôn trọng chế độ giảm chuyển động của thiết bị.</p></div><button type="button" role="switch" aria-checked={ui.pageAnim} aria-label="Chuyển động mượt" onClick={() => persistMotion(!ui.pageAnim)} className="settings-switch"><i /></button></div>
+          <button className="settings-text-action" onClick={onMeetBuddy}><RotateCcw size={14} />Gặp lại Buddy ở Tổng quan<ArrowUpRight size={14} /></button>
+        </section>
+        <section id="settings-connections" className="card settings-room">
+          <RoomHeading number="03" title="Đăng nhập, thật đơn giản" subtitle="Tài khoản và mật khẩu của ĐRL Buddy, hoặc Google trực tiếp." Icon={ShieldCheck} />
+          <div className="settings-login-status"><span className="settings-google-letter" aria-hidden="true">G</span><div><strong>Google Sign-In</strong><p>Đăng nhập bằng tài khoản Google của bạn.</p></div><span className={`settings-status-pill ${ready ? 'is-ready' : ''}`}><i />{ready ? 'Đã cấu hình' : 'Chưa cấu hình'}</span></div>
+          <button className="btn btn-ghost settings-account-cta" onClick={onOpenAccount}><UserRound size={15} />Mở Tài khoản<ArrowUpRight size={14} /></button>
+          <details className="settings-owner-config"><summary><KeyRound size={15} /><span>Cấu hình Google cho chủ website<small>Người dùng thông thường không cần thay đổi.</small></span><ChevronDown size={15} /></summary>
+            <div className="feature-form grid gap-3">
+              <p className="workspace-note">Dùng OAuth Client ID loại Web. Trong Google Cloud, thêm <code>{window.location.origin}</code> vào Authorized JavaScript origins. Không cần Client Secret.</p>
+              <label className="fld">Google Client ID<input className="input" aria-label="Google Client ID" placeholder="123456789-xxxx.apps.googleusercontent.com" value={gid} onChange={e => { setGid(e.target.value); setGidNotice(null); }} autoComplete="off" spellCheck={false} /></label>
+              <button className="btn btn-primary" disabled={gidBusy} onClick={saveGoogle}><Save size={15} />{gidBusy ? 'Đang lưu…' : 'Lưu Google Client ID'}</button>
+              <p className="workspace-note">Trên Render, đặt biến môi trường GOOGLE_CLIENT_ID để giữ cấu hình qua các lần deploy. Giá trị này được ưu tiên hơn cấu hình trong database.</p>
             </div>
-            <p className="workspace-note settings-theme-hint">Chọn Hệ thống để tự chuyển theo thiết bị. Các tùy chọn được lưu trên trình duyệt này.</p>
-          </div>
-          <div className="settings-toggles">
-            <SettingsToggle label="Chuyển động mượt" hint="Ô chọn trượt nhẹ, nội dung hiện dần và banner có sóng biển." on={ui.pageAnim} onChange={v => persistUi({ pageAnim: v })} />
-            <p className="workspace-note px-1">Buddy luôn tôn trọng chế độ giảm chuyển động của thiết bị.</p>
-          </div>
-        </div>
-      </section>
-      <div className="grid items-start gap-5 xl:grid-cols-2">
-        <section className="card feature-surface settings-account-redirect p-5 sm:p-6">
-          <header className="workspace-heading"><span className="workspace-icon profile-icon"><UserRound size={22} aria-hidden="true" /></span><div><h2>Tài khoản & dữ liệu</h2><p>Đăng nhập, hồ sơ sinh viên và đồng bộ HCMUS.</p></div></header>
-          <p className="workspace-note mt-5">Các thông tin cá nhân được tập trung ở Tài khoản. Bạn cũng có thể mở nhanh bằng nút ở góc phải màn hình.</p>
-          <button className="btn btn-primary mt-5" onClick={onOpenAccount}><UserRound size={15} aria-hidden="true" />Mở Tài khoản</button>
+          </details>
+          {gidNotice && <p role={gidNotice.error ? 'alert' : 'status'} className={gidNotice.error ? 'msg-err' : 'msg-ok'}>{gidNotice.text}</p>}
         </section>
-        <section className="card feature-surface settings-buddy-panel p-6">
-          <span className="settings-buddy-emblem" aria-hidden="true"><Waves size={27} /></span>
-          <span className="feature-eyebrow">LÀM QUEN VỚI BUDDY</span>
-          <h2>Một người bạn nhỏ,<br />một đại dương động lực.</h2>
-          <p>Mỗi phiên tab, sóng biển và Buddy sẽ xuất hiện ngay trong banner Tổng quan. Chạm để chơi, nếu mình mệt thì cho mình nghỉ một chút nhé.</p>
-          <button className="btn btn-primary" onClick={onMeetBuddy}><RotateCcw size={15} />Gặp lại Buddy</button>
-          <span className="workspace-note">Xem lại hiệu ứng ngay trong banner, không mở màn hình chào riêng.</span>
-        </section>
-      </div>
-      <div className="grid items-start gap-5 xl:grid-cols-2">
-        <section id="settings-ai" className="card feature-surface settings-panel p-5 sm:p-6">
-          <header className="workspace-heading"><span className="workspace-icon settings-ai-icon"><Sparkles size={22} /></span><div><h2>Trợ lý AI</h2><p>Kết nối nhà cung cấp bạn muốn sử dụng.</p></div></header>
-          <div className="feature-form mt-5 grid gap-4">
-            <label className="fld">Nhà cung cấp<select aria-label="Nhà cung cấp AI" className="input" value={ai.provider} onChange={e => setAi({ ...ai, provider: e.target.value })}>{["GEMINI", "OPENROUTER", "LOCAL"].map(p => <option key={p} value={p}>{p}</option>)}</select></label>
-            <label className="fld">API key<input className="input font-mono" type="password" placeholder="Nhập API key của bạn" value={ai.api_key} onChange={e => setAi({ ...ai, api_key: e.target.value })} autoComplete="off" /></label>
+        <section id="settings-ai" className="card settings-room">
+          <RoomHeading number="04" title="Trợ lý theo cách bạn chọn" subtitle="Tùy chọn nâng cao cho phân tích nội dung hoạt động." Icon={Sparkles} />
+          <div className="feature-form settings-ai-form grid gap-4">
+            <label className="fld">Nhà cung cấp<select aria-label="Nhà cung cấp AI" className="input" value={ai.provider} onChange={e => setAi({ ...ai, provider: e.target.value })}>{['GEMINI', 'OPENROUTER', 'LOCAL'].map(p => <option key={p} value={p}>{p}</option>)}</select></label>
             <label className="fld">Tên mô hình (tuỳ chọn)<input className="input" placeholder="Tên mô hình từ nhà cung cấp" value={ai.model} onChange={e => setAi({ ...ai, model: e.target.value })} /></label>
-            <p className="settings-security-note"><KeyRound size={14} />API key được lưu trong localStorage trên trình duyệt, gửi kèm yêu cầu phân tích. Không nhập khóa trên thiết bị dùng chung.</p>
+            <label className="fld settings-ai-key">API key<input className="input font-mono" type="password" placeholder="Nhập API key của bạn" value={ai.api_key} onChange={e => setAi({ ...ai, api_key: e.target.value })} autoComplete="off" /></label>
+            <p className="settings-security-note settings-ai-key"><KeyRound size={14} />API key lưu trong localStorage, gửi kèm yêu cầu phân tích. Không nhập khóa trên thiết bị dùng chung.</p>
             <button className="btn btn-primary settings-save" onClick={saveAi}><Save size={15} />Lưu cấu hình AI</button>
           </div>
         </section>
-        <section id="settings-firebase" className="card feature-surface settings-panel p-5 sm:p-6">
-          <header className="workspace-heading"><span className="workspace-icon settings-firebase-icon"><Flame size={22} /></span><div><h2>Kết nối đăng nhập</h2><p>Firebase Authentication</p></div><span className={`settings-connection ${fb.configured ? "is-ready" : ""}`}><i />{fb.configured ? "Đã cấu hình" : "Chưa cấu hình"}</span></header>
-          <div className="settings-connection-note"><ShieldCheck size={19} /><p>Khi Firebase được cấu hình, đăng ký email và đăng nhập Google đều dùng Firebase. Không cần Google Client ID riêng.</p></div>
-          <div className="feature-form mt-5 grid gap-3 google-client-settings">
-            <h3 className="settings-field-title">Google Sign-In trực tiếp</h3>
-            <p className="workspace-note">Dùng OAuth Client ID loại Web nếu không dùng Firebase. Trong Google Cloud, thêm <code>{window.location.origin}</code> vào Authorized JavaScript origins. Không cần Client Secret.</p>
-            <label className="fld">Google Client ID<input className="input" aria-label="Google Client ID" placeholder="123456789-xxxx.apps.googleusercontent.com" value={gid} onChange={e => { setGid(e.target.value); setGidNotice(null); }} autoComplete="off" spellCheck={false} /></label>
-            <button className="btn btn-primary settings-save" onClick={saveGoogle} disabled={gidBusy}><Save size={15} />{gidBusy ? 'Đang lưu…' : 'Lưu Google Client ID'}</button>
-            {gidNotice && <p role={gidNotice.error ? 'alert' : 'status'} className="workspace-note">{gidNotice.text}</p>}
-            <p className="workspace-note">Đây là cấu hình của chủ website. Trên Render, nên đặt biến môi trường GOOGLE_CLIENT_ID để giữ cấu hình qua các lần deploy. Biến môi trường được ưu tiên hơn giá trị lưu trong database.</p>
-          </div>
-          <details className="settings-advanced" open={!fb.configured || undefined}>
-            <summary><SlidersHorizontal size={15} />Cấu hình kết nối nâng cao<ChevronDown size={15} className="ml-auto" /></summary>
-            <p className="workspace-note mt-4">Trong Firebase, vào Authentication → Sign-in method, bật Email/Password và Google, sau đó điền Web API Config.</p>
-            <div className="feature-form mt-4 grid gap-4">
-              <label className="fld">Web API Key<input className="input font-mono" placeholder="AIza..." value={fb.api_key} onChange={e => setFb({ ...fb, api_key: e.target.value })} /></label>
-              <label className="fld">Auth Domain<input className="input" placeholder="xxxx.firebaseapp.com" value={fb.auth_domain} onChange={e => setFb({ ...fb, auth_domain: e.target.value })} /></label>
-              <label className="fld">Project ID (tuỳ chọn)<input className="input" placeholder="smart-drl-xxxx" value={fb.project_id} onChange={e => setFb({ ...fb, project_id: e.target.value })} /></label>
-              <button className="btn btn-primary settings-save" onClick={saveFb} disabled={fbBusy}><Save size={15} />{fbBusy ? "Đang lưu…" : "Lưu cấu hình Firebase"}</button>
-            </div>
-          </details>
-        </section>
+        <footer className="settings-footer"><Info size={17} /><div><strong>ĐRL Buddy · Bạn đồng hành rèn luyện</strong><p>Phát triển bởi Huy. AI gợi ý, sinh viên quyết định. Điểm dự kiến không thay thế điểm chính thức.</p></div></footer>
       </div>
-      <section className="card feature-surface settings-about p-5 sm:p-6">
-        <div className="settings-about-heading"><span className="workspace-icon profile-icon"><Info size={22} /></span><div><h2>ĐRL Buddy</h2><p>Bạn đồng hành điểm rèn luyện cho sinh viên HCMUS.</p></div></div>
-        <div className="settings-about-tags"><span>FastAPI + React</span><span>HCMUS</span><span>Plus Jakarta Sans · Be Vietnam Pro</span></div>
-        <p className="workspace-note mt-4">Phát triển bởi Huy. AI gợi ý, sinh viên quyết định. Điểm dự kiến không thay thế điểm chính thức.</p>
-        {!fb.configured && <p className="workspace-note mt-2 break-all">Google Client ID dự phòng: {gid || "chưa cấu hình"}</p>}
-      </section>
     </div>
-  );
+  </div>;
 }
-
-function SettingsToggle({ label, hint, on, onChange }) {
-  return <div className="settings-toggle-row"><div><span>{label}</span><p>{hint}</p></div><button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="settings-switch"><i /></button></div>;
+function RoomHeading({ number, title, subtitle, Icon }) {
+  return <header className="settings-room-heading"><span className="settings-room-icon"><Icon size={21} /></span><div><span className="settings-room-number">TÙY CHỈNH {number}</span><h2>{title}</h2><p>{subtitle}</p></div></header>;
 }

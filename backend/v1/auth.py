@@ -1,7 +1,6 @@
-"""Tài khoản: đăng ký/đăng nhập cookie HttpOnly · profile · Google · Firebase."""
+"""Tài khoản: đăng ký/đăng nhập cookie HttpOnly · profile · Google."""
 from __future__ import annotations
 
-import json
 import os
 from typing import Optional
 
@@ -15,9 +14,6 @@ from ..schemas import (
     AccountProfileIn,
     AuthConfigOut,
     DeleteAccountIn,
-    FirebaseConfigIn,
-    FirebaseConfigOut,
-    FirebaseSignInIn,
     GoogleConfigIn,
     GoogleSignInIn,
     LoginIn,
@@ -112,112 +108,11 @@ def google_sign_in(body: GoogleSignInIn, response: Response,
     if str(info.get("aud", "")) != str(client_id):
         raise HTTPException(status_code=400, detail="Client ID không khớp cấu hình.")
 
+    if info.get("email_verified") not in (True, "true"):
+        raise HTTPException(status_code=400, detail="Email Google chưa được xác minh.")
     sub = str(info["sub"])
     email = str(info.get("email") or "")
     name = str(info.get("name") or email.split("@")[0] or "Người dùng Google")
-    picture = str(info.get("picture") or "")
-
-    current = _session_user(request)
-    if current:
-        try:
-            auth_mod.link_google(current["id"], sub, email, name, picture)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
-        return UserEnvelope(user=auth_mod.user_by_id(current["id"]), linked=True)
-
-    user = auth_mod.login_or_register_google(sub, email, name, picture)
-    _set_session_cookie(response, auth_mod.create_session(user["id"]))
-    return UserEnvelope(user=user, linked=False)
-
-
-# ---------------------------------------------------------------------------
-# Firebase Auth (email/password), token xác minh qua Google tokeninfo
-# ---------------------------------------------------------------------------
-@router.get("/firebase-config", response_model=FirebaseConfigOut)
-def firebase_config_out() -> FirebaseConfigOut:
-    raw = auth_mod.get_setting("firebase_config")
-    if not raw:
-        return FirebaseConfigOut()
-    try:
-        d = json.loads(raw)
-    except (ValueError, TypeError):
-        return FirebaseConfigOut()
-    return FirebaseConfigOut(
-        configured=True,
-        api_key=str(d.get("api_key") or ""),
-        auth_domain=str(d.get("auth_domain") or ""),
-        project_id=str(d.get("project_id") or ""),
-    )
-
-
-@router.post("/firebase-config", response_model=FirebaseConfigOut)
-def firebase_config_in(body: FirebaseConfigIn) -> FirebaseConfigOut:
-    """Chủ site cấu hình Firebase1 lần (apiKey/authDomain là giá trị public)."""
-    payload = {
-        "api_key": body.api_key.strip(),
-        "auth_domain": body.auth_domain.strip(),
-        "project_id": body.project_id.strip(),
-    }
-    auth_mod.set_setting("firebase_config", json.dumps(payload))
-    return FirebaseConfigOut(configured=True, **payload)
-
-
-def _verify_firebase_token(id_token: str) -> dict:
-    """Xác minh Firebase ID token.
-
-    Cách chính thức: accounts:lookup với Web API Key của dự án (tokeninfo
-    của Google từ chối token Firebase với lỗi "Invalid Value").
-    Fallback: Google tokeninfo (phòng token kiểu Google-issued).
-    """
-    api_key = ""
-    raw = auth_mod.get_setting("firebase_config")
-    if raw:
-        try:
-            api_key = str(json.loads(raw).get("api_key") or "")
-        except (ValueError, TypeError):
-            api_key = ""
-    if api_key:
-        try:
-            r = _requests.post(
-                "https://identitytoolkit.googleapis.com/v1/accounts:lookup",
-                params={"key": api_key},
-                json={"idToken": id_token},
-                timeout=10,
-            )
-            users = (r.json() or {}).get("users") or []
-            if r.status_code == 200 and users:
-                u = users[0]
-                return {
-                    "sub": str(u.get("localId") or ""),
-                    "email": str(u.get("email") or ""),
-                    "name": str(u.get("displayName") or ""),
-                    "picture": str(u.get("photoUrl") or ""),
-                }
-        except Exception:  # noqa: BLE001
-            pass
-    try:
-        resp = _requests.get(
-            "https://oauth2.googleapis.com/tokeninfo",
-            params={"id_token": id_token},
-            timeout=10,
-        )
-        j = resp.json()
-        if resp.status_code == 200 and "sub" in j:
-            return j
-    except Exception:  # noqa: BLE001
-        pass
-    raise HTTPException(status_code=400, detail="Token Firebase không hợp lệ.")
-
-
-@router.post("/firebase", response_model=UserEnvelope)
-def firebase_sign_in(body: FirebaseSignInIn, response: Response,
-                     request: Request) -> UserEnvelope:
-    """Đăng nhập/đăng ký bằng Firebase ID token → phiên cookie HttpOnly."""
-    info = _verify_firebase_token(body.credential)
-    # fb_ tách namespace với Google sub thật
-    sub = "fb_" + str(info["sub"])
-    email = str(info.get("email") or "")
-    name = str(info.get("name") or email.split("@")[0] or "Người dùng Firebase")
     picture = str(info.get("picture") or "")
 
     current = _session_user(request)

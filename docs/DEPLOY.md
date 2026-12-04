@@ -35,7 +35,7 @@ docker run --rm -p 8000:8000 -e SMART_DRL_DB=/var/data/drl-buddy.db -v drl-buddy
 
 Database nghiệp vụ hiện dùng chung, chưa tách theo tài khoản. Một số endpoint thay đổi dữ liệu/cấu hình chưa có kiểm tra quyền quản trị. Public demo chỉ dùng dữ liệu giả hoặc công khai. Cần bổ sung phân quyền, cô lập dữ liệu, rate limiting và bảo vệ cấu hình trước khi vận hành nhiều người dùng thật.
 
-OAuth/Firebase có thể cần thêm domain hosting vào danh sách cho phép. Cấu hình bí mật chỉ thực hiện ngoài repo sau khi bảo vệ quyền quản trị. OCR hoặc tự động hóa trình duyệt tùy chọn có thể cần thư viện hệ thống riêng; Dockerfile cơ bản chưa cài Tesseract/Playwright.
+Google OAuth có thể cần thêm domain hosting vào danh sách cho phép. Cấu hình bí mật chỉ thực hiện ngoài repo sau khi bảo vệ quyền quản trị. OCR hoặc tự động hóa trình duyệt tùy chọn có thể cần thư viện hệ thống riêng; Dockerfile cơ bản chưa cài Tesseract/Playwright.
 
 ## Thu thập nhanh
 

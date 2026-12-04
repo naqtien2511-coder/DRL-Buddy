@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, loadSettings, saveSettings } from "../services/api.js";
-import { FB_MSG } from "../services/fbMsg.js";
 import { useToast } from "../context/ToastContext.jsx";
-import Skeleton from "./Skeleton.jsx";
 import AccountIdentity from "./AccountIdentity.jsx";
 import { LogIn, UserPlus, LogOut, KeyRound, Link2, Unlink, Trash2 } from "lucide-react";
 
@@ -14,10 +12,6 @@ const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_GID = "";
 
 function errText(e) {
-  if (e?.code && FB_MSG[e.code]) return FB_MSG[e.code];
-  if (typeof e?.code === "string" && e.code.startsWith("auth/")) {
-    return "Firebase: " + String(e.message || e.code).replace(/^Firebase:\s*/i, "");
-  }
   return e?.message || "Lỗi không xác định";
 }
 
@@ -58,10 +52,6 @@ export default function AuthCard({ user, onAuthChange }) {
   const [gid, setGid] = useState("");
   const [showGis, setShowGis] = useState(false);
   const [gidBusy, setGidBusy] = useState(false);
-  const [fbCfg, setFbCfg] = useState(null);
-  const [linking, setLinking] = useState(false);
-  const [linkEmail, setLinkEmail] = useState("");
-  const [linkName, setLinkName] = useState("");
   const [confirmDel, setConfirmDel] = useState(false);
   const [delPass, setDelPass] = useState("");
   const gisRef = useRef(null);
@@ -89,29 +79,6 @@ export default function AuthCard({ user, onAuthChange }) {
   };
 
   const submit = () => {
-    /* Firebase (email/password) khi chủ site đã cấu hình */
-    if (fbCfg?.configured) {
-      if (!EMAIL_OK.test(form.email.trim()))
-        return setMsgTone("Email không hợp lệ");
-      if (form.password.length < 6)
-        return setMsgTone("Mật khẩu tối thiểu 6 ký tự");
-      if (mode === "register" && !form.display_name.trim())
-        return setMsgTone("Nhập họ tên");
-      finishAuth(async () => {
-        const fb = await import("../services/firebase.js");
-        if (!fb.fbInit(fbCfg)) throw new Error("Firebase cấu hình không hợp lệ");
-        const token =
-          mode === "register"
-            ? await fb.fbRegister(
-                form.email.trim(),
-                form.password,
-                form.display_name.trim()
-              )
-            : await fb.fbLogin(form.email.trim(), form.password);
-        await api.post("/auth/firebase", { credential: token });
-      });
-      return;
-    }
     const u = form.username.trim();
     if (mode === "register") {
       if (!form.display_name.trim()) return setMsgTone("Nhập họ tên");
@@ -156,17 +123,19 @@ export default function AuthCard({ user, onAuthChange }) {
     );
   };
 
-  const changePassword = () => {
-    if (form.new_password.length < 6)
-      return setMsgTone("Mật khẩu mới tối thiểu 6 ký tự");
-    finishAuth(() =>
-      api.post("/auth/password", {
-        old_password: form.current_password,
-        new_password: form.new_password,
-      })
-    ).then(() =>
-      setForm({ ...form, current_password: "", new_password: "" })
-    );
+  const changePassword = async () => {
+    if (form.new_password.length < 6) return setMsgTone("Mật khẩu mới tối thiểu 6 ký tự");
+    setBusy(true);
+    try {
+      if (user?.has_password === false) {
+        await api.post("/auth/set-password", { password: form.new_password });
+      } else {
+        await api.post("/auth/password", { old_password: form.current_password, new_password: form.new_password });
+      }
+      setForm(f => ({ ...f, current_password: "", new_password: "" }));
+      setMsgTone("Đã lưu mật khẩu", "ok"); onAuthChange?.(); toast("Đã lưu mật khẩu", "ok");
+    } catch (e) { setMsgTone(errText(e)); }
+    finally { setBusy(false); }
   };
 
   const deleteAccount = async () => {
@@ -201,7 +170,7 @@ export default function AuthCard({ user, onAuthChange }) {
         /* noop */
       }
       onAuthChange?.();
-      toast("Đăng nhập Google thành công", "ok");
+      toast(user ? "Đã liên kết Google" : "Đăng nhập Google thành công", "ok");
       setMsg(null);
     } catch (e) {
       setMsgTone(errText(e));
@@ -209,7 +178,7 @@ export default function AuthCard({ user, onAuthChange }) {
   };
 
   const initGis = (clientId) => {
-    if (!clientId || gisInit.current === clientId) return;
+    if (!clientId) return;
     const tryInit = () => {
       if (!window.google?.accounts?.id) return false;
       window.google.accounts.id.initialize({
@@ -252,7 +221,6 @@ export default function AuthCard({ user, onAuthChange }) {
   };
 
   useEffect(() => {
-    if (user) return;
     try {
       const lg = JSON.parse(localStorage.getItem(LAST_G_KEY) || "{}");
       if (lg.name || lg.email || lg.picture) setLastG(lg);
@@ -274,10 +242,6 @@ export default function AuthCard({ user, onAuthChange }) {
         }
       })
       .catch(() => setShowGis(true));
-    api
-      .get("/auth/firebase-config")
-      .then(setFbCfg)
-      .catch(() => setFbCfg(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
@@ -295,57 +259,10 @@ export default function AuthCard({ user, onAuthChange }) {
     finally { setGidBusy(false); }
   };
 
-  const linkGoogle = async () => {
-    setBusy(true);
-    try {
-      await api.post("/auth/google", {
-        credential: "",
-        link_email: linkEmail.trim(),
-        link_name: linkName.trim() || undefined,
-      });
-      onAuthChange?.();
-      setLinking(false);
-      toast("Đã liên kết Google", "ok");
-    } catch (e) {
-      setMsgTone(errText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const hasGoogle = !!(user?.google_linked || user?.google_sub || user?.google_email);
 
-  const hasGoogle = !!(user?.google_sub || user?.google_email);
-
-  /** Nút Google: ưu tiên Firebase popup (không cần Client ID riêng),
-   *  fallback sang GIS prompt khi chưa cấu hình Firebase. */
-  const googleClick = async () => {
-    if (fbCfg?.configured) {
-      setBusy(true);
-      try {
-        const fb = await import("../services/firebase.js");
-        if (!fb.fbInit(fbCfg)) throw new Error("Firebase cấu hình không hợp lệ");
-        const token = await fb.fbGoogle();
-        const r = await api.post("/auth/firebase", { credential: token });
-        try {
-          const lg = {
-            name: r.user?.display_name || "",
-            email: r.user?.google_email || r.user?.email || "",
-            picture: r.user?.google_picture || "",
-          };
-          localStorage.setItem(LAST_G_KEY, JSON.stringify(lg));
-          setLastG(lg);
-        } catch {
-          /* noop */
-        }
-        onAuthChange?.();
-        toast("Đăng nhập Google thành công", "ok");
-        setMsg(null);
-      } catch (e) {
-        setMsgTone(errText(e));
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
+  /** Google Identity Services, directly verified by the backend. */
+  const googleClick = () => {
     if (promptRef.current) promptRef.current();
     else if (!window.google?.accounts?.id)
       toast("Google script chưa tải, kiểm tra kết nối mạng", "err");
@@ -379,12 +296,12 @@ export default function AuthCard({ user, onAuthChange }) {
             <summary><span className="account-security-icon"><KeyRound size={18} /></span><span>Mật khẩu<small>Thay đổi mật khẩu đăng nhập</small></span></summary>
             <div className="account-security-content">
             <div className="grid gap-2">
-              <input className="input" type="password" placeholder="Mật khẩu hiện tại"
-                value={form.current_password} onChange={set("current_password")} />
+              {user.has_password === false ? <p className="workspace-note">Tên đăng nhập của bạn: <strong>{user.username}</strong>. Đặt mật khẩu riêng tại ĐRL Buddy để lần sau đăng nhập không cần dịch vụ bên ngoài. Mật khẩu từ dịch vụ cũ không được chuyển tự động.</p> : <input className="input" type="password" placeholder="Mật khẩu hiện tại" autoComplete="current-password"
+                value={form.current_password} onChange={set("current_password")} />}
               <input className="input" type="password" placeholder="Mật khẩu mới (≥6 ký tự)"
                 value={form.new_password} onChange={set("new_password")} />
               <button className="btn btn-ghost" onClick={changePassword} disabled={busy}>
-                Đổi mật khẩu
+                {user.has_password === false ? "Đặt mật khẩu đăng nhập" : "Đổi mật khẩu"}
               </button>
             </div>
             </div>
@@ -396,32 +313,19 @@ export default function AuthCard({ user, onAuthChange }) {
             {hasGoogle ? (
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm text-emerald-700">
-                  Đã liên kết: {user.google_email}
+                  Đã liên kết: {user.google_email || user.email}
                 </span>
                 <button className="btn btn-ghost"
                   onClick={() => api.post("/auth/unlink-google", {}).then(onAuthChange).catch((e) => setMsgTone(errText(e)))}>
                   <Unlink size={14} /> Bỏ liên kết
                 </button>
               </div>
-            ) : linking ? (
-              <div className="grid gap-2">
-                <input className="input" placeholder="Email Google của bạn"
-                  value={linkEmail} onChange={(e) => setLinkEmail(e.target.value)} />
-                <input className="input" placeholder="Tên hiển thị (tuỳ chọn)"
-                  value={linkName} onChange={(e) => setLinkName(e.target.value)} />
-                <div className="flex gap-2">
-                  <button className="btn btn-primary flex-1" onClick={linkGoogle} disabled={busy}>
-                    Liên kết
-                  </button>
-                  <button className="btn btn-ghost" onClick={() => setLinking(false)}>
-                    Huỷ
-                  </button>
-                </div>
-              </div>
             ) : (
-              <button className="btn btn-ghost w-full" onClick={() => setLinking(true)}>
-                <Link2 size={14} /> Liên kết tài khoản Google
-              </button>
+              <div className="grid gap-2">
+                <p className="workspace-note">Xác minh bằng tài khoản Google của chính bạn để liên kết. Không thể liên kết chỉ bằng cách nhập email.</p>
+                {showGis ? <p role="status" className="workspace-note">Chủ website cần cấu hình Google Client ID trong Cài đặt trước.</p> : <button className="btn btn-ghost w-full" onClick={googleClick}><Link2 size={14} /> Liên kết tài khoản Google</button>}
+                <div ref={gisRef} className={showNative ? "gis-native" : "gis-hidden"} />
+              </div>
             )}
             </div>
           </details>
@@ -486,7 +390,7 @@ export default function AuthCard({ user, onAuthChange }) {
         Dùng email hoặc tài khoản được hỗ trợ để đăng nhập. Hồ sơ sinh viên và phần nhập dữ liệu HCMUS ở bên dưới.
       </p>
 
-      {showGis && !fbCfg?.configured ? (
+      {showGis ? (
         <div className="mt-3 rounded-lg border border-line bg-ice px-3.5 py-3">
           <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
             Chủ sở hữu site, Google Client ID
@@ -541,10 +445,11 @@ export default function AuthCard({ user, onAuthChange }) {
       )}
 
       <div className="my-4 flex items-center gap-3 text-[11px] font-medium lowercase text-muted">
-        <div className="h-px flex-1 bg-line" /> hoặc dùng email{" "}
+        <div className="h-px flex-1 bg-line" /> hoặc dùng tài khoản{" "}
         <div className="h-px flex-1 bg-line" />
       </div>
 
+      <details className="account-migration-help"><summary>Bạn từng dùng phương thức đăng nhập cũ?</summary><p>Nếu trước đây bạn dùng dịch vụ đăng nhập cũ: thử Google trực tiếp với cùng email Google đã xác minh. Nếu không có tài khoản Google tương ứng và đã hết phiên, hãy liên hệ chủ website để xác minh và hỗ trợ khôi phục; không gửi mật khẩu. Mật khẩu của dịch vụ cũ không được chuyển tự động.</p></details>
       <div className="grid gap-2.5">
         <input className="input" placeholder="Tên đăng nhập (3–24 ký tự, a-z0-9_.)"
           value={form.username} onChange={set("username")} />

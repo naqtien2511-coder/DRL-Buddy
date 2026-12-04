@@ -212,31 +212,6 @@ class GoogleSignInIn(BaseModel):
     credential: str = Field(min_length=20, description="Google ID token")
 
 
-class FirebaseSignInIn(BaseModel):
-    """Firebase ID token (email/password) từ client."""
-
-    model_config = ConfigDict(extra="ignore")
-
-    credential: str = Field(min_length=30, description="Firebase id_token")
-
-
-class FirebaseConfigIn(BaseModel):
-    """Cấu hình Firebase Web (public by design, an toàn khi lộ)."""
-
-    model_config = ConfigDict(extra="ignore")
-
-    api_key: str = Field(min_length=10)
-    auth_domain: str = Field(min_length=5)
-    project_id: str = ""
-
-
-class FirebaseConfigOut(BaseModel):
-    configured: bool = False
-    api_key: str = ""
-    auth_domain: str = ""
-    project_id: str = ""
-
-
 class GoogleConfigIn(BaseModel):
     client_id: str = Field(default="", max_length=256)
 

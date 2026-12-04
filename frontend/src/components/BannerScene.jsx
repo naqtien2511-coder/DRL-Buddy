@@ -91,6 +91,6 @@ export default function BannerScene({ kind }) {
       <path d="m282 23 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="currentColor" opacity=".35" />
       <g className="banner-scene-props"><Art kind={kind} /></g>
     </svg>
-    <div className="banner-scene-buddy"><InteractiveWhale compact mini /></div>
+    <div className="banner-scene-buddy"><InteractiveWhale compact mini role={kind} /></div>
   </div>;
 }

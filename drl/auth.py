@@ -95,7 +95,7 @@ def _public(row: sqlite3.Row | dict | None) -> Optional[dict]:
     d.pop("password_hash", None)
     d.pop("google_sub", None)
     d["has_password"] = bool(row["password_hash"]) if "password_hash" in row.keys() else False
-    d["google_linked"] = bool(row["google_sub"]) if "google_sub" in row.keys() else False
+    d["google_linked"] = bool(row["google_sub"]) and not str(row["google_sub"]).startswith("fb_") if "google_sub" in row.keys() else False
     # chỉ trả sub dạng mask để biết đã nối
     return d
 
@@ -193,6 +193,11 @@ def set_password(user_id: int, password: str) -> None:
     if not password or len(password) <6:
         raise ValueError("Mật khẩu tối thiểu6 ký tự.")
     with _conn() as conn:
+        row = conn.execute("SELECT password_hash FROM users WHERE id=?", (user_id,)).fetchone()
+        if row is None:
+            raise ValueError("Không tìm thấy tài khoản.")
+        if row["password_hash"]:
+            raise ValueError("Tài khoản đã có mật khẩu. Hãy dùng chức năng đổi mật khẩu.")
         conn.execute("UPDATE users SET password_hash=? WHERE id=?",
                      (_hash_password(password), user_id))
 

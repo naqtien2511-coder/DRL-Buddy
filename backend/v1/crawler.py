@@ -53,3 +53,10 @@ def job_status(job_id: str):
     if job is None:
         raise HTTPException(status_code=404, detail="Lượt thu thập không còn trong bộ nhớ, có thể máy chủ đã khởi động lại. Dữ liệu đã lưu vẫn được giữ.")
     return _clean(job)
+
+
+@router.post("/bootstrap")
+def bootstrap_empty_inventory():
+    """Start/resume one bounded automatic scan only when the unfiltered warehouse is empty."""
+    from .. import crawl_jobs
+    return _clean(crawl_jobs.bootstrap_empty())

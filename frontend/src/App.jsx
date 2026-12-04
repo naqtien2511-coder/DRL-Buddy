@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Moon, Sun, UserRound, ChevronDown } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
+import useAutoCollection from "./components/useAutoCollection.js";
+import CollectionNotice from "./components/CollectionNotice.jsx";
 import MobileNavigation from "./components/MobileNavigation.jsx";
 import AccountDropdown from "./components/AccountDropdown.jsx";
 import AccountTutorial from "./components/AccountTutorial.jsx";
@@ -28,6 +30,7 @@ const TAB_ORDER = [
 export default function App() {
   const { resolvedTheme, setTheme } = useTheme();
   const [tab, setTab] = useState("dashboard");
+  const collection = useAutoCollection();
   const [dir, setDir] = useState("fwd");
   const [dashKey, setDashKey] = useState(0);
   const [warehouseEntry, setWarehouseEntry] = useState({});
@@ -156,11 +159,11 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: "instant" });
         }} />;
       case "crawler":
-        return <Crawler />;
+        return <Crawler initialJobId={collection.job?.id} />;
       case "ingest":
         return <Ingest />;
       case "warehouse":
-        return <Warehouse key={`${warehouseEntry.label || "all"}-${!!warehouseEntry.doneOnly}-${warehouseEntry.criterion || "all"}`} initialCriterion={warehouseEntry.criterion || ""} initialLabel={warehouseEntry.label || ""} initialDoneOnly={!!warehouseEntry.doneOnly} />;
+        return <Warehouse collectionPhase={collection.phase} key={`${warehouseEntry.label || "all"}-${!!warehouseEntry.doneOnly}-${warehouseEntry.criterion || "all"}`} initialCriterion={warehouseEntry.criterion || ""} initialLabel={warehouseEntry.label || ""} initialDoneOnly={!!warehouseEntry.doneOnly} />;
       case "schedule":
         return <Schedule />;
       case "pathway":
@@ -239,6 +242,7 @@ export default function App() {
         {["dashboard", "warehouse", "schedule", "crawler", "ingest", "pathway", "criteria", "ml", "settings", "account"].includes(tab) && <DashboardBackdrop />}
         {/* Chừa chỗ cho tài khoản; trang tổng quan có khoảng đầu gọn hơn. */}
         <div className={`mx-auto flex min-h-[80vh] max-w-[1040px] flex-col px-5 pb-24 sm:px-6 ${(tab === "dashboard" || tab === "crawler" || tab === "account") ? "pt-[84px] lg:pt-[92px]" : "pt-[104px] lg:pt-28"}`}>
+          {["dashboard", "warehouse"].includes(tab) && <CollectionNotice compact={tab === "warehouse"} collection={collection} onOpenWarehouse={() => { collection.dismiss(); nav("warehouse"); }} onOpenCrawler={() => nav("crawler")} onOpenIngest={() => nav("ingest")} />}
           <div
             key={tab}
             data-page={tab}

@@ -21,12 +21,12 @@ const normalizeRun = r => ({ ...r, status: (r.status || []).map(s => ({
   collected: s["Số mục"], elapsed: s["Thời gian (s)"], note: s["Ghi chú"],
 })) });
 const normalizeHealth = r => (r.items || []).map(h => ({ ...h, name: h.name ?? h["Nguồn"], http_status: h.http_status ?? h["HTTP"], note: h.note ?? h["Chi tiết"], url: h["URL"], ms: h.ms }));
-export default function Crawler() {
+export default function Crawler({ initialJobId = "" }) {
   const toast = useToast();
   const [data, setData] = useState(null);
   const [health, setHealth] = useState(null);
   const [lastRun, setLastRun] = useState(null);
-  const [jobId, setJobId] = useState(() => sessionStorage.getItem('drl_crawl_job') || '');
+  const [jobId, setJobId] = useState(() => sessionStorage.getItem('drl_crawl_job') || initialJobId);
   const [job, setJob] = useState(null);
   const [pollError, setPollError] = useState('');
   const [elapsed, setElapsed] = useState(0);
@@ -72,6 +72,7 @@ export default function Crawler() {
             const failed = next.sources.some(s => s.state === 'error');
             setResult({type: failed ? 'warning' : 'ok', text: failed ? 'Đã xử lý xong; một số nguồn gặp lỗi. Các bài lấy được đã được lưu.' : 'Đã hoàn tất quét nhanh bài mới.'});
           } else setResult({type:'err', text:next.error});
+          window.dispatchEvent(new Event('activities:changed'));
           load(); return;
         }
       } catch (e) {

@@ -39,7 +39,7 @@ function WarehousePagination({ position, page, pageSize, totalPages, total, onPa
             </nav>);
 }
 
-export default function Warehouse({ initialLabel = "", initialDoneOnly = false, initialCriterion = "" }) {
+export default function Warehouse({ collectionPhase = "idle", initialLabel = "", initialDoneOnly = false, initialCriterion = "" }) {
   const toast = useToast();
   const [criterion, setCriterion] = useState(initialCriterion);
   const [label, setLabel] = useState(initialLabel);
@@ -142,6 +142,11 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
       .then((r) => setItems(r.items || []))
       .catch((e) => toast(e.message, "err"));
   }, [label, q, toast]);
+
+  useEffect(() => {
+    window.addEventListener('activities:changed', load);
+    return () => window.removeEventListener('activities:changed', load);
+  }, [load]);
 
   useEffect(() => {
     const t = setTimeout(load, 250);
@@ -266,7 +271,7 @@ export default function Warehouse({ initialLabel = "", initialDoneOnly = false, 
           {filteredItems?.length > 0 && <WarehousePagination position="top" {...paginationProps} />}
           {!items ? (
             <TableSkeleton rows={6} cols={5} />
-          ) : !filteredItems.length ? (
+          ) : !filteredItems.length && !q && !label && !criterion && !doneOnly && collectionPhase !== "idle" ? null : !filteredItems.length ? (
             <div className="card warehouse-surface warehouse-empty">
               <span><Inbox size={30} aria-hidden="true" /></span>
               <h3>Chưa tìm thấy hoạt động phù hợp</h3>

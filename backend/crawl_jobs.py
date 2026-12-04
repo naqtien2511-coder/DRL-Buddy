@@ -118,3 +118,41 @@ def _run(jid):
         with _lock:
             _jobs[jid]['state'] = 'error'
             _jobs[jid]['error'] = 'Lượt thu thập bị gián đoạn. Dữ liệu đã lưu không bị xóa; hãy thử lại.'
+
+
+AUTO_COOLDOWN_SECONDS = 30 * 60
+
+
+def bootstrap_empty():
+    """Automatic first scan, guarded by the real shared inventory and durable cooldown.
+
+    BEGIN IMMEDIATE serializes claims across tabs/requests and service processes.
+    Job execution/status retain the existing single-process deployment contract.
+    A restart does not reset the cooldown or discard committed activities.
+    """
+    with _lock:
+        with database.transaction() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            conn.execute('''CREATE TABLE IF NOT EXISTS AutoCollectionGuard (
+                singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
+                attempted_at REAL NOT NULL, job_id TEXT
+            )''')
+            count = conn.execute('SELECT COUNT(*) FROM Activities').fetchone()[0]
+            if count:
+                return {'state': 'has_activities', 'activity_count': count}
+            now = time.time()
+            row = conn.execute('SELECT attempted_at, job_id FROM AutoCollectionGuard WHERE singleton = 1').fetchone()
+            previous = snapshot(row['job_id']) if row and row['job_id'] else None
+            # A long-running job must be resumed, not replaced when its cooldown expires.
+            active = snapshot(_active) if _active else None
+            if active and active['state'] == 'running':
+                job = active
+            elif row and now < row['attempted_at'] + AUTO_COOLDOWN_SECONDS:
+                return {'state': 'cooldown', 'retry_at': row['attempted_at'] + AUTO_COOLDOWN_SECONDS,
+                        'job': previous}
+            else:
+                job = start()
+            conn.execute('''INSERT INTO AutoCollectionGuard(singleton, attempted_at, job_id) VALUES(1, ?, ?)
+                ON CONFLICT(singleton) DO UPDATE SET attempted_at=excluded.attempted_at, job_id=excluded.job_id''',
+                         (now, job['id']))
+            return {'state': 'running', 'job': job, 'retry_at': now + AUTO_COOLDOWN_SECONDS}

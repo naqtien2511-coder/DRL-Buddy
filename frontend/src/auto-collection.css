@@ -1,0 +1,27 @@
+.collection-notice { margin-bottom: 18px; padding: 18px; border-radius: 16px; border: 1px solid #14b8a64d; color: var(--ui-text); background: var(--ui-surface); box-shadow: 0 4px 20px #0d94880a; }
+.collection-notice-copy { display: flex; align-items: flex-start; gap: 12px; }
+.collection-notice-copy > div { min-width: 0; }
+.collection-notice-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #14b8a619; color: var(--ui-primary); }
+.collection-notice h2 { font-size: 16px; font-weight: 750; line-height: 1.5; }
+.collection-notice p { margin-top: 4px; color: var(--ui-muted); font-size: 12px; line-height: 1.7; }
+.collection-notice > progress { display: block; width: 100%; height: 6px; margin-top: 12px; accent-color: #14b8a6; }
+.collection-notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.collection-notice-actions .btn { min-height: 44px; font-size: 12px; }
+.collection-notice.is-error, .collection-notice.is-paused { border-color: #f59e0b66; }
+[data-buddy-motion="on"] .collection-notice:is(.is-running,.is-starting) .collection-notice-icon > svg { animation: collection-spin 1.5s linear infinite; }
+@keyframes collection-spin { to { transform: rotate(360deg); } }
+@media(max-width:1023px) {
+  .collection-notice { padding: 12px; margin-bottom: 12px; }
+  .collection-notice-copy { gap: 8px; }
+  .collection-notice h2 { font-size: 14px; }
+  .collection-notice p { font-size: 11px; }
+  .collection-notice-actions { gap: 5px; margin-top: 8px; }
+  .collection-notice-actions .btn { font-size: 11px; padding: 8px; }
+}
+@media(prefers-reduced-motion:reduce) { .collection-notice .collection-notice-icon > svg { animation: none !important; } }
+/* Once activities arrive, feedback must not push the mobile list below the fold. */
+.collection-notice.is-compact { display: flex; align-items: center; gap: 4px; padding: 10px; }
+.collection-notice.is-compact > div { flex: 1; min-width: 0; }
+.collection-notice.is-compact h2 { font-size: 12px; }
+.collection-notice.is-compact p { font-size: 10px; margin-top: 2px; }
+.collection-notice.is-compact .btn { min-width: 36px; min-height: 44px; padding: 6px; }

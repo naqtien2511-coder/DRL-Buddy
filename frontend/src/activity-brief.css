@@ -1,0 +1,111 @@
+/* Isolated activity brief trial. Natural height: never hide page overflow or
+   shrink the whole UI to fit. Longer titles/zoom can grow accessibly. */
+.ocean-app > div:has(> [data-page="warehouse"] > .has-activity-detail) { padding-top: 82px; padding-bottom: 12px; max-width: 1120px; }
+.has-activity-detail .warehouse-detail { display: flex; flex-direction: column; gap: 12px; }
+.has-activity-detail .warehouse-detail > * { margin-top: 0; }
+.has-activity-detail .warehouse-detail > .btn { align-self: flex-start; min-height: 32px; padding: 5px 10px; font-size: 12px; }
+.warehouse-page .activity-brief-card { overflow: visible; border-radius: 18px; }
+.activity-brief-card .activity-detail-heading { position: relative; overflow: hidden; padding: 18px 22px 16px; border-radius: 18px 18px 0 0; background: linear-gradient(110deg,#0d948810,transparent 70%); }
+.activity-brief-card .activity-detail-heading::after { content: ''; position: absolute; left: 0; top: 18px; width: 3px; height: 38px; border-radius: 0 3px 3px 0; background: var(--ui-primary); }
+.brief-header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.activity-brief-card .detail-heading-tags { margin: 0; gap: 8px; }
+.activity-brief-card .detail-criterion { font-size: 10px; }
+.activity-brief-card .detail-verification { font-size: 11px; }
+.brief-eyebrow { color: var(--ui-muted); font-size: 9px; font-weight: 700; letter-spacing: 1.3px; white-space: nowrap; }
+.warehouse-page .activity-brief-card .activity-detail-heading h2 { font-size: 21px; line-height: 1.4; letter-spacing: -.5px; }
+.activity-brief-card .activity-detail-heading > p { margin-top: 8px; font-size: 11px; }
+.activity-brief-card .brief-fact-strip { display: grid; grid-template-columns: 1.05fr 1fr 1.3fr .85fr; gap: 10px; padding: 14px 20px; background: var(--ui-inset); border-bottom: 1px solid var(--ui-border); }
+.activity-brief-card .brief-fact-strip > div { min-width: 0; border: 1px solid var(--ui-border); border-radius: 10px; padding: 11px 12px; background: var(--ui-surface); }
+.activity-brief-card .brief-fact-strip dt { gap: 5px; font-size: 10px; line-height: 1.5; }
+.activity-brief-card .brief-fact-strip dt > svg { width: 14px; height: 14px; flex-shrink: 0; }
+.activity-brief-card .brief-fact-strip dd { margin: 7px 0 0; font-size: 12px; font-weight: 750; line-height: 1.6; }
+.activity-brief-card .brief-fact-strip .brief-end-time { margin-top: 2px; font-size: 10px; color: var(--ui-muted); font-weight: 500; }
+.activity-brief-card .brief-fact-strip .brief-fact-time { border-top-color: #38bdf8; }
+.activity-brief-card .brief-fact-strip .brief-fact-deadline { border-top-color: #fbbf24; }
+.activity-brief-card .brief-fact-strip .brief-fact-place { border-top-color: #a78bfa; }
+.activity-brief-card .brief-fact-strip .brief-fact-score { border-color: #0d94884d; background: #0d94880b; }
+.activity-brief-card .brief-fact-strip .brief-fact-score dd { font-size: 23px; line-height: 1; margin-top: 6px; color: #0f766e; }
+[data-theme="dark"] .activity-brief-card .brief-fact-strip .brief-fact-score dd { color: #5eead4; }
+.brief-score-note { display: block; font-size: 9px; line-height: 1.5; color: var(--ui-muted); margin-top: 5px; }
+.activity-brief-card .detail-campus-badge { font-size: 9px; padding: 1px 5px; }
+.activity-brief-card .detail-address-full { margin-top: 4px; font-size: 10px; }
+.activity-brief-card .activity-detail-layout { grid-template-columns: minmax(0,1.65fr) minmax(330px,1fr); }
+.activity-brief-card .detail-facts,.activity-brief-card .detail-update { padding: 18px 20px; }
+.activity-brief-card .detail-update { background: var(--ui-inset); }
+.activity-brief-card .activity-overview-heading { margin-bottom: 10px; }
+.activity-brief-card .activity-overview-heading h3 { font-size: 14px; }
+.brief-excerpt-label { margin-left: auto; font-size: 8px; letter-spacing: .8px; color: var(--ui-muted); }
+.activity-brief-card .activity-overview-intro { font-size: 13px; line-height: 1.75; }
+.brief-insights { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+.brief-insight { min-width: 0; padding: 10px 11px; border-radius: 9px; border: 1px solid var(--ui-border); background: var(--ui-inset); }
+.brief-insight.insight-highlights { grid-column: 1 / -1; border-left: 2px solid #0d9488; }
+.brief-insight.insight-notes { border-left: 2px solid #d97706; background: #f59e0b09; }
+.brief-insight h4 { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 750; line-height: 1.5; margin-bottom: 5px; }
+.brief-insight h4 svg { flex-shrink: 0; color: #0f766e; }
+[data-theme="dark"] .brief-insight h4 svg { color: #5eead4; }
+.brief-insight.insight-notes h4 svg { color: #d97706; }
+.brief-insight h4 span { color: var(--ui-muted); font-size: 9px; margin-left: auto; }
+.brief-insight p { font-size: 12px; line-height: 1.75; color: var(--ui-text); overflow-wrap: anywhere; }
+.activity-brief-card .activity-overview-actions { gap: 10px 16px; margin-top: 14px; align-items: center; }
+.brief-read-full { display: inline-flex; align-items: center; gap: 6px; color: #0f766e; font-weight: 700; font-size: 11px; padding: 5px 0; }
+[data-theme="dark"] .brief-read-full { color: #5eead4; }
+.brief-read-full:hover { text-decoration: underline; text-underline-offset: 3px; }
+.brief-read-full:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 4px; border-radius: 3px; }
+.activity-brief-card .activity-overview-actions .detail-source-link { font-size: 11px; }
+.brief-update-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; justify-content: space-between; margin-bottom: 12px; }
+.brief-update-heading > span { color: var(--ui-muted); font-size: 9px; }
+.activity-brief-card .brief-update-heading h3 { font-size: 13px; }
+.brief-update-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.brief-update-form .fld { min-width: 0; font-size: 11px; gap: 5px; }
+.activity-brief-card .brief-update-form .input { min-width: 0; height: 36px; border-radius: 8px; font-size: 12px; padding: 7px 9px; background: var(--ui-surface); }
+.brief-note-field { grid-column: 1 / -1; }
+.activity-brief-card .brief-update-form .detail-note { min-height: 48px; height: 48px; padding: 8px 10px; }
+.activity-brief-card .brief-update-form .detail-done { min-height: 36px; padding: 7px 10px; font-size: 11px; background: var(--ui-surface); }
+.activity-brief-card .detail-done small { font-size: 10px; font-weight: 500; color: var(--ui-muted); }
+.activity-brief-card .brief-update-form .detail-save { min-height: 36px; padding: 7px 12px; font-size: 12px; }
+.brief-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--ui-border); }
+.brief-footer > p { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--ui-muted); }
+.brief-footer > p svg { flex-shrink: 0; }
+.activity-brief-card .brief-footer .detail-register-link { width: auto; margin: 0; min-height: 36px; font-size: 12px; padding: 7px 16px; }
+.brief-no-registration { font-size: 10px; color: var(--ui-muted); }
+.brief-source-dialog { padding: 0; width: min(760px,calc(100vw - 32px)); max-height: min(760px,calc(100dvh - 48px)); margin: auto; border: 1px solid var(--ui-border); border-radius: 16px; background: var(--ui-surface); color: var(--ui-text); box-shadow: 0 24px 100px #0005; }
+.brief-source-dialog[open] { display: flex; flex-direction: column; }
+.brief-source-dialog::backdrop { background: #020617a6; backdrop-filter: blur(5px); }
+.brief-source-dialog > header { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 18px 22px; border-bottom: 1px solid var(--ui-border); }
+.brief-source-dialog > header span { font-size: 9px; font-weight: 700; letter-spacing: 1px; color: var(--ui-muted); }
+.brief-source-dialog > header h3 { font-size: 17px; font-weight: 750; margin-top: 4px; }
+.brief-source-dialog > header .btn { flex-shrink: 0; min-width: 36px; min-height: 36px; padding: 6px; }
+.brief-source-body { padding: 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.brief-source-body > p { white-space: pre-wrap; font-size: 13px; line-height: 1.95; overflow-wrap: anywhere; }
+.brief-source-dialog > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--ui-border); font-size: 10px; color: var(--ui-muted); }
+.brief-source-dialog > footer a { display: inline-flex; align-items: center; gap: 4px; color: var(--ui-primary); font-weight: 700; }
+@media(min-width:1200px) and (max-height:800px) {
+  .ocean-app > div:has(> [data-page="warehouse"] > .has-activity-detail) { padding-top: 72px; }
+  .activity-brief-card .activity-detail-heading { padding-top: 14px; padding-bottom: 13px; }
+  .activity-brief-card .detail-facts,.activity-brief-card .detail-update { padding-top: 15px; padding-bottom: 15px; }
+  .activity-brief-card .brief-fact-strip { padding-top: 11px; padding-bottom: 11px; }
+}
+@media(max-width:1100px) {
+  .activity-brief-card .activity-detail-layout { grid-template-columns: minmax(0,1.1fr) minmax(270px,1fr); }
+  .brief-insights { grid-template-columns: 1fr; }
+}
+@media(max-width:767px) {
+  .ocean-app > div:has(> [data-page="warehouse"] > .has-activity-detail) { padding-top: 94px; }
+  .activity-brief-card .brief-fact-strip { grid-template-columns: 1fr 1fr; padding: 12px; gap: 8px; }
+  .activity-brief-card .activity-detail-layout { grid-template-columns: 1fr; }
+  .activity-brief-card .activity-detail-heading { padding: 16px; }
+  .warehouse-page .activity-brief-card .activity-detail-heading h2 { font-size: 19px; }
+  .activity-brief-card .detail-facts,.activity-brief-card .detail-update { padding: 16px; }
+  .brief-eyebrow { display: none; }
+  .brief-footer { padding: 14px 16px; }
+  .activity-brief-card .brief-footer .detail-register-link { width: 100%; min-height: 42px; }
+  .brief-insights { grid-template-columns: 1fr; }
+  .brief-excerpt-label { font-size: 7px; }
+}
+@media(prefers-reduced-motion:reduce) { .brief-source-dialog { scroll-behavior: auto; } }
+/* Neutralize the list-view spacing utility only in the new brief scene. */
+.has-activity-detail .warehouse-detail.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }
+@media(min-width:1200px) and (max-height:800px) {
+  .activity-brief-card .brief-insight { padding-top: 8px; padding-bottom: 8px; }
+  .activity-brief-card .brief-insight p { line-height: 1.65; }
+}

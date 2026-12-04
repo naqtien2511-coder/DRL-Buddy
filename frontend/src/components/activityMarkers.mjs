@@ -5,7 +5,7 @@ const rules = [
   ['fact', /\b\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(?:sinh viên|suất|người|điểm(?:\s*ĐRL)?|phút|giờ|VNĐ)/giu],
   ['fact', /từ năm\s*\d+(?:\s*trở lên)?|sinh viên năm\s*\d+|miễn phí|tự túc(?:\s*(?:di chuyển|phương tiện))?/giu],
   ['notice', /(?:hạn|thời hạn) đăng ký|bắt buộc|vắng mặt không phép|blacklist|rớt môn|không được hoàn(?:\s*phí)?/giu],
-  ['topic', /kỹ thuật dữ liệu|trí tuệ nhân tạo|an toàn thông tin|an ninh mạng|bảo mật(?: dữ liệu| AI)?|cơ hội việc làm|quy trình phỏng vấn|tham quan (?:công ty|văn phòng)|prompt engineering|học máy|AI tạo sinh|tình nguyện|hiến máu/giu],
+  ['topic', /nhóm aben tự do|nhóm tự do aben|điều kiện (?:về )?hạng|kỹ thuật dữ liệu|trí tuệ nhân tạo|an toàn thông tin|an ninh mạng|bảo mật(?: dữ liệu| AI)?|cơ hội việc làm|quy trình phỏng vấn|tham quan (?:công ty|văn phòng)|prompt engineering|học máy|AI tạo sinh|tình nguyện|hiến máu/giu],
 ];
 
 export function markerParts(value, limit = 3) {

@@ -23,3 +23,10 @@ test('date range, eligibility and source quantities are literal spans', () => {
   assert.equal(markerParts('từ năm 2 trở lên')[0].kind, 'fact');
   assert.equal(markerParts('Không có thông tin bổ sung.').filter(x => x.kind).length, 0);
 });
+
+test('seminar highlights preserve literal mathematical terms', () => {
+  const text = 'Tìm hiểu nhóm aben tự do, nhóm tự do aben và các điều kiện về hạng.';
+  const parts = markerParts(text);
+  assert.equal(parts.map(p => p.text).join(''), text);
+  assert.deepEqual(parts.filter(p => p.kind).map(p => p.text), ['nhóm aben tự do', 'nhóm tự do aben', 'điều kiện về hạng']);
+});

@@ -1,5 +1,5 @@
-import { useEffect, useId, useState } from 'react';
-import { FileText, ChevronDown, RefreshCw, ArrowUpRight } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { FileText, RefreshCw, ArrowUpRight, ScanText, UsersRound, TriangleAlert, X, BookOpen } from 'lucide-react';
 import { api } from '../services/api.js';
 import { markerParts } from './activityMarkers.mjs';
 
@@ -8,10 +8,18 @@ function MarkedText({ text }) {
     ? <mark className={`activity-marker marker-${part.kind}`} key={i}>{part.text}</mark>
     : part.text);
 }
-
-/** Fetch content only when a detail is opened, keeping list requests lightweight. */
-export default function ActivityOverview({ activityId, source, children }) {
-  const titleId = useId();
+// Literal excerpts, not generated paraphrases. The complete saved text stays
+// available in an accessible dialog; no fixed-height scroll cage in the brief.
+function excerpt(text, max) {
+  const value = String(text || '').trim();
+  if (value.length <= max) return value;
+  const cut = value.slice(0, max);
+  const boundary = cut.lastIndexOf(' ');
+  return cut.slice(0, boundary > max / 2 ? boundary : max) + '…';
+}
+export default function ActivityOverview({ activityId, source }) {
+  const titleId = useId(), dialogTitle = useId();
+  const dialog = useRef(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -21,19 +29,26 @@ export default function ActivityOverview({ activityId, source, children }) {
     api.get(`/activities/${activityId}`).then(r => { if (active) setData(r.overview || {has_content:false}); }).catch(() => { if (active) setError('Chưa tải được nội dung tóm tắt.'); });
     return () => { active = false; };
   }, [activityId, retry]);
-  return <section className="activity-overview" aria-labelledby={titleId} aria-busy={!data && !error}>
-    <div className="activity-overview-heading"><FileText size={17} aria-hidden="true" /><h3 id={titleId}>Tóm tắt hoạt động</h3></div>
-    {error ? <div className="activity-overview-unavailable" role="status"><p>{error} Bạn vẫn có thể mở bài đăng gốc bên dưới.</p><button className="btn btn-ghost" type="button" onClick={() => setRetry(n => n + 1)}><RefreshCw size={13} />Thử lại</button></div> : !data ? <p className="activity-overview-muted" role="status">Đang đọc nội dung đã lưu…</p> : !data.has_content ? <p className="activity-overview-muted">Chưa có mô tả trong dữ liệu đã lưu. Hãy xem bài đăng gốc để biết nội dung, đối tượng và yêu cầu tham gia.</p> : <>
-      {data.intro && <p className="activity-overview-intro"><MarkedText text={data.intro} /></p>}
-      {data.highlights?.length > 0 && <div className="activity-overview-block"><h4>Hoạt động có gì?</h4><ul>{data.highlights.map((text, i) => <li key={i}><MarkedText text={text} /></li>)}</ul></div>}
-      {data.audience?.length > 0 && <div className="activity-overview-block"><h4>Đối tượng / Số lượng</h4>{data.audience.map((text, i) => <p key={i}><MarkedText text={text} /></p>)}</div>}
-      {data.notes?.length > 0 && <details className="activity-overview-notes"><summary>Lưu ý trước khi tham gia <ChevronDown size={15} aria-hidden="true" /></summary><ul>{data.notes.map((text, i) => <li key={i}><MarkedText text={text} /></li>)}</ul></details>}
-      <p className="activity-overview-attribution">Trích từ nội dung đã lưu, chưa thay thế thông báo chính thức. Quyền lợi và điểm ĐRL cần được đối chiếu, xác minh.</p>
+  const tiles = data ? [
+    { key:'highlights', title:'Nội dung nổi bật', Icon:ScanText, text:data.highlights?.[0], limit:data.audience?.length || data.notes?.length ? 145 : 220 },
+    { key:'audience', title:'Ai có thể tham gia?', Icon:UsersRound, text:data.audience?.[0], limit:155 },
+    { key:'notes', title:'Lưu ý trước khi tham gia', Icon:TriangleAlert, text:data.notes?.[0], limit:165 },
+  ].filter(item => item.text) : [];
+  const fullText = data?.source_text || [data?.intro, ...(data?.highlights || []), ...(data?.audience || []), ...(data?.notes || [])].filter(Boolean).join('\n\n');
+  return <section className="activity-overview brief-overview" aria-labelledby={titleId} aria-busy={!data && !error}>
+    <div className="activity-overview-heading"><FileText size={17} aria-hidden="true" /><h3 id={titleId}>Tóm tắt hoạt động</h3><span className="brief-excerpt-label">TRÍCH NỘI DUNG</span></div>
+    {error ? <div className="activity-overview-unavailable" role="status"><p>{error} Bạn vẫn có thể mở bài đăng gốc.</p><button className="btn btn-ghost" type="button" onClick={() => setRetry(n => n + 1)}><RefreshCw size={13} />Thử lại</button></div> : !data ? <p className="activity-overview-muted" role="status">Đang đọc nội dung đã lưu…</p> : !data.has_content ? <p className="activity-overview-muted">Chưa có mô tả trong dữ liệu đã lưu. Hãy xem bài đăng gốc để biết nội dung, đối tượng và yêu cầu tham gia.</p> : <>
+      {data.intro && <p className="activity-overview-intro"><MarkedText text={excerpt(data.intro, 215)} /></p>}
+      <div className={`brief-insights ${tiles.length === 1 ? 'has-one' : ''}`}>{tiles.map(({key,title,Icon,text,limit}) => <div className={`brief-insight insight-${key}`} key={key}><h4><Icon size={14} aria-hidden="true" />{title}{data[key]?.length > 1 && <span title="Còn nội dung trong bản đầy đủ">+{data[key].length - 1}</span>}</h4><p><MarkedText text={excerpt(text,limit)} /></p></div>)}</div>
     </>}
-    {children}
     <div className="activity-overview-actions">
-      {data?.has_content && <details className="activity-overview-source"><summary>Đọc toàn bộ nội dung đã lưu <ChevronDown size={15} aria-hidden="true" /></summary><p>{data.source_text}</p></details>}
-      {source ? <a className="detail-source-link" href={source} target="_blank" rel="noopener noreferrer">Xem bài đăng gốc<ArrowUpRight size={14} aria-hidden="true" /></a> : <span className="activity-overview-muted">Chưa có đường dẫn bài đăng gốc trong dữ liệu đã lưu.</span>}
+      {data?.has_content && <button className="brief-read-full" type="button" onClick={() => dialog.current?.showModal()}><BookOpen size={15} aria-hidden="true" />Đọc nội dung đầy đủ <ArrowUpRight size={13} aria-hidden="true" /></button>}
+      {source ? <a className="detail-source-link" href={source} target="_blank" rel="noopener noreferrer">Bài đăng gốc<ArrowUpRight size={14} aria-hidden="true" /></a> : <span className="activity-overview-muted">Chưa có đường dẫn bài đăng gốc.</span>}
     </div>
+    <dialog ref={dialog} className="brief-source-dialog" aria-labelledby={dialogTitle} onClick={e => { if (e.target === dialog.current) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } }}>
+      <header><div><span>NỘI DUNG ĐÃ LƯU</span><h3 id={dialogTitle}>Thông tin hoạt động đầy đủ</h3></div><button className="btn btn-ghost" type="button" aria-label="Đóng nội dung đầy đủ" onClick={() => dialog.current?.close()}><X size={18} /></button></header>
+      <div className="brief-source-body"><p><MarkedText text={fullText} /></p></div>
+      <footer><span>Trích nguyên văn, chưa thay thế thông báo chính thức.</span>{source && <a href={source} target="_blank" rel="noopener noreferrer">Xem bài gốc <ArrowUpRight size={13} /></a>}</footer>
+    </dialog>
   </section>;
 }

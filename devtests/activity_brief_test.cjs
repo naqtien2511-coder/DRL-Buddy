@@ -1,0 +1,72 @@
+// UI trial regression. All writes mocked; no real records are changed.
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+const assert = require('node:assert/strict');
+(async () => {
+ const b = await chromium.launch();
+ try {
+  const p = await b.newPage({viewport:{width:1568,height:787},reducedMotion:'reduce'});
+  const errors=[], writes=[];
+  p.on('pageerror',e => errors.push(e.message));
+  const activity = {id:999,title:'Thông báo tổ chức Seminar "Nhóm aben tự do, nhóm tự do aben, và nhóm với các điều kiện hạng"',organizer:'Khoa Toán - Tin học, HCMUS',criterion_code:'TC_5',status:'NEEDS_HUMAN_REVIEW',label:'POTENTIAL_DRL',score_range:'3–5đ',start_time:'2026-12-10 09:00',location:'Phòng E307, Trường Đại học Khoa học tự nhiên (227 Nguyễn Văn Cừ, P. Chợ Quán, TP. Hồ Chí Minh)',campus:'NVC',registration_url:'https://example.test/register',url:'https://example.test/post'};
+  let overview = {has_content:true,intro:'Trong Toán học, liệu nhóm aben tự do (free abelian groups) và nhóm tự do aben (abelian free groups) có phải là hai cách gọi cho cùng một khái niệm?',highlights:['Thông qua báo cáo, người tham dự sẽ có cơ hội tìm hiểu sự khác biệt giữa hai khái niệm nhóm aben tự do và nhóm tự do aben, đồng thời khám phá vai trò của các điều kiện về hạng đối với cấu trúc nhóm. Báo cáo cũng giới thiệu một số kết quả nghiên cứu nổi bật trong lĩnh vực này.'],audience:[],notes:[],source_text:'NỘI DUNG GỐC ĐẦY ĐỦ\nNhóm aben tự do và nhóm tự do aben.\nDòng cuối cần được giữ nguyên.'};
+  await p.route('**/api/v1/auth/me',r => r.fulfill({json:{user:null}}));
+  await p.route('**/api/v1/auth/config',r => r.fulfill({json:{google_ready:false}}));
+  await p.route('**/api/v1/activities?*',r => r.fulfill({json:{items:[activity],total:1}}));
+  await p.route('**/api/v1/activities/999',r => {
+   if(r.request().method() === 'POST') {writes.push(r.request().postDataJSON()); return r.fulfill({json:{ok:true}});}
+   return r.fulfill({json:{id:999,overview}});
+  });
+  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await p.getByRole('button',{name:'Kho hoạt động',exact:true}).click();
+  const open = () => p.getByRole('button',{name:`Xem chi tiết ${activity.title}`,exact:true}).click();
+  await open(); await p.getByRole('button',{name:'Đọc nội dung đầy đủ'}).waitFor();
+  const checkFit = async (width,height) => {
+   await p.setViewportSize({width,height}); await p.waitForTimeout(100);
+   const info=await p.locator('.activity-brief-card').evaluate(el => ({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom, height:innerHeight,scroll:scrollY}));
+   console.log(width,height,info);
+   assert.equal(info.scroll,0);
+   assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'desktop default should not require page scrolling');
+   assert.ok(info.bottom <= height - 10,`brief not visible: ${JSON.stringify(info)}`);
+   for(const selector of ['.brief-fact-strip','.detail-save','.detail-register-link']) {
+    const box=await p.locator(selector).boundingBox(); assert.ok(box.y>=0 && box.y+box.height<=height,selector);
+   }
+   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  };
+  for (const theme of ['dark','light']) {
+   await p.evaluate(t => document.documentElement.dataset.theme=t,theme);
+   for(const [w,h] of [[1568,787],[1440,900],[1366,768]]) await checkFit(w,h);
+   await p.setViewportSize({width:1568,height:787});
+   await p.screenshot({path:`/home/user/pwtest/activity-brief-${theme}.png`,fullPage:false});
+  }
+  assert.ok(await p.locator('.activity-marker').count());
+  const full=p.getByRole('button',{name:'Đọc nội dung đầy đủ'});
+  await full.click();
+  const dialog=p.getByRole('dialog'); await dialog.waitFor();
+  assert.equal(await p.locator('.brief-source-body p').innerText(),overview.source_text);
+  await p.keyboard.press('Escape'); assert.equal(await dialog.isVisible(),false);
+  assert.equal(await full.evaluate(e => e===document.activeElement),true);
+  await full.click(); await p.getByRole('button',{name:'Đóng nội dung đầy đủ'}).click();
+  await p.locator('.detail-address-full summary').click();
+  assert.equal(await p.locator('.detail-address-full p').innerText(),activity.location);
+  await p.locator('.detail-address-full summary').click();
+  await p.getByLabel('Nhãn ĐRL',{exact:true}).selectOption('VERIFIED_DRL');
+  await p.getByLabel('Trạng thái xác minh',{exact:true}).selectOption('VERIFIED');
+  await p.getByPlaceholder('Thêm ghi chú của bạn…').fill('Fixture saved note');
+  await p.getByLabel('Đã tham gia').check();
+  await p.getByRole('button',{name:'Lưu thay đổi',exact:true}).click(); await p.waitForTimeout(100);
+  assert.deepEqual(writes[0],{label:'VERIFIED_DRL',status:'VERIFIED',note:'Fixture saved note',done:true});
+  await p.getByRole('button',{name:'Quay lại danh sách'}).click();
+  overview={...overview,audience:['Đối tượng: sinh viên năm 2 trở lên. Số lượng: 100 sinh viên.'],notes:['Bắt buộc tham gia đầy đủ; vắng mặt không phép sẽ không được xác nhận.'],highlights:[...overview.highlights,'Thông tin tiếp theo vẫn có trong bản đầy đủ.']};
+  await open(); await full.waitFor();
+  for(const [w,h] of [[1568,787],[1366,768]]) await checkFit(w,h);
+  for(const width of [768,390,320]) {
+   await p.setViewportSize({width,height:900});
+   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+   await p.locator('.detail-save').scrollIntoViewIfNeeded(); assert.ok(await p.locator('.detail-save').isVisible());
+   await full.click(); assert.ok(await dialog.isVisible()); await p.keyboard.press('Escape');
+  }
+  await p.screenshot({path:'/home/user/pwtest/activity-brief-mobile.png',fullPage:true});
+  assert.deepEqual(errors,[]);
+  console.log('PASS brief above-fold desktop,source highlights,full-source dialog/Escape/focus,full address,mobile320–768,no overflow,save unchanged (mocked)');
+ } finally {await b.close();}
+})().catch(e => {console.error(e);process.exit(1);});

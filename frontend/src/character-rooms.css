@@ -55,14 +55,14 @@
 .settings-theme-choice > small { display: block; font-size: 10px; line-height: 1.7; color: var(--ui-muted); text-align: left; margin-top: 6px; }
 .settings-inline-note { display: flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 11px; color: var(--ui-muted); }
 .settings-inline-note svg { color: var(--ui-primary); }
-.settings-buddy-studio { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 22px; align-items: center; }
+.settings-buddy-studio { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 22px; align-items: stretch; }
 .settings-mascot-stage { position: relative; min-width: 0; padding: 18px 8px 12px; border-radius: 16px; overflow: hidden; background: linear-gradient(140deg,#0d94880d,#38bdf80b); text-align: center; }
 .settings-stage-orbit { position: absolute; width: 170px; height: 170px; border: 1px dashed #14b8a635; border-radius: 50%; top: 6px; left: calc(50% - 85px); }
 .settings-mascot-stage .interactive-buddy { position: relative; width: min(100%,220px); margin: 0 auto; }
 .settings-mascot-stage .buddy-play { width: 100%; height: auto; aspect-ratio: 4/3; }
 .settings-mascot-stage :is(.buddy-energy,.buddy-play-hint) { display: none; }
 .settings-stage-caption { position: relative; display: block; width: fit-content; padding: 4px 10px; margin: 8px auto 0; border: 1px solid var(--ui-border); border-radius: 99px; background: var(--ui-surface); color: var(--ui-muted); font-size: 11px; }
-.settings-role-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; min-width: 0; }
+.settings-role-picker { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(40px,1fr)) auto; gap: 7px; min-width: 0; }
 .settings-role-picker button { display: flex; justify-content: space-between; align-items: center; gap: 3px; border: 1px solid var(--ui-border); border-radius: 8px; padding: 8px; text-align: left; font-size: 10px; line-height: 1.6; transition: background-color 150ms,border-color 150ms; }
 .settings-role-picker button[aria-pressed="true"] { color: var(--ui-primary); border-color: var(--ui-primary); background: #14b8a60b; }
 .settings-role-picker button svg { flex-shrink: 0; }
@@ -134,3 +134,12 @@
 .account-migration-help { margin-bottom: 14px; font-size: 11px; line-height: 1.85; color: var(--ui-muted); }
 .account-migration-help summary { cursor: pointer; }
 .account-migration-help p { margin-top: 8px; }
+
+/* Scrollspy: reserved border width prevents a layout nudge on active changes. */
+.settings-rail nav a { border-left: 2px solid transparent; }
+.settings-rail nav a[aria-current="location"] {
+  color: #0f766e; background: #14b8a61a; border-left-color: #0d9488; font-weight: 650;
+}
+[data-theme="dark"] .settings-rail nav a[aria-current="location"] {
+  color: #5eead4; background: #14b8a61a; border-left-color: #2dd4bf;
+}

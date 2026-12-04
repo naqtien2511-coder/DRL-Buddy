@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { api, loadSettings, saveSettings } from '../services/api.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -11,6 +11,8 @@ const ROLES = [
   ['schedule', 'Quản lý thời gian'], ['pathway', 'Nhà thám hiểm'], ['criteria', 'Học giả'],
   ['ml', 'Nhà khoa học'], ['settings', 'Kỹ thuật viên'], ['account', 'Bạn đồng hành'],
 ];
+const SETTINGS_SECTIONS = ['appearance', 'buddy', 'connections', 'ai'];
+
 export default function Settings({ onOpenAccount, onMeetBuddy }) {
   const toast = useToast();
   const { theme, setTheme } = useTheme();
@@ -21,6 +23,47 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
   const [gidBusy, setGidBusy] = useState(false);
   const [gidNotice, setGidNotice] = useState(null);
   const [role, setRole] = useState('settings');
+  const [activeSection, setActiveSection] = useState('appearance');
+  const anchorTarget = useRef(null);
+  useEffect(() => {
+    const sections = SETTINGS_SECTIONS.map(id => document.getElementById(`settings-${id}`)).filter(Boolean);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const readingLine = Math.min(160, window.innerHeight * .25);
+      // At the bottom two short sections can share the same clamped scroll
+      // position. Honor an explicit anchor until the user actually scrolls away.
+      const anchor = anchorTarget.current;
+      if (anchor) {
+        const target = sections.find(section => section.id === `settings-${anchor.id}`);
+        const rect = target?.getBoundingClientRect();
+        if (rect && rect.bottom > 0 && rect.top < innerHeight && (anchor.y === null || Math.abs(scrollY - anchor.y) < 2)) {
+          anchor.y = scrollY; setActiveSection(anchor.id); return;
+        }
+        anchorTarget.current = null;
+      }
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= readingLine) current = section;
+      }
+      // The final section may be too short to reach the reading line.
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) current = sections.at(-1);
+      if (current) setActiveSection(current.id.replace('settings-', ''));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+    sections.forEach(section => observer?.observe(section));
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('hashchange', schedule);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame); observer?.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('hashchange', schedule);
+    };
+  }, []);
   useEffect(() => {
     setGid(loadSettings().gid || localStorage.getItem('drl_gid') || '');
     api.get('/auth/config').then(c => { setReady(!!c.google_ready); if (c.google_client_id) setGid(c.google_client_id); }).catch(() => setGidNotice({ error: true, text: 'Chưa tải được trạng thái kết nối Google. Bạn có thể thử lại khi lưu cấu hình.' }));
@@ -51,7 +94,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
       <aside className="settings-rail">
         <span className="settings-rail-label">KHÔNG GIAN CỦA BẠN</span>
         <nav aria-label="Nhóm cài đặt">
-          {[[ 'appearance', 'Giao diện', Palette ], [ 'buddy', 'Buddy & chuyển động', Waves ], [ 'connections', 'Đăng nhập', ShieldCheck ], [ 'ai', 'Trợ lý AI', Sparkles ]].map(([id, label, Icon]) => <a key={id} href={`#settings-${id}`}><Icon size={16} /><span>{label}</span><ChevronDown size={13} /></a>)}
+          {[[ 'appearance', 'Giao diện', Palette ], [ 'buddy', 'Buddy & chuyển động', Waves ], [ 'connections', 'Đăng nhập', ShieldCheck ], [ 'ai', 'Trợ lý AI', Sparkles ]].map(([id, label, Icon]) => <a key={id} href={`#settings-${id}`} aria-current={activeSection === id ? 'location' : undefined} onClick={event => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { anchorTarget.current = { id, y: null }; setActiveSection(id); } }}><Icon size={16} /><span>{label}</span><ChevronDown size={13} /></a>)}
         </nav>
         <div className="settings-rail-account"><UserRound size={22} /><strong>Thông tin cá nhân?</strong><p>Quản lý hồ sơ, mật khẩu và dữ liệu HCMUS tại Tài khoản.</p><button onClick={onOpenAccount}>Mở Tài khoản<ArrowUpRight size={15} /></button></div>
         <p className="settings-device-note"><ShieldCheck size={14} />Giao diện và cấu hình AI chỉ lưu trên trình duyệt này.</p>

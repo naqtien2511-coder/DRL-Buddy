@@ -2,17 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import SidebarIcon from "./SidebarIcon.jsx";
 import { CircleHelp } from "lucide-react";
 
-const NAV = [
-  { id: "dashboard", label: "Tổng quan" },
-  { id: "crawler", label: "Thu thập tự động" },
-  { id: "ingest", label: "Thu thập OSA" },
-  { id: "warehouse", label: "Kho hoạt động" },
-  { id: "schedule", label: "Thời khóa biểu" },
-  { id: "pathway", label: "Lộ trình tối ưu" },
-  { id: "criteria", label: "Quy chế ĐRL" },
-  { id: "ml", label: "Đánh giá ML" },
-  { id: "settings", label: "Cài đặt" },
-];
+import { NAV_ITEMS as NAV } from "./navigationItems.mjs";
 
 /** Compact whale mark with an animated, local SVG waterspout. */
 function BrandMark() {

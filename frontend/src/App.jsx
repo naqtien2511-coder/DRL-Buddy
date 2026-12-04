@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Moon, Sun, UserRound, ChevronDown, CircleHelp } from "lucide-react";
+import { Moon, Sun, UserRound, ChevronDown } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
+import MobileNavigation from "./components/MobileNavigation.jsx";
 import AccountDropdown from "./components/AccountDropdown.jsx";
 import AccountTutorial from "./components/AccountTutorial.jsx";
 import DashboardBackdrop from "./components/DashboardBackdrop.jsx";
@@ -186,7 +187,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>
       <Sidebar tab={tab} onNav={nav} motion={pageAnim} onHelp={startTutorial} />
-      <button type="button" className="account-tutorial-launcher tutorial-launcher-mobile" onClick={startTutorial} aria-label="Mở hướng dẫn bắt đầu"><CircleHelp size={18} aria-hidden="true" />Hướng dẫn</button>
+      <MobileNavigation tab={tab} onNav={nav} onHelp={startTutorial} />
       {tutorialStep !== null && <AccountTutorial step={tutorialStep} signedIn={!!user} onStep={next => { if (next > 0) nav("account"); setTutorialStep(next); }} onClose={() => setTutorialStep(null)} />}
 
       {/* Chip tài khoản GÓC PHẢI: dài theo chiều ngang, avatar +2 dòng */}

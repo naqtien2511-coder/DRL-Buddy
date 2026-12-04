@@ -12,6 +12,7 @@ import "./character-rooms.css";
 import "./activity-brief.css";
 import "./activity-morph.css";
 import "./account-tutorial.css";
+import "./mobile-navigation.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

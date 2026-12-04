@@ -4,7 +4,6 @@
 .account-tutorial-launcher:hover { border-color: var(--ui-primary); }
 .account-tutorial-launcher:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
 .tutorial-launcher-desktop { flex-shrink: 0; margin: 8px 16px 18px; }
-.tutorial-launcher-mobile { display: none; }
 html:has(.account-tutorial[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .account-tutorial { --tour-panel:#101e30; --tour-ink:#f8fafc; --tour-description:#dce9f1; --tour-muted:#a1b7c6; --tour-border:#36505f; --tour-tint:#99f6e4; --tour-dim:#0206179c; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--tour-ink); overflow: hidden; }
 .account-tutorial::backdrop { background: transparent; }
@@ -30,7 +29,6 @@ html:has(.account-tutorial[open]) { overflow: hidden; scrollbar-gutter: stable; 
 .tutorial-progress li { display: block; width: 22px; height: 4px; border-radius: 9px; background: var(--tour-border); }
 .tutorial-progress li.is-reached { background: #2dd4bf; }
 @media(max-width:1023px) {
-  .tutorial-launcher-mobile { display: inline-flex; position: fixed; right: 16px; bottom: 16px; z-index: 45; box-shadow: 0 4px 16px #02061720; }
   .tutorial-caption { left: 16px; right: 16px; bottom: 16px; }
 }
 @media(max-width:600px) {
@@ -45,7 +43,3 @@ html:has(.account-tutorial[open]) { overflow: hidden; scrollbar-gutter: stable; 
   .tutorial-controls button { min-height: 40px; padding-inline: 10px; }
 }
 @media(prefers-reduced-motion:reduce) { .tutorial-spotlight { transition: none; } }
-@media(max-width:1023px) {
-  /* Keep the floating help entry clear of the detail view's final controls. */
-  .ocean-app > div:has(> [data-page="warehouse"] > .has-activity-detail) { padding-bottom: 76px; }
-}

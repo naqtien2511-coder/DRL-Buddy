@@ -7,8 +7,8 @@ new auth, data storage, subscriptions or third-party tour dependencies.
 ## Entry and controls
 
 - Desktop: **Hướng dẫn bắt đầu** at the foot of the sidebar; replay starts at 1/4.
-- Mobile/tablet: **Hướng dẫn** floating entry; content padding keeps it clear of
-  the activity detail's final controls.
+- Mobile/tablet: bottom navigation **Thêm → Hướng dẫn bắt đầu**. The menu
+  closes before the guide opens; closing the guide restores focus to **Thêm**.
 - Real **Bỏ qua**, **Trước**, **Tiếp theo**, and final **Hoàn tất** buttons.
 - Left/right arrows move steps; Escape exits. Native dialog focus isolation plus
   cyclic Tab/Shift+Tab keeps the walkthrough accessible and restores entry focus.

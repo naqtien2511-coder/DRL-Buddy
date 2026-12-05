@@ -1,0 +1,62 @@
+/* Reversible stationery metric trial: original illustrations, real progress. */
+:root .ocean-app .dashboard-bento .forecast-summary-card { background:#edf7f4; border:1px solid #b8d7ce; border-radius:22px; gap:11px; padding:22px 18px; min-height:344px; box-shadow:inset 0 2px 0 #ffffffb3; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .forecast-summary-card { background:#172f34; border-color:#35565a; box-shadow:inset 0 2px 0 #ffffff08; }
+:root .ocean-app .dashboard-bento .hero-forecast-label { display:flex; align-items:center; justify-content:center; gap:7px; }
+:root .ocean-app .dashboard-bento .hero-forecast-label > .dashboard-sticker { width:32px; height:32px; flex:none; }
+:root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-dial { width:150px; height:150px; }
+:root .ocean-app .dashboard-bento .hero-ring-track { stroke:#c9e1dd; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .hero-ring-track { stroke:#35565b; }
+:root .ocean-app .dashboard-bento .hero-ring-fill { stroke:#79c8c1; filter:none; stroke-width:9px; transition:stroke-dasharray 850ms cubic-bezier(.22,.8,.25,1); }
+:root .ocean-app .dashboard-bento .hero-ring-low { stroke:#168f8b; stroke-width:9px; stroke-linecap:round; transition:stroke-dasharray 850ms cubic-bezier(.22,.8,.25,1); }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .hero-ring-fill { stroke:#397b81; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .hero-ring-low { stroke:#66dbce; }
+:root .ocean-app .dashboard-bento .forecast-summary-progress { display:flex; flex-direction:column; gap:7px; width:100%; max-width:204px; }
+:root .ocean-app .dashboard-bento .forecast-progress-caption { font-size:12.5px; line-height:1.5; color:var(--bento-note); text-align:center; }
+:root .ocean-app .dashboard-bento .forecast-progress-track { display:block; height:7px; position:relative; overflow:hidden; border-radius:99px; background:#d6e7e2; }
+:root .ocean-app .dashboard-bento .forecast-progress-track i { display:block; position:absolute; inset:0 auto 0 0; border-radius:99px; transform-origin:left center; transition:width 850ms cubic-bezier(.22,.8,.25,1); }
+:root .ocean-app .dashboard-bento .forecast-progress-range { background:#83c8bf; }
+:root .ocean-app .dashboard-bento .forecast-progress-solid { background:#168f8b; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .forecast-progress-track { background:#355052; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .forecast-progress-range { background:#397b81; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .forecast-progress-solid { background:#66dbce; }
+:root .ocean-app [data-page="dashboard"] .dashboard-bento .dashboard-summary .mockup-kpi { --sticker-wash:#eaf5fc; min-height:164px; padding:20px; border-radius:20px; overflow:hidden; box-shadow:0 3px 12px #33415506 !important; gap:16px; }
+:root .ocean-app .dashboard-bento .mockup-kpi[data-stat="n_completed"] { --sticker-wash:#fdf1e8; }
+:root .ocean-app .dashboard-bento .mockup-kpi[data-stat="n_verified"] { --sticker-wash:#ecf6ed; }
+:root .ocean-app .dashboard-bento .mockup-kpi[data-stat="n_schedule"] { --sticker-wash:#f6eff5; }
+:root .ocean-app .dashboard-bento .mockup-kpi::before { content:''; position:absolute; top:-44px; right:-30px; width:120px; height:100px; border-radius:50%; background:var(--sticker-wash); pointer-events:none; opacity:.65; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .mockup-kpi::before { opacity:.06; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-main { padding:0 16px 0 62px; position:relative; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { position:absolute; left:16px; top:21px; right:auto; width:52px; height:52px; display:block; background:transparent; border-radius:0; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon .dashboard-sticker { width:52px; height:52px; display:block; }
+:root .ocean-app .dashboard-bento .kpi-open-corner { position:absolute; top:17px; right:14px; width:17px; height:17px; color:var(--bento-note); opacity:.75; }
+.kpi-open-corner svg { display:block; width:100%; height:100%; }
+:root .ocean-app .dashboard-bento .dashboard-summary .summary-value { margin-top:7px; font-size:32px; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-meta { padding-top:10px; border-top:1px solid var(--bento-line); min-height:36px; }
+@media(prefers-reduced-motion:no-preference) {
+ [data-buddy-motion="on"] .dashboard-bento :is(.hero-ring-fill,.hero-ring-low) { animation:buddy-score-draw 850ms cubic-bezier(.22,.8,.25,1) both; }
+ [data-buddy-motion="on"] .dashboard-bento .forecast-progress-track i { animation:buddy-score-grow 850ms cubic-bezier(.22,.8,.25,1) both; }
+ [data-buddy-motion="on"] .dashboard-bento .mockup-kpi { transition:transform 180ms ease,border-color 180ms ease,box-shadow 180ms ease; }
+ [data-buddy-motion="on"] .dashboard-bento .mockup-kpi:hover { transform:translateY(-2px); }
+}
+@keyframes buddy-score-draw { from { stroke-dasharray:0 100; } }
+@keyframes buddy-score-grow { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+[data-buddy-motion="off"] .dashboard-bento :is(.hero-ring-fill,.hero-ring-low,.forecast-progress-track i,.mockup-kpi) { animation:none; transition:none; }
+@media(prefers-reduced-motion:reduce) { .dashboard-bento :is(.hero-ring-fill,.hero-ring-low,.forecast-progress-track i,.mockup-kpi) { animation:none !important; transition:none !important; } }
+@media(max-width:767px) {
+ :root .ocean-app .dashboard-bento .forecast-summary-card { grid-template-rows:auto auto auto auto; gap:7px 16px; min-height:184px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-dial { grid-row:1 / 5; width:110px; height:110px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-label { grid-column:2; grid-row:1; justify-content:flex-start; gap:5px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-label > .dashboard-sticker { width:25px; height:25px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .forecast-summary-progress { grid-column:2; grid-row:3; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-hint { grid-row:4; }
+ :root .ocean-app .dashboard-bento .forecast-progress-caption { text-align:left; }
+}
+@media(max-width:419px) {
+ :root .ocean-app .dashboard-bento .forecast-summary-card { padding:14px; gap:7px 10px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-dial { width:88px; height:88px; }
+}
+:root .ocean-app [data-page="dashboard"] .dashboard-bento .dashboard-summary .mockup-kpi[data-stat="n_completed"] { --sticker-wash:#fdf1e8; }
+:root .ocean-app [data-page="dashboard"] .dashboard-bento .dashboard-summary .mockup-kpi[data-stat="n_verified"] { --sticker-wash:#ecf6ed; }
+:root .ocean-app [data-page="dashboard"] .dashboard-bento .dashboard-summary .mockup-kpi[data-stat="n_schedule"] { --sticker-wash:#f6eff5; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-meta:has(.kpi-mini-track) { border-top:0; padding-top:0; }
+:root .ocean-app .dashboard-bento .mockup-kpi::before { top:0; right:0; width:84px; height:60px; border-radius:0 0 0 72px; }

@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, BookOpen, Check, HeartHandshake, Info, ShieldCheck, Sparkles, TrendingUp, Trophy, Users } from "lucide-react";
 
+import {forecastAllocation} from "./forecastAllocation.mjs";
+
 const GROUPS = {
   TC_1: { title: "Chấp hành nội quy", Icon: ShieldCheck, color: "#0ea5e9" },
   TC_2: { title: "Tinh thần học tập", Icon: BookOpen, color: "#8b5cf6" },
@@ -14,7 +16,7 @@ const range = (min, max) => number(min) === number(max) ? fmt(min) : `${fmt(min)
 const remainingRange = (min, max) => min === max ? fmt(min) : `${fmt(min)} đến ${fmt(max)}`;
 const percent = (value, cap) => Math.min(100, Math.max(0, number(value) / cap * 100));
 
-export default function ProjectedProgress({ rows = [], totals = {}, participationStats = {}, overflow = [], onExplore }) {
+export default function ProjectedProgress({ rows = [], totals = {}, participationStats = {}, overflow = [], onExplore, onRefresh }) {
   const detailId = useId();
   const [expanded, setExpanded] = useState({});
   const animations = useRef(new Map());
@@ -55,6 +57,7 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
       { transform: "scale(1) rotate(0deg)" },
     ], { duration: 420, easing: "cubic-bezier(.22,.8,.25,1)" });
   };
+  const allocation = forecastAllocation(rows, totals.n_activities);
   const count = number(totals.n_activities);
   const verified = Math.min(count, Math.max(0, number(participationStats.n_completed_verified)));
   const verifiedOutsideParticipation = Math.max(0, number(participationStats.n_verified) - verified);
@@ -70,6 +73,13 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
         <span className="forecast-badge"><Sparkles size={12} aria-hidden="true" /> Dự đoán</span>
       </div>
 
+      {allocation.groups.length>0&&<nav className="forecast-allocation" aria-label="Hoạt động theo tiêu chí"><span>Đã phân bổ:</span>{allocation.groups.map(item=><button type="button" key={item.code} onClick={()=>{
+        const target=document.getElementById(`${detailId}-group-${item.index}`);
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||target?.closest('[data-buddy-motion="off"]');
+        target?.scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});target?.querySelector('summary')?.focus({preventScroll:true});
+      }}>{/^TC_\d+$/.test(item.code)?item.code.replace('TC_','Tiêu chí '):'Chưa rõ tiêu chí'} · {item.count} hoạt động</button>)}</nav>}
+      {allocation.consistent===false&&<p className="forecast-sync-warning" role="status">Phân bổ hiện có {allocation.sum} hoạt động, khác tổng {fmt(count)}. {onRefresh&&<button type="button" onClick={onRefresh}>Tải lại số liệu</button>}</p>}
+
       <div className="forecast-breakdown">
         <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
           <div className="forecast-legend" aria-label="Chú giải khoảng dự đoán"><span><i className="legend-solid" />Mức thấp</span><span><i className="legend-range" />Khoảng ước tính</span></div>
@@ -81,7 +91,7 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
             const max = number(row.max_score), low = Math.max(0, number(row.pred_min)), high = Math.max(low, number(row.pred_max));
             const title = GROUPS[row.criterion_code] ? group.title : (row.name || group.title);
             return (
-              <div className="forecast-group" data-expanded={!!expanded[index]} style={{ "--group-color": group.color }} key={`${row.criterion_code}-${index}`}><details className={`forecast-row ${row.filled ? "filled" : ""}`}>
+              <div id={`${detailId}-group-${index}`} className="forecast-group" data-criterion={row.criterion_code} data-activity-count={row.n_activities} data-expanded={!!expanded[index]} style={{ "--group-color": group.color }} key={`${row.criterion_code}-${index}`}><details className={`forecast-row ${row.filled ? "filled" : ""}`}>
                 <summary className="forecast-row-summary" onClick={event => toggleGroup(event, index)} aria-expanded={!!expanded[index]} aria-controls={`${detailId}-${index}`}>
                   <span className="forecast-group-icon" aria-hidden="true"><Icon size={19} /></span>
                   <span className="forecast-row-main">

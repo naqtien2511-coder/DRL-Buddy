@@ -27,3 +27,24 @@ def test_unverified_unknown_criterion_still_estimated(tmp_path):
     assert stats['n_completed'] == prediction['totals']['n_activities'] == 1
     assert stats['n_completed_verified'] == 0
     assert prediction['completed'][0]['activity_id'] == aid
+
+
+def test_allocation_sums_match_totals_including_fifth_and_unknown(tmp_path):
+    db = tmp_path / 'allocation.db'
+    database.init_db(db)
+    ids = []
+    for code in ['TC_1', 'TC_5', '', 'NOT_IN_FRAMEWORK']:
+        aid = database.insert_activity({'title': f'Fixture {len(ids)}', 'criterion_code': code,
+                                        'verification_status': 'NONE'}, db)
+        ids.append(aid)
+        database.mark_activity_done(aid, db_path=db)
+    prediction = pp.predict_progress(db)
+    stats = database.dashboard_stats(db)
+    assert sum(r['n_activities'] for r in prediction['rows']) == prediction['totals']['n_activities'] == stats['n_completed'] == len(ids)
+    fifth = next(r for r in prediction['rows'] if r['criterion_code'] == 'TC_5')
+    assert fifth['n_activities'] == 1
+    unknown = [r for r in prediction['rows'] if r['max_score'] is None]
+    assert sum(r['n_activities'] for r in unknown) == 2
+    # Scores also reconcile across ALL groups, not just the first four visible.
+    assert round(sum(r['pred_min'] for r in prediction['rows']), 2) == prediction['totals']['min']
+    assert round(sum(r['pred_max'] for r in prediction['rows']), 2) == prediction['totals']['max']

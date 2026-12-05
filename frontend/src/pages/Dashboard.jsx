@@ -4,6 +4,7 @@ import { api } from "../services/api.js";
 import Skeleton from "../components/Skeleton.jsx";
 import BannerOcean from "../components/BannerOcean.jsx";
 import ProjectedProgress from "../components/ProjectedProgress.jsx";
+import WeeklyCartoonIcon from "../components/WeeklyCartoonIcon.jsx";
 import HeroForecast from "../components/HeroForecast.jsx";
 import DashboardSummary from "../components/DashboardSummary.jsx";
 import { withCommittedInventory } from "../components/dashboardInventory.mjs";
@@ -85,7 +86,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
         <div className="hero-copy relative z-10">
           <span className="dashboard-kicker">GÓC RÈN LUYỆN CỦA BẠN</span>
           <h1 className="hero-greeting font-extrabold tracking-tight">
-            {dashboardGreeting(greetingName)}
+            <span className="greeting-ink">{dashboardGreeting(greetingName)}</span>
           </h1>
           <p className="hero-message mt-3 text-sky-100">
             {Number(stats.n_completed) > 0
@@ -102,8 +103,8 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
 
       <section className="weekly-pulse" aria-label="Nhịp độ tuần này">
         <h2>Nhịp độ tuần này</h2>
-        <span className="weekly-pulse-streak" title="Số ngày liên tiếp có hoạt động đã đánh dấu tham gia, tính theo ngày diễn ra; chuỗi được giữ nếu ngày gần nhất là hôm qua. Không phải số ngày đăng nhập."><span aria-hidden="true">🔥</span> Chuỗi hoạt động <strong>{streak===null?'Chưa đủ dữ liệu':`${streak} ngày`}</strong></span>
-        <button type="button" className="weekly-pulse-goal" onClick={onOpenAccount} title="Điểm hiện tại và mục tiêu đã lưu trong hồ sơ; không tự thay bằng điểm dự kiến."><span aria-hidden="true">🎯</span> Mục tiêu kỳ này: <strong>{goal.target===null?'Chưa đặt':`${goal.current===null?'—':fmt(goal.current)}/${fmt(goal.target)}đ`}</strong></button>
+        <span className="weekly-pulse-streak" title="Số ngày liên tiếp có hoạt động đã đánh dấu tham gia, tính theo ngày diễn ra; chuỗi được giữ nếu ngày gần nhất là hôm qua. Không phải số ngày đăng nhập."><WeeklyCartoonIcon kind="fire"/><span className="pulse-metric-copy">Chuỗi hoạt động: <strong>{streak===null?'Chưa đủ dữ liệu':`${streak} ngày`}</strong></span></span>
+        <button type="button" className="weekly-pulse-goal" onClick={onOpenAccount} title="Điểm hiện tại và mục tiêu đã lưu trong hồ sơ; không tự thay bằng điểm dự kiến."><WeeklyCartoonIcon kind="goal"/><span className="pulse-metric-copy">Mục tiêu kỳ này: <strong>{goal.target===null?'Chưa đặt':`${goal.current===null?'—':fmt(goal.current)}/${fmt(goal.target)}đ`}</strong></span></button>
         <button type="button" className="weekly-pulse-route" onClick={onOpenPathway}>Lộ trình tối ưu <ArrowRight size={14} aria-hidden="true"/></button>
       </section>
 
@@ -123,6 +124,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
 
       <div id="dashboard-progress" className="dashboard-progress-anchor">
       <ProjectedProgress
+        onRefresh={() => load()}
         rows={d.progress_rows || []}
         totals={d.totals || {}}
         participationStats={stats}

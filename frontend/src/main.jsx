@@ -27,6 +27,7 @@ import "./pages/dashboard-alignment.css";
 import "./pages/dashboard-stickers.css";
 import "./pages/dashboard-quick-controls.css";
 import "./pages/dashboard-scan-refinements.css";
+import "./toast-notifications.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

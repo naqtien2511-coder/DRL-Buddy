@@ -1541,7 +1541,6 @@ body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
 .hero-forecast-value strong { font-family: 'Plus Jakarta Sans',sans-serif; font-size: 29px; line-height: 1.15; font-weight: 800; letter-spacing: -1px; }
 .hero-forecast-value > span { font-size: 10px; color: #52677a; }
 .hero-forecast-hint { font-size: 10px; color: #366078; font-weight: 600; }
-.hero-forecast:hover .hero-forecast-hint { text-decoration: underline; text-underline-offset: 3px; }
 .hero-forecast:focus-visible { outline: 2px solid #0891b2; outline-offset: 4px; }
 .dashboard-editorial .dashboard-hero > .interactive-buddy.is-compact { width: 200px; right: 0; bottom: 12px; top: auto; }
 .dashboard-editorial .dashboard-hero .is-compact .buddy-play { width: 200px; height: 160px; }

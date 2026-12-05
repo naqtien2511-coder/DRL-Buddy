@@ -60,3 +60,9 @@
 }
 
 [data-buddy-motion="off"] .collection-progress .collection-swimmer { transition:none; }
+
+/* The legacy text-decoration and new pseudo-underline were both visible on
+   forecast hover. Keep ONE underline, on the label only, never on the arrow. */
+:root .ocean-app .dashboard-bento .hero-forecast:is(:hover,:focus-visible) .hero-forecast-hint,
+:root .ocean-app .dashboard-bento .hero-forecast .hero-forecast-hint { text-decoration:none; }
+:root .ocean-app .dashboard-bento .hero-forecast-hint .buddy-action-arrow { text-decoration:none; }

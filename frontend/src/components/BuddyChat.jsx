@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useId,useRef,useState} from 'react';
 import {ArrowLeft,ArrowUpRight,BookOpen,Check,ChevronRight,Maximize2,Minimize2,Send,Sparkles,Square,Trash2,X} from 'lucide-react';
 import {api} from '../services/api.js';
 import ChatWhale from './ChatWhale.jsx';
@@ -11,19 +11,34 @@ function ChatText({value}){
 const SCOPES={guide:{title:'Làm quen ĐRL Buddy',subtitle:'Hỏi cách tìm hoạt động, dùng tính năng và đọc điểm dự kiến.',prompts:['Mình nên bắt đầu từ đâu?','Điểm dự kiến có phải điểm chính thức không?']},activities:{title:'Hỏi từ kho hoạt động',subtitle:'Đọc trích đoạn công khai trong kho, kèm tài liệu tham khảo.',prompts:['Có hoạt động học thuật nào trong kho?','Mình cần kiểm tra gì trước khi đăng ký?']}};
 
 export default function BuddyChat(){
- const id=useId(),launcher=useRef(null),input=useRef(null),panel=useRef(null),bottom=useRef(null),flight=useRef(null),sequence=useRef(0),closing=useRef(null);
+ const id=useId(),launcher=useRef(null),input=useRef(null),panel=useRef(null),bottom=useRef(null),flight=useRef(null),sequence=useRef(0),closing=useRef(null),restoreFocus=useRef(false);
  const [open,setOpen]=useState(false),[expanded,setExpanded]=useState(false),[scope,setScope]=useState(null),[messages,setMessages]=useState([]),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[aiStatus,setAIStatus]=useState(null);
  useEffect(()=>{if(!open)return;let active=true;api.get('/chat/config').then(value=>{if(active)setAIStatus(value);}).catch(()=>{if(active)setAIStatus({unavailable:true});});return()=>{active=false;};},[open]);
  useEffect(()=>()=>{flight.current?.abort();closing.current?.cancel();},[]);
- useEffect(()=>{if(open){requestAnimationFrame(()=>panel.current?.querySelector('button')?.focus());}},[open]);
+ useLayoutEffect(()=>{
+  // Cancel the filled exit only AFTER React removed its surface, never before
+  // the commit (which would expose the fully opaque panel for one frame).
+  if(!open){closing.current?.cancel();closing.current=null;
+   if(restoreFocus.current){restoreFocus.current=false;launcher.current?.focus({preventScroll:true});}
+  }
+ },[open]);
+ useEffect(()=>{if(!open)return;const frame=requestAnimationFrame(()=>{if(!closing.current)panel.current?.querySelector('button')?.focus({preventScroll:true});});return()=>cancelAnimationFrame(frame);},[open]);
  useEffect(()=>{if(open)bottom.current?.scrollIntoView({block:'nearest',behavior:'instant'});},[messages,busy,open]);
  const close=()=>{
   if(closing.current)return;
-  const finish=()=>{setOpen(false);requestAnimationFrame(()=>launcher.current?.focus());};
+  restoreFocus.current=true;
+  const finish=()=>setOpen(false);
   const motion=document.querySelector('[data-buddy-motion]')?.dataset.buddyMotion!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!motion||!panel.current?.animate){finish();return;}
-  const anim=panel.current.animate([{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(10px) scale(.98)'}],{duration:170,easing:'ease-in',fill:'forwards'});
-  closing.current=anim;anim.finished.then(()=>{finish();closing.current=null;anim.cancel();}).catch(()=>{});
+  const node=panel.current;
+  if(!motion||!node?.animate){finish();return;}
+  // Sample an interrupted entrance/resize instead of jumping to a forced 1/1.
+  const current=getComputedStyle(node);
+  const from={opacity:current.opacity,transform:current.transform};
+  node.style.width=current.width;node.style.height=current.height;
+  node.classList.add('is-closing');
+  const anim=node.animate([from,{opacity:0,transform:'translateY(8px) scale(.98)'}],{duration:170,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+  closing.current=anim;
+  anim.finished.then(finish).catch(()=>{});
  };
  const stop=e=>{e?.preventDefault();e?.stopPropagation();sequence.current++;flight.current?.abort();flight.current=null;setBusy(false);setError('Đã dừng chờ phản hồi. Bạn có thể sửa câu hỏi và gửi lại.');};
  const choose=key=>{setScope(key);setMessages([]);setDraft('');setError('');requestAnimationFrame(()=>input.current?.focus());};

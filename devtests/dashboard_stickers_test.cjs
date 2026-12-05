@@ -27,6 +27,14 @@ const assert=require('node:assert/strict');
    assert.equal(await p.locator('.forecast-progress-range').evaluate(e=>e.style.width),'18%');assert.equal(await p.locator('.forecast-progress-solid').evaluate(e=>e.style.width),'12%');
    assert.deepEqual(await p.locator('.dashboard-summary [data-buddy-sticker]').evaluateAll(els=>els.map(e=>e.dataset.buddySticker)),['warehouse','joined','verified','schedule']);
    assert.equal(await p.locator('.forecast-summary-card [data-buddy-sticker="forecast"]').count(),1);
+   assert.equal(await p.locator('.forecast-main-icon [data-buddy-sticker="allocation"]').count(),1);
+   assert.equal(await p.locator('.hero-forecast-label').evaluate(e=>getComputedStyle(e).fontSize),'16px');
+   assert.equal(await p.locator('.hero-forecast-label').evaluate(e=>getComputedStyle(e).fontWeight),'700');
+   for(const [key,color] of [['n_activities','#2dd4bf'],['n_completed','#38bdf8'],['n_verified','#34d399'],['n_schedule','#fbbf24']]){
+    assert.equal(await p.locator(`[data-stat="${key}"]`).evaluate(e=>getComputedStyle(e).getPropertyValue('--metric-accent').trim()),color);
+    if(theme==='dark')assert.equal(await p.locator(`[data-stat="${key}"] .kpi-icon`).evaluate(e=>getComputedStyle(e).getPropertyValue('--metric-ink').trim()),color);
+   }
+
    assert.equal(await p.locator('.forecast-summary-note').innerText(),'Điểm ước tính tạm thời');
    assert.ok(!(await p.locator('.forecast-summary-card').innerText()).includes('Khoảng điểm dự kiến'),'no redundant caption');
    assert.equal(await p.locator('.hero-greeting').evaluate(e=>getComputedStyle(e).letterSpacing),'normal','greeting no longer tightly tracked');

@@ -117,3 +117,7 @@
  .collection-notice.is-ready.is-compact .collection-ready-details { font-size:0; min-width:44px; }
  .collection-notice.is-ready.is-compact .collection-ready-details svg { width:17px; height:17px; }
 }
+
+/* Readable secondary copy while collecting; keep Light's darker contrast. */
+[data-theme="dark"] .collection-notice .collection-notice-copy p { color:#94a3b8; }
+[data-theme="light"] .collection-notice .collection-notice-copy p { color:#475569; }

@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, BookOpen, Check, HeartHandshake, Info, ShieldCheck, Sparkles, TrendingUp, Trophy, Users } from "lucide-react";
+import { ArrowUpRight, ChevronDown, BookOpen, Check, HeartHandshake, Info, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
+
+import DashboardStickerIcon from "./DashboardStickerIcon.jsx";
 
 import {forecastAllocation} from "./forecastAllocation.mjs";
 
@@ -67,7 +69,7 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
     <section className="forecast card overflow-hidden" aria-labelledby="forecast-title">
       <div className="forecast-heading">
         <div className="flex items-center gap-3">
-          <span className="forecast-main-icon" aria-hidden="true"><TrendingUp size={22} /></span>
+          <span className="forecast-main-icon" aria-hidden="true"><DashboardStickerIcon kind="allocation"/></span>
           <div className="forecast-heading-copy"><div className="forecast-title-line"><h2 id="forecast-title" className="text-base font-extrabold text-ink sm:text-lg">Phân bổ điểm theo tiêu chí</h2>{(unavailable > 0 || verifiedOutsideParticipation > 0) && <details className="forecast-info" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.stopPropagation(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}><summary aria-label="Giải thích số liệu tham gia và xác minh"><Info size={16} aria-hidden="true" /></summary><div className="forecast-info-panel" role="note">{verifiedOutsideParticipation > 0 && <p className="forecast-verification-context">Kho có {fmt(participationStats.n_verified)} hoạt động đã xác minh; {verifiedOutsideParticipation === 1 ? "hoạt động này chưa được đánh dấu tham gia" : `${fmt(verifiedOutsideParticipation)} hoạt động trong số đó chưa được đánh dấu tham gia`}. Số đã xác minh bên dưới tiêu đề chỉ tính trong nhóm đã tham gia.</p>}{unavailable > 0 && <p className={verifiedOutsideParticipation > 0 ? "mt-2" : undefined}>Có {fmt(unavailable)} dấu tham gia cũ gắn với hoạt động không còn trong Kho. Các dấu này được giữ trong lịch sử, nhưng không tính vào số hoạt động và điểm dự kiến hiện tại.</p>}</div></details>}</div><p className="mt-1 text-xs leading-relaxed text-muted">{fmt(count)} hoạt động đã tham gia · {activeGroups} nhóm có tiến độ</p>{count > 0 && <p className="forecast-participation-note">Trong {fmt(count)} hoạt động đã tham gia: {fmt(verified)} đã xác minh · {fmt(count - verified)} chưa xác minh.</p>}</div>
         </div>
         <span className="forecast-badge"><Sparkles size={12} aria-hidden="true" /> Dự đoán</span>

@@ -25,7 +25,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
    const css=selector=>p.locator(selector).first().evaluate(e=>{const s=getComputedStyle(e);return {text:e.innerText,size:s.fontSize,weight:s.fontWeight,line:s.lineHeight,transform:s.textTransform,spacing:s.letterSpacing,color:s.color,background:s.backgroundColor,border:s.borderTopColor};});
    assert.deepEqual(await p.locator('.kpi-label').allInnerTexts(),['Hoạt động trong kho','Đã tham gia','Đã xác minh','Tiết TKB tuần này']);
    for(const s of await p.locator('.kpi-label').evaluateAll(items=>items.map(e=>{const s=getComputedStyle(e);return {size:s.fontSize,weight:s.fontWeight,transform:s.textTransform,spacing:s.letterSpacing,line:s.lineHeight};}))){assert.deepEqual(s,{size:'14px',weight:'700',transform:'none',spacing:'normal',line:'21px'});}
-   assert.equal((await css('.hero-forecast-label')).text,'Điểm dự kiến');assert.equal((await css('.hero-forecast-label')).size,'14px');
+   assert.equal((await css('.hero-forecast-label')).text,'Điểm dự kiến');assert.equal((await css('.hero-forecast-label')).size,'16px');assert.equal((await css('.hero-forecast-label')).weight,'700');
    assert.equal((await css('.dashboard-stat-heading h2')).text,'Tổng quan học kỳ');assert.equal((await css('#forecast-title')).text,'Phân bổ điểm theo tiêu chí');
    const desc=theme==='light'?'rgb(71, 85, 105)':'rgb(203, 213, 225)',caption=theme==='light'?'rgb(100, 116, 139)':'rgb(148, 163, 184)';
    assert.equal((await css('.hero-message')).color,desc);assert.equal((await css('.kpi-note')).color,desc);assert.equal((await css('.kpi-note')).line,'18.75px');

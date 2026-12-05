@@ -66,3 +66,25 @@
 :root[data-theme="dark"] .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { background:#203b43; border-color:#3d5b63; }
 :root .ocean-app .dashboard-bento .mockup-kpi:is(:hover,:focus-visible) .kpi-open-corner { color:#0f766e; }
 :root[data-theme="dark"] .ocean-app .dashboard-bento .mockup-kpi:is(:hover,:focus-visible) .kpi-open-corner { color:#5eead4; }
+
+/* Four instantly recognizable ink palettes, with original illustrated paths. */
+:root .ocean-app .dashboard-bento .mockup-kpi[data-stat="n_activities"] { --metric-accent:#2dd4bf; --metric-ink:#0f766e; --metric-fill:#d5f5ee; }
+:root .ocean-app .dashboard-bento .mockup-kpi[data-stat="n_completed"] { --metric-accent:#38bdf8; --metric-ink:#0369a1; --metric-fill:#d9f1fe; }
+:root .ocean-app .dashboard-bento .mockup-kpi[data-stat="n_verified"] { --metric-accent:#34d399; --metric-ink:#047857; --metric-fill:#d7f6e9; }
+:root .ocean-app .dashboard-bento .mockup-kpi[data-stat="n_schedule"] { --metric-accent:#fbbf24; --metric-ink:#92400e; --metric-fill:#fff0c2; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { background:color-mix(in srgb,var(--metric-accent) 15%,transparent); border-color:color-mix(in srgb,var(--metric-accent) 30%,transparent); }
+:root .ocean-app .dashboard-bento .kpi-icon .dashboard-sticker [stroke] { stroke:var(--metric-ink); }
+:root .ocean-app .dashboard-bento .kpi-icon .dashboard-sticker [fill]:not([fill="none"]) { fill:var(--metric-fill); }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { --metric-ink:var(--metric-accent); --metric-fill:color-mix(in srgb,var(--metric-accent) 22%,#142131); background:color-mix(in srgb,var(--metric-accent) 15%,transparent); border-color:color-mix(in srgb,var(--metric-accent) 30%,transparent); }
+:root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-label { font-size:16px; font-weight:700; line-height:1.5; gap:7px; }
+:root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-label > .dashboard-sticker { width:26px; height:26px; }
+:root .ocean-app .dashboard-bento .forecast-main-icon { width:40px; height:40px; flex:0 0 40px; border-radius:12px; background:#38bdf81a; }
+:root .ocean-app .dashboard-bento .forecast-main-icon .dashboard-sticker { width:36px; height:36px; }
+@media(min-width:768px) {
+ :root .ocean-app .dashboard-bento .forecast-summary-card { min-height:320px; padding-top:16px; padding-bottom:16px; gap:10px; justify-content:space-between; align-content:space-between; }
+}
+@media(max-width:767px) {
+ :root .ocean-app .dashboard-bento .forecast-summary-card { min-height:168px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-label { gap:5px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-label > .dashboard-sticker { width:24px; height:24px; }
+}

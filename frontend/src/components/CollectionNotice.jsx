@@ -14,6 +14,23 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
     node.style.overflow='hidden';closing.current=animation;
     animation.finished.then(()=>{c.dismiss();closing.current=null;animation.cancel();node.style.overflow='';}).catch(()=>{});
   };
+  const dismissLatest=useRef(dismiss);
+  dismissLatest.current=dismiss;
+  const failedSources=c.job?.sources?.filter(s=>s.state==='error').length||0;
+  useEffect(()=>{
+    // Only clean completion disappears. Never hide progress, partial errors or
+    // a failed inventory refresh; no API call or new collection is triggered.
+    if(c.phase!=='done'||c.count===null||!(c.count>=0)||c.error||failedSources)return;
+    let timer;
+    const finish=()=>{
+      const node=root.current;
+      // Keep actionable links available while the user reads/interacts.
+      if(node&&(node.matches(':hover')||node.contains(document.activeElement))){timer=setTimeout(finish,1000);return;}
+      dismissLatest.current();
+    };
+    timer=setTimeout(finish,5500);
+    return()=>clearTimeout(timer);
+  },[c.phase,c.job?.id,c.count,c.error,failedSources]);
   if(c.phase==='idle')return null;
   const running=c.phase==='running'||c.phase==='starting';
   const failed=c.job?.sources?.filter(s=>s.state==='error').length||0;

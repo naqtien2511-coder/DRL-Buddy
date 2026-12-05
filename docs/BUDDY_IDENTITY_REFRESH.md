@@ -89,3 +89,12 @@ welcome_refinements, workspace_stationery.
   Hosted deployment, Safari and live external authentication remain unverified.
 
 Rollback: revert this one UI follow-up commit; do not reset the private source.
+
+## Subsequent finishing pass
+
+`LOGIN_FINISHING.md` documents the latest user-requested refinements. In particular,
+the initial always-visible local form is now collapsed **when Google is configured**,
+Google is the first action, and login has finite enter/exit transitions. Without
+Google the local form remains visible. The account overview/workspace has another
+visual refresh, and quick-start secondary copy is brighter in dark mode. The new
+pass has 38 passing browser suites and the same known pagination-glass failure.

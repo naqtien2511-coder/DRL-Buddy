@@ -66,7 +66,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
   if(out){await p.setViewportSize({width:390,height:844});await p.evaluate(()=>scrollTo(0,0));if(theme==='dark')await p.screenshot({path:`${out}/account-mobile.png`,fullPage:true});await p.setViewportSize({width:1568,height:1000});await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`${out}/account-${theme}.png`,fullPage:true});}
  }
  google=true;await p.getByRole('button',{name:'Đến trang đăng nhập',exact:true}).click();await p.getByRole('button',{name:'Tiếp tục với Google',exact:true}).waitFor();
- assert.ok(await p.getByPlaceholder('Mật khẩu',{exact:true}).isVisible(),'local form always visible on dedicated page');
+ assert.equal(await p.getByPlaceholder('Mật khẩu',{exact:true}).isVisible(),false,'Google configured: local form starts compact');await p.locator('.account-local-login summary').click();assert.ok(await p.getByPlaceholder('Mật khẩu',{exact:true}).isVisible());
  await p.getByLabel('Tên đăng nhập',{exact:true}).fill('fixture');await p.getByPlaceholder('Mật khẩu',{exact:true}).fill('fixture-password');
  await p.getByRole('button',{name:'Đăng nhập',exact:true}).click();assert.ok(await p.getByRole('button',{name:'Đang xử lý…',exact:true}).isDisabled());
  await p.getByRole('alert').waitFor();assert.match(await p.getByRole('alert').innerText(),/chưa đúng/);assert.ok(await p.getByRole('button',{name:'Đăng nhập',exact:true}).isEnabled());

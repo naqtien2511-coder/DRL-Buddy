@@ -1,6 +1,6 @@
 import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ContactRound, FileJson, Settings2, ShieldCheck, UserRound, LockKeyhole, CircleHelp } from "lucide-react";
+import { ArrowRight, ContactRound, FileJson, Settings2, ShieldCheck, UserRound, LockKeyhole, CircleHelp, CalendarDays } from "lucide-react";
 import AuthCard from "../components/AuthCard.jsx";
 import AccountShortcuts from "../components/AccountShortcuts.jsx";
 import PageHeader from "../components/PageHeader.jsx";
@@ -39,12 +39,16 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
     onDataChanged();
   };
 
-  return <div className="account-page account-redesign ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
+  return <div className="account-page account-redesign account-refresh ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
     <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} />
-    <div className="account-workspace-intro"><span><ShieldCheck size={15}/>Không cần mật khẩu cổng trường</span>{!user && <button onClick={onOpenLogin}>Đăng nhập ĐRL Buddy<ArrowRight size={15}/></button>}</div>
+    <section className="account-workspace-intro account-overview-strip" aria-label="Tổng quan hồ sơ và dữ liệu">
+      <div className="account-session-summary"><span className="account-session-symbol"><UserRound size={21}/></span><div><span className="account-overview-label">TÀI KHOẢN ĐRL BUDDY</span><strong>{user ? user.display_name || user.username || 'Đã đăng nhập' : 'Bạn đang ở chế độ khách'}</strong><p>{user ? 'Quản lý thông tin đăng nhập ở mục bảo mật.' : 'Vẫn có thể cập nhật hồ sơ & nhập JSON.'}</p></div>{!user&&<button onClick={onOpenLogin}>Đăng nhập<ArrowRight size={14}/></button>}</div>
+      <div className="account-data-summary"><CalendarDays size={18}/><div><span className="account-overview-label">HỌC KỲ TRONG HỒ SƠ</span><strong>{data ? data.profile?.semester || 'Chưa cập nhật' : error ? 'Chưa tải được' : 'Đang tải…'}</strong></div></div>
+      <div className="account-data-summary"><FileJson size={18}/><div><span className="account-overview-label">DỮ LIỆU HCMUS</span><strong>{!data ? error ? 'Chưa tải được' : 'Đang tải…' : data.sync_status?.count == null ? 'Chưa có xác nhận đồng bộ' : Number(data.sync_status.count)>0 ? `${data.sync_status.count} lần nhập thành công` : 'Chưa nhập JSON thành công'}</strong></div></div>
+    </section>
     <AccountShortcuts signedIn={!!user} />
 
-    <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><p>Giữ hồ sơ đầy đủ, đặt mục tiêu phù hợp và nhập dữ liệu từ HCMUS.</p></div>
+    <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><p>Chỉnh hồ sơ bên trái, mang dữ liệu HCMUS về bên phải.</p></div>
     {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
     <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
       <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <div className="card p-6" aria-label="Đang tải hồ sơ"><Skeleton className="h-5 w-44" /><Skeleton className="mt-5 h-80 w-full" /></div>}</div>
@@ -58,9 +62,9 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
           <small>Không dùng mật khẩu HCMUS để đăng nhập tại đây.</small></div>}
       </div>
       <aside className="account-guide card" aria-label="Hướng dẫn tài khoản">
-        <div className="account-guide-top"><span className="account-guide-icon" aria-hidden="true"><WorkspaceStickerIcon kind="account"/></span><span className="account-guide-kicker">GÓC THÔNG TIN</span></div>
-        <h2>{user ? "Một nơi cho mọi thông tin" : "Bắt đầu cùng ĐRL Buddy"}</h2>
-        <p>Tài khoản đăng nhập, hồ sơ sinh viên và dữ liệu học kỳ được chia thành từng phần để bạn dễ quản lý.</p>
+        <div className="account-guide-top"><span className="account-guide-icon" aria-hidden="true"><WorkspaceStickerIcon kind="account"/></span><span className="account-guide-kicker">DỮ LIỆU & QUYỀN RIÊNG TƯ</span></div>
+        <h2>Dữ liệu rõ ràng, an tâm sử dụng</h2>
+        <p>Tài khoản đăng nhập và hồ sơ sinh viên là hai phần riêng. ĐRL Buddy không cần mật khẩu cổng trường của bạn.</p>
         <div className="account-guide-links"><a href="#account-profile" onClick={e=>navigateSection(e,"account-profile")}><span><ContactRound size={17} />Hồ sơ & mục tiêu ĐRL</span><ArrowRight size={15} /></a><a href="#account-sync" onClick={e=>navigateSection(e,"account-sync")}><span><FileJson size={17} />Đồng bộ dữ liệu HCMUS</span><ArrowRight size={15} /></a></div>
         <div className="account-scope-notice"><LockKeyhole size={17} aria-hidden="true" /><p>Hồ sơ và dữ liệu học tập hiện lưu chung trên máy chủ, chưa tách riêng theo tài khoản.</p></div>
         <details className="account-sync-explainer"><summary><CircleHelp size={14} />Đồng bộ hoạt động thế nào?</summary><p>Nhập file JSON hoặc dùng extension từ trình duyệt của bạn. ĐRL Buddy không tự đăng nhập cổng trường và không yêu cầu mật khẩu HCMUS.</p></details>

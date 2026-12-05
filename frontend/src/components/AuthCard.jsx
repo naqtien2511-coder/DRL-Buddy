@@ -40,12 +40,12 @@ function GLogo({ size = 18 }) {
 }
 
 /** Thẻ tài khoản: đăng ký/đăng nhập (cookie) + Google + hồ sơ + mật khẩu. */
-export default function AuthCard({ tutorialStage = null, user, onAuthChange, standalone = false, initialMode = "login" }) {
+export default function AuthCard({ tutorialStage = null, user, onAuthChange, standalone = false, initialMode = "login", onBusyChange }) {
   const toast = useToast();
   const [mode, setMode] = useState(initialMode);
   const errorId=useId();
-  useEffect(()=>{if(standalone){setMode(initialMode);setMsg(null);}},[initialMode,standalone]);
   const [busy, setBusy] = useState(false);
+  useEffect(()=>{onBusyChange?.(busy);},[busy,onBusyChange]);
   const [msg, setMsg] = useState(null);
   const [form, setForm] = useState({
     username: "", password: "", display_name: "", email: "",
@@ -55,6 +55,7 @@ export default function AuthCard({ tutorialStage = null, user, onAuthChange, sta
   const [showGis, setShowGis] = useState(false);
   const [googleReady, setGoogleReady] = useState(null);
   const [localOpen, setLocalOpen] = useState(false);
+  useEffect(()=>{if(standalone){setMode(initialMode);setLocalOpen(false);setMsg(null);}},[initialMode,standalone]);
   const [gidBusy, setGidBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [delPass, setDelPass] = useState("");
@@ -422,7 +423,6 @@ export default function AuthCard({ tutorialStage = null, user, onAuthChange, sta
       </p>
 
       <div className="auth-provider-group">
-      {standalone && googleReady===true && <div className="auth-divider"><span>hoặc tiếp tục với</span></div>}
       {standalone && googleReady===false ? <p className="auth-provider-unavailable">Google chưa được cấu hình trên máy chủ này. Bạn vẫn có thể dùng tài khoản ĐRL Buddy.</p> : showGis ? (
         <div className="mt-3 rounded-lg border border-line bg-ice px-3.5 py-3">
           <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
@@ -445,6 +445,7 @@ export default function AuthCard({ tutorialStage = null, user, onAuthChange, sta
           <button
             type="button"
             className="google-btn mt-4"
+            aria-label={standalone ? (gName ? `Tiếp tục với Google — ${gName}` : "Tiếp tục với Google") : undefined}
             disabled={busy}
             onClick={googleClick}
           >
@@ -459,7 +460,7 @@ export default function AuthCard({ tutorialStage = null, user, onAuthChange, sta
             </span>
             <span className="g-text">
               <span className="g-title">
-                {gName ? (
+                {standalone ? "Tiếp tục với Google" : gName ? (
                   <>
                     Tiếp tục bằng <b>{gName}</b>
                   </>
@@ -467,7 +468,7 @@ export default function AuthCard({ tutorialStage = null, user, onAuthChange, sta
                   "Tiếp tục với Google"
                 )}
               </span>
-              {gEmail && <span className="g-sub">{gEmail}</span>}
+              {(standalone ? gName || gEmail : gEmail) && <span className="g-sub" title={standalone ? [gName,gEmail].filter(Boolean).join(" · ") : gEmail}>{standalone ? gName || gEmail : gEmail}</span>}
             </span>
             <span className="ml-auto shrink-0">
               <GLogo size={18} />
@@ -478,11 +479,12 @@ export default function AuthCard({ tutorialStage = null, user, onAuthChange, sta
       )}
 
       </div>
-      <details className="account-migration-help mt-4"><summary>Bạn từng dùng phương thức đăng nhập cũ?</summary><p>Nếu trước đây bạn dùng dịch vụ đăng nhập cũ: thử Google trực tiếp với cùng email Google đã xác minh. Nếu không có tài khoản Google tương ứng và đã hết phiên, hãy liên hệ chủ website để xác minh và hỗ trợ khôi phục; không gửi mật khẩu. Mật khẩu của dịch vụ cũ không được chuyển tự động.</p></details>
-      {!standalone && mode === "login" && googleReady === true ? <details className="account-local-login" open={localOpen} onToggle={e => setLocalOpen(e.currentTarget.open)}>
-        <summary><KeyRound size={15} aria-hidden="true" /><span>Đăng nhập bằng tài khoản cục bộ</span><ChevronDown className="account-local-chevron" size={18} strokeWidth={2.2} aria-hidden="true" /></summary>
+
+      {mode === "login" && googleReady === true ? <details className="account-local-login" open={localOpen} onToggle={e => setLocalOpen(e.currentTarget.open)}>
+        <summary><KeyRound size={15} aria-hidden="true" /><span>{standalone ? "Dùng tên đăng nhập & mật khẩu" : "Đăng nhập bằng tài khoản cục bộ"}</span><ChevronDown className="account-local-chevron" size={18} strokeWidth={2.2} aria-hidden="true" /></summary>
         <div className="account-local-content">{localForm}</div>
       </details> : localForm}
+      <details className="account-migration-help mt-4"><summary>Quên tên đăng nhập hoặc cần hỗ trợ?</summary><p>Bạn có thể thử Google với email đã xác minh của mình. Nếu không nhớ tên đăng nhập hoặc chưa truy cập được tài khoản, hãy liên hệ người quản trị để được hỗ trợ xác minh và khôi phục. Đừng gửi mật khẩu hoặc mã xác thực cho bất kỳ ai.</p></details>
       {msg && <div id={errorId} role={msg.tone === "err" ? "alert" : "status"} className={msg.tone === "err" ? "msg-err" : "msg-ok"}>{msg.text}</div>}
     </div>
   );

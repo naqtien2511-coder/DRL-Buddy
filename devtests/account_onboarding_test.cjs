@@ -22,10 +22,10 @@ const assert = require('node:assert/strict');
   await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });
   await p.locator('.account-chip').click();
   await p.locator('[data-page="login"]').waitFor();
-  assert.ok(await p.getByPlaceholder('Mật khẩu', {exact:true}).isVisible());
-  assert.ok(await p.getByRole('button', {name:'Tiếp tục bằng Fixture Student'}).isVisible());
+  assert.equal(await p.getByPlaceholder('Mật khẩu', {exact:true}).isVisible(),false);
+  assert.ok(await p.getByRole('button', {name:'Tiếp tục với Google — Fixture Student'}).isVisible());
   await p.getByRole('button',{name:'Đăng ký',exact:true}).click();
-  assert.ok(await p.getByPlaceholder('Họ tên',{exact:true}).isVisible());
+  await p.getByPlaceholder('Họ tên',{exact:true}).waitFor();
   await p.getByRole('button',{name:'Đăng nhập',exact:true}).first().click();
   await p.locator('.login-guest').click();await p.locator('.profile-fields').waitFor();
   const guide=p.locator('.sync-json-guide');
@@ -45,7 +45,7 @@ const assert = require('node:assert/strict');
    }
   }
   await p.setViewportSize({width:1440,height:1050});await p.getByRole('button',{name:'Đăng nhập ĐRL Buddy',exact:true}).click();
-  await p.getByPlaceholder(/Tên đăng nhập/).fill('fixture');await p.getByPlaceholder('Mật khẩu',{exact:true}).fill('fixture-password');
+  await p.locator('.account-local-login summary').click();await p.getByPlaceholder(/Tên đăng nhập/).fill('fixture');await p.getByPlaceholder('Mật khẩu',{exact:true}).fill('fixture-password');
   await p.getByRole('button',{name:'Đăng nhập',exact:true}).click();await p.locator('.account-access-card.is-signed-in').waitFor();
   assert.deepEqual(logins,[{username:'fixture',password:'fixture-password'}]);
   user=null;configured=false;await p.reload({waitUntil:'networkidle'});await p.locator('.account-chip').click();

@@ -31,6 +31,7 @@ import "./toast-notifications.css";
 import "./workspace-stationery.css";
 import "./experience-refinements.css";
 import "./buddy-identity.css";
+import "./login-finishing.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

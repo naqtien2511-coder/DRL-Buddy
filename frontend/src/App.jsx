@@ -200,7 +200,7 @@ export default function App() {
     ? user.google_email || user.email || "Tài khoản của bạn"
     : "Hồ sơ & đồng bộ";
 
-  if(tab === "login") return <div data-buddy-motion={pageAnim ? "on" : "off"}><Login user={user} onClose={closeLogin} onOpenAccount={()=>nav("account")} onAuthChange={async()=>{await refreshAuth();nav("account");}} /></div>;
+  if(tab === "login") return <div data-buddy-motion={pageAnim ? "on" : "off"}><Login motion={pageAnim} user={user} onClose={closeLogin} onOpenAccount={()=>nav("account")} onAuthChange={async()=>{await refreshAuth();nav("account");}} /></div>;
 
   return (
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>

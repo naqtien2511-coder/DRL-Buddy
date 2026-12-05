@@ -11,17 +11,20 @@ const assert=require('node:assert/strict');
    await p.route('**/api/v1/**',r=>{
     const path=new URL(r.request().url()).pathname.split('/api/v1/')[1];
     if(r.request().method()!=='GET'){writes.push(path);return r.fulfill({status:403,json:{detail:'Blocked write'}});}
-    const json=path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='schedule'?{items:[]}:path==='activities'?{items:[{id:1,title:'Fixture'}],total:5}:path==='dashboard'?{profile:{},stats:{n_activities:5,n_posts:24,n_completed:0,n_criteria:5},completed:[],totals:{min:0,max:0,max_score:100,n_activities:0},progress_rows:[{criterion_code:'TC_1',name:'Trách nhiệm chấp hành pháp luật và nội quy của nhà trường',max_score:20,pred_min:0,pred_max:0,n_activities:0}]}:{};
+    const json=path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='schedule'?{items:[]}:path==='activities'?{items:[{id:1,title:'Fixture'}],total:5}:path==='dashboard'?{profile:{},stats:{n_activities:5,n_posts:24,n_completed:0,n_criteria:5},completed:[],totals:{min:0,max:0,max_score:100,n_activities:0},progress_rows:Array.from({length:5},(_,i)=>({criterion_code:`TC_${i+1}`,name:i===0?'Trách nhiệm chấp hành pháp luật và nội quy của nhà trường':`Diễn giải kiểm thử tiêu chí ${i+1}`,max_score:20,pred_min:0,pred_max:0,n_activities:0}))}:{};
     return r.fulfill({json});
    });
    await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
    await p.getByRole('button',{name:'Xem thêm: Chấp hành nội quy',exact:true}).click();
+   for(let i=1;i<5;i++)await p.locator('.forecast-group').nth(i).locator('.forecast-detail-hint').click();
    const group=p.locator('.forecast-group').first();
    for(const width of [1440,1024,768,390,320]){
     await p.setViewportSize({width,height:1000});await group.scrollIntoViewIfNeeded();
     const selectors=['.forecast-group-name','.forecast-meter','.forecast-row-detail p:first-child','.forecast-row-detail p:last-child','.forecast-row-caption'];
-    const x=[];for(const sel of selectors)x.push((await group.locator(sel).boundingBox()).x);
-    assert.ok(Math.max(...x)-Math.min(...x)<1,`one text axis at ${theme}/${width}: ${JSON.stringify(x)}`);
+    for(const card of await p.locator('.forecast-group').all()){
+     const x=[];for(const sel of selectors)x.push((await card.locator(sel).boundingBox()).x);
+     assert.ok(Math.max(...x)-Math.min(...x)<1,`one text axis at ${theme}/${width}/${await card.getAttribute('data-criterion')}: ${JSON.stringify(x)}`);
+    }
     assert.equal(await group.locator('.forecast-group-icon').evaluate(e=>e.getBoundingClientRect().width),36);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow');
     for(const paragraph of await group.locator('.forecast-row-detail p').all())assert.ok(await paragraph.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'readable unclipped detail');

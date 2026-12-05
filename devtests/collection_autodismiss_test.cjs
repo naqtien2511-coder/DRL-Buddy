@@ -30,9 +30,12 @@ const assert=require('node:assert/strict');
      const link=notice.getByRole('button',{name:'Xem chi tiết thu thập',exact:true});
      await link.focus();await p.clock.runFor(6000);assert.equal(await notice.count(),1,'keyboard interaction postpones hide');
      await link.evaluate(e=>e.blur());await notice.hover();await p.clock.runFor(1000);assert.equal(await notice.count(),1,'hover postpones hide');
-     await p.mouse.move(0,0);await p.clock.runFor(1000);await p.clock.runFor(400);
+     await p.mouse.move(0,0);await p.clock.runFor(2750);
+     assert.ok(Math.abs(Number(await notice.locator('.collection-dismiss-track').getAttribute('aria-valuenow'))-2750)<=50,'bar and timer resume together');
+     await p.clock.runFor(2749);assert.equal(await notice.count(),1);await p.clock.runFor(1);await p.clock.runFor(400);
     }else{
-     await p.clock.runFor(5499);assert.equal(await notice.count(),1,'not before 5.5 seconds');
+     await p.clock.runFor(2750);assert.ok(Math.abs(Number(await notice.locator('.collection-dismiss-track').getAttribute('aria-valuenow'))-2750)<=50,'bar is half filled halfway');
+     await p.clock.runFor(2749);assert.equal(await notice.count(),1,'not before 5.5 seconds');
      await p.clock.runFor(1);await p.clock.runFor(400);
     }
     await p.waitForTimeout(400);assert.equal(await notice.count(),0,`clean completion disappears: ${mode}/${theme} ${await notice.evaluateAll(es=>es.map(e=>({hover:e.matches(':hover'),focus:e.contains(document.activeElement),animations:e.getAnimations().map(a=>({state:a.playState,time:a.currentTime}))})))}`);
@@ -40,7 +43,7 @@ const assert=require('node:assert/strict');
     await p.clock.runFor(7000);assert.equal(await notice.count(),0,'no reappearance or repeated collection');
     assert.equal(await p.locator('[data-stat="n_activities"] .summary-value').innerText(),mode==='empty'?'0':'2');
    }else{
-    await p.clock.runFor(6500);await p.waitForTimeout(50);assert.equal(await notice.count(),1,`${mode} stays visible`);
+    await p.clock.runFor(6500);await p.waitForTimeout(50);assert.equal(await notice.count(),1,`${mode} stays visible`);assert.equal(await notice.locator('.collection-dismiss-track').count(),0,'no misleading countdown on errors/running');
     if(mode==='running')assert.equal(await notice.locator('.collection-notice-copy p').evaluate(e=>getComputedStyle(e).color),'rgb(148, 163, 184)');
    }
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);await p.close();

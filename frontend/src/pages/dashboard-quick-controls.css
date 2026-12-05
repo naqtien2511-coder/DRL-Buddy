@@ -1,0 +1,38 @@
+/* Explicit separators, real inline goal editing, and a single criterion axis. */
+:root .ocean-app .dashboard-bento .weekly-pulse { gap:10px 20px; }
+:root .ocean-app .dashboard-bento .weekly-pulse-divider { display:block; width:1px; height:16px; min-height:16px; flex:0 0 1px; background:#e2e8f0; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .weekly-pulse-divider { background:#334155; }
+:root .ocean-app .dashboard-bento :is(.weekly-pulse-streak,.weekly-pulse-goal)::before { content:none; }
+:root .ocean-app .dashboard-bento .weekly-pulse-goal { min-width:0; }
+:root .ocean-app .dashboard-bento .pulse-goal-trigger { display:inline-flex; gap:5px; align-items:center; min-height:32px; color:#0f766e; text-decoration:underline dotted; text-underline-offset:4px; border-radius:4px; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .pulse-goal-trigger { color:#5eead4; }
+.pulse-goal-form { margin-top:6px; max-width:100%; }
+.pulse-goal-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.pulse-goal-controls input { width:88px; min-width:0; padding:7px 8px; border:1px solid var(--bento-line); border-radius:8px; background:var(--bento-paper); color:var(--bento-ink); font-size:14px; }
+.pulse-goal-controls button { min-height:36px; padding:6px 9px; border:1px solid var(--bento-line); border-radius:8px; color:var(--bento-ink); background:var(--bento-paper); font-size:12.5px; }
+.pulse-goal-controls button[type="submit"] { background:#0f766e; color:#fff; border-color:#0f766e; }
+.pulse-goal-controls :disabled { opacity:.65; cursor:wait; }
+.pulse-goal-form small { display:block; margin-top:6px; font-size:12.5px; line-height:1.5; color:var(--bento-note); white-space:normal; }
+.pulse-goal-form [role="alert"] { margin-top:6px; font-size:12.5px; line-height:1.5; color:#b91c1c; white-space:normal; max-width:340px; }
+:root[data-theme="dark"] .pulse-goal-form [role="alert"] { color:#fca5a5; }
+.pulse-goal-form [role="alert"] button { display:block; color:var(--bento-ink); text-decoration:underline; min-height:36px; }
+.pulse-goal-controls input:focus-visible { outline:2px solid #14b8a6; outline-offset:2px; }
+:root .ocean-app .dashboard-bento .forecast-row-main > .forecast-meter { margin-left:0; width:100%; }
+@media(max-width:1199px) {
+ :root .ocean-app .dashboard-bento .weekly-pulse { display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr); }
+ :root .ocean-app .dashboard-bento .weekly-pulse h2 { grid-column:1 / 3; grid-row:1; }
+ :root .ocean-app .dashboard-bento .weekly-pulse-route { grid-column:3; grid-row:1; justify-content:flex-end; margin:0; }
+ :root .ocean-app .dashboard-bento .weekly-pulse .divider-after-heading { display:none; }
+ :root .ocean-app .dashboard-bento .weekly-pulse-streak { grid-column:1; grid-row:2; }
+ :root .ocean-app .dashboard-bento .weekly-pulse .divider-before-goal { grid-column:2; grid-row:2; width:1px; min-height:16px; }
+ :root .ocean-app .dashboard-bento .weekly-pulse-goal { grid-column:3; grid-row:2; }
+ :root .ocean-app .dashboard-bento .weekly-pulse:has(.is-editing) .weekly-pulse-streak { grid-column:1 / -1; }
+ :root .ocean-app .dashboard-bento .weekly-pulse:has(.is-editing) .divider-before-goal { display:none; }
+ :root .ocean-app .dashboard-bento .weekly-pulse:has(.is-editing) .weekly-pulse-goal { grid-column:1 / -1; grid-row:3; align-items:flex-start; }
+}
+@media(max-width:639px) {
+ :root .ocean-app .dashboard-bento .weekly-pulse { gap:8px 12px; }
+ :root .ocean-app .dashboard-bento .weekly-pulse .weekly-pulse-divider { margin:0; width:1px; height:16px; }
+ :root .ocean-app .dashboard-bento .weekly-pulse-goal .pulse-metric-copy { min-width:0; }
+ :root .ocean-app .dashboard-bento .pulse-goal-trigger { min-height:36px; }
+}

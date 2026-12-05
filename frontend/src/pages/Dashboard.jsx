@@ -4,11 +4,12 @@ import { api } from "../services/api.js";
 import Skeleton from "../components/Skeleton.jsx";
 import BannerOcean from "../components/BannerOcean.jsx";
 import ProjectedProgress from "../components/ProjectedProgress.jsx";
+import QuickSemesterGoal from "../components/QuickSemesterGoal.jsx";
 import WeeklyCartoonIcon from "../components/WeeklyCartoonIcon.jsx";
 import HeroForecast from "../components/HeroForecast.jsx";
 import DashboardSummary from "../components/DashboardSummary.jsx";
 import { withCommittedInventory } from "../components/dashboardInventory.mjs";
-import { activityStreak, weeklyClasses, semesterGoal } from "../components/dashboardPulse.mjs";
+import { activityStreak, weeklyClasses } from "../components/dashboardPulse.mjs";
 import { dashboardGreeting } from "../components/dashboardGreeting.mjs";
 
 export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAccount, onOpenCriteria, onOpenPathway, isGuest = true, greetingName = '' }) {
@@ -69,8 +70,6 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
   const stats = d.stats || {};
   const streak = activityStreak(d.completed);
   const classes = weeklyClasses(schedule);
-  const goal = semesterGoal(d.profile);
-  const fmt = value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value);
   const scrollToProgress = event => {
     const target = document.getElementById("dashboard-progress");
     if (!target) return;
@@ -106,8 +105,10 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
 
       <section className="weekly-pulse" aria-label="Nhịp độ tuần này">
         <h2>Nhịp độ tuần này</h2>
+        <span className="weekly-pulse-divider divider-after-heading" aria-hidden="true"/>
         <span className="weekly-pulse-streak" title="Số ngày liên tiếp có hoạt động đã đánh dấu tham gia, tính theo ngày diễn ra; chuỗi được giữ nếu ngày gần nhất là hôm qua. Không phải số ngày đăng nhập."><WeeklyCartoonIcon kind="fire"/><span className="pulse-metric-copy">Chuỗi hoạt động: <strong>{streak===null?'Chưa đủ dữ liệu':`${streak} ngày`}</strong></span></span>
-        <button type="button" className="weekly-pulse-goal" onClick={onOpenAccount} title="Điểm hiện tại và mục tiêu đã lưu trong hồ sơ; không tự thay bằng điểm dự kiến."><WeeklyCartoonIcon kind="goal"/><span className="pulse-metric-copy">Mục tiêu kỳ này: <strong>{goal.target===null?'Chưa đặt':`${goal.current===null?'—':fmt(goal.current)}/${fmt(goal.target)}đ`}</strong></span></button>
+        <span className="weekly-pulse-divider divider-before-goal" aria-hidden="true"/>
+        <QuickSemesterGoal profile={d.profile} isGuest={isGuest} onOpenAccount={onOpenAccount} onSaved={profile=>{request.current++;setD(current=>({...current,profile}));}}/>
         <button type="button" className="weekly-pulse-route" onClick={onOpenPathway}>Lộ trình tối ưu <ArrowRight size={14} aria-hidden="true"/></button>
       </section>
 

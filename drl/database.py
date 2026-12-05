@@ -865,6 +865,23 @@ def list_profiles(db_path: Optional[Path | str] = None) -> pd.DataFrame:
     )
 
 
+def update_profile_target(student_id: str, semester: str, target_score: float,
+                          db_path: Optional[Path | str] = None) -> dict:
+    """Update only the chosen profile's goal; never replace scores or identity."""
+    import math
+    target = float(target_score)
+    if not math.isfinite(target) or not 0 < target <= 100:
+        raise ValueError("Mục tiêu phải lớn hơn 0 và không quá 100 điểm.")
+    with transaction(db_path) as conn:
+        row = conn.execute("SELECT id FROM StudentProfile WHERE student_id=? AND semester=?",
+                           (student_id.strip(), semester.strip())).fetchone()
+        if not row:
+            return {}
+        conn.execute("UPDATE StudentProfile SET target_score=?, updated_at=? WHERE id=?",
+                     (target, utcnow_iso(), int(row["id"])))
+        return row_to_dict(conn.execute("SELECT * FROM StudentProfile WHERE id=?", (int(row["id"]),)).fetchone())
+
+
 def latest_profile(db_path: Optional[Path | str] = None) -> dict:
     conn = get_connection(db_path)
     try:

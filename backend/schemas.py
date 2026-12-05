@@ -240,3 +240,9 @@ class UserEnvelope(BaseModel):
 class AuthConfigOut(BaseModel):
     google_client_id: str = ""
     google_ready: bool = False
+
+
+class ProfileTargetIn(BaseModel):
+    student_id: str = Field(min_length=1, max_length=32)
+    semester: str = Field(min_length=1, max_length=32)
+    target_score: float = Field(gt=0, le=100, allow_inf_nan=False)

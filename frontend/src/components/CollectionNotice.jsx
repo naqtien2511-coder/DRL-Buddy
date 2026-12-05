@@ -1,6 +1,7 @@
-import {useEffect,useRef} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import DashboardStickerIcon from './DashboardStickerIcon.jsx';
 import CollectionProgress from './CollectionProgress.jsx';
-import {Radar, Loader2, ArrowRight, RefreshCw, X, CheckCircle2, AlertTriangle} from 'lucide-react';
+import {Radar, Loader2, ArrowRight, RefreshCw, X, AlertTriangle} from 'lucide-react';
 
 /** Truthful first-run feedback shared by Home and Warehouse. No fabricated activities. */
 export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCrawler,onOpenIngest,compact=false}){
@@ -17,20 +18,27 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
   const dismissLatest=useRef(dismiss);
   dismissLatest.current=dismiss;
   const failedSources=c.job?.sources?.filter(s=>s.state==='error').length||0;
+  const autoDismiss=c.phase==='done'&&c.count!==null&&c.count>=0&&!c.error&&!failedSources;
+  const [remaining,setRemaining]=useState(5500);
+  const [hovered,setHovered]=useState(false),[focused,setFocused]=useState(false);
+  const paused=hovered||focused;
+  const pausedLatest=useRef(paused);pausedLatest.current=paused;
   useEffect(()=>{
-    // Only clean completion disappears. Never hide progress, partial errors or
-    // a failed inventory refresh; no API call or new collection is triggered.
-    if(c.phase!=='done'||c.count===null||!(c.count>=0)||c.error||failedSources)return;
-    let timer;
-    const finish=()=>{
-      const node=root.current;
-      // Keep actionable links available while the user reads/interacts.
-      if(node&&(node.matches(':hover')||node.contains(document.activeElement))){timer=setTimeout(finish,1000);return;}
-      dismissLatest.current();
+    if(!autoDismiss)return;
+    let left=5500,previous=performance.now(),timer;
+    setRemaining(left);
+    const tick=()=>{
+      const now=performance.now();
+      if(!pausedLatest.current)left=Math.max(0,left-(now-previous));
+      previous=now;setRemaining(left);
+      if(left===0){dismissLatest.current();return;}
+      timer=setTimeout(tick,Math.min(50,left));
     };
-    timer=setTimeout(finish,5500);
+    timer=setTimeout(tick,50);
     return()=>clearTimeout(timer);
-  },[c.phase,c.job?.id,c.count,c.error,failedSources]);
+  },[autoDismiss,c.job?.id]);
+  const interaction={onPointerEnter:()=>setHovered(true),onPointerLeave:()=>setHovered(false),onFocusCapture:()=>setFocused(true),onBlurCapture:event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}};
+  const countdown=autoDismiss&&<div className="collection-dismiss-track" role="progressbar" aria-label="Thời gian hiển thị thông báo hoàn tất" aria-valuemin={0} aria-valuemax={5500} aria-valuenow={Math.round(5500-remaining)} aria-valuetext={paused?'Đang tạm dừng khi tương tác':`Còn ${Math.ceil(remaining/1000)} giây trước khi tự ẩn`}><span style={{width:`${(5500-remaining)/55}%`}}/></div>;
   if(c.phase==='idle')return null;
   const running=c.phase==='running'||c.phase==='starting';
   const failed=c.job?.sources?.filter(s=>s.state==='error').length||0;
@@ -58,17 +66,18 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
     const summary=Number.isSafeInteger(added)&&added>=0
       ? `${added>0?`Đã thêm ${added} hoạt động mới`:'Không thêm hoạt động mới'}${posts!==null?` (${posts} bài đăng trong kho).`:'.'}`
       : `Đã cập nhật kho${posts!==null?` (${posts} bài đăng).`:'.'}`;
-    return <section ref={root} className={`collection-notice is-ready ${compact?'is-compact':''} ${failed?'has-source-errors':''}`} aria-label="Tự tìm hoạt động đầu tiên">
-      <span className="collection-ready-icon" aria-hidden="true">{failed?<AlertTriangle size={20}/>:<CheckCircle2 size={20}/>}</span>
-      <div className="collection-ready-copy"><h2>Kho hoạt động đã sẵn sàng</h2><p role="status" aria-live="polite">{summary}{failed?` ${failed}/${c.job.total} nguồn gặp lỗi.`:''}{c.error?` ${c.error}`:''}</p></div>
+    return <section ref={root} {...interaction} className={`collection-notice is-ready ${compact?'is-compact':''} ${failed?'has-source-errors':''}`} aria-label="Tự tìm hoạt động đầu tiên">
+      <span className="collection-ready-icon" aria-hidden="true">{failed?<AlertTriangle size={20}/>:<DashboardStickerIcon kind="verified"/>}</span>
+      <div className="collection-ready-copy"><div className="collection-ready-heading"><h2>Kho hoạt động đã sẵn sàng</h2>{autoDismiss&&<span className="collection-dismiss-label">{paused?'Đang giữ':'Tự ẩn sau 5,5s'}</span>}</div><p role="status" aria-live="polite">{summary}{failed?` ${failed}/${c.job.total} nguồn gặp lỗi.`:''}{c.error?` ${c.error}`:''}</p></div>
       <div className="collection-ready-actions">
         <button type="button" className="collection-ready-details" onClick={onOpenCrawler} aria-label="Xem chi tiết thu thập">Xem chi tiết thu thập<ArrowRight size={14}/></button>
         {!compact&&<button type="button" className="collection-ready-warehouse" onClick={onOpenWarehouse}>Xem kho<ArrowRight size={14}/></button>}
         <button type="button" className="collection-ready-close" onClick={dismiss} aria-label="Đóng thông báo thu thập"><X size={17}/></button>
       </div>
+      {countdown}
     </section>;
   }
-  return <section ref={root} className={`collection-notice is-${c.phase}`} aria-label="Tự tìm hoạt động đầu tiên" aria-busy={running}>
+  return <section ref={root} {...interaction} className={`collection-notice is-${c.phase}`} aria-label="Tự tìm hoạt động đầu tiên" aria-busy={running}>
     <div className="collection-notice-copy"><span className="collection-notice-icon" aria-hidden="true">{running?<Loader2 size={20}/>:<Radar size={20}/>}</span><div><h2>{title}</h2><p role="status" aria-live="polite">{description}</p></div></div>
     {running&&<CollectionProgress job={c.job}/>}
     {c.error&&['running','done'].includes(c.phase)&&<p role="alert">{c.error}</p>}
@@ -78,5 +87,6 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
       <button className="btn btn-ghost" onClick={onOpenCrawler}>{running?'Xem tiến độ chi tiết':'Xem chi tiết thu thập'}<ArrowRight size={14}/></button>
       {!running&&!(c.count>0)&&<button className="btn btn-ghost" onClick={onOpenIngest}>Dán bài đăng để thêm</button>}
     </div>
+    {countdown}
   </section>;
 }

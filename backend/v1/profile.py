@@ -1,11 +1,11 @@
-"""Hồ sơ sinh viên: GET/PUT /api/v1/profile (sinh viên tự điền)."""
+"""Hồ sơ sinh viên: GET/PUT /api/v1/profile và PATCH /api/v1/profile/target (sinh viên tự điền)."""
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from drl import config, database
 
-from ..schemas import ProfileEnvelope, StudentProfileIn
+from ..schemas import ProfileEnvelope, StudentProfileIn, ProfileTargetIn
 
 router = APIRouter(tags=["profile"])
 
@@ -40,3 +40,11 @@ def put_profile(body: StudentProfileIn) -> ProfileEnvelope:
         profile=database.latest_profile() or {},
         score_type_labels=config.SCORE_TYPE_LABELS,
     )
+
+
+@router.patch("/profile/target", response_model=ProfileEnvelope)
+def patch_profile_target(body: ProfileTargetIn) -> ProfileEnvelope:
+    profile = database.update_profile_target(body.student_id, body.semester, body.target_score)
+    if not profile:
+        raise HTTPException(status_code=409, detail="Cần có hồ sơ sinh viên và học kỳ trước khi lưu mục tiêu.")
+    return ProfileEnvelope(profile=profile, score_type_labels=config.SCORE_TYPE_LABELS)

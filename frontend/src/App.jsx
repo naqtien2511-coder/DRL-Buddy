@@ -22,6 +22,7 @@ import Criteria from "./pages/Criteria.jsx";
 import ML from "./pages/ML.jsx";
 import Account from "./pages/Account.jsx";
 import Login from "./pages/Login.jsx";
+import Landing from "./pages/Landing.jsx";
 import Settings from "./pages/Settings.jsx";
 import { api } from "./services/api.js";
 import { useToast } from "./context/ToastContext.jsx";
@@ -34,13 +35,18 @@ const TAB_ORDER = [
 export default function App() {
   const { resolvedTheme, setTheme } = useTheme();
   const [tab, setTab] = useState("dashboard");
-  const collection = useAutoCollection();
   const [dir, setDir] = useState("fwd");
   const [dashKey, setDashKey] = useState(0);
   const [warehouseEntry, setWarehouseEntry] = useState({});
   const [accountEntry,setAccountEntry]=useState({});
   const [drag, setDrag] = useState(false);
   const [user, setUser] = useState(null);
+  const [authResolved,setAuthResolved]=useState(false);
+  const [guestExploring,setGuestExploring]=useState(false);
+  const [loginMode,setLoginMode]=useState('login');
+  const showLanding=authResolved&&!user&&!guestExploring&&tab!=='login';
+  const workspaceActive=authResolved&&(!!user||guestExploring)&&tab!=='login';
+  const collection=useAutoCollection(workspaceActive);
   const [avatarFailed, setAvatarFailed] = useState(false);
   useEffect(() => setAvatarFailed(false), [user?.google_picture]);
   const [pageAnim, setPageAnim] = useState(true);
@@ -48,8 +54,8 @@ export default function App() {
   const [entranceKey, setEntranceKey] = useState(0);
   const startTutorial = () => { window.scrollTo({top:0, behavior:"instant"}); setTutorialStep(0); };
   const loginReturn=useRef("dashboard"),loginTrigger=useRef(null),restoreLoginFocus=useRef(false);
-  const openLogin=()=>{loginReturn.current=tab;loginTrigger.current={node:document.activeElement,selector:document.activeElement?.closest(".quick-start-checklist") ? ".quick-start-checklist button" : document.activeElement?.closest(".account-workspace-intro") ? ".account-workspace-intro button" : document.activeElement?.closest(".account-login-invite") ? ".account-login-invite button" : ".account-chip"};setTab("login");};
-  const closeLogin=()=>{restoreLoginFocus.current=true;setTab(loginReturn.current);};
+  const openLogin=(mode="login")=>{setLoginMode(mode==="register"?"register":"login");loginReturn.current=showLanding?"landing":tab;loginTrigger.current={node:document.activeElement,selector:document.activeElement?.closest(".buddy-landing") ? (document.activeElement?.dataset.landingAction ? `[data-landing-action="${document.activeElement.dataset.landingAction}"]` : ".landing-login") : document.activeElement?.closest(".quick-start-checklist") ? ".quick-start-checklist button" : document.activeElement?.closest(".account-workspace-intro") ? ".account-workspace-intro button" : document.activeElement?.closest(".account-login-invite") ? ".account-login-invite button" : ".account-chip"};setTab("login");};
+  const closeLogin=()=>{restoreLoginFocus.current=true;setTab(loginReturn.current==="landing"?"dashboard":loginReturn.current);};
   const dragDepth = useRef(0);
   const toast = useToast();
 
@@ -75,8 +81,9 @@ export default function App() {
   const refreshAuth = useCallback(() => {
     return api
       .get("/auth/me")
-      .then((r) => setUser(r.user))
-      .catch(() => setUser(null));
+      .then((r) => {setUser(r.user);if(!r.user)setGuestExploring(false);})
+      .catch(() => {setUser(null);setGuestExploring(false);})
+      .finally(()=>setAuthResolved(true));
   }, []);
 
   useEffect(() => {
@@ -88,7 +95,7 @@ export default function App() {
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     if(restoreLoginFocus.current){restoreLoginFocus.current=false;const trigger=loginTrigger.current;requestAnimationFrame(()=>{const node=trigger?.node?.isConnected?trigger.node:document.querySelector(trigger?.selector||".account-chip");node?.focus({preventScroll:true});});}
-  }, [tab]);
+  }, [tab,showLanding]);
 
   /* Điều hướng có chiều: tiến → trượt từ phải, lùi → trượt từ trái */
   const nav = useCallback(
@@ -106,6 +113,7 @@ export default function App() {
 
   /* Kéo-thả hcmus_sync.json vào BẤT KỲ đâu trên trang → tự động đồng bộ */
   useEffect(() => {
+    if(!workspaceActive)return;
     const hasFile = (e) =>
       Array.from(e.dataTransfer?.types || []).includes("Files");
     const onDragEnter = (e) => {
@@ -160,7 +168,7 @@ export default function App() {
       window.removeEventListener("dragleave", onDragLeave);
       window.removeEventListener("drop", onDrop);
     };
-  }, [toast]);
+  }, [toast,workspaceActive]);
 
   const page = (() => {
     switch (tab) {
@@ -200,7 +208,9 @@ export default function App() {
     ? user.google_email || user.email || "Tài khoản của bạn"
     : "Hồ sơ & đồng bộ";
 
-  if(tab === "login") return <div data-buddy-motion={pageAnim ? "on" : "off"}><Login motion={pageAnim} user={user} onClose={closeLogin} onOpenAccount={()=>nav("account")} onAuthChange={async()=>{await refreshAuth();nav("account");}} /></div>;
+  if(!authResolved)return <main className="landing-boot" role="status"><span className="landing-boot-mark" aria-hidden="true">≈</span><p>Đang chuẩn bị ĐRL Buddy…</p></main>;
+  if(showLanding)return <div data-buddy-motion={pageAnim ? 'on' : 'off'}><Landing onLogin={()=>openLogin('login')} onStart={()=>openLogin('register')} onExplore={()=>{setGuestExploring(true);nav('dashboard');}}/></div>;
+  if(tab === "login") return <div data-buddy-motion={pageAnim ? "on" : "off"}><Login initialMode={loginMode} motion={pageAnim} user={user} onClose={closeLogin} onOpenAccount={()=>{setGuestExploring(true);nav("account");}} onAuthChange={async()=>{await refreshAuth();nav("account");}} /></div>;
 
   return (
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>
@@ -249,7 +259,7 @@ export default function App() {
         </span>
         {!user && <ArrowUpRight className="account-chip-chevron" size={16} aria-hidden="true" />}
       </button>
-      {user && <AccountDropdown user={user} onAccount={() => nav("account")} onLogout={() => { setUser(null); setDashKey(k => k + 1); nav("account"); }} onError={message => toast(message, "err")} />}
+      {user && <AccountDropdown user={user} onAccount={() => nav("account")} onLogout={() => { setGuestExploring(false);setUser(null); setDashKey(k => k + 1); nav("account"); }} onError={message => toast(message, "err")} />}
       </div>
       </div>
 

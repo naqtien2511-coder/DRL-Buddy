@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Mock APIs only. Native Web Audio inspected, not a claim of audible output.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -26,7 +27,7 @@ const assert=require('node:assert/strict');
     const data=endpoint==='auth/me'?{user}:endpoint==='auth/config'?{google_ready:false}:endpoint==='activities'?{items:[{id:1,title:'Hoạt động fixture'}],total:5}:endpoint==='dashboard'?{profile:{full_name:'SHARED PROFILE MUST NOT BECOME ACCOUNT NAME'},stats:{n_activities:5,n_posts:24},progress_rows:[],totals:{}}:{};
     return r.fulfill({json:data});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    await p.locator('.hero-greeting').waitFor();await p.evaluate(()=>document.fonts.ready);
    assert.equal(await p.locator('.hero-greeting').innerText(),'Chào buổi sáng, Harry!');
    const name=p.locator('.account-chip-name');assert.equal(await name.innerText(),'Harry Cooper (Quang Tiến)');
@@ -51,7 +52,7 @@ const assert=require('node:assert/strict');
    await p.getByRole('button',{name:'Bỏ qua hiệu ứng bong bóng',exact:true}).click();assert.equal(await intro.count(),0);
    assert.equal(await p.locator('.account-tutorial').count(),0,'tutorial still explicitly opt-in');
    await p.locator('[data-nav-id="warehouse"]').click();await p.locator('[data-nav-id="dashboard"]').click();assert.equal(await intro.count(),0,'no replay on route remount');
-   await p.reload({waitUntil:'networkidle'});assert.equal(await intro.count(),0,'once per browser tab session');
+   await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);assert.equal(await intro.count(),0,'once per browser tab session');
    await p.screenshot({path:`/home/user/pwtest/welcome-dashboard-${theme}.png`});
    // Explicit replay from Settings, with auto dismissal and context cleanup.
    const replay=async()=>{await p.setViewportSize({width:1440,height:1000});await p.locator('[data-nav-id="settings"]').click();await p.getByRole('button',{name:'Gặp lại Buddy ở Tổng quan',exact:false}).click();};
@@ -60,8 +61,8 @@ const assert=require('node:assert/strict');
    assert.ok(await p.evaluate(()=>window.__bubbleAudio.contexts.every(c=>c.state==='closed')),'all intro audio contexts closed');
    await replay();await intro.waitFor();await p.keyboard.press('Escape');assert.equal(await intro.count(),0);
    // Greeting follows local time rather than hardcoding morning/Harry.
-   await p.clock.setFixedTime(new Date('2026-11-30T07:00:00Z'));await p.reload({waitUntil:'networkidle'});assert.equal(await p.locator('.hero-greeting').innerText(),'Chào buổi chiều, Harry!');
-   await p.clock.setFixedTime(new Date('2026-11-30T12:00:00Z'));await p.reload({waitUntil:'networkidle'});assert.equal(await p.locator('.hero-greeting').innerText(),'Chào buổi tối, Harry!');
+   await p.clock.setFixedTime(new Date('2026-11-30T07:00:00Z'));await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);assert.equal(await p.locator('.hero-greeting').innerText(),'Chào buổi chiều, Harry!');
+   await p.clock.setFixedTime(new Date('2026-11-30T12:00:00Z'));await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);assert.equal(await p.locator('.hero-greeting').innerText(),'Chào buổi tối, Harry!');
    // Explicitly replay on narrow screens, without covering the bottom nav.
    await replay();await intro.waitFor();await p.setViewportSize({width:320,height:568});
    const controls=await p.locator('.bubble-entrance-controls').boundingBox(),nav=await p.locator('.mobile-navigation').boundingBox();
@@ -75,7 +76,7 @@ const assert=require('node:assert/strict');
    // Disabling UI motion suppresses the intro even when explicitly replayed.
    await p.setViewportSize({width:1440,height:1000});await p.locator('[data-nav-id="settings"]').click();await p.getByRole('switch',{name:'Chuyển động mượt',exact:true}).click();await p.getByRole('button',{name:'Gặp lại Buddy ở Tổng quan',exact:false}).click();assert.equal(await intro.count(),0);
    await p.locator('[data-nav-id="settings"]').click();await p.getByRole('switch',{name:'Chuyển động mượt',exact:true}).click();await p.emulateMedia({reducedMotion:'reduce'});await p.getByRole('button',{name:'Gặp lại Buddy ở Tổng quan',exact:false}).click();assert.equal(await intro.count(),0);
-   user=null;await p.reload({waitUntil:'networkidle'});assert.equal(await p.locator('.hero-greeting').innerText(),'Chào buổi tối!','guest never greeted using shared student data');
+   user=null;await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);assert.equal(await p.locator('.hero-greeting').innerText(),'Chào buổi tối!','guest never greeted using shared student data');
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);await context.close();
   }
   console.log('PASS 312px account/full requested name/email truncation, local-time account greeting,15px brighter hero+spacing,42 nonblocking bubbles,gesture audio20 tones+mute+cleanup,once/session+replay+Skip/Escape,320px bounds,UI off+OS reduce,no tutorial autostart/no real writes');

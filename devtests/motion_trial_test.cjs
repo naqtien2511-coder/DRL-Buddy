@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Run against a local build, never production: BASE_URL=http://127.0.0.1:20241
 // Install playwright-core + Chromium, or set PLAYWRIGHT_MODULE to its absolute path.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
@@ -16,7 +17,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:20241';
       }
       return route.continue();
     });
-    await page.goto(base, { waitUntil: 'networkidle' });
+    await page.goto(base, { waitUntil: 'networkidle' });await enterWorkspace(page);
     assert.equal(await page.evaluate(() => sessionStorage.getItem('drl_buddy_bubble_entrance_v2')), '1');
     if (await page.locator('.bubble-entrance').count()) {
       assert.equal(await page.locator('.bubble-entrance').evaluate(e => getComputedStyle(e).pointerEvents), 'none');
@@ -59,7 +60,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:20241';
     const actual = await page.locator('.score-fill').evaluate(e => parseFloat(e.style.width));
     const expected = await page.getByRole('progressbar', { name: 'Hoàn thành mục tiêu điểm' }).getAttribute('aria-valuenow');
     assert.equal(actual, Number(expected));
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'networkidle' });await enterWorkspace(page);
     assert.equal(await page.locator('[data-buddy-motion]').getAttribute('data-buddy-motion'), 'off');
     await page.locator('[data-nav-id="settings"]').click();
     await toggle.click();

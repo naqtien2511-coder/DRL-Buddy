@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Timer lifecycle with synthetic jobs only. No crawler or API mutations.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -17,7 +18,7 @@ const assert=require('node:assert/strict');
     const json=path==='crawler/jobs/timer-fixture'?job:path==='activities'?{items:mode==='empty'?[]:[{id:1,title:'Fixture',status:'NONE'}],total:mode==='empty'?0:2}:path==='dashboard'?{profile:{},stats:{n_activities:2},totals:{},progress_rows:[]}:path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='schedule'?{items:[]}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const notice=p.locator('.collection-notice');await notice.waitFor();
    await p.mouse.move(0,0);
    if(mode==='success'||mode==='empty'){

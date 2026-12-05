@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Static/mock provider errors only. No credentials, external AI or data writes.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -21,7 +22,7 @@ const cases=[{"status": 404, "message": "Không tìm thấy mô hình hoặc đ�
      const data=path==='chat/config'?{ready:true,mode:'AI',managed_by:'server'}:path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='activities'?{items:[],total:0}:path==='dashboard'?{profile:{},stats:{n_activities:0,n_posts:0},totals:{},progress_rows:[]}:{};
      return route.fulfill({json:data});
     });
-    await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+    await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
     await p.getByRole('button',{name:'Hỏi Sóng — trợ lý AI',exact:true}).click();
     await p.locator('.chat-scope-list button').first().click();
     await p.waitForFunction(()=>document.querySelector('.chat-context-bar')?.textContent.includes('AI do máy chủ quản lý'));

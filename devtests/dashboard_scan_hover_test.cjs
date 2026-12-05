@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Synthetic scan only: all data/auth/crawler writes blocked.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -16,7 +17,7 @@ const assert=require('node:assert/strict');
     const json=path==='crawler/jobs/scan-hover'?job:path==='auth/me'?{user:{id:902,display_name:'Harry Cooper'}}:path==='auth/config'?{google_ready:false}:path==='schedule'?{items:[]}:path==='activities'?{items:[{id:1,title:'Fixture'}],total:1}:path==='dashboard'?{profile:{current_total_score:0,target_score:90},completed:[],stats:{n_activities:1,n_posts:8,n_completed:0,n_verified:0},totals:{min:3,max:5,max_score:120,n_activities:0},progress_rows:[{criterion_code:'TC_1',name:'Fixture criterion',max_score:20,pred_min:0,pred_max:0,n_activities:0}]}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const notice=p.locator('.collection-notice'),progress=notice.getByRole('progressbar',{name:'Tiến độ tự thu thập',exact:true});
    assert.equal(await progress.getAttribute('value'),'4');assert.equal(await progress.getAttribute('max'),'6');
    assert.equal(await notice.locator('[data-original-drawing="buddy-source-scanner"]').count(),1);

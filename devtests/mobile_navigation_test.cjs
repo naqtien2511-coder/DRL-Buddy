@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only navigation regression. No account or activity writes may run.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -14,7 +15,7 @@ const assert=require('node:assert/strict');
    const data=path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false,google_client_id:''}:path==='dashboard'?{profile:{},stats:{},totals:{},progress_rows:[],score_type_labels:{SELF_DECLARED:'Tự khai báo'}}:path==='activities'?{items:[item],total:1}:path==='activities/999'?{overview:{has_content:true,intro:'Nội dung minh họa.',source_text:'Nội dung gốc minh họa.'}}:null;
    return data?r.fulfill({json:data}):r.continue();
   });
-  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
   const nav=p.getByRole('navigation',{name:'Điều hướng trên điện thoại',exact:true});
   const menu=p.getByRole('dialog',{name:'Bạn muốn mở mục nào?',exact:true});
   const more=()=>nav.getByRole('button',{name:'Thêm mục điều hướng',exact:true}).click();

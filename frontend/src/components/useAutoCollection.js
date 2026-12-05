@@ -6,8 +6,8 @@ let storage;
 try { storage=window.sessionStorage; } catch { /* Server cooldown still protects private browsing. */ }
 const collection=createAutoCollection({api,storage,changed:job=>window.dispatchEvent(new CustomEvent('activities:changed',{detail:{inventory:job?.inventory}}))});
 
-export default function useAutoCollection(){
+export default function useAutoCollection(enabled=true){
   const state=useSyncExternalStore(collection.subscribe,collection.getSnapshot);
-  useEffect(()=>{collection.ensure();},[]);
+  useEffect(()=>{if(enabled)collection.ensure();},[enabled]);
   return {...state,retry:collection.retry,dismiss:collection.dismiss};
 }

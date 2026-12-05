@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only UI tests. PLAYWRIGHT_MODULE=/path/to/playwright-core node this-file.cjs
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -37,7 +38,7 @@ const assert = require('node:assert/strict');
    }
    return r.fulfill({ status: 400, json: { detail: 'Unexpected mock request' } });
   });
-  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });
+  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });await enterWorkspace(p);
   const roles = ['warehouse','crawler','ingest','schedule','pathway','criteria','ml','settings','account'];
   const moves = new Set(), outfits = new Set(), colors = new Set();
   for (const role of roles) {
@@ -88,14 +89,14 @@ const assert = require('node:assert/strict');
   await toggle.click();
   assert.equal(await toggle.getAttribute('aria-checked'), 'false');
   assert.equal(await p.locator('.settings-mascot-stage .buddy-whale-float').evaluate(e => getComputedStyle(e).animationName), 'none');
-  await p.reload({ waitUntil: 'networkidle' });
+  await p.reload({ waitUntil: 'networkidle' });await enterWorkspace(p);
   await p.locator('[data-nav-id="settings"]').click();
   assert.equal(await toggle.getAttribute('aria-checked'), 'false');
   await toggle.click();
   await p.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await p.locator('.settings-mascot-stage .buddy-whale-float').evaluate(e => getComputedStyle(e).animationName), 'none');
   user = { id: 9901, username: 'fixture', display_name: 'Fixture legacy', email: 'fixture@example.test', has_password: false, google_linked: false };
-  await p.reload({ waitUntil: 'networkidle' });
+  await p.reload({ waitUntil: 'networkidle' });await enterWorkspace(p);
   await p.locator('.account-chip').click();if(await p.locator('[data-page="login"]').count())await p.locator('.login-guest').click();
   await p.locator('.account-security-section').first().locator('summary').click();
   await p.getByPlaceholder('Mật khẩu mới (≥6 ký tự)', { exact: true }).fill('fixture-new-password');

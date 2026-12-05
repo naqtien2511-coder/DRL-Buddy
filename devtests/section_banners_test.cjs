@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local UI regression: PLAYWRIGHT_MODULE=/path/to/playwright-core node devtests/section_banners_test.cjs
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -14,7 +15,7 @@ const assert = require('node:assert/strict');
       }
       return r.continue();
     });
-    await page.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });
+    await page.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });await enterWorkspace(page);
     const tabs = ['warehouse', 'crawler', 'ingest', 'schedule', 'pathway', 'criteria', 'ml', 'settings', 'account'];
     for (const theme of ['light', 'dark']) {
       await page.evaluate(t => document.documentElement.dataset.theme = t, theme);

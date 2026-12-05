@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Explicit saves intercepted; no real profile/data/auth writes.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -24,7 +25,7 @@ const assert=require('node:assert/strict');
     const json=path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='activities'?{items:[{id:1,title:'Fixture'}],total:1}:path==='schedule'?{items:[]}:path==='dashboard'?{profile,completed:[],stats:{n_activities:1},totals:{min:3,max:5,max_score:100,n_activities:0},progress_rows:[{criterion_code:'TC_1',name:'Fixture criterion',max_score:20,pred_min:0,pred_max:0,n_activities:0}]}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const trigger=p.getByRole('button',{name:'Chỉnh mục tiêu kỳ này',exact:true}),input=p.getByRole('spinbutton',{name:'Điểm mục tiêu kỳ này'}),save=p.getByRole('button',{name:'Lưu',exact:true});
    assert.match(await trigger.innerText(),/Chưa đặt/);assert.equal(writes.length,0);
    for(const width of [1568,1440,1024,768,390,320]){
@@ -40,7 +41,7 @@ const assert=require('node:assert/strict');
    await p.setViewportSize({width:390,height:1100});await trigger.click();
    for(const value of ['', '0','101','-1']){await input.fill(value);await save.click();assert.equal(writes.length,0);assert.match(await p.getByRole('alert').innerText(),/lớn hơn 0/);}
    await input.fill('90');await input.press('Enter');await trigger.waitFor();assert.match(await trigger.innerText(),/43\/90đ/);assert.equal(writes.length,1);assert.equal(await trigger.evaluate(e=>e===document.activeElement),true);
-   await p.reload({waitUntil:'networkidle'});assert.match(await trigger.innerText(),/43\/90đ/,'server goal survives reload');
+   await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);assert.match(await trigger.innerText(),/43\/90đ/,'server goal survives reload');
    fail=true;await trigger.click();await input.fill('80');await save.click();await p.getByRole('alert').waitFor();assert.match(await p.getByRole('alert').innerText(),/Fixture save unavailable/);assert.equal(profile.target_score,90);assert.equal(await input.inputValue(),'80');
    fail=false;hold=true;await save.click();await p.waitForTimeout(60);const count=writes.length;assert.equal(count,3);assert.equal(await input.isDisabled(),true);assert.equal(await p.getByRole('button',{name:'Đang lưu…',exact:true}).isDisabled(),true);
    await input.press('Enter');assert.equal(writes.length,count,'single flight');await held();await trigger.waitFor();assert.match(await trigger.innerText(),/43\/80đ/);

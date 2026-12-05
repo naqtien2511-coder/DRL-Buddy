@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Activity typography + maps. All writes and Google iframe requests are mocked.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -16,7 +17,7 @@ const assert=require('node:assert/strict');
    const data=path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='activities'?{items:[item],total:1}:path==='activities/995'?{overview}:path==='dashboard'?{profile:{},stats:{},totals:{},progress_rows:[]}:null;
    return data?r.fulfill({json:data}):r.continue();
   });
-  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
   await p.getByRole('button',{name:'Kho hoạt động',exact:true}).click();await p.locator('[data-activity-id="995"]').click();
   await p.locator('.insight-notes p').waitFor();
   assert.equal(mapLoads.length,0);assert.equal(await p.locator('.activity-map-dialog iframe').count(),0);

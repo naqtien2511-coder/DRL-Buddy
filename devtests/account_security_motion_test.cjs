@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only UI regression; all account writes mocked.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -11,7 +12,7 @@ const assert = require('node:assert/strict');
   await p.route('**/api/v1/auth/me', r => r.fulfill({ json: { user } }));
   await p.route('**/api/v1/auth/config', r => r.fulfill({ json: { google_ready: false, google_client_id: '' } }));
   await p.route('**/api/v1/auth/profile', r => { saves.push(r.request().postDataJSON()); user = { ...user, ...saves.at(-1) }; return r.fulfill({ json: { user } }); });
-  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });
+  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });await enterWorkspace(p);
   await p.locator('.account-chip').click();
   const basics = p.locator('.account-basics-card');
   await basics.waitFor();
@@ -59,7 +60,7 @@ const assert = require('node:assert/strict');
   await p.evaluate(() => { localStorage.setItem('drl_settings', JSON.stringify({pageAnim: false})); window.dispatchEvent(new Event('settings:changed')); });
   assert.equal(await nav.locator('.account-shortcut-indicator').evaluate(e => getComputedStyle(e).transitionDuration), '0s');
   user = { ...user, google_linked: false };
-  await p.reload({ waitUntil: 'networkidle' }); await p.locator('.account-chip').click();
+  await p.reload({ waitUntil: 'networkidle' });await enterWorkspace(p); await p.locator('.account-chip').click();
   await email.waitFor(); assert.equal(await email.evaluate(e => e.readOnly), false);
   await email.fill('local-edit@example.test');
   await basics.getByRole('button', { name: 'Lưu thông tin tài khoản' }).click();

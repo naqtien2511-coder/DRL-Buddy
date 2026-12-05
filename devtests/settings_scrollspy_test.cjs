@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only: PLAYWRIGHT_MODULE=/path/to/playwright-core node devtests/settings_scrollspy_test.cjs
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -11,7 +12,7 @@ const assert = require('node:assert/strict');
    if (!['GET', 'HEAD'].includes(r.request().method())) { writes.push(r.request().url()); return r.fulfill({ status: 403, json: { detail: 'No test writes' } }); }
    return r.continue();
   });
-  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });
+  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });await enterWorkspace(p);
   await p.locator('[data-nav-id="settings"]').click();
   const nav = p.getByRole('navigation', { name: 'Nhóm cài đặt' });
   const expectCurrent = id => p.waitForFunction(id => {

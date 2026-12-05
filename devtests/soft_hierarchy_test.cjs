@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Visual hierarchy only. Every API and provider write is mocked/blocked.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -21,7 +22,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
     const value=endpoint==='auth/me'?{user:{id:902,username:'fixture',display_name:'Harry Cooper (Quang Tiến)',email:'fixture@example.test'}}:endpoint==='auth/config'?{google_ready:false}:endpoint==='chat/config'?{ready:true,mode:'AI',managed_by:'server'}:endpoint==='dashboard'?{profile:{},stats:{n_activities:5,n_completed:0,n_verified:0,n_posts:24,n_criteria:5,n_schedule:0},totals:{max_score:100},progress_rows:[]}:endpoint==='activities'?{items:[{id:1,title:'Fixture'}],total:5}:{};
     return r.fulfill({json:value});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await p.locator('.kpi-label').first().waitFor();await p.evaluate(()=>document.fonts.ready);
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);await p.locator('.kpi-label').first().waitFor();await p.evaluate(()=>document.fonts.ready);
    const css=selector=>p.locator(selector).first().evaluate(e=>{const s=getComputedStyle(e);return {text:e.innerText,size:s.fontSize,weight:s.fontWeight,line:s.lineHeight,transform:s.textTransform,spacing:s.letterSpacing,color:s.color,background:s.backgroundColor,border:s.borderTopColor};});
    assert.deepEqual(await p.locator('.kpi-label').allInnerTexts(),['Hoạt động trong kho','Đã tham gia','Đã xác minh','Tiết TKB tuần này']);
    for(const s of await p.locator('.kpi-label').evaluateAll(items=>items.map(e=>{const s=getComputedStyle(e);return {size:s.fontSize,weight:s.fontWeight,transform:s.textTransform,spacing:s.letterSpacing,line:s.lineHeight};}))){assert.deepEqual(s,{size:'14px',weight:'700',transform:'none',spacing:'normal',line:'21px'});}

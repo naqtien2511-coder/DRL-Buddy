@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All APIs/providers are fixtures. No real keys, AI charges or data mutations.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -25,7 +26,7 @@ const assert=require('node:assert/strict');
     const data=path==='chat/config'?{ready,mode:'AI',managed_by:'server'}:path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='activities'?{items,total:3}:path.match(/^activities\/\d+$/)?{id:1,overview}:path==='dashboard'?{profile:{},stats:{n_activities:3,n_posts:3},totals:{},progress_rows:[]}:{};
     return r.fulfill({json:data});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const launch=p.getByRole('button',{name:'Hỏi Sóng — trợ lý AI',exact:true});
    assert.equal(await p.locator('.buddy-chat-panel').count(),0);
    await p.getByRole('button',{name:'Kho hoạt động',exact:true}).first().click();await p.locator('.activity-entry').first().waitFor();

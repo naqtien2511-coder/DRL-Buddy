@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All account APIs are fixtures; guide navigation must never authenticate/write.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -14,7 +15,7 @@ const assert=require('node:assert/strict');
    const route=new URL(r.request().url()).pathname.split('/api/v1/')[1];
    return r.fulfill({json:route==='auth/me'?{user}:route==='auth/config'?{google_ready:google,google_client_id:google?'tutorial.apps.googleusercontent.com':''}:route==='dashboard'?{profile:{},stats:{},progress_rows:[],totals:{},score_type_labels:{SELF_DECLARED:'Tự khai báo'}}:{}});
   });
-  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
   const launcher=p.getByRole('button',{name:'Mở hướng dẫn bắt đầu',exact:true});
   const guide=p.locator('.account-tutorial');
   const next=()=>p.getByRole('button',{name:'Tiếp theo',exact:true}).click();
@@ -69,13 +70,13 @@ const assert=require('node:assert/strict');
   assert.ok(await p.locator('[data-tutorial="register-tab"]').evaluate(e=>e.className.includes('bg-white')));
   await p.getByRole('button',{name:'Hoàn tất',exact:true}).click();assert.equal(await guide.count(),0);
   // Config missing: show local credentials, not owner-only Client ID guidance.
-  google=false;await p.reload({waitUntil:'networkidle'});await launcher.click();await next();await step(2);
+  google=false;await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);await launcher.click();await next();await step(2);
   await p.waitForFunction(()=>document.querySelector('#account-tutorial-title')?.textContent.includes('khả dụng'));
   assert.ok(await p.locator('[data-tutorial="local-form"]').isVisible());
   await next();await step(3);await p.keyboard.press('Escape');
   // An existing signed-in user gets useful account/profile/sync steps, never logout.
   user={id:777,username:'fixture',display_name:'Fixture Student',email:'fixture@example.test',google_linked:true,has_password:true};
-  await p.reload({waitUntil:'networkidle'});await launcher.click();await next();await step(2);
+  await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);await launcher.click();await next();await step(2);
   assert.match(await p.locator('#account-tutorial-title').innerText(),/đã đăng nhập/);
   await next();await step(3);assert.match(await p.locator('#account-tutorial-description').innerText(),/dùng chung/);
   await next();await step(4);assert.match(await p.locator('#account-tutorial-description').innerText(),/JSON/);

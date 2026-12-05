@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only redesign regression. POST results are fixtures, never real training/writes.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -32,7 +33,7 @@ const fs=require('node:fs');
    if(path==='crawler/sources')data={sources:[],supported_sources:[{key:'fixture',name:'Nguồn trường'}],stats:{n_posts:2}};
    return data===undefined?r.continue():r.fulfill({json:data});
   });
-  await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(page);
   const open=async id=>{
    await page.setViewportSize({width:1440,height:1000});
    if(id==='account'){await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();}else await page.locator(`[data-nav-id="${id}"]`).click();

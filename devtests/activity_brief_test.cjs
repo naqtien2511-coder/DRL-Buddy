@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // UI trial regression. All writes mocked; no real records are changed.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -16,7 +17,7 @@ const assert = require('node:assert/strict');
    if(r.request().method() === 'POST') {writes.push(r.request().postDataJSON()); return r.fulfill({json:{ok:true}});}
    return r.fulfill({json:{id:999,overview}});
   });
-  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
   await p.getByRole('button',{name:'Kho hoạt động',exact:true}).click();
   const open = () => p.getByRole('button',{name:`Xem chi tiết ${activity.title}`,exact:true}).click();
   await open(); await p.getByRole('button',{name:'Đọc nội dung đầy đủ'}).waitFor();

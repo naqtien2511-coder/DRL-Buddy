@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All writes blocked. Fixtures exercise TC5/unknown allocation, never production data.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -16,7 +17,7 @@ const assert=require('node:assert/strict');
     const json=path==='auth/me'?{user:{id:902,display_name:'Harry Cooper'}}:path==='auth/config'?{google_ready:false}:path==='schedule'?{items:[]}:path==='dashboard'?{profile:{current_total_score:0,target_score:90},stats:{n_activities:5,n_completed:1,n_verified:0,n_completed_verified:0,n_posts:24,n_criteria:5},totals:{min:3,max:5,max_score:100,n_activities:1},completed:[{start_time:'2026-11-30'}],progress_rows:rows}:path==='activities'?{items:[{id:1,title:'Fixture'}],total:5}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const ink=p.locator('.greeting-ink');
    assert.equal(await ink.evaluate(e=>getComputedStyle(e).animationName),'buddy-greeting-reveal');
    assert.equal(await ink.evaluate(e=>getComputedStyle(e).animationIterationCount),'1');

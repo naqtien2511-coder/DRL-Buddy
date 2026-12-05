@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only; all authentication writes mocked.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -19,7 +20,7 @@ const assert = require('node:assert/strict');
    user = { id: 909, username: 'fixture', display_name: 'Fixture Student', email: 'fixture@example.test', has_password: true, google_linked: false };
    return r.fulfill({ json: { user } });
   });
-  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });
+  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', { waitUntil: 'networkidle' });await enterWorkspace(p);
   await p.locator('.account-chip').click();
   await p.locator('[data-page="login"]').waitFor();
   assert.equal(await p.getByPlaceholder('Mật khẩu', {exact:true}).isVisible(),false);
@@ -48,7 +49,7 @@ const assert = require('node:assert/strict');
   await p.locator('.account-local-login summary').click();await p.getByPlaceholder(/Tên đăng nhập/).fill('fixture');await p.getByPlaceholder('Mật khẩu',{exact:true}).fill('fixture-password');
   await p.getByRole('button',{name:'Đăng nhập',exact:true}).click();await p.locator('.account-access-card.is-signed-in').waitFor();
   assert.deepEqual(logins,[{username:'fixture',password:'fixture-password'}]);
-  user=null;configured=false;await p.reload({waitUntil:'networkidle'});await p.locator('.account-chip').click();
+  user=null;configured=false;await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);await p.locator('.account-chip').click();
   await p.getByPlaceholder(/Tên đăng nhập/).waitFor();assert.ok(await p.getByPlaceholder('Mật khẩu',{exact:true}).isVisible());
   assert.equal(await p.locator('.google-btn').count(),0);assert.deepEqual(errors,[]);
   console.log('PASS dedicated login with local form+configured Google,registration,Google unavailable fallback,local payload,JSON guide/download,data cards top aligned+before security,light/dark320–1440,no errors');

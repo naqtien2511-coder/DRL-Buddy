@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Content-first mobile regression. Every mutation is blocked; fixtures only.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -21,7 +22,7 @@ const assert=require('node:assert/strict');
    if(path==='crawler/sources')data={sources:[],supported_sources:[{key:'fixture',name:'Nguồn trường'}],stats:{n_posts:2}};
    return data!==undefined?r.fulfill({json:data}):r.continue();
   });
-  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
   const open=async id=>{await p.locator('[data-mobile-nav="more"]').click();await p.locator(`[data-mobile-menu="${id}"]`).click();await p.locator(`[data-page="${id}"]`).waitFor();await p.waitForTimeout(300);};
   const above=async(selector,minimum=25)=>{const box=await p.locator(selector).first().boundingBox(),nav=await p.locator('.mobile-navigation').boundingBox();assert.ok(box&&box.y>=0&&box.y+minimum<nav.y,`${selector} above fold: ${JSON.stringify(box)}`);};
   for(const theme of ['light','dark']){

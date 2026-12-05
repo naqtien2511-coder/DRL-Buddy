@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only shared-element motion regression: no production activity writes.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -30,7 +31,7 @@ const assert = require('node:assert/strict');
    if(r.request().method()!=='GET'){writes.push(r.request().method()); return r.fulfill({json:{ok:true}});}
    return r.fulfill({json:{overview:{has_content:true,intro:'Khám phá trí tuệ nhân tạo và kỹ thuật dữ liệu.',highlights:['Chia sẻ cơ hội việc làm và quy trình phỏng vấn.'],source_text:'Fixture nguyên văn đầy đủ.'}}});
   });
-  await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(page);
   await page.getByRole('button',{name:'Kho hoạt động',exact:true}).click();
   const tile=id=>page.locator(`[data-activity-id="${id}"]`);
   const back=()=>page.getByRole('button',{name:'Quay lại danh sách'}).click();

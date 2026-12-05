@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Read-only visual trial. All provider/auth/crawler/mutation calls blocked.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -16,7 +17,7 @@ const assert=require('node:assert/strict');
     const json=path==='auth/me'?{user:{id:902,display_name:'Harry Cooper',username:'fixture'}}:path==='auth/config'?{google_ready:false}:path==='dashboard'?{stats:{n_activities:5,n_posts:24,n_completed:0,n_verified:0,n_criteria:5,n_schedule:50},profile:missing?{}:{current_total_score:0,target_score:90},completed:missing?undefined:[],totals:{min:0,max:0,max_score:100,n_activities:0},progress_rows:rows}:path==='schedule'?missing?{}:{items:[{day_of_week:'Monday'},{day_of_week:'Friday'},{event_date:'2026-12-07'},{day_of_week:'Monday',event_type:'personal'}]}:path==='activities'?{items:[{id:1,title:'Fixture'}],total:5}:path==='criteria'?{items:rows}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    for(const width of [1568,1440,1280,1024,768,640,390,320]){
     await p.setViewportSize({width,height:1100});await p.evaluate(()=>scrollTo(0,0));
     const score=await p.locator('.forecast-summary-card').boundingBox(),stats=await p.locator('.dashboard-summary').boundingBox();

@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Follow-up regression. All participation writes are fixtures, never real records.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -23,7 +24,7 @@ const fs=require('node:fs');
    const json=key==='auth/me'?{user:null}:key==='auth/config'?{google_ready:false}:key==='dashboard'?{profile:{},sync_status:{count:0},stats:{n_activities:1},totals:{min:3,max:5,max_score:100},progress_rows:[]}:key==='schedule'?{items:[]}:key==='activities'?{items:[{...activity,title:listTitle,done}],total:1}:key==='activities/999'?{...activity,done,overview}:{};
    return r.fulfill({json});
   });
-  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
   const out=process.env.COMPACT_SCREENSHOTS;if(out)fs.mkdirSync(out,{recursive:true});
   const open=async id=>{await p.setViewportSize({width:1568,height:763});await p.locator(`[data-nav-id="${id}"]`).click();await p.locator(`[data-page="${id}"]`).waitFor();await p.waitForTimeout(400);};
   const checklist=p.locator('.quick-start-checklist');

@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Layout + motion regression fixtures. No real provider call or data write.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -17,7 +18,7 @@ const assert=require('node:assert/strict');
     const data=path==='chat/config'?{ready:true,mode:'AI',managed_by:'server'}:path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='dashboard'?{stats:{n_activities:6},profile:{},totals:{},progress_rows:[]}:path==='activities'?{items,total:6}:/^activities\/\d+$/.test(path)?{overview:{has_content:true,intro:'Nội dung kiểm thử hoạt động từ thông báo đã lưu.',source_text:'Nội dung đầy đủ của nguồn.',highlights:[],audience:[],notes:[]}}:{};
     return r.fulfill({json:data});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    await p.getByRole('button',{name:'Kho hoạt động',exact:true}).first().click();await p.locator('.activity-entry').first().waitFor();
    assert.equal(await p.locator('.activity-location').nth(1).innerText(),'Phòng F207 · Cơ sở NVC');
    assert.equal(await p.locator('.activity-location').nth(2).innerText(),'Hội trường B · Cơ sở ĐHQG');

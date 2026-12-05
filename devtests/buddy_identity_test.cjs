@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All auth/profile/sync writes intercepted. No real identities or external login.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');const fs=require('node:fs');
@@ -23,7 +24,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
   const json=key==='auth/me'?{user}:key==='auth/config'?{google_ready:google,google_client_id:google?'fixture.apps.googleusercontent.com':''}:key==='dashboard'?{profile:{},sync_status:{count:0},stats:{},totals:{min:0,max:0,max_score:100},progress_rows:[]}:key==='activities'?{items:[],total:0}:key==='schedule'?{items:[]}:{};
   return r.fulfill({json});
  });
- await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+ await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
  const checklist=p.locator('.quick-start-checklist');
  for(const theme of ['light','dark']){
   await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
@@ -74,7 +75,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
  assert.deepEqual(writes.filter(([k])=>k.startsWith('auth/')),[['auth/login',{username:'fixture',password:'fixture-password'}],['auth/login',{username:'fixture',password:'fixture-password'}]]);
  assert.equal(await p.locator('[data-page="login"]').count(),0);
  // Registration stays on the same existing endpoint and submits only explicit fields.
- user=null;await p.reload({waitUntil:'networkidle'});await p.locator('.account-chip').click();
+ user=null;await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);await p.locator('.account-chip').click();
  await p.getByRole('button',{name:'Đăng ký',exact:true}).click();
  await p.getByLabel('Tên đăng nhập',{exact:true}).fill('fixture');await p.getByPlaceholder('Họ tên',{exact:true}).fill('Bạn sinh viên');await p.getByPlaceholder('Email',{exact:true}).fill('fixture@example.test');await p.getByPlaceholder('Mật khẩu',{exact:true}).fill('fixture-password');
  await p.getByRole('button',{name:'Đăng ký',exact:true}).click();await p.locator('.account-access-card.is-signed-in').waitFor();

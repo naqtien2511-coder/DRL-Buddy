@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All API calls mocked. Font files are same-origin; no real auth/AI/data writes.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -32,7 +33,7 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
     const data=endpoint==='auth/me'?{user}:endpoint==='auth/config'?{google_ready:false}:endpoint==='chat/config'?{ready:true,mode:'AI',managed_by:'server'}:endpoint==='dashboard'?{profile:{full_name:'Minh Anh'},stats:{n_activities:24,n_completed:5,n_verified:0,n_posts:24,n_criteria:5,n_schedule:0},progress_rows:[],totals:{}}:endpoint==='activities'?{items:[{id:1,title:'Hoạt động kiểm thử',label:'POTENTIAL_DRL',status:'NEEDS_HUMAN_REVIEW'}],total:24}:{};
     return r.fulfill({json:data});
    });
-   await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(page);
    await page.locator('.summary-value').first().waitFor();
    for(const weight of [400,500,600,700]){
     assert.ok(await page.evaluate(async weight=>{const faces=await document.fonts.load(`${weight} 16px "Plus Jakarta Sans"`,'ĐRL Buddy: Nguyễn Hoàng, ắ ằ ẵ ặ ế ề ễ ệ ố ồ ỗ ộ ớ ờ ỡ ợ ứ ừ ữ ự');return faces.length>0&&faces.every(f=>f.status==='loaded');},weight));
@@ -66,7 +67,7 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
    await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();await page.locator('.profile-fields').waitFor();
    assert.match((await style('input:not([type="file"])')).family,/Plus Jakarta Sans/);
    // Signed-in identity and independent menu keyboard navigation.
-   user=fixture;await page.reload({waitUntil:'networkidle'});await page.locator('.account-menu-trigger').waitFor();
+   user=fixture;await page.reload({waitUntil:'networkidle'});await enterWorkspace(page);await page.locator('.account-menu-trigger').waitFor();
    await page.waitForFunction(()=>document.querySelector('.account-chip-avatar')?.textContent==='N');
    assert.equal(await page.locator('.account-chip-avatar img').count(),0,'broken photo falls back to initial');
    const trigger=page.getByRole('button',{name:'Mở menu tài khoản',exact:true});
@@ -88,6 +89,7 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
    await trigger.click();await page.getByRole('menuitem',{name:'Tài khoản của bạn',exact:true}).click();await page.locator('.account-access-card.is-signed-in').waitFor();
    logoutFails=true;await trigger.click();await page.getByRole('menuitem',{name:'Đăng xuất',exact:true}).click();await page.waitForTimeout(100);assert.ok(await trigger.isVisible(),'failed logout keeps identity');
    logoutFails=false;if(!(await page.getByRole('menu').count()))await trigger.click();await page.getByRole('menuitem',{name:'Đăng xuất',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.account-menu-trigger'));
+   await page.locator('[data-page="landing"]').waitFor();await enterWorkspace(page);
    // Chat paragraphs / exact type scale / safe text in both themes.
    await page.getByRole('button',{name:'Hỏi Sóng — trợ lý AI',exact:true}).click();await page.locator('.chat-scope-list button').first().click();
    const input=page.getByRole('textbox',{name:'Nhắn cho Sóng'});await input.fill('Điểm dự kiến có phải điểm chính thức không?');await input.press('Enter');await page.locator('.chat-message.is-assistant').waitFor();

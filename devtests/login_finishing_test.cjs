@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Isolated fixtures only. Never authenticate, sync or save real records.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict'),fs=require('node:fs');
@@ -13,7 +14,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   const json=key==='auth/me'?{user:null}:key==='auth/config'?{google_ready:google,google_client_id:google?'fixture.apps.googleusercontent.com':''}:key==='dashboard'?{profile:{student_id:'FIXTURE',semester:'HK1_2026_2027'},sync_status:{count:0},stats:{n_posts:1},totals:{},progress_rows:[]}:key==='activities'?{items:[],total:0}:{};
   return r.fulfill({json});
  });
- await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+ await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
  await p.evaluate(()=>document.documentElement.dataset.theme='dark');
  for(const selector of ['.quick-start-description','.quick-start-scope'])assert.equal(await p.locator(selector).first().evaluate(e=>getComputedStyle(e).color),'rgb(148, 163, 184)');
  const login=p.locator('.buddy-login'),local=p.locator('.account-local-login'),g=p.locator('.google-btn');

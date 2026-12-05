@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only regression. All maintenance writes are intercepted, never executed.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -9,7 +10,7 @@ const assert = require('node:assert/strict');
   await p.route('**/api/v1/auth/me', r => r.fulfill({json:{user:null}}));
   await p.route('**/api/v1/auth/config', r => r.fulfill({json:{google_ready:true,google_client_id:'fixture'}}));
   await p.route('https://accounts.google.com/**', r => r.fulfill({body:'',contentType:'application/javascript'}));
-  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', {waitUntil:'networkidle'});
+  await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', {waitUntil:'networkidle'});await enterWorkspace(p);
   await p.locator('.account-chip').click();if(await p.locator('[data-page="login"]').count())await p.locator('.login-guest').click();
   const nav = p.getByRole('navigation',{name:'Mục trong tài khoản'});
   for (const width of [1440,390]) {

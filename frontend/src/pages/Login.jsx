@@ -5,8 +5,8 @@ import Whale from '../components/Whale.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 
 /** A focused, first-party login surface. AuthCard still owns real auth requests. */
-export default function Login({ user, onClose, onOpenAccount, onAuthChange, motion = true }) {
- const [mode,setMode]=useState('login');
+export default function Login({ user, onClose, onOpenAccount, onAuthChange, motion = true, initialMode = "login" }) {
+ const [mode,setMode]=useState(initialMode);
  const [busy,setBusy]=useState(false),[phase,setPhase]=useState('entering');
  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
  const heading=useRef(null),pending=useRef(null),exitTimer=useRef(null),alive=useRef(true);

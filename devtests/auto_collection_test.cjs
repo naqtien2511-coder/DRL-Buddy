@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Complete onboarding collection flow, mocked API only. Never crawl or mutate real data.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -34,7 +35,7 @@ const assert=require('node:assert/strict');
     if(path==='crawler/sources')data={sources:[],supported_sources:[{key:'test',name:'Nguồn kiểm thử'}],stats:{}};
     return data!==undefined?r.fulfill({json:data}):r.continue();
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const notice=p.getByRole('region',{name:'Tự tìm hoạt động đầu tiên'});
    const warehouse=async()=>{
     if(viewport.width<1024)await p.locator('[data-mobile-nav="warehouse"]').click();
@@ -60,7 +61,7 @@ const assert=require('node:assert/strict');
     const box=await notice.boundingBox();assert.ok(box.y>=60&&box.y<150);
     await p.screenshot({path:`/home/user/pwtest/auto-collection-running-${viewport.width}.png`});
     // Reload resumes the same session ID using GET only, never another POST.
-    await p.reload({waitUntil:'networkidle'});await notice.waitFor();assert.equal(starts,1);assert.equal(bootstrap,1);
+    await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);await notice.waitFor();assert.equal(starts,1);assert.equal(bootstrap,1);
     await warehouse();finished=true;
     if(mode==='success'||mode==='partial'){
      await notice.getByText('Kho hoạt động đã sẵn sàng',{exact:true}).waitFor();

@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Fixtures only: no real crawl, authentication or database mutations.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -21,7 +22,7 @@ const assert=require('node:assert/strict');
     const data=path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='dashboard'?{stats:stats(),profile:{},totals:{},progress_rows:[]}:path==='activities'?{items:completed===6?[{id:1,title:'Fixture activity'}]:[],total:completed===6?1:0}:path==='crawler/jobs/motion'?job():path==='crawler/sources'?{supported_sources:supported,sources:[0,2,4].map(i=>({id:i+1,source_type:`s${i}`,name:`Nguồn ${i}`,url:'',connection_status:'AUTO_CRAWL'})),duplicates:0,stats:stats()}:{};
     return route.fulfill({json:data});
    });
-   await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(page);
    const notice=page.locator('.collection-notice'),swimmer=page.locator('.collection-swimmer');
    await swimmer.waitFor();assert.equal(await swimmer.evaluate(e=>e.style.left),'0%');
    completed=3;

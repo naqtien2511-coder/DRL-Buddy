@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Mocked inventory only; no authentication, crawl, AI or data writes.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -15,7 +16,7 @@ const assert=require('node:assert/strict');
     const json=path==='auth/me'?{user:{id:902,username:'fixture',display_name:'Harry Fixture'}}:path==='auth/config'?{google_ready:false}:path==='chat/config'?{ready:true,managed_by:'server',mode:'AI'}:path==='dashboard'?{profile:{},stats:{n_activities:25,n_posts:24},totals:{max_score:100},progress_rows:[]}:path==='activities'?{items,total:25}:path==='criteria'?{items:Array.from({length:24},(_,i)=>({code:`TC_${i}`,name:`Tiêu chí ${i}`,category:i%2?'Học tập':'Cộng đồng',max_score:5}))}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const css=sel=>p.locator(sel).first().evaluate(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,blur:s.backdropFilter,position:s.position,top:s.top,z:s.zIndex,border:s.borderTopColor,shadow:s.boxShadow};});
    const alpha=s=>s.bg.startsWith('rgba(')?Number(s.bg.split(',').at(-1).replace(')','')):1;
    const glass=async(sel,minimum=.74)=>{const s=await css(sel);assert.match(s.blur,/blur\(/,`${sel} blur`);assert.ok(alpha(s)<1&&alpha(s)>=minimum,`${sel}: ${JSON.stringify(s)}`);};

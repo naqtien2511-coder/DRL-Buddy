@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Real shared ToastProvider compiled into a local-only fixture harness.
 // No production test hooks, authentication calls or data writes.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -95,7 +96,7 @@ const css=fs.readFileSync(path.join(front,'dist/assets',fs.readdirSync(path.join
     const json=endpoint==='auth/me'?{user}:endpoint==='auth/config'?{google_ready:true,google_client_id:'fixture.apps.googleusercontent.com'}:endpoint==='activities'?{items:[{id:1,title:'Fixture'}],total:5}:endpoint==='schedule'?{items:[]}:endpoint==='dashboard'?{profile:{current_total_score:0,target_score:90},completed:[],stats:{n_activities:5,n_completed:0,n_verified:1,n_posts:8},totals:{min:3,max:5,max_score:120,n_activities:0},progress_rows:[]}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await p.locator('.account-chip').click();await p.waitForFunction(()=>!!window.fixtureGoogleCallback);
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);await p.locator('.account-chip').click();await p.waitForFunction(()=>!!window.fixtureGoogleCallback);
    await p.evaluate(()=>window.fixtureGoogleCallback({credential:'fixture-no-real-token'}));
    await p.locator('.buddy-toast-message').getByText('Đăng nhập Google thành công',{exact:true}).waitFor();
    await p.getByRole('button',{name:'Tổng quan',exact:true}).click();await p.locator('.hero-greeting').waitFor();await p.locator('.buddy-toast').hover();

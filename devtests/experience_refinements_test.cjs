@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All writes intercepted. Calendar HTML is produced by the actual Python builder.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -47,7 +48,7 @@ print(json.dumps({'week':build_week_grid(items,date(2026,11,30)),'empty_week':bu
    await page.locator(`[data-page="${id}"]`).waitFor();await page.waitForTimeout(350);
   };
   const out=process.env.EXPERIENCE_SCREENSHOTS;if(out)fs.mkdirSync(out,{recursive:true});
-  await page.goto(base,{waitUntil:'networkidle'});
+  await page.goto(base,{waitUntil:'networkidle'});await enterWorkspace(page);
   assert.match(await page.locator('.quick-start-checklist').innerText(),/Hoàn thành 0\/3/);
   await page.getByRole('button',{name:'Đăng nhập ngay',exact:true}).click();
   await page.waitForTimeout(500);
@@ -67,9 +68,9 @@ print(json.dumps({'week':build_week_grid(items,date(2026,11,30)),'empty_week':bu
   await page.locator('input[type="file"]').setInputFiles({name:'hcmus_sync.json',mimeType:'application/json',buffer:Buffer.from('{"fixture":true}')});
   await page.waitForTimeout(500);assert.equal(syncCount,1);
   await open('dashboard');assert.match(await page.locator('.quick-start-checklist').innerText(),/Hoàn thành 2\/3/);
-  signedIn=true;await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('.quick-start-checklist').count(),0);
+  signedIn=true;await page.reload({waitUntil:'networkidle'});await enterWorkspace(page);assert.equal(await page.locator('.quick-start-checklist').count(),0);
   assert.equal(await page.locator('.forecast-profile-prompt').count(),0);
-  profile={...profile,current_total_score:0};await page.reload({waitUntil:'networkidle'});
+  profile={...profile,current_total_score:0};await page.reload({waitUntil:'networkidle'});await enterWorkspace(page);
   assert.match(await page.locator('.forecast-profile-prompt').innerText(),/đang là 0/);
   assert.doesNotMatch(await page.locator('.forecast-profile-prompt').innerText(),/Chưa có dữ liệu/);
   await open('crawler');await page.getByRole('button',{name:'Gộp bài trùng',exact:true}).click();

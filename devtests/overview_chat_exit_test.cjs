@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All APIs mocked. No real AI/auth/crawl/data writes.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -29,7 +30,7 @@ const assert=require('node:assert/strict');
     const json=path==='auth/me'?{user:{id:902,display_name:'Harry Cooper',username:'fixture'}}:path==='auth/config'?{google_ready:false}:path==='chat/config'?{ready:true,managed_by:'server'}:path==='dashboard'?{profile:{},stats:{n_activities:5,n_posts:24,n_verified:0,n_completed:0,n_criteria:5,n_schedule:0},totals,progress_rows:[]}:path==='activities'?{items:[{id:1,title:'Fixture'}],total:5}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    for(const width of [1568,1440,1280,1024,768,640,390,320]){
     await p.setViewportSize({width,height:1000});await p.evaluate(()=>scrollTo(0,0));
     assert.equal(await p.locator('.dashboard-hero .hero-forecast').count(),0,'hero contains no score');

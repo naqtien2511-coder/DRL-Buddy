@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Local-only, all writes intercepted. Outside clicks must never discard silently.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -15,7 +16,7 @@ const assert=require('node:assert/strict');
    if(r.request().method()==='POST'){writes.push(r.request().postDataJSON());if(holdSave) await holdSave;return r.fulfill({json:{ok:true}});}
    return r.fulfill({json:{overview:{has_content:true,intro:'Đây là nội dung minh họa để kiểm tra thao tác chọn văn bản và kéo chuột.',source_text:'Nội dung nguyên văn vẫn đọc được trong cửa sổ riêng.'}}});
   });
-  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
   await p.getByRole('button',{name:'Kho hoạt động',exact:true}).click();
   const idle=()=>p.waitForFunction(()=>!document.documentElement.hasAttribute('data-activity-morph'));
   const open=async()=>{await p.locator('[data-activity-id="999"]').click();await p.locator('.activity-brief-card').waitFor();await idle();};

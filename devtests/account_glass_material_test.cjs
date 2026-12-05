@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All API writes blocked. Backdrop probe uses synthetic stripes, not user data.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const {execFileSync}=require('node:child_process');
@@ -15,7 +16,7 @@ const assert=require('node:assert/strict');
     const json=path==='auth/me'?{user:{id:902,username:'fixture',display_name:'Harry Cooper',email:'fixture@example.test'}}:path==='auth/config'?{google_ready:false}:path==='dashboard'?{profile:{},stats:{n_posts:24,n_activities:5},totals:{min:0,max:0,max_score:100},progress_rows:[]}:path==='activities'?{items:[{id:1,title:'Fixture'}],total:5}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const trigger=p.getByRole('button',{name:'Mở menu tài khoản',exact:true});
    for(const width of [1568,1024,768,390,320]){
     await p.setViewportSize({width,height:900});await trigger.click();const menu=p.getByRole('menu',{name:'Tài khoản',exact:true});

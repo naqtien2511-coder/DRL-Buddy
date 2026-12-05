@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // All API writes blocked; score/labels are mocked actual values, no AI/crawls.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -16,7 +17,7 @@ const assert=require('node:assert/strict');
     const json=path==='auth/me'?{user:{id:902,display_name:'Harry Cooper'}}:path==='auth/config'?{google_ready:false}:path==='dashboard'?{profile:{current_total_score:0,target_score:90},completed:[{start_time:'2026-11-30'},{start_time:'2026-11-29'}],stats:{n_activities:5,n_completed:2,n_verified:1,n_posts:24,n_criteria:5,n_completed_verified:1},totals,progress_rows:Array.from({length:5},(_,i)=>({criterion_code:`TC_${i+1}`,name:`Nhóm ${i+1}`,max_score:20,n_activities:i<2?1:0,pred_min:i<2?6:0,pred_max:i<2?9:0}))}:path==='activities'?{items:[{id:1,title:'Fixture',status:'NONE'}],total:5}:path==='criteria'?{items:[]}:path==='schedule'?{items:[]}:{};
     return r.fulfill({json});
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const meter=p.getByRole('meter',{name:'Tiến trình điểm dự kiến',exact:true});
    assert.equal(await meter.getAttribute('aria-valuenow'),'18');assert.equal(await meter.getAttribute('aria-valuemax'),'100');assert.match(await meter.getAttribute('aria-valuetext'),/12–18/);
    assert.equal(await p.locator('.hero-ring-fill').evaluate(e=>getComputedStyle(e).animationName),'buddy-score-draw');

@@ -1,3 +1,4 @@
+const enterWorkspace=require('./enter_workspace.cjs');
 // Line/count/help/dismiss regression. All writes mocked, no real crawler is run.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const assert=require('node:assert/strict');
@@ -28,7 +29,7 @@ const assert=require('node:assert/strict');
     if(path==='crawler/jobs/polish')data=current();
     return data!==undefined?r.fulfill({json:data}):r.continue();
    });
-   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
+   await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
    const notice=p.getByRole('region',{name:'Tự tìm hoạt động đầu tiên'});
    await notice.getByText('Buddy đang tìm hoạt động đầu tiên cho bạn',{exact:true}).waitFor();
    const value=key=>p.locator(`[data-stat="${key}"] .summary-value`);

@@ -20,3 +20,12 @@ Follow-up to `5afe2db`, isolated for straightforward rollback. Frontend-only: no
 - Visually reviewed fixture screenshots at mobile light 390px and desktop dark 1568px. Screenshot data is synthetic, not live user inventory.
 
 Logs and screenshots are local QA artifacts in /home/user/pwtest: stickers-regression-dashboard.txt, stickers-regression-content.txt, stickers-node-tests.txt, dashboard-stickers-{light,dark}-{1568,390}.png. Browser checks are Chromium; Safari and Render deployment are not verified here.
+
+## Small consistency follow-up
+
+- Removed the redundant visible “Khoảng điểm dự kiến” caption in both themes, retaining only “Điểm ước tính tạm thời” above the live progress bar. Accessible range/meter text and honest unknown-cap messaging remain intact.
+- Relaxed greeting tracking from -0.03em to zero (about 0.84px more space per character at 28px), without changing font size, gradient or animation.
+- All four illustrations now share a 52px rounded, lightly bordered icon tile with 44px original artwork inside. Verified shell retains its now stronger teal check.
+- Navigation arrows use slate-400 at full opacity, changing to theme-appropriate teal on hover and keyboard focus.
+- Production build, seven relevant browser suites (stickers, Bento, personality, alignment, chat-exit, typography/account, account glass) and all 40 Node tests passed. Updated the historical typography assertion to the explicitly requested zero tracking. Sticker tests now assert one visible caption, all four consistent icon surfaces, neutral/hover/keyboard arrow colors and relaxed greeting tracking, in addition to existing true-progress and navigation checks.
+- Reviewed regenerated mobile Light and desktop Dark fixture screenshots. No backend or data changes; deployment not verified.

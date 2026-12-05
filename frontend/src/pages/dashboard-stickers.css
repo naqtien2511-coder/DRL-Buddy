@@ -26,9 +26,9 @@
 :root .ocean-app .dashboard-bento .mockup-kpi::before { content:''; position:absolute; top:-44px; right:-30px; width:120px; height:100px; border-radius:50%; background:var(--sticker-wash); pointer-events:none; opacity:.65; }
 :root[data-theme="dark"] .ocean-app .dashboard-bento .mockup-kpi::before { opacity:.06; }
 :root .ocean-app .dashboard-bento .dashboard-summary .kpi-main { padding:0 16px 0 62px; position:relative; }
-:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { position:absolute; left:16px; top:21px; right:auto; width:52px; height:52px; display:block; background:transparent; border-radius:0; }
-:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon .dashboard-sticker { width:52px; height:52px; display:block; }
-:root .ocean-app .dashboard-bento .kpi-open-corner { position:absolute; top:17px; right:14px; width:17px; height:17px; color:var(--bento-note); opacity:.75; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { position:absolute; left:16px; top:21px; right:auto; width:52px; height:52px; display:grid; place-items:center; background:#eef7f8; border:1px solid #d3e7e8; border-radius:14px; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon .dashboard-sticker { width:44px; height:44px; display:block; }
+:root .ocean-app .dashboard-bento .kpi-open-corner { position:absolute; top:17px; right:14px; width:17px; height:17px; color:#94a3b8; opacity:1; }
 .kpi-open-corner svg { display:block; width:100%; height:100%; }
 :root .ocean-app .dashboard-bento .dashboard-summary .summary-value { margin-top:7px; font-size:32px; }
 :root .ocean-app .dashboard-bento .dashboard-summary .kpi-meta { padding-top:10px; border-top:1px solid var(--bento-line); min-height:36px; }
@@ -60,3 +60,9 @@
 :root .ocean-app [data-page="dashboard"] .dashboard-bento .dashboard-summary .mockup-kpi[data-stat="n_schedule"] { --sticker-wash:#f6eff5; }
 :root .ocean-app .dashboard-bento .dashboard-summary .kpi-meta:has(.kpi-mini-track) { border-top:0; padding-top:0; }
 :root .ocean-app .dashboard-bento .mockup-kpi::before { top:0; right:0; width:84px; height:60px; border-radius:0 0 0 72px; }
+
+/* Small consistency polish: one caption, airy greeting and shared icon tiles. */
+:root .ocean-app .dashboard-bento .hero-greeting { letter-spacing:0; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { background:#203b43; border-color:#3d5b63; }
+:root .ocean-app .dashboard-bento .mockup-kpi:is(:hover,:focus-visible) .kpi-open-corner { color:#0f766e; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .mockup-kpi:is(:hover,:focus-visible) .kpi-open-corner { color:#5eead4; }

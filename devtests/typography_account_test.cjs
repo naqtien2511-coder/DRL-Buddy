@@ -43,7 +43,7 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
    assert.equal((await style('.nav-label')).weight,'500');assert.equal((await style('.nav-label')).size,'14px');
    assert.equal((await style('.kpi-label')).weight,'700');assert.equal((await style('.kpi-label')).size,'14px');
    assert.equal((await style('.summary-value')).weight,'700');assert.match((await style('.summary-value')).numbers,/tabular-nums/);
-   const title=await style('.hero-greeting');assert.equal(title.weight,'700');assert.ok(Math.abs(parseFloat(title.spacing)+parseFloat(title.size)*.03)<.01);
+   const title=await style('.hero-greeting');assert.equal(title.weight,'700');assert.ok(title.spacing==='normal'||parseFloat(title.spacing)===0,'dashboard greeting uses relaxed zero tracking');
    const note=await style('.kpi-note');assert.equal(note.size,'12.5px');assert.equal(note.line,'18.75px');if(theme==='dark')assert.equal(note.color,'rgb(203, 213, 225)');
    // Prove the accented Vietnamese glyphs use an actual custom Jakarta font,
    // not just a CSS font-family declaration falling back to a system font.

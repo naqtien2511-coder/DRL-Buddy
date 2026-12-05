@@ -21,7 +21,7 @@ export default function DashboardStickerIcon({kind}){
    <path d="M11 29C19 23 34 23 42 29C40 39 15 43 11 29Z" fill="#91C8C4" stroke="#366475" strokeWidth="1.6"/>
    <path d="M16 16L21 25M25 12V23M35 16L30 25" stroke="#7BB5AC" strokeWidth="1.4"/>
    <circle cx="26" cy="29" r="9" fill="#FFF4D8" stroke="#A19778" strokeWidth="1.4"/>
-   <path d="M22 29L25 32L31 25" stroke="#3B8D82" strokeWidth="2.3"/>
+   <path d="M22 29L25 32L31 25" stroke="#168F8B" strokeWidth="2.8"/>
    <path d="M20 24L21 23" stroke="white" strokeWidth="2.3"/>
   </>:kind==='schedule'?<>
    <path d="M9 12L39 9L43 41L12 44Z" fill="#D6EAF7" stroke="#366475" strokeWidth="1.7"/>

@@ -27,6 +27,19 @@ const assert=require('node:assert/strict');
    assert.equal(await p.locator('.forecast-progress-range').evaluate(e=>e.style.width),'18%');assert.equal(await p.locator('.forecast-progress-solid').evaluate(e=>e.style.width),'12%');
    assert.deepEqual(await p.locator('.dashboard-summary [data-buddy-sticker]').evaluateAll(els=>els.map(e=>e.dataset.buddySticker)),['warehouse','joined','verified','schedule']);
    assert.equal(await p.locator('.forecast-summary-card [data-buddy-sticker="forecast"]').count(),1);
+   assert.equal(await p.locator('.forecast-summary-note').innerText(),'Điểm ước tính tạm thời');
+   assert.ok(!(await p.locator('.forecast-summary-card').innerText()).includes('Khoảng điểm dự kiến'),'no redundant caption');
+   assert.equal(await p.locator('.hero-greeting').evaluate(e=>getComputedStyle(e).letterSpacing),'normal','greeting no longer tightly tracked');
+   for(const tile of await p.locator('.mockup-kpi').all()){
+    const icon=await tile.locator('.kpi-icon').evaluate(e=>{const s=getComputedStyle(e);return {w:s.width,h:s.height,r:s.borderRadius,bg:s.backgroundColor};});
+    assert.equal(icon.w,'52px');assert.equal(icon.h,'52px');assert.equal(icon.r,'14px');assert.notEqual(icon.bg,'rgba(0, 0, 0, 0)');
+    const arrow=tile.locator('.kpi-open-corner');
+    assert.equal(await arrow.evaluate(e=>getComputedStyle(e).color),'rgb(148, 163, 184)');
+    await tile.hover();assert.equal(await arrow.evaluate(e=>getComputedStyle(e).color),theme==='dark'?'rgb(94, 234, 212)':'rgb(15, 118, 110)');
+    await p.mouse.move(0,0);await tile.focus();
+    assert.equal(await arrow.evaluate(e=>getComputedStyle(e).color),theme==='dark'?'rgb(94, 234, 212)':'rgb(15, 118, 110)');
+    await tile.evaluate(e=>e.blur());
+   }
    for(const width of [1568,1440,1024,768,640,390,320]){
     await p.setViewportSize({width,height:1100});await p.evaluate(()=>scrollTo(0,0));
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

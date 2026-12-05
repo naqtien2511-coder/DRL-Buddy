@@ -16,7 +16,7 @@ def test_quick_network_budget(monkeypatch):
     monkeypatch.setattr(requests.Session, 'request', lambda self, method, url, **kw: observed.append(kw['timeout']))
     with jobs.QuickSession(budget=30) as session:
         session.get('https://example.test', timeout=25)
-        assert observed == [(4, 8)]
+        assert observed == [(4, 12)]
         session.deadline = time.monotonic() - 1
         with pytest.raises(requests.Timeout):
             session.get('https://example.test')
@@ -131,3 +131,30 @@ def test_inventory_read_failure_keeps_successful_scan(monkeypatch):
     result = jobs.snapshot('fixture')
     assert result['state'] == 'done'
     assert result['completed'] == 1 and result['inventory'] is None
+
+
+def test_quick_read_retries_once_and_reports_progress(monkeypatch):
+    calls, notes = [], []
+    def request(self, method, url, **kwargs):
+        calls.append(kwargs['timeout'])
+        if len(calls) == 1:
+            raise requests.ReadTimeout('slow source')
+        return 'ok'
+    monkeypatch.setattr(requests.Session, 'request', request)
+    with jobs.QuickSession(on_retry=notes.append) as session:
+        assert session.get('https://school.test') == 'ok'
+    assert calls == [(4, 12), (4, 12)] and len(notes) == 1
+
+
+@pytest.mark.parametrize('method,budget,expected', [('GET', 40, 2), ('POST', 40, 1), ('GET', 3, 1)])
+def test_quick_retry_is_bounded_and_only_for_safe_reads(monkeypatch, method, budget, expected):
+    calls = []
+    def request(self, *args, **kwargs):
+        calls.append(kwargs['timeout'])
+        raise requests.ConnectionError('unreachable')
+    monkeypatch.setattr(requests.Session, 'request', request)
+    with jobs.QuickSession(budget=budget) as session:
+        with pytest.raises(requests.ConnectionError):
+            session.request(method, 'https://school.test')
+    assert len(calls) == expected
+    assert all(connect <= min(4,budget) and read <= min(12,budget) for connect,read in calls)

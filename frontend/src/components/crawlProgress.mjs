@@ -12,9 +12,10 @@ export function sourceProgressText(source) {
     return message.length > 115 ? message.slice(0, 112) + '…' : message;
   }
   if (state === 'saving') return `Đang lưu · ${collected} bài qua bộ lọc`;
-  const label = state === 'error' ? 'Có lỗi' : 'Đã xong';
+  if (state === 'error') return collected > 0 ? `Có lỗi · Đã lấy được ${collected} bài; xem chi tiết xử lý` : 'Chưa hoàn tất nguồn · Chưa xác định có bài mới';
+  const label = 'Đã xong';
   if (Number.isFinite(scanned) && Number.isFinite(kept)) {
-    if (scanned === 0) return `${label} · Chưa có bài mới để lọc`;
+    if (scanned === 0) return `${label} · Nguồn trả về 0 bài`;
     const old = Number.isFinite(expired) ? ` (bỏ ${expired} bài cũ)` : '';
     return `${label} · Giữ lại ${kept}/${scanned} bài${old}`;
   }
@@ -24,4 +25,16 @@ export function sourceProgressText(source) {
 export function sourceScope(supported = [], saved = []) {
   const matched = supported.filter(s => saved.some(row => row.source_type === s.key)).length;
   return { total: supported.length, saved: matched, unsaved: supported.length - matched };
+}
+
+
+/** Supported adapters are a catalog, not rows fabricated in the saved-source DB. */
+export function sourceCatalog(supported = [], saved = []) {
+  const keys = new Set(supported.map(s => s.key));
+  return [...supported.map(s => {
+    const row = saved.find(r => r.source_type === s.key);
+    return {...row, key:s.key, name:row?.name || s.name, source_type:s.key,
+      url:row?.url || row?.base_url || s.url || '', enabled:row?.enabled ?? 1,
+      registered:Boolean(row), catalogued:true};
+  }), ...saved.filter(r => !keys.has(r.source_type)).map(r => ({...r,registered:true}))];
 }

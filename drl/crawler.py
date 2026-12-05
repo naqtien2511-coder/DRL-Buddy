@@ -161,6 +161,7 @@ class CrawledPost:
         return {
             "source_key": self.source_key,
             "source_name": self.source_name,
+            "source_url": self.source_url,
             "external_id": self.external_id,
             "title": self.title,
             "url": self.url,
@@ -641,6 +642,12 @@ ALL_SOURCES = {
 ALL_SOURCES.update({key: MathNewsSource(key, name, url) for key, name, url in MATH_SOURCES})
 
 
+def source_listing_url(adapter) -> str:
+    """Stable catalog URL; also used when legacy records lack source_url."""
+    return (getattr(adapter, 'listing', None) or getattr(adapter, 'api', None)
+            or getattr(adapter, 'base', '') or '')
+
+
 def crawl_all(source_keys: Optional[Iterable[str]] = None,
               max_pages: int = 2,
               per_page: int = 50,
@@ -719,8 +726,9 @@ def crawl_to_records(source_keys: Optional[Iterable[str]] = None,
     for res in results:
         for post in res.posts:
             record = post.to_record()
-            if post.source_key in {key for key, _, _ in MATH_SOURCES}:
-                record['source_url'] = post.source_url
+            adapter = ALL_SOURCES.get(post.source_key)
+            # Keep adapters on the same host distinct (events vs WordPress).
+            record['source_url'] = source_listing_url(adapter) or post.source_url
             records.append(record)
         status.append({
             "Nguồn": res.source_name,
@@ -799,7 +807,9 @@ def _get_or_create_source(rec: dict, cache: dict[str, int], db_path=None) -> int
     """Tìm nguồn theo URL, chưa có thì tạo mới. Trả về source_id."""
     from . import database
 
-    src_url = rec.get("source_url") or ""
+    src_url = rec.get("source_url") or source_listing_url(ALL_SOURCES.get(rec.get("source_key")))
+    if not src_url:
+        raise ValueError("Bài đăng thiếu đường dẫn nguồn; không tạo nguồn rỗng.")
     if src_url in cache:
         return cache[src_url]
     sid = database.create_source(

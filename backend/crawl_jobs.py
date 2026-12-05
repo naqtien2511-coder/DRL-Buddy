@@ -20,17 +20,26 @@ class QuickSession(requests.Session):
     """Request timeouts plus a cooperative per-source network budget.
     This is not a hard kill of a socket/DNS call; in-flight requests can overrun.
     """
-    def __init__(self, budget=30):
+    def __init__(self, budget=40, on_retry=None):
         super().__init__()
         self.headers.update({'User-Agent': crawler.USER_AGENT, 'Accept-Language': 'vi,en;q=0.8'})
         self.deadline = time.monotonic() + budget
+        self.on_retry = on_retry
 
     def request(self, method, url, **kwargs):
-        remaining = self.deadline - time.monotonic()
-        if remaining <= 0:
-            raise requests.Timeout('Nguồn đã dùng hết thời gian quét nhanh; thử lại ở lượt sau.')
-        kwargs['timeout'] = (min(4, remaining), min(8, remaining))
-        return super().request(method, url, **kwargs)
+        # Retry only idempotent reads, once, within the same source budget.
+        for attempt in range(2):
+            remaining = self.deadline - time.monotonic()
+            if remaining <= 0:
+                raise requests.Timeout('Nguồn đã dùng hết thời gian quét nhanh; thử lại ở lượt sau.')
+            kwargs['timeout'] = (min(4, remaining), min(12, remaining))
+            try:
+                return super().request(method, url, **kwargs)
+            except (requests.Timeout, requests.ConnectionError):
+                if attempt or method.upper() not in ('GET', 'HEAD') or self.deadline - time.monotonic() < 4:
+                    raise
+                if self.on_retry:
+                    self.on_retry('Nguồn phản hồi chậm; đang thử kết nối lại một lần…')
 
 
 def snapshot(job_id):
@@ -72,7 +81,7 @@ def _run(jid):
         def fetch(key):
             _update(jid, key, state='fetching', message='Đang kết nối nguồn')
             try:
-                with QuickSession() as session:
+                with QuickSession(on_retry=lambda text: _update(jid, key, message=text)) as session:
                     return crawler.crawl_to_records(
                         source_keys=[key], max_pages=1, per_page=10, known_urls=known, session=session,
                         progress=lambda text: _update(jid, key, message=text),

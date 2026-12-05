@@ -43,24 +43,24 @@ const fs=require('node:fs');
   if(out){await p.setViewportSize({width:1440,height:900});await p.evaluate(()=>document.documentElement.dataset.theme='dark');await checklist.screenshot({path:`${out}/checklist.png`});}
   await open('warehouse');
   const row=p.locator('.activity-entry').first(),toggle=p.locator('.activity-mark-done').first();
-  const edge=async()=>row.evaluate(e=>({ink:getComputedStyle(e).getPropertyValue('--entry-accent').trim(),pseudo:getComputedStyle(e,'::before').backgroundColor,shadow:getComputedStyle(e).boxShadow}));
+  const edge=async()=>row.evaluate(e=>({background:getComputedStyle(e).backgroundImage,ink:getComputedStyle(e).getPropertyValue('--entry-accent').trim(),pseudo:getComputedStyle(e,'::before').backgroundColor,shadow:getComputedStyle(e).boxShadow}));
   const initial=await edge();assert.equal(await row.getAttribute('data-kind'),'academic');assert.equal(initial.ink,'#7c3aed');
   for(const theme of ['light','dark']){
    await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
    await toggle.click();assert.equal(await toggle.isDisabled(),true);await p.waitForTimeout(250);
    assert.equal(await row.getAttribute('data-done'),'true');
-   assert.equal((await edge()).pseudo,initial.pseudo,'one category edge while joining');
+   assert.notEqual((await edge()).pseudo,initial.pseudo,'participated edge turns green with whole card');assert.match((await edge()).background,theme==='dark'?/21, 60, 45/:/220, 252, 231/,'whole card has green surface');
    await p.waitForTimeout(1000);
    assert.ok(!/4px 0px 0px/.test((await edge()).shadow),'no competing settled inset stripe');assert.equal(await p.locator('.activity-participation-wave').count(),0);
-   await row.hover();assert.equal((await edge()).pseudo,initial.pseudo);
-   if(out&&theme==='dark')await row.screenshot({path:`${out}/participated-card.png`});
+   await row.hover();assert.notEqual((await edge()).pseudo,initial.pseudo);
+   if(out){await p.mouse.move(0,0);await row.screenshot({path:`${out}/participated-card-${theme}.png`});}
    await toggle.click();await p.waitForTimeout(250);assert.equal(await row.getAttribute('data-done'),'false');
    assert.equal((await edge()).pseudo,initial.pseudo,'one category edge while leaving');
    await p.waitForTimeout(1000);
    assert.ok(!/4px 0px 0px/.test((await edge()).shadow));assert.equal(await p.locator('.activity-participation-wave').count(),0);
   }
   fail=true;await toggle.click();await p.waitForTimeout(250);assert.equal(await row.getAttribute('data-done'),'false');fail=false;
-  await p.emulateMedia({reducedMotion:'reduce'});await toggle.click();await p.waitForTimeout(250);assert.equal(await p.locator('.activity-participation-wave').count(),0);assert.equal((await edge()).pseudo,initial.pseudo);
+  await p.emulateMedia({reducedMotion:'reduce'});await toggle.click();await p.waitForTimeout(250);assert.equal(await p.locator('.activity-participation-wave').count(),0);assert.notEqual((await edge()).pseudo,initial.pseudo);
   listTitle=activity.title;await open('dashboard');await open('warehouse');
   await p.locator('.activity-tile').first().click();await p.locator('.brief-insight').first().waitFor();await p.waitForTimeout(5100);
   for(const theme of ['dark','light']){
@@ -84,6 +84,6 @@ const fs=require('node:fs');
   }
   assert.ok(updates.every(v=>Object.keys(v).length===1&&typeof v.done==='boolean'));
   assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
-  console.log('PASS single category edge join/leave/hover/error/reduced+real wave cleanup,checklist one-line titles+actions below320–1440,AI brief no-scroll1280x720–1568x763 light/dark,Save+footer+facts+CTA visible,utility lanes separate,full source unchanged,mobile accessible,no real writes');
+  console.log('PASS whole green participated card + single matching edge join/leave/hover/error/reduced+real wave cleanup,checklist one-line titles+actions below320–1440,AI brief no-scroll1280x720–1568x763 light/dark,Save+footer+facts+CTA visible,utility lanes separate,full source unchanged,mobile accessible,no real writes');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

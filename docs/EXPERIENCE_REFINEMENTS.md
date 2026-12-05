@@ -121,3 +121,13 @@ all earlier dashboard/toast work remain. Do not reset/clean the private source t
   test now requires the whole default card above the fold down to 1280×720.
 - No backend, scoring, auth, data or extension changes in this correction. No real
   user mutations. Safari, hosted deployment and live external auth remain unverified.
+
+
+## Latest Buddy identity follow-up (after c47e8a8)
+
+The user explicitly revised the participation color: participated cards now use
+an entire green surface and matching green edge, rather than retaining purple.
+The detail scene is now vertically centered within the desktop viewport while
+retaining the compact/default no-scroll contract. Quick start and account/login
+surfaces have been redesigned. See `BUDDY_IDENTITY_REFRESH.md` for current behavior,
+QA results and the pre-existing floating-glass assertion failure.

@@ -10,14 +10,14 @@ const assert = require('node:assert/strict');
   await p.route('**/api/v1/auth/config', r => r.fulfill({json:{google_ready:true,google_client_id:'fixture'}}));
   await p.route('https://accounts.google.com/**', r => r.fulfill({body:'',contentType:'application/javascript'}));
   await p.goto(process.env.BASE_URL || 'http://127.0.0.1:20241', {waitUntil:'networkidle'});
-  await p.locator('.account-chip').click();
+  await p.locator('.account-chip').click();if(await p.locator('[data-page="login"]').count())await p.locator('.login-guest').click();
   const nav = p.getByRole('navigation',{name:'Mục trong tài khoản'});
   for (const width of [1440,390]) {
    await p.setViewportSize({width,height:900});
    await nav.locator('[href="#account-sync"]').click(); await p.waitForTimeout(300);
    assert.equal(await nav.locator('[aria-current]').getAttribute('href'),'#account-sync');
    await p.evaluate(() => scrollTo({top:0,behavior:'instant'})); await p.waitForTimeout(120);
-   assert.equal(await nav.locator('[aria-current]').getAttribute('href'),'#account-login');
+   assert.equal(await nav.locator('[aria-current]').getAttribute('href'),'#account-profile');
    await p.evaluate(() => document.getElementById('account-profile').scrollIntoView({behavior:'instant'})); await p.waitForTimeout(120);
    assert.equal(await nav.locator('[aria-current]').getAttribute('href'),'#account-profile');
    if (width === 390) {
@@ -25,9 +25,6 @@ const assert = require('node:assert/strict');
     assert.equal(await nav.locator('[aria-current]').getAttribute('href'),'#account-sync');
    }
   }
-  const chevron = p.locator('.account-local-chevron');
-  assert.ok(await chevron.count());
-  assert.equal(await chevron.evaluate(e => getComputedStyle(e).opacity),'1');
   await p.setViewportSize({width:1440,height:900});
   let failReload = false, failPurge = false, deleted = 0, merged = 0;
   await p.route('**/api/v1/crawler/sources', r => failReload ? r.fulfill({status:503,json:{detail:'fixture load failure'}}) : r.fulfill({json:{sources:[{id:1,name:'Fixture source',source_type:'school'}],supported_sources:[{key:'school',name:'School'},{key:'second',name:'Second'}],duplicates:0,stats:{n_posts:3}}}));

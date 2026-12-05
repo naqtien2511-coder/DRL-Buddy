@@ -21,6 +21,7 @@ import Pathway from "./pages/Pathway.jsx";
 import Criteria from "./pages/Criteria.jsx";
 import ML from "./pages/ML.jsx";
 import Account from "./pages/Account.jsx";
+import Login from "./pages/Login.jsx";
 import Settings from "./pages/Settings.jsx";
 import { api } from "./services/api.js";
 import { useToast } from "./context/ToastContext.jsx";
@@ -46,6 +47,9 @@ export default function App() {
   const [tutorialStep, setTutorialStep] = useState(null);
   const [entranceKey, setEntranceKey] = useState(0);
   const startTutorial = () => { window.scrollTo({top:0, behavior:"instant"}); setTutorialStep(0); };
+  const loginReturn=useRef("dashboard"),loginTrigger=useRef(null),restoreLoginFocus=useRef(false);
+  const openLogin=()=>{loginReturn.current=tab;loginTrigger.current={node:document.activeElement,selector:document.activeElement?.closest(".quick-start-checklist") ? ".quick-start-checklist button" : document.activeElement?.closest(".account-workspace-intro") ? ".account-workspace-intro button" : document.activeElement?.closest(".account-login-invite") ? ".account-login-invite button" : ".account-chip"};setTab("login");};
+  const closeLogin=()=>{restoreLoginFocus.current=true;setTab(loginReturn.current);};
   const dragDepth = useRef(0);
   const toast = useToast();
 
@@ -69,7 +73,7 @@ export default function App() {
   }, []);
 
   const refreshAuth = useCallback(() => {
-    api
+    return api
       .get("/auth/me")
       .then((r) => setUser(r.user))
       .catch(() => setUser(null));
@@ -83,6 +87,7 @@ export default function App() {
   // keeps its own focus and list-scroll restoration unchanged.
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    if(restoreLoginFocus.current){restoreLoginFocus.current=false;const trigger=loginTrigger.current;requestAnimationFrame(()=>{const node=trigger?.node?.isConnected?trigger.node:document.querySelector(trigger?.selector||".account-chip");node?.focus({preventScroll:true});});}
   }, [tab]);
 
   /* Điều hướng có chiều: tiến → trượt từ phải, lùi → trượt từ trái */
@@ -160,7 +165,7 @@ export default function App() {
   const page = (() => {
     switch (tab) {
       case "dashboard":
-        return <Dashboard onOpenPathway={() => { nav("pathway"); window.scrollTo({top:0,behavior:"instant"}); }} key={dashKey} isGuest={!user} greetingName={shortGreetingName(user)} onOpenAccount={section => { nav("account",{section:typeof section === "string" ? section : "account-login"}); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
+        return <Dashboard onOpenPathway={() => { nav("pathway"); window.scrollTo({top:0,behavior:"instant"}); }} key={dashKey} isGuest={!user} greetingName={shortGreetingName(user)} onOpenAccount={section => { if(section==="account-login"&&!user)openLogin();else nav("account",{section:typeof section === "string" ? section : "account-login"}); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
           if (key === "n_verified") nav("warehouse", { label: "VERIFIED_DRL" });
           else if (key === "n_completed") nav("warehouse", { doneOnly: true });
           else nav(({ n_activities: "warehouse", n_posts: "crawler", n_criteria: "criteria", n_schedule: "schedule" })[key] || "dashboard");
@@ -181,7 +186,7 @@ export default function App() {
       case "ml":
         return <ML />;
       case "account":
-        return <Account entry={accountEntry} tutorialStage={tutorialStep} user={user} onAuthChange={refreshAuth} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
+        return <Account entry={accountEntry} tutorialStage={tutorialStep} user={user} onAuthChange={refreshAuth} onOpenLogin={openLogin} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       case "settings":
         return <Settings onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onMeetBuddy={() => { try { sessionStorage.removeItem(BANNER_SESSION_KEY); sessionStorage.removeItem(BUBBLE_SESSION_KEY); } catch {} setEntranceKey(key => key + 1); nav("dashboard"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       default:
@@ -194,6 +199,8 @@ export default function App() {
   const subtitle = user
     ? user.google_email || user.email || "Tài khoản của bạn"
     : "Hồ sơ & đồng bộ";
+
+  if(tab === "login") return <div data-buddy-motion={pageAnim ? "on" : "off"}><Login user={user} onClose={closeLogin} onOpenAccount={()=>nav("account")} onAuthChange={async()=>{await refreshAuth();nav("account");}} /></div>;
 
   return (
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>
@@ -216,10 +223,10 @@ export default function App() {
         >{resolvedTheme === "dark" ? <Sun size={21} className="text-cyan-300" /> : <Moon size={21} className="text-cyan-700" />}</button>
       <div className={`account-chip-shell ${user ? "has-account-menu" : ""}`}>
       <button
-        onClick={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }}
+        onClick={() => { if(!user)openLogin();else nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }}
         className="account-chip group flex items-center gap-2.5 text-left"
-        title="Mở tài khoản, hồ sơ và đồng bộ"
-        aria-label="Mở tài khoản, hồ sơ và đồng bộ"
+        title={user ? "Mở tài khoản, hồ sơ và đồng bộ" : "Đăng nhập ĐRL Buddy"}
+        aria-label={user ? "Mở tài khoản, hồ sơ và đồng bộ" : "Đăng nhập ĐRL Buddy"}
         aria-current={tab === "account" ? "page" : undefined}
       >
         <span

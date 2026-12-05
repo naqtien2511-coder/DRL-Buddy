@@ -9,7 +9,7 @@ import SyncCard from "../components/SyncCard.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import { api } from "../services/api.js";
 
-export default function Account({ entry, tutorialStage = null, user, onAuthChange, onDataChanged, refreshToken, onOpenSettings }) {
+export default function Account({ entry, tutorialStage = null, user, onAuthChange, onDataChanged, refreshToken, onOpenSettings, onOpenLogin }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -40,13 +40,22 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
   };
 
   return <div className="account-page account-redesign ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
-    <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Đăng nhập, cập nhật hồ sơ và đồng bộ dữ liệu HCMUS tại một nơi." icon={UserRound} />
+    <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} />
+    <div className="account-workspace-intro"><span><ShieldCheck size={15}/>Không cần mật khẩu cổng trường</span>{!user && <button onClick={onOpenLogin}>Đăng nhập ĐRL Buddy<ArrowRight size={15}/></button>}</div>
     <AccountShortcuts signedIn={!!user} />
 
+    <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><p>Giữ hồ sơ đầy đủ, đặt mục tiêu phù hợp và nhập dữ liệu từ HCMUS.</p></div>
+    {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
+    <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
+      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <div className="card p-6" aria-label="Đang tải hồ sơ"><Skeleton className="h-5 w-44" /><Skeleton className="mt-5 h-80 w-full" /></div>}</div>
+      <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard syncStatus={data?.sync_status} onSynced={synced} /></div>
+    </section>
     <section tabIndex={-1} id="account-login" className="account-login-grid" aria-labelledby="account-access-title">
       <div className="account-auth-panel">
-        <div className="product-section-label"><span>01</span><h2 id="account-access-title">Tài khoản & bảo mật</h2></div>
-        <AuthCard tutorialStage={tutorialStage} user={user} onAuthChange={onAuthChange} />
+        <div className="product-section-label"><span>02</span><h2 id="account-access-title">Tài khoản & bảo mật</h2></div>
+        {user || tutorialStage !== null ? <AuthCard tutorialStage={tutorialStage} user={user} onAuthChange={onAuthChange} /> : <div className="account-login-invite card">
+          <span className="account-invite-icon"><ShieldCheck size={25}/></span><h3>Thêm một người bạn đồng hành</h3><p>Đăng nhập để quản lý tài khoản ĐRL Buddy. Bạn vẫn có thể cập nhật hồ sơ và nhập JSON khi chưa đăng nhập.</p><button className="btn btn-primary" onClick={onOpenLogin}>Đến trang đăng nhập<ArrowRight size={16}/></button>
+          <small>Không dùng mật khẩu HCMUS để đăng nhập tại đây.</small></div>}
       </div>
       <aside className="account-guide card" aria-label="Hướng dẫn tài khoản">
         <div className="account-guide-top"><span className="account-guide-icon" aria-hidden="true"><WorkspaceStickerIcon kind="account"/></span><span className="account-guide-kicker">GÓC THÔNG TIN</span></div>
@@ -59,11 +68,5 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
       </aside>
     </section>
 
-    <div className="account-data-heading"><div className="product-section-label"><span>02</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><p>Giữ hồ sơ đầy đủ, đặt mục tiêu phù hợp và nhập dữ liệu từ HCMUS.</p></div>
-    {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
-    <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
-      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <div className="card p-6" aria-label="Đang tải hồ sơ"><Skeleton className="h-5 w-44" /><Skeleton className="mt-5 h-80 w-full" /></div>}</div>
-      <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard syncStatus={data?.sync_status} onSynced={synced} /></div>
-    </section>
   </div>;
 }

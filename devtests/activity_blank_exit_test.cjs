@@ -50,7 +50,7 @@ const assert=require('node:assert/strict');
   await blank();await p.locator('[data-activity-id="999"]').waitFor();await idle();
   assert.equal(writes.length,1);
   // Navigation controls outside main do their own job, not a blank-close action.
-  await open();await p.locator('.account-chip').click();await p.locator('.account-page').waitFor();
+  await open();await p.locator('.account-chip').click();await p.locator('[data-page="login"]').waitFor();
   assert.equal(await p.locator('.activity-exit-dialog').count(),0);
   assert.deepEqual(errors,[]);
   console.log('PASS blank-click reverse morph,inside-click+drag+modal exclusions,unsaved cancel/Escape/discard,pending/successful save protection,toolbar navigation,no unintended writes');

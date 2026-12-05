@@ -41,7 +41,7 @@ const assert = require('node:assert/strict');
   const roles = ['warehouse','crawler','ingest','schedule','pathway','criteria','ml','settings','account'];
   const moves = new Set(), outfits = new Set(), colors = new Set();
   for (const role of roles) {
-   if (role === 'account') await p.locator('.account-chip').click();
+   if (role === 'account') {await p.locator('.account-chip').click();if(await p.locator('[data-page="login"]').count())await p.locator('.login-guest').click();}
    else await p.locator(`[data-nav-id="${role}"]`).click();
    const whale = p.locator('.section-banner .interactive-buddy');
    await whale.waitFor();
@@ -96,7 +96,7 @@ const assert = require('node:assert/strict');
   assert.equal(await p.locator('.settings-mascot-stage .buddy-whale-float').evaluate(e => getComputedStyle(e).animationName), 'none');
   user = { id: 9901, username: 'fixture', display_name: 'Fixture legacy', email: 'fixture@example.test', has_password: false, google_linked: false };
   await p.reload({ waitUntil: 'networkidle' });
-  await p.locator('.account-chip').click();
+  await p.locator('.account-chip').click();if(await p.locator('[data-page="login"]').count())await p.locator('.login-guest').click();
   await p.locator('.account-security-section').first().locator('summary').click();
   await p.getByPlaceholder('Mật khẩu mới (≥6 ký tự)', { exact: true }).fill('fixture-new-password');
   await p.getByRole('button', { name: 'Đặt mật khẩu đăng nhập', exact: true }).click();

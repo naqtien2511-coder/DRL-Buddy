@@ -63,7 +63,7 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
    }
    await page.setViewportSize({width:1440,height:1050});
    await page.screenshot({path:path.join(screenshots,`jakarta-dashboard-${theme}.png`)});
-   await page.locator('.account-chip').click();await page.locator('.profile-fields').waitFor();
+   await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();await page.locator('.profile-fields').waitFor();
    assert.match((await style('input:not([type="file"])')).family,/Plus Jakarta Sans/);
    // Signed-in identity and independent menu keyboard navigation.
    user=fixture;await page.reload({waitUntil:'networkidle'});await page.locator('.account-menu-trigger').waitFor();

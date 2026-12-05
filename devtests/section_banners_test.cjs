@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
       const colors = new Set(), artwork = new Set();
       for (const id of tabs) {
         await page.setViewportSize({ width: 1440, height: 1000 });
-        if (id === 'account') await page.locator('.account-chip').click();
+        if (id === 'account') {await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();}
         else await page.locator(`[data-nav-id="${id}"]`).click();
         const banner = page.locator('.section-banner');
         await banner.waitFor();

@@ -35,7 +35,7 @@ const fs=require('node:fs');
   await page.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
   const open=async id=>{
    await page.setViewportSize({width:1440,height:1000});
-   if(id==='account')await page.locator('.account-chip').click();else await page.locator(`[data-nav-id="${id}"]`).click();
+   if(id==='account'){await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();}else await page.locator(`[data-nav-id="${id}"]`).click();
    await page.locator(`[data-page="${id}"]`).waitFor();
    await page.waitForTimeout(240);
   };

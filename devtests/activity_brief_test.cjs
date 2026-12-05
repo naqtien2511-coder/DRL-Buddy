@@ -31,6 +31,7 @@ const assert = require('node:assert/strict');
    const info=await p.locator('.activity-brief-card').evaluate(el => ({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom, height:innerHeight,scroll:scrollY}));
    console.log(width,height,info);
    assert.equal(info.scroll,0);
+   const scene=await p.locator('.warehouse-detail').boundingBox();assert.ok(Math.abs(scene.y+scene.height/2-height/2)<2,'whole detail scene vertically centered');
    // Desktop default: the whole brief, Save and footer fit without scrolling.
    assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight),'desktop brief must not require page scrolling');
    assert.ok(info.bottom<=height-8,`complete brief fits: ${JSON.stringify(info)}`);

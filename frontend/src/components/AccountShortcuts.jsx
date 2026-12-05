@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { UserRound, ContactRound, FileJson } from 'lucide-react';
 
-const ITEMS = [['account-login', UserRound], ['account-profile', ContactRound], ['account-sync', FileJson]];
+const ITEMS = [['account-profile', ContactRound], ['account-sync', FileJson], ['account-login', UserRound]];
 const valid = id => ITEMS.some(([key]) => key === id);
 /** Real anchors with a measured, wrapping-safe selection pill. No data writes. */
 export default function AccountShortcuts({ signedIn }) {
-  const [active, setActive] = useState('account-login');
+  const [active, setActive] = useState('account-profile');
   const [pill, setPill] = useState(null);
   const nav = useRef(null);
   const target = useRef(null);
@@ -36,11 +36,12 @@ export default function AccountShortcuts({ signedIn }) {
         intent.current.y = scrollY; setActive(intent.current.id); return;
       }
       const line = Math.min(160, innerHeight * .25);
-      const [login, profile, sync] = sections.map(section => section?.getBoundingClientRect());
+      const [profile, sync, login] = sections.map(section => section?.getBoundingClientRect());
       if (!login || !profile || !sync) return;
-      if (login.bottom > line) { intent.current = null; setActive('account-login'); return; }
+      if (login.top <= line) { intent.current = null; setActive('account-login'); return; }
+      if (profile.top > line) { intent.current=null;setActive('account-profile');return; }
       // Side-by-side profile/sync share a vertical position: retain the last
-      // explicit choice there, but never retain it over the login section above.
+      // explicit choice there, but never retain it over the security section below.
       if (Math.abs(profile.top - sync.top) < 3) {
         setActive(previous => previous === 'account-sync' ? previous : 'account-profile');
       } else {
@@ -99,6 +100,6 @@ export default function AccountShortcuts({ signedIn }) {
   };
   return <nav ref={nav} className="account-shortcuts" aria-label="Mục trong tài khoản">
     {pill && <span className="account-shortcut-indicator" aria-hidden="true" style={{ width: pill.width, height: pill.height, transform: `translate(${pill.x}px,${pill.y}px)` }} />}
-    {ITEMS.map(([id, Icon], i) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={event => navigate(event, id)}><Icon size={15} aria-hidden="true" />{i === 0 ? signedIn ? 'Tài khoản & bảo mật' : 'Đăng nhập / Đăng ký' : i === 1 ? 'Hồ sơ sinh viên' : 'Đồng bộ HCMUS'}</a>)}
+    {ITEMS.map(([id, Icon]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={event => navigate(event, id)}><Icon size={15} aria-hidden="true" />{id === 'account-login' ? signedIn ? 'Tài khoản & bảo mật' : 'Đăng nhập / Đăng ký' : id === 'account-profile' ? 'Hồ sơ sinh viên' : 'Đồng bộ HCMUS'}</a>)}
   </nav>;
 }

@@ -28,7 +28,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:20241';
       await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
       for (const id of tabs) {
         await page.setViewportSize({ width: 1440, height: 1050 });
-        if (id === 'account') await page.locator('.account-chip').click();
+        if (id === 'account') {await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();}
         else await page.locator(`[data-nav-id="${id}"]`).click();
         await page.locator(`[data-page="${id}"]`).waitFor();
         await page.waitForTimeout(400);
@@ -54,7 +54,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:20241';
     assert.equal(await page.locator('html').getAttribute('data-theme-reveal'), null);
     const activeAnimations = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || 'WAAPI'));
     assert.deepEqual(await activeAnimations(), []);
-    await page.locator('.account-chip').click();
+    await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();
     await page.locator('.profile-fields').waitFor();
     const actual = await page.locator('.score-fill').evaluate(e => parseFloat(e.style.width));
     const expected = await page.getByRole('progressbar', { name: 'Hoàn thành mục tiêu điểm' }).getAttribute('aria-valuenow');
@@ -64,7 +64,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:20241';
     await page.locator('[data-nav-id="settings"]').click();
     await toggle.click();
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.locator('.account-chip').click();
+    await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();
     await page.locator('.profile-fields').waitFor();
     await page.waitForTimeout(100);
     assert.deepEqual(await activeAnimations(), []);

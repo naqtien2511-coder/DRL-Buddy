@@ -59,7 +59,7 @@ const assert=require('node:assert/strict');
   assert.ok((await p.locator('.section-banner').boundingBox()).height>=206);
   assert.equal(await toggle.isVisible(),false);
   await p.setViewportSize({width:320,height:568});
-  for(const[id,selector,minimum]of [['ingest','.ingest-textarea',35],['criteria','.criteria-item',30],['schedule','.schedule-calendar-viewport',70],['settings','#settings-appearance',70],['pathway','.pathway-studio input',35],['ml','.ml-launch .btn-primary',35],['crawler','.crawler-run',44],['account','.account-access-card',50]]){
+  for(const[id,selector,minimum]of [['ingest','.ingest-textarea',35],['criteria','.criteria-item',30],['schedule','.schedule-calendar-viewport',70],['settings','#settings-appearance',70],['pathway','.pathway-studio input',35],['ml','.ml-launch .btn-primary',35],['crawler','.crawler-run',44],['account','.profile-card',50]]){
    await open(id);await above(selector,minimum);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${id} no overflow`);
    const intro=p.locator('.mobile-page-intro');await intro.locator('summary').click();assert.equal(await intro.getAttribute('open'),'');await intro.locator('summary').click();

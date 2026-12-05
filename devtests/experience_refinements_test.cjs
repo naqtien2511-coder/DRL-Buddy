@@ -43,7 +43,7 @@ print(json.dumps({'week':build_week_grid(items,date(2026,11,30)),'empty_week':bu
   const base=process.env.BASE_URL||'http://127.0.0.1:20241';
   const open=async id=>{
    await page.setViewportSize({width:1440,height:900});
-   if(id==='account')await page.locator('.account-chip').click();else await page.locator(`[data-nav-id="${id}"]`).click();
+   if(id==='account'){await page.locator('.account-chip').click();if(await page.locator('[data-page="login"]').count())await page.locator('.login-guest').click();}else await page.locator(`[data-nav-id="${id}"]`).click();
    await page.locator(`[data-page="${id}"]`).waitFor();await page.waitForTimeout(350);
   };
   const out=process.env.EXPERIENCE_SCREENSHOTS;if(out)fs.mkdirSync(out,{recursive:true});
@@ -51,7 +51,7 @@ print(json.dumps({'week':build_week_grid(items,date(2026,11,30)),'empty_week':bu
   assert.match(await page.locator('.quick-start-checklist').innerText(),/Hoàn thành 0\/3/);
   await page.getByRole('button',{name:'Đăng nhập ngay',exact:true}).click();
   await page.waitForTimeout(500);
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'account-login');
+  assert.equal(await page.locator('[data-page="login"]').count(),1);await page.locator('.login-back').click();
   await open('dashboard');await page.getByRole('button',{name:'Đồng bộ JSON',exact:true}).click();
   await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'account-sync');

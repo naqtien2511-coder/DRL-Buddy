@@ -17,7 +17,11 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:20241';
       return route.continue();
     });
     await page.goto(base, { waitUntil: 'networkidle' });
-    assert.equal(await page.locator('.bubble-entrance').count(), 0);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('drl_buddy_bubble_entrance_v2')), '1');
+    if (await page.locator('.bubble-entrance').count()) {
+      assert.equal(await page.locator('.bubble-entrance').evaluate(e => getComputedStyle(e).pointerEvents), 'none');
+      await page.evaluate(() => document.querySelector('[aria-label="Bỏ qua hiệu ứng bong bóng"]')?.click());
+    }
     assert.equal(await page.locator('[data-buddy-motion]').getAttribute('data-buddy-motion'), 'on');
     const tabs = ['dashboard', 'crawler', 'ingest', 'warehouse', 'schedule', 'pathway', 'criteria', 'ml', 'settings', 'account'];
     for (const theme of ['light', 'dark']) {

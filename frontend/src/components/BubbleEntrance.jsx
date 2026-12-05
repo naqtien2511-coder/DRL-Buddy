@@ -3,7 +3,7 @@ import { Volume2, VolumeX, X } from "lucide-react";
 import { createBubbleSound } from "../services/bubbleSound.js";
 import "./BubbleEntrance.css";
 
-const SESSION_KEY = "drl_buddy_bubble_entrance_v1";
+export const BUBBLE_SESSION_KEY = "drl_buddy_bubble_entrance_v2";
 const DURATION = 3200;
 const BUBBLES = Array.from({ length: 42 }, (_, i) => ({
   left: (i * 37 + 3) % 104 - 2,
@@ -15,7 +15,7 @@ const BUBBLES = Array.from({ length: 42 }, (_, i) => ({
 function canEnter() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   try {
-    return JSON.parse(localStorage.getItem("drl_settings") || "{}").pageAnim !== false && !sessionStorage.getItem(SESSION_KEY);
+    return JSON.parse(localStorage.getItem("drl_settings") || "{}").pageAnim !== false && !sessionStorage.getItem(BUBBLE_SESSION_KEY);
   } catch { return true; }
 }
 
@@ -40,7 +40,7 @@ export default function BubbleEntrance({ enabled = true, home = true }) {
   useEffect(() => {
     if (!visible || !enabled || !home) { finish(); return; }
     alive.current = true;
-    try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* Storage may be disabled. */ }
+    try { sessionStorage.setItem(BUBBLE_SESSION_KEY, "1"); } catch { /* Storage may be disabled. */ }
     const timer = setTimeout(finish, DURATION);
     const key = event => { if (event.key === "Escape") finish(); };
     const visibility = () => { if (document.hidden) finish(); };

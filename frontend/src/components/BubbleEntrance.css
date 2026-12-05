@@ -15,7 +15,7 @@
 .entrance-bubble > i { position: absolute; width: 24%; height: 12%; left: 21%; top: 15%; background: #fff; opacity: .85; border-radius: 50%; transform: rotate(-38deg); }
 .entrance-bubble > b { position: absolute; width: 9%; height: 8%; right: 20%; bottom: 16%; background: #cffafe; opacity: .8; border-radius: 50%; }
 .bubble-entrance-controls { position: absolute; bottom: max(24px,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: calc(100vw - 24px); pointer-events: auto; }
-.bubble-entrance-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 9px 14px; border: 1px solid #7dd3fc; border-radius: 999px; background: #ecfefff5; color: #164e63; font-size: 12px; font-weight: 700; box-shadow: 0 3px 14px #0833441a; white-space: nowrap; }
+.bubble-entrance-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 14px; border: 1px solid #7dd3fc; border-radius: 999px; background: #ecfefff5; color: #164e63; font-size: 12px; font-weight: 700; box-shadow: 0 3px 14px #0833441a; white-space: nowrap; }
 .bubble-entrance-controls button:hover { background: #cffafe; }
 .bubble-entrance-controls button:focus-visible { outline: 3px solid #0891b2; outline-offset: 3px; }
 .bubble-entrance-controls svg { flex-shrink: 0; }
@@ -31,3 +31,6 @@
 @media(max-width:639px) { .entrance-bubble { width: calc(var(--bubble-size) * .72); } .bubble-entrance-controls button { padding-inline: 11px; } }
 @media(prefers-reduced-motion:reduce) { .bubble-entrance { display: none; } .entrance-bubble,.bubble-entrance-art,.bubble-entrance-wash { animation: none; } }
 [data-buddy-motion="off"] .bubble-entrance { display: none; }
+
+/* Leave the bottom navigation and floating assistant usable during arrival. */
+@media(max-width:1023px) { .bubble-entrance-controls { bottom: calc(var(--mobile-navigation-height,68px) + 84px); } }

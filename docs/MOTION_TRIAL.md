@@ -5,10 +5,12 @@ Baseline: `2630933`, tagged `ui-before-motion-trial-20261130`.
 - Unified 150/240/280 ms motion tokens, maximum 65 ms section stagger.
 - Shared hero greeting, clickable-card lift (fine pointers only), button press,
   focus feedback, disclosure entrance and toast feedback.
-- No full-screen bubble entrance on startup. Previous BubbleEntrance component
-  and synthesized audio service are retained, but are not mounted by App.
+- Originally this trial removed the startup bubble entrance. A later explicit
+  user request restores it as a once-per-tab, nonblocking 3.2s scene, with Skip,
+  Escape and optional browser-permitted audio. See `WELCOME_REFINEMENTS.md`.
 - Existing theme transition and interactive mascot remain available.
-- No new dependencies, backend or database changes, or autoplay audio.
+- No new dependencies, backend or database changes. Audio respects browser
+  activation requirements; a first visit exposes an explicit sound button.
 - Existing Settings animation switch disables motion. OS reduced-motion takes
   priority, including legacy CSS animations. Content is never scroll-gated.
 

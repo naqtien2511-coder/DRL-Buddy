@@ -5,6 +5,7 @@ import Sidebar from "./components/Sidebar.jsx";
 import useAutoCollection from "./components/useAutoCollection.js";
 import CollectionNotice from "./components/CollectionNotice.jsx";
 import BuddyChat from "./components/BuddyChat.jsx";
+import BubbleEntrance, { BUBBLE_SESSION_KEY } from "./components/BubbleEntrance.jsx";
 import { shortGreetingName } from "./components/dashboardGreeting.mjs";
 import MobileNavigation from "./components/MobileNavigation.jsx";
 import AccountDropdown from "./components/AccountDropdown.jsx";
@@ -42,6 +43,7 @@ export default function App() {
   useEffect(() => setAvatarFailed(false), [user?.google_picture]);
   const [pageAnim, setPageAnim] = useState(true);
   const [tutorialStep, setTutorialStep] = useState(null);
+  const [entranceKey, setEntranceKey] = useState(0);
   const startTutorial = () => { window.scrollTo({top:0, behavior:"instant"}); setTutorialStep(0); };
   const dragDepth = useRef(0);
   const toast = useToast();
@@ -179,7 +181,7 @@ export default function App() {
       case "account":
         return <Account tutorialStage={tutorialStep} user={user} onAuthChange={refreshAuth} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       case "settings":
-        return <Settings onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onMeetBuddy={() => { try { sessionStorage.removeItem(BANNER_SESSION_KEY); } catch {} nav("dashboard"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
+        return <Settings onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onMeetBuddy={() => { try { sessionStorage.removeItem(BANNER_SESSION_KEY); sessionStorage.removeItem(BUBBLE_SESSION_KEY); } catch {} setEntranceKey(key => key + 1); nav("dashboard"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       default:
         return null;
     }
@@ -257,6 +259,7 @@ export default function App() {
         </div>
       </main>
 
+      <BubbleEntrance key={entranceKey} enabled={pageAnim} home={tab === "dashboard"} />
       <BuddyChat />
       {/* Overlay kéo-thả JSON */}
       <div className={`drop-overlay ${drag ? "on" : ""}`}>

@@ -1,17 +1,20 @@
 import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download } from "lucide-react";
 
 /** Thẻ đồng bộ: textarea 90px (3-4 dòng) + kéo-thả file JSON + nút chạy. */
-export default function SyncCard({ onSynced }) {
+export default function SyncCard({ onSynced, syncStatus }) {
   const toast = useToast();
   const [text, setText] = useState("");
   const [msg, setMsg] = useState(null); // {type, text}
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef(null);
+  const [guideOpen,setGuideOpen]=useState(syncStatus?.count == null || syncStatus.count===0);
+  const guideTouched=useRef(false);
+  useEffect(()=>{if(!guideTouched.current)setGuideOpen(syncStatus?.count == null || syncStatus.count===0);},[syncStatus?.count]);
 
   const run = async (payload) => {
     setBusy(true);
@@ -25,6 +28,7 @@ export default function SyncCard({ onSynced }) {
           text: `OK, SV ${res.student_id} · ${res.semester} · ${res.n_progress ?? 0} tiến độ · ${res.n_timetable ?? 0} tiết TKB`,
         });
         toast("Đồng bộ dữ liệu thành công", "ok");
+        setGuideOpen(false); guideTouched.current=true;
         onSynced?.();
       } else {
         setMsg({
@@ -101,16 +105,15 @@ export default function SyncCard({ onSynced }) {
         onChange={e => { onFile(e.target.files?.[0]); e.target.value = ""; }}
       />
       <div className="sync-auto-note"><Check size={14} aria-hidden="true" /> Chọn hoặc thả file là tự động đồng bộ</div>
-      <details className="sync-json-guide">
-        <summary><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
+      <details className="sync-json-guide" open={guideOpen} onToggle={e=>setGuideOpen(e.currentTarget.open)}>
+        <summary onClick={()=>{guideTouched.current=true;}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
         <div className="sync-json-guide-content">
           <p>Dùng <strong>Smart DRL Extension</strong> trên Chrome để xuất dữ liệu bạn đang xem thành file Schema 2.</p>
           <a className="sync-extension-download" href="/api/extension/download" download="smart-drl-extension.zip"><Download size={14} aria-hidden="true" />Tải Smart DRL Extension (.zip)</a>
           <ol>
-            <li>Giải nén gói tải về. Mở <code>chrome://extensions</code>, bật <strong>Developer mode</strong>, chọn <strong>Load unpacked</strong> và chọn thư mục có <code>manifest.json</code>.</li>
-            <li>Tự đăng nhập portal HCMUS, mở trang <strong>Thời khóa biểu</strong> hoặc trang <strong>điểm/tiêu chí ĐRL</strong> bạn cần lấy dữ liệu.</li>
-            <li>Mở popup Smart DRL Extension → bấm <strong>Quét trang</strong>. Kiểm tra dữ liệu, MSSV và học kỳ trước khi xuất. Nếu portal đổi cấu trúc, bộ đọc có thể cần cập nhật.</li>
-            <li>Bấm <strong>Xuất hcmus_sync.json</strong>, quay lại đây và thả file vào khung trên. Hoặc chọn <strong>Copy JSON</strong> rồi dán vào ô bên dưới.</li>
+            <li>Cài Smart DRL Extension trên Chrome/Edge. Giải nén → mở <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) → bật <strong>Developer mode</strong> → <strong>Load unpacked</strong>.</li>
+            <li>Tự đăng nhập <strong>HCMUS Portal</strong>, mở trang TKB hoặc điểm ĐRL. Bấm biểu tượng Extension → <strong>Quét trang</strong> → kiểm tra MSSV/học kỳ → <strong>Xuất hcmus_sync.json</strong>.</li>
+            <li>Quay lại đây, kéo thả file vừa tải vào khung bên trên để tự động đồng bộ. Hoặc chọn <strong>Copy JSON</strong> rồi dán bên dưới.</li>
           </ol>
           <p className="sync-guide-privacy">Bạn tự đăng nhập trên cổng trường; không nhập mật khẩu HCMUS vào ĐRL Buddy. File có dữ liệu cá nhân, chỉ dùng trên thiết bị tin cậy. Dữ liệu nhập hiện lưu chung trên máy chủ.</p>
         </div>

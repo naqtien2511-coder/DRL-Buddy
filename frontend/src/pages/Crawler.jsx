@@ -49,9 +49,9 @@ export default function Crawler({ initialJobId = "" }) {
     try {
       const r = await fn();
       const feedback = name === 'health' ? healthFeedback(r) : { type: 'ok', text: typeof okMsg === 'function' ? okMsg(r) : okMsg };
-      setResult(feedback); toast(feedback.text, feedback.type === 'ok' ? 'ok' : 'info');
+      toast(feedback.text, feedback.type === 'ok' ? 'ok' : 'info');
       return r;
-    } catch (e) { setResult({ type: "err", text: e.message }); toast(e.message, "err"); return null; }
+    } catch (e) { toast(e.message, "err"); return null; }
     finally { setBusy(""); actionLock.current = false; }
   };
   // Poll small status responses instead of holding a multi-minute HTTP request.
@@ -114,7 +114,7 @@ export default function Crawler({ initialJobId = "" }) {
     setResult(null);
     const next = await load();
     const feedback = next ? { type: 'ok', text: `Đã cập nhật dữ liệu mới nhất lúc ${new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'})} · ${next.sources?.length ?? 0} nguồn đã lưu.` } : { type: 'err', text: 'Không tải lại được dữ liệu. Vui lòng thử lại.' };
-    setResult(feedback); if (next) toast(feedback.text, 'ok');
+    if (next) toast(feedback.text, 'ok');
   };
   const duplicateText = typeof data?.duplicates === "object" && data.duplicates ? `${data.duplicates.dup_by_post_id ?? 0} trùng mã bài · ${data.duplicates.dup_by_title ?? 0} trùng tiêu đề` : `${data?.duplicates ?? 0} mục trùng`;
   return (
@@ -131,7 +131,7 @@ export default function Crawler({ initialJobId = "" }) {
         <div className="crawler-control-top"><header className="workspace-heading"><span className="workspace-icon profile-icon"><WorkspaceStickerIcon kind="crawler"/></span><div><h2>Sẵn sàng tìm hoạt động mới?</h2><p>Quét bài đăng mới từ các kênh thông tin của trường để lọc hoạt động ĐRL.</p></div></header><button className="btn btn-primary crawler-run" onClick={runCrawler} disabled={!!busy || !data}><Play size={16} />{busy === "run" ? "Đang thu thập…" : "Bắt đầu thu thập"}</button></div>
         <MobileDisclosure label="Bảo trì dữ liệu"><div className="crawler-tools" role="group" aria-label="Công cụ bảo trì dữ liệu">
           <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("health", () => api.post("/crawler/health"), null).then(r => r && setHealth(normalizeHealth(r)))}><Activity size={15} />Kiểm tra nguồn</button>
-          <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("purge", () => api.post("/activities/purge"), r => maintenanceFeedback("purge", r)).then(r => r && load())}><Trash2 size={15} />Dọn hoạt động đã kết thúc</button>
+          <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("purge", () => api.post("/activities/purge"), r => maintenanceFeedback("purge", r)).then(r => r && load())}><Trash2 size={15} />Dọn bài hết hạn</button>
           <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("merge", () => api.post("/activities/merge"), r => maintenanceFeedback("merge", r)).then(r => r && load())}><Merge size={15} />Gộp bài trùng</button>
           <button className="btn btn-ghost" onClick={reload} disabled={!!busy || refreshing}><RefreshCw size={15} />Tải lại</button>
         </div>

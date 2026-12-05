@@ -23,6 +23,7 @@ def dashboard():
         audit_rows = []
     return _clean({
         "stats": stats,
+        "sync_status": database.profile_sync_status(profile.get("student_id"), profile.get("semester")),
         "profile": profile,
         "score_type_labels": config.SCORE_TYPE_LABELS,
         "summary": pp.summarize(pred),

@@ -1,3 +1,4 @@
+import QuickStartChecklist from "../components/QuickStartChecklist.jsx";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { api } from "../services/api.js";
@@ -112,12 +113,13 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
         <button type="button" className="weekly-pulse-route" onClick={onOpenPathway}>Lộ trình tối ưu <ArrowRight size={14} aria-hidden="true"/></button>
       </section>
 
+      <QuickStartChecklist profile={d.profile} syncStatus={d.sync_status} isGuest={isGuest} onOpenAccount={onOpenAccount}/>
       {isGuest && !guestNoteDismissed && <aside className="dashboard-guest-note"><span><strong>Chế độ khách</strong> · Dữ liệu bản chạy thử được lưu trên máy chủ dùng chung, không chỉ trong trình duyệt.</span><button type="button" onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={14} aria-hidden="true" /></button><button type="button" className="guest-note-close" aria-label="Ẩn thông báo chế độ khách" onClick={dismissGuestNote}>×</button></aside>}
       <div className="dashboard-stat-section">
         <div className="dashboard-section-heading dashboard-stat-heading"><h2 ref={statsHeading} tabIndex={-1}>Tổng quan học kỳ</h2><span>Dữ liệu hiện có của bạn</span></div>
         {err && <p className="dashboard-refresh-error" role="alert">Chưa cập nhật được số liệu mới nhất: {err}</p>}
         <div className="dashboard-overview-grid">
-          <HeroForecast totals={d.totals || {}} onViewDetails={scrollToProgress} />
+          <div className="forecast-with-context"><HeroForecast totals={d.totals || {}} onViewDetails={scrollToProgress} />{(d.profile?.current_total_score == null || Number(d.profile.current_total_score)===0) && <p className="forecast-profile-prompt">{d.profile?.current_total_score == null ? 'Chưa có dữ liệu điểm nền tảng' : 'Điểm nền tảng đang là 0'} · <button type="button" onClick={()=>onOpenAccount('account-profile')}>Đăng nhập & nhập hồ sơ →</button></p>}</div>
           <DashboardSummary stats={stats} weeklyClasses={classes} onNavigate={onSummaryNavigate} />
         </div>
         <nav className="dashboard-inventory-links" aria-label="Dữ liệu bổ sung">

@@ -313,7 +313,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                   <div className="activity-entry-footer">
                       <span className="activity-tags">
                         <span className={`activity-label ${LABEL_BADGES[it.label] || "b-candidate"}`}>{LABEL_TEXT[it.label] || it.label || "Chưa phân loại"}</span>
-                        {it.criterion_code && <span className="activity-criterion">{it.criterion_code.replace("TC_", "Tiêu chí ")}</span>}
+                        {it.criterion_code && <span className="activity-criterion" data-criterion={it.criterion_code}>{it.criterion_code.replace("TC_", "Tiêu chí ")}</span>}
                         {!it.done && <span className={`activity-status status-${it.status?.toLowerCase()}`}><span className="status-dot" />{STATUS_TEXT[it.status] || it.status || "Chưa xác minh"}</span>}
                       </span>
                   <div className="activity-entry-actions">

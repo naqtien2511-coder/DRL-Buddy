@@ -17,8 +17,8 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
   return (
     <div className="card detail-editor warehouse-surface activity-detail-card activity-brief-card">
       <header className="activity-detail-heading">
-        <div className="brief-header-copy">
-          <div className="detail-heading-tags"><span className="detail-criterion"><Award size={12} />{criterion}</span><span className="detail-verification">{statusText[a.status] || a.status || "Chưa xác minh"}</span></div>
+        <div className="brief-header-copy"><span className="detail-reading-kicker">KHÁM PHÁ · HIỂU RÕ TRƯỚC KHI THAM GIA</span>
+          <div className="detail-heading-tags"><span className="detail-criterion" data-criterion={a.criterion_code}><Award size={12} />{criterion}</span><span className="detail-verification">{statusText[a.status] || a.status || "Chưa xác minh"}</span></div>
           <h2 data-morph-part="title" ref={titleRef} tabIndex={-1} className="outline-none" title={a.title}>{a.title}</h2>
           <p><Building2 size={14} aria-hidden="true" />{a.organizer || "Chưa rõ đơn vị tổ chức"}</p>
         </div>
@@ -38,7 +38,7 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
           <ActivityOverview key={a.id} activityId={a.id} source={source} />
         </section>
         <section className="detail-update" aria-label="Cập nhật hoạt động">
-          <div className="brief-update-heading"><h3><SlidersHorizontal size={16} />Cập nhật của bạn</h3><span>Chỉ lưu khi bạn bấm nút</span></div>
+          <div className="brief-update-heading"><h3><SlidersHorizontal size={16} />Cập nhật của bạn</h3><span>Chỉ lưu khi bấm nút</span></div>
           <div className="feature-form brief-update-form">
             <label className="fld">Nhãn ĐRL<select aria-label="Nhãn ĐRL" className="input" value={form.label} onChange={e => setForm(f => ({ ...f, label: e.target.value }))}>{labels.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
             <label className="fld">Trạng thái xác minh<select aria-label="Trạng thái xác minh" className="input" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>{[...new Set([...statuses, form.status])].map(s => <option key={s} value={s}>{statusText[s] || s}</option>)}</select></label>

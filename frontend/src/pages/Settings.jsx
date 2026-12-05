@@ -158,7 +158,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
         <nav aria-label="Nhóm cài đặt">
           {[[ 'appearance', 'Giao diện', Palette ], [ 'buddy', 'Buddy & chuyển động', Waves ], [ 'connections', 'Đăng nhập', ShieldCheck ], [ 'ai', 'Trợ lý AI', Sparkles ]].map(([id, label, Icon]) => <a key={id} href={`#settings-${id}`} aria-current={activeSection === id ? 'location' : undefined} onClick={event => navigateSection(event, id)}><Icon size={16} /><span>{label}</span><ChevronDown size={13} /></a>)}
         </nav>
-        <div className="settings-rail-account"><UserRound size={22} /><strong>Thông tin cá nhân?</strong><p>Quản lý hồ sơ, mật khẩu và dữ liệu HCMUS tại Tài khoản.</p><button onClick={onOpenAccount}>Mở Tài khoản<ArrowUpRight size={15} /></button></div>
+        <div className="settings-rail-account"><UserRound size={22} /><strong>Thông tin cá nhân?</strong><p>Quản lý hồ sơ & dữ liệu HCMUS tại Tài khoản.</p><button onClick={onOpenAccount}>Mở Tài khoản<ArrowUpRight size={15} /></button></div>
         <p className="settings-device-note"><ShieldCheck size={14} />Giao diện và cấu hình AI chỉ lưu trên trình duyệt này.</p>
       </aside>
       <div className="settings-sections">

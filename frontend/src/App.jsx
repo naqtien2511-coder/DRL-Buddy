@@ -37,6 +37,7 @@ export default function App() {
   const [dir, setDir] = useState("fwd");
   const [dashKey, setDashKey] = useState(0);
   const [warehouseEntry, setWarehouseEntry] = useState({});
+  const [accountEntry,setAccountEntry]=useState({});
   const [drag, setDrag] = useState(false);
   const [user, setUser] = useState(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -88,6 +89,7 @@ export default function App() {
   const nav = useCallback(
     (t, options) => {
       if (t === "warehouse") setWarehouseEntry(options || {});
+      if (t === "account") setAccountEntry({section:options?.section || "",token:performance.now()});
       setTab((cur) => {
         if (t === cur) return cur;
         setDir(TAB_ORDER.indexOf(t) > TAB_ORDER.indexOf(cur) ? "fwd" : "back");
@@ -158,7 +160,7 @@ export default function App() {
   const page = (() => {
     switch (tab) {
       case "dashboard":
-        return <Dashboard onOpenPathway={() => { nav("pathway"); window.scrollTo({top:0,behavior:"instant"}); }} key={dashKey} isGuest={!user} greetingName={shortGreetingName(user)} onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
+        return <Dashboard onOpenPathway={() => { nav("pathway"); window.scrollTo({top:0,behavior:"instant"}); }} key={dashKey} isGuest={!user} greetingName={shortGreetingName(user)} onOpenAccount={section => { nav("account",{section:typeof section === "string" ? section : "account-login"}); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
           if (key === "n_verified") nav("warehouse", { label: "VERIFIED_DRL" });
           else if (key === "n_completed") nav("warehouse", { doneOnly: true });
           else nav(({ n_activities: "warehouse", n_posts: "crawler", n_criteria: "criteria", n_schedule: "schedule" })[key] || "dashboard");
@@ -171,15 +173,15 @@ export default function App() {
       case "warehouse":
         return <Warehouse collectionPhase={collection.phase} key={`${warehouseEntry.label || "all"}-${!!warehouseEntry.doneOnly}-${warehouseEntry.criterion || "all"}`} initialCriterion={warehouseEntry.criterion || ""} initialLabel={warehouseEntry.label || ""} initialDoneOnly={!!warehouseEntry.doneOnly} />;
       case "schedule":
-        return <Schedule />;
+        return <Schedule onOpenSync={()=>nav("account",{section:"account-sync"})} />;
       case "pathway":
-        return <Pathway />;
+        return <Pathway onOpenSync={()=>nav("account",{section:"account-sync"})} />;
       case "criteria":
         return <Criteria />;
       case "ml":
         return <ML />;
       case "account":
-        return <Account tutorialStage={tutorialStep} user={user} onAuthChange={refreshAuth} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
+        return <Account entry={accountEntry} tutorialStage={tutorialStep} user={user} onAuthChange={refreshAuth} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       case "settings":
         return <Settings onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onMeetBuddy={() => { try { sessionStorage.removeItem(BANNER_SESSION_KEY); sessionStorage.removeItem(BUBBLE_SESSION_KEY); } catch {} setEntranceKey(key => key + 1); nav("dashboard"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       default:

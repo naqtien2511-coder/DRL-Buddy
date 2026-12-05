@@ -1,5 +1,5 @@
 import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ContactRound, FileJson, Settings2, ShieldCheck, UserRound, LockKeyhole, CircleHelp } from "lucide-react";
 import AuthCard from "../components/AuthCard.jsx";
 import AccountShortcuts from "../components/AccountShortcuts.jsx";
@@ -9,11 +9,22 @@ import SyncCard from "../components/SyncCard.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import { api } from "../services/api.js";
 
-export default function Account({ tutorialStage = null, user, onAuthChange, onDataChanged, refreshToken, onOpenSettings }) {
+export default function Account({ entry, tutorialStage = null, user, onAuthChange, onDataChanged, refreshToken, onOpenSettings }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [syncVersion, setSyncVersion] = useState(0);
+  const [highlightSync,setHighlightSync]=useState(false);
+  const highlightTimer=useRef(null),highlightFrame=useRef(null),handledEntry=useRef(null);
+  const highlight=()=>{setHighlightSync(false);cancelAnimationFrame(highlightFrame.current);highlightFrame.current=requestAnimationFrame(()=>setHighlightSync(true));clearTimeout(highlightTimer.current);highlightTimer.current=setTimeout(()=>setHighlightSync(false),1500);};
+  const navigateSection=(event,id)=>{if(event&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;event?.preventDefault();document.querySelector(`.account-shortcuts a[href="#${id}"]`)?.click();};
+  useEffect(()=>()=>{clearTimeout(highlightTimer.current);cancelAnimationFrame(highlightFrame.current);},[]);
+  useEffect(()=>{
+    if(!entry?.section||handledEntry.current===entry.token||(!data&&entry.section!=='account-login'))return;
+    if(!['account-login','account-profile','account-sync'].includes(entry.section))return;
+    const frame=requestAnimationFrame(()=>{handledEntry.current=entry.token;navigateSection(null,entry.section);});
+    return()=>cancelAnimationFrame(frame);
+  },[entry,data]);
   useEffect(() => {
     let active = true;
     setError("");
@@ -28,7 +39,7 @@ export default function Account({ tutorialStage = null, user, onAuthChange, onDa
     onDataChanged();
   };
 
-  return <div className="account-page account-redesign ocean-feature space-y-5">
+  return <div className="account-page account-redesign ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
     <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Đăng nhập, cập nhật hồ sơ và đồng bộ dữ liệu HCMUS tại một nơi." icon={UserRound} />
     <AccountShortcuts signedIn={!!user} />
 
@@ -41,7 +52,7 @@ export default function Account({ tutorialStage = null, user, onAuthChange, onDa
         <div className="account-guide-top"><span className="account-guide-icon" aria-hidden="true"><WorkspaceStickerIcon kind="account"/></span><span className="account-guide-kicker">GÓC THÔNG TIN</span></div>
         <h2>{user ? "Một nơi cho mọi thông tin" : "Bắt đầu cùng ĐRL Buddy"}</h2>
         <p>Tài khoản đăng nhập, hồ sơ sinh viên và dữ liệu học kỳ được chia thành từng phần để bạn dễ quản lý.</p>
-        <div className="account-guide-links"><a href="#account-profile"><span><ContactRound size={17} />Hồ sơ & mục tiêu ĐRL</span><ArrowRight size={15} /></a><a href="#account-sync"><span><FileJson size={17} />Đồng bộ dữ liệu HCMUS</span><ArrowRight size={15} /></a></div>
+        <div className="account-guide-links"><a href="#account-profile" onClick={e=>navigateSection(e,"account-profile")}><span><ContactRound size={17} />Hồ sơ & mục tiêu ĐRL</span><ArrowRight size={15} /></a><a href="#account-sync" onClick={e=>navigateSection(e,"account-sync")}><span><FileJson size={17} />Đồng bộ dữ liệu HCMUS</span><ArrowRight size={15} /></a></div>
         <div className="account-scope-notice"><LockKeyhole size={17} aria-hidden="true" /><p>Hồ sơ và dữ liệu học tập hiện lưu chung trên máy chủ, chưa tách riêng theo tài khoản.</p></div>
         <details className="account-sync-explainer"><summary><CircleHelp size={14} />Đồng bộ hoạt động thế nào?</summary><p>Nhập file JSON hoặc dùng extension từ trình duyệt của bạn. ĐRL Buddy không tự đăng nhập cổng trường và không yêu cầu mật khẩu HCMUS.</p></details>
         <button className="account-settings-link" onClick={onOpenSettings}><Settings2 size={16} aria-hidden="true" />Cài đặt giao diện & kết nối<ArrowRight size={14} /></button>
@@ -52,7 +63,7 @@ export default function Account({ tutorialStage = null, user, onAuthChange, onDa
     {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
     <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
       <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <div className="card p-6" aria-label="Đang tải hồ sơ"><Skeleton className="h-5 w-44" /><Skeleton className="mt-5 h-80 w-full" /></div>}</div>
-      <div tabIndex={-1} id="account-sync" className="min-w-0"><SyncCard onSynced={synced} /></div>
+      <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard syncStatus={data?.sync_status} onSynced={synced} /></div>
     </section>
   </div>;
 }

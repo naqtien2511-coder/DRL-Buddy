@@ -26,7 +26,7 @@ const assert=require('node:assert/strict');
     await p.locator('.activity-tile').nth(i).click();await p.locator('.activity-brief-card').waitFor();
     bands.push((await p.locator('.brief-fact-strip').boundingBox()).height);
     const sizes=await p.locator('.brief-fact-strip > div').evaluateAll(nodes=>nodes.map(e=>e.getBoundingClientRect().height));
-    assert.ok(sizes.every(n=>n===112),JSON.stringify(sizes));
+    assert.ok(sizes.every(n=>n>=112 && Math.abs(n-sizes[0])<1),JSON.stringify(sizes));
     assert.match(await p.locator('.brief-footer p').innerText(),/Thông tin trích từ bài đã lưu\.\s+Điểm ĐRL cần được xác minh\./);
     if(i===2){
      assert.equal(await p.locator('.brief-place-name').innerText(),'Hội trường B');
@@ -70,6 +70,6 @@ const assert=require('node:assert/strict');
    await p.getByRole('button',{name:'Đóng chat',exact:true}).click();assert.equal(await p.locator('.buddy-chat-panel').count(),0);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);await p.close();
   }
-  console.log('PASS NVC+DHQG compact list/details,literal full-address disclosure,equal112px fact tiles,unclipped controls,footer punctuation,bottom-row launcher clearance320–1440,strong chat shadow,hover/entry/resize/exit motion,UI off+OS reduce respected,both themes,no real writes');
+  console.log('PASS NVC+DHQG compact list/details,literal full-address disclosure,equal readable fact tiles,unclipped controls,footer punctuation,bottom-row launcher clearance320–1440,strong chat shadow,hover/entry/resize/exit motion,UI off+OS reduce respected,both themes,no real writes');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

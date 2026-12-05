@@ -359,6 +359,40 @@ def recent_audit(limit: int = 30, db_path: Optional[Path | str] = None) -> pd.Da
     )
 
 
+def profile_sync_status(student_id: str | None, semester: str | None,
+                        db_path: Optional[Path | str] = None) -> dict:
+    """Read successful real sync receipts for this exact shared profile/semester.
+
+    Do not infer imports from a nonzero score, a manual profile or demo schedule.
+    Existing audit receipts are the source of truth; no schema/data mutation.
+    """
+    status = {"count": 0, "last_synced_at": None}
+    if not student_id or not semester:
+        return status
+    conn = get_connection(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT details, created_at FROM AuditLogs "
+            "WHERE action = 'SYNC_FROM_EXTENSION' ORDER BY id DESC"
+        )
+        for row in rows:
+            try:
+                details = json.loads(row["details"] or "{}")
+            except (ValueError, TypeError):
+                continue
+            if not isinstance(details, dict) or details.get("is_demo"):
+                continue
+            if (str(details.get("student_id", "")) != str(student_id)
+                    or details.get("semester") != semester):
+                continue
+            status["count"] += 1
+            if status["last_synced_at"] is None:
+                status["last_synced_at"] = row["created_at"]
+    finally:
+        conn.close()
+    return status
+
+
 # ---------------------------------------------------------------------------
 # Sources
 # ---------------------------------------------------------------------------

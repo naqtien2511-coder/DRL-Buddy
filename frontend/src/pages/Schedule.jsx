@@ -9,7 +9,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Plus, Trash2, Clock3, BookOpen
 
 const DAYS = [["MON", "Thứ 2"], ["TUE", "Thứ 3"], ["WED", "Thứ 4"], ["THU", "Thứ 5"], ["FRI", "Thứ 6"], ["SAT", "Thứ 7"], ["SUN", "Chủ nhật"]];
 const dayText = value => DAYS.find(([v]) => v.toLowerCase() === String(value).toLowerCase().slice(0, 3))?.[1] || value || "Chưa rõ ngày";
-export default function Schedule() {
+export default function Schedule({ onOpenSync }) {
   const toast = useToast();
   const [view, setView] = useState("month");
   const [offset, setOffset] = useState(0);
@@ -87,14 +87,14 @@ export default function Schedule() {
     <div className="schedule-page ocean-feature space-y-5">
       <PageHeader variant="schedule" title="Thời khóa biểu" subtitle="Dành chỗ cho việc học, hoạt động và cả thời gian của bạn." icon={CalendarDays} />
       <SummaryStats label="Tổng quan thời khóa biểu" items={[
-        { Icon: BookOpen, title: "Mục trong lịch", sticker:"schedule", value: list?.length, tone: "sky" },
+        { Icon: BookOpen, title: "Mục trong lịch", sticker:"schedule", value: list?.length, tone: "amber" },
         { Icon: CalendarDays, title: "Ngày có lịch", sticker:"layers", value: list ? new Set(list.map(i => i.day_of_week?.toLowerCase().slice(0, 3)).filter(Boolean)).size : null, tone: "mint" },
-        { Icon: ListChecks, title: "Lịch cá nhân", sticker:"account", value: list?.filter(i => i.event_type === "personal").length, tone: "violet" },
+        { Icon: ListChecks, title: "Lịch cá nhân", sticker:"account", value: list?.filter(i => i.event_type === "personal").length, tone: "sky" },
       ]} />
       <section className="card feature-surface schedule-calendar overflow-hidden" aria-label="Lịch học tháng và tuần">
         <div className="schedule-toolbar">
           <div><span className="feature-eyebrow">LỊCH CỦA BẠN</span><h2 aria-live="polite">{title}</h2></div>
-          <div className="schedule-view-switch" role="group" aria-label="Chế độ xem lịch">
+          <div className="schedule-view-switch" data-view={view} role="group" aria-label="Chế độ xem lịch">
             <button aria-pressed={view === "month"} onClick={() => { calDirection.current = "fade"; setView("month"); }}>Tháng</button>
             <button aria-pressed={view === "week"} onClick={() => { calDirection.current = "fade"; setView("week"); }}>Tuần</button>
           </div>
@@ -105,6 +105,7 @@ export default function Schedule() {
             <button className="btn btn-ghost" onClick={() => step(1)} aria-label="Sau"><ChevronRight size={16} /></button>
           </div>
         </div>
+        {list && !list.length && <aside className="schedule-empty-guidance"><strong>Chưa có lịch học hoặc sự kiện nào.</strong><p>Bấm “+ Thêm lịch cá nhân” hoặc <button type="button" onClick={onOpenSync}>Đồng bộ file JSON từ HCMUS →</button> để nhập TKB và giúp Buddy tránh trùng giờ học.</p></aside>}
         <div ref={calendarRoot} onClick={e => selectCalendarDay(e.target.closest(".mcal-cell"))} onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".mcal-cell")) { e.preventDefault(); selectCalendarDay(e.target); } }} className={`schedule-calendar-viewport ${calLoading && cal ? "is-updating" : ""}`} data-calendar-view={cal?._view || view} tabIndex={0} aria-label="Lưới lịch, cuộn để xem thêm" aria-busy={calLoading}>
           {!cal ? <div className="p-5">{calLoading ? <Skeleton className="h-[430px] w-full" /> : <p className="text-sm text-muted">Không tải được lịch.</p>}</div> : <div key={cal._version} className={`cal-box calendar-swap swap-${cal._direction}`} dangerouslySetInnerHTML={{ __html: cal.html }} />}
         </div>
@@ -113,6 +114,7 @@ export default function Schedule() {
         </section>}
         {cal?._view === "week" && <section className="calendar-week-agenda" aria-label="Lịch tuần theo ngày">{weekAgenda.map((day,i) => <article key={i}><h3>{day.day}</h3>{day.events.length ? <ul>{day.events.map((event,j) => <li key={j} className={event.personal ? "is-personal" : event.tone}><strong>{event.title}</strong><span><Clock3 size={13}/>{event.time}</span>{event.room && <span><MapPin size={13}/>{event.room}</span>}</li>)}</ul> : <p>Chưa có lịch</p>}</article>)}</section>}
         {calError && <div role="alert" className="p-4 text-xs text-red-600">{calError}<button className="ml-3 underline" onClick={loadCal}>Thử lại</button></div>}
+        {list?.length > 0 && !list.some(i=>i.event_type !== 'personal' && Number(i.is_demo)!==1) && <aside className="schedule-empty-guidance"><p>Chưa có lịch học từ trường · <button type="button" onClick={onOpenSync}>Đồng bộ file JSON từ HCMUS →</button> để nhập TKB và tránh trùng giờ hoạt động.</p></aside>}
         <div className="schedule-legend"><span><i className="legend-class" />Lịch học · Màu theo môn</span><span><i className="legend-personal" />Cá nhân · Viền nét đứt</span><span className="ml-auto">{(cal?._view || view) === "month" ? "Chọn ngày để xem chi tiết" : "Lịch theo tuần"}</span></div>
       </section>
       <div className="grid items-start gap-5 xl:grid-cols-5">

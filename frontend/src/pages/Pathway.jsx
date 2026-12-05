@@ -1,5 +1,5 @@
 import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import RouteExplanation from "../components/RouteExplanation.jsx";
@@ -9,8 +9,10 @@ import { Route, Wand2, Target, RotateCcw, Clock3, MapPin, SlidersHorizontal, Arr
 
 const CAMPUSES = ["Nguyễn Văn Cừ", "Linh Trung"];
 
-export default function Pathway() {
+export default function Pathway({ onOpenSync }) {
   const toast = useToast();
+  const [missingSchoolSchedule,setMissingSchoolSchedule]=useState(false);
+  useEffect(()=>{let active=true;api.get('/schedule').then(r=>{if(active&&Array.isArray(r.items))setMissingSchoolSchedule(!r.items.some(i=>i.event_type!=='personal'&&Number(i.is_demo)!==1));}).catch(()=>{});return()=>{active=false;};},[]);
   const [p, setP] = useState({
     time_budget_minutes: 600,
     effort_budget: 40,
@@ -55,6 +57,7 @@ export default function Pathway() {
   return (
     <div className="studio-page pathway-studio space-y-5">
       <PageHeader variant="pathway" title="Lộ trình tối ưu ĐRL" subtitle="Cân bằng điểm dự kiến, thời gian và công sức để chọn hoạt động phù hợp với bạn." icon={Route} />
+      {missingSchoolSchedule && <aside className="context-sync-note"><Info size={17} aria-hidden="true"/><p>Chưa có lịch học từ trường · <button type="button" onClick={onOpenSync}>Đồng bộ file JSON từ HCMUS →</button> để Buddy có dữ liệu tránh trùng giờ học.</p></aside>}
       <div className="studio-split">
         <section className="card studio-panel"><div className="studio-section-heading"><span className="studio-icon is-mint"><WorkspaceStickerIcon kind="settings"/></span><div><span className="studio-eyebrow">01 / THIẾT LẬP</span><h2>Lên kế hoạch theo cách của bạn</h2></div></div>
           <div className="studio-fields"><div className="grid gap-4 sm:grid-cols-2"><label className="fld">Ngân sách thời gian (phút)<input className="input" type="number" step="30" min="0" value={p.time_budget_minutes} onChange={num("time_budget_minutes")} /></label><label className="fld">Ngân sách công sức<input className="input" type="number" step="5" min="0" value={p.effort_budget} onChange={num("effort_budget")} /></label></div><details className="effort-help"><summary><Info size={14} aria-hidden="true" />Đơn vị công sức là gì?</summary><p>Công sức là tổng độ khó ước lượng của các hoạt động, theo thang 1–5 cho mỗi hoạt động, không phải số giờ hay điểm ĐRL. Ví dụ: định hướng nghề nghiệp 1 đơn vị, hội thảo/workshop 2, tình nguyện 3, cuộc thi 4, hackathon/Olympic 5. Ngân sách 40 cho phép tổng độ khó tối đa 40 trong tập lựa chọn theo chi phí (NET).</p></details><label className="fld">Cơ sở chính<select className="input" value={p.home_campus} onChange={e => setP({...p, home_campus:e.target.value})}>{CAMPUSES.map(c=><option key={c}>{c}</option>)}</select></label>

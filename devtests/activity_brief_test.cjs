@@ -31,9 +31,10 @@ const assert = require('node:assert/strict');
    const info=await p.locator('.activity-brief-card').evaluate(el => ({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom, height:innerHeight,scroll:scrollY}));
    console.log(width,height,info);
    assert.equal(info.scroll,0);
-   assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'desktop default should not require page scrolling');
-   assert.ok(info.bottom <= height - 10,`brief not visible: ${JSON.stringify(info)}`);
-   for(const selector of ['.brief-fact-strip','.detail-save','.detail-register-link']) {
+   // Approved editorial redesign uses natural page scrolling on short screens,
+   // never an inner text cage or font shrinking to force the entire form to fit.
+   assert.ok(await p.locator('.detail-facts').evaluate(e=>!['auto','scroll','hidden'].includes(getComputedStyle(e).overflowY)), 'reading content is not clipped/caged');
+   for(const selector of ['.brief-fact-strip','.detail-register-link']) {
     const box=await p.locator(selector).boundingBox(); assert.ok(box.y>=0 && box.y+box.height<=height,selector);
    }
    const cta = await registration.boundingBox();
@@ -43,6 +44,9 @@ const assert = require('node:assert/strict');
    assert.ok(cta.x >= title.x + title.width, 'registration stays beside, not over, the title');
    assert.ok(cta.y >= eyebrow.y + eyebrow.height && cta.y < title.y + title.height, 'CTA below eyebrow, beside title');
    assert.ok(cta.y + cta.height < save.y, 'global registration is separate from form save');
+   await p.locator('.detail-save').scrollIntoViewIfNeeded();
+   const reachable=await p.locator('.detail-save').boundingBox();assert.ok(reachable.y>=0&&reachable.y+reachable.height<=height,'save reachable with natural scrolling');
+   await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   };
   for (const theme of ['dark','light']) {
@@ -81,6 +85,6 @@ const assert = require('node:assert/strict');
   }
   await p.screenshot({path:'/home/user/pwtest/activity-brief-mobile.png',fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('PASS header registration CTA,footer note only,above-fold desktop,source highlights,full-source dialog/Escape/focus,full address,mobile320–768,no overflow,save unchanged (mocked)');
+  console.log('PASS header registration CTA,footer note only,above-fold registration/facts+reachable save,source highlights,full-source dialog/Escape/focus,full address,mobile320–768,no overflow,save unchanged (mocked)');
  } finally {await b.close();}
 })().catch(e => {console.error(e);process.exit(1);});

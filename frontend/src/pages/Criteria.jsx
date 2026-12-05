@@ -87,7 +87,7 @@ export default function Criteria() {
           const tone=TONES[Math.max(0,groups.indexOf(categoryOf(c)))%TONES.length];
           return <CriterionDisclosure key={c.code || i} className="criteria-item card overflow-hidden" style={{"--criterion-color":tone}}>
             <summary aria-expanded="false" className="flex cursor-pointer list-none items-start gap-3 p-4 sm:p-5">
-              <span className="criterion-code shrink-0 rounded-lg px-2.5 py-2 text-xs font-extrabold">{c.code || "N/A"}</span>
+              <span data-criterion={c.code} className="criterion-code shrink-0 rounded-lg px-2.5 py-2 text-xs font-extrabold">{c.code || "N/A"}</span>
               <span className="min-w-0 flex-1"><span className="block text-sm sm:text-base font-bold leading-relaxed text-ink">{c.name}</span><span className="criterion-category mt-1.5 block text-xs leading-relaxed text-muted">{categoryOf(c)}</span><span className="mt-2 flex flex-wrap gap-1.5">{Boolean(Number(c.mandatory)) && <span className="badge b-verified">Bắt buộc</span>}{Boolean(Number(c.is_demo)) && <span className="badge b-insuff">Dữ liệu mẫu</span>}</span></span>
               <span className="criteria-score-disclosure"><span className="text-right"><b className="block text-xl font-extrabold tabular-nums" style={{color:tone}}>{c.max_score ?? "-"}</b><small className="text-[10px] text-muted">điểm tối đa</small></span><ChevronDown size={18} className="criteria-chevron" aria-hidden="true" /></span>
             </summary>

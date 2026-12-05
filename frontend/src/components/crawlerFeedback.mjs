@@ -30,9 +30,9 @@ export function maintenanceFeedback(action, response) {
   const r = response?.result;
   if (action === 'purge') return count(r?.deleted)
     ? `Đã dọn dẹp: xóa ${r.deleted} hoạt động đã qua ngày kết thúc. Mục không rõ ngày được giữ lại.`
-    : 'Đã chạy dọn dẹp; máy chủ chưa trả số hoạt động đã xóa.';
+    : 'Đã hoàn tất dọn bài hết hạn. Các mục chưa rõ ngày kết thúc được giữ lại.';
   if (action === 'merge') {
-    if (!count(r?.rows_deleted) || !count(r?.groups_merged)) return 'Đã chạy gộp trùng; máy chủ chưa trả số lượng xử lý.';
+    if (!count(r?.rows_deleted) || !count(r?.groups_merged)) return 'Đã hoàn tất kiểm tra và gộp các bài đăng trùng lặp.';
     return r.rows_deleted === 0 ? 'Đã gộp 0 nhóm · xóa 0 bản ghi dư. Không phát hiện hoạt động trùng lặp.'
       : `Đã gộp ${r.groups_merged} nhóm hoạt động trùng · xóa ${r.rows_deleted} bản ghi dư.`;
   }

@@ -36,7 +36,7 @@ const assert = require('node:assert/strict');
   await p.locator('.account-auth-panel').getByRole('button', { name: 'Đăng nhập', exact: true }).first().click();
   assert.equal(await local.getAttribute('open'), null);
   const guide = p.locator('.sync-json-guide');
-  await guide.locator('summary').click();
+  if(await guide.getAttribute('open')===null)await guide.locator('summary').click();
   assert.ok(await guide.getByText('chrome://extensions', { exact: true }).isVisible());
   assert.equal(await guide.locator('a[download]').getAttribute('href'), '/api/extension/download');
   assert.match(await guide.innerText(), /Quét trang/);

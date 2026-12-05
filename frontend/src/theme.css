@@ -644,7 +644,7 @@ html.theme-reveal::view-transition { pointer-events: none; }
 .mockup-kpi.kpi-teal { --kpi-accent: #0d9488; --kpi-tint: #ccfbf1; }
 .kpi-icon { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 48px; border-radius: 11px; color: var(--kpi-accent); background: var(--kpi-tint); }
 .kpi-main { min-width: 0; flex: 1; }
-.kpi-label { color: rgb(var(--color-ink)); font-size: 12px; font-weight: 800; line-height: 1.45; text-transform: uppercase; }
+.kpi-label { color: rgb(var(--color-ink)); font-size: 12px; font-weight: 800; line-height: 1.45; text-transform: none; }
 .mockup-kpi .summary-value { color: rgb(var(--color-ink)); font-size: 34px; font-weight: 800; letter-spacing: -.8px; line-height: 1.15; font-variant-numeric: tabular-nums; margin-top: 3px; }
 .kpi-meta { display: flex; flex-direction: column; align-items: flex-end; width: 116px; max-width: 40%; gap: 8px; flex-shrink: 0; }
 .kpi-badge { border-radius: 7px; padding: 4px 7px; font-size: 10.5px; font-weight: 700; white-space: nowrap; line-height: 1.5; background: var(--kpi-tint); color: var(--kpi-accent); }
@@ -780,7 +780,7 @@ html.theme-reveal::view-transition { pointer-events: none; }
 
 /* Metric names must be readable, not secondary captions. */
 .dashboard-summary .mockup-kpi { min-height: 120px; gap: 10px; }
-.dashboard-summary .kpi-label { font-size: 18px; line-height: 1.35; letter-spacing: -.25px; text-transform: uppercase; overflow-wrap: normal; }
+.dashboard-summary .kpi-label { font-size: 18px; line-height: 1.35; letter-spacing: -.25px; text-transform: none; overflow-wrap: normal; }
 .dashboard-summary .kpi-meta { width: 100px; max-width: 36%; }
 .dashboard-summary .kpi-icon { width: 42px; height: 46px; }
 @media (max-width: 639px) {

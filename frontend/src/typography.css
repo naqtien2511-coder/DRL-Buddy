@@ -1,12 +1,14 @@
 /* ĐRL Buddy typography. Loaded last to keep one explicit, shared type scale. */
 :root {
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --type-body: 14.5px;
+  --type-body: 14px;
   --type-label: 14px;
   --type-caption: 12.5px;
-  --type-caption-ink: #52677d;
+  --type-caption-ink: #64748b;
+  --type-description-ink: #475569;
+  --type-card-label: 13px;
 }
-:root[data-theme="dark"] { --type-caption-ink: #94a3b8; }
+:root[data-theme="dark"] { --type-caption-ink: #94a3b8; --type-description-ink: #cbd5e1; }
 html, body { font-family: var(--font-sans); }
 body { font-weight: 400; }
 button, input, textarea, select { font-family: var(--font-sans); }
@@ -17,9 +19,10 @@ button, input, textarea, select { font-family: var(--font-sans); }
 :root .ocean-app :is(h1,.hero-greeting),
 :root .ocean-app .section-banner .banner-title-row h1 { font-weight: 700; letter-spacing: -.02em; }
 :root .sidebar-shell .nav-label { font-family: var(--font-sans); font-size: var(--type-label); font-weight: 500; line-height: 1.5; }
+/* Only the top classification eyebrow stays uppercase; stat labels read naturally. */
 :root .ocean-app .dashboard-summary .mockup-kpi .kpi-label,
-:root .ocean-app .dashboard-stat-heading h2,
-:root .ocean-app .ui-stat-label { font-size: var(--type-label); font-weight: 500; line-height: 1.45; }
+:root .ocean-app .ui-stat-label { font-size: var(--type-card-label); font-weight: 500; line-height: 1.5; text-transform: none; letter-spacing: normal; }
+:root .ocean-app .dashboard-stat-heading h2 { font-size: 15px; font-weight: 600; line-height: 1.5; text-transform: none; letter-spacing: normal; }
 :root .ocean-app .dashboard-summary .mockup-kpi .summary-value,
 :root .ocean-app :is(.ui-stat-value,.criteria-stat-value,.forecast-total-number),
 :root .ocean-app .hero-forecast-value strong,
@@ -32,17 +35,17 @@ button, input, textarea, select { font-family: var(--font-sans); }
 :root .sidebar-brand .brand-tagline,
 :root .account-menu-action-copy small,
 :root .account-identity-email {
-  font-family: var(--font-sans); font-size: var(--type-caption); line-height: 1.4; color: var(--type-caption-ink); font-weight: 400;
+  font-family: var(--font-sans); font-size: var(--type-caption); line-height: 1.5; color: var(--type-caption-ink); font-weight: 400;
 }
 /* Keep dashboard note specificity above the historical KPI style layer. */
 :root .ocean-app .dashboard-flow .dashboard-summary .mockup-kpi .kpi-note {
-  font-size: var(--type-caption); line-height: 1.4; color: var(--type-caption-ink); font-weight: 400;
+  font-size: var(--type-caption); line-height: 1.5; color: var(--type-caption-ink); font-weight: 400;
 }
 /* Chat: genuine paragraphs, escaped text/inline bold only, never injected HTML. */
 .buddy-chat-root { --chat-muted: var(--type-caption-ink); }
 [data-theme="dark"] .buddy-chat-root { --chat-ink: #f1f5f9; --chat-muted: #94a3b8; }
 .buddy-chat-root .chat-bubble {
-  font-size: var(--type-body); font-weight: 400; line-height: 1.55;
+  font-size: var(--type-body); font-weight: 400; line-height: 1.6;
   white-space: normal;
 }
 .chat-bubble > p { margin: 0; white-space: pre-wrap; }
@@ -51,14 +54,35 @@ button, input, textarea, select { font-family: var(--font-sans); }
 [data-theme="dark"] .buddy-chat-root .chat-bubble { color: #f1f5f9; }
 [data-theme="dark"] .buddy-chat-root .chat-message.is-user .chat-bubble { background: #123d3c; border-color: #28605b; color: #f1f5f9; }
 .buddy-chat-root :is(.chat-speaker,.chat-sources,.chat-thinking,.chat-privacy p,.buddy-chat-header p,.chat-composer > p,.buddy-chat-launcher small) {
-  font-size: var(--type-caption); font-weight: 400; line-height: 1.4; color: var(--chat-muted);
+  font-size: var(--type-caption); font-weight: 400; line-height: 1.5; color: var(--chat-muted);
 }
-.buddy-chat-root .chat-input-wrap textarea { font-size: var(--type-body); font-weight: 400; line-height: 1.55; }
-.buddy-chat-root :is(.chat-welcome > p,.chat-start > p) { font-size: var(--type-label); font-weight: 400; line-height: 1.55; }
+.buddy-chat-root .chat-input-wrap textarea { font-size: var(--type-body); font-weight: 400; line-height: 1.6; }
+.buddy-chat-root :is(.chat-welcome > p,.chat-start > p) { font-size: var(--type-label); font-weight: 400; line-height: 1.6; }
 .buddy-chat-root :is(.chat-prompts button,.chat-scope-list strong) { font-size: var(--type-label); font-weight: 500; line-height: 1.5; }
-.buddy-chat-root .chat-error { font-size: var(--type-caption); font-weight: 400; line-height: 1.55; }
+.buddy-chat-root .chat-error { font-size: var(--type-caption); font-weight: 400; line-height: 1.6; }
 .buddy-chat-root :is(.chat-welcome h3,.chat-start h3,.buddy-chat-header h2) { font-weight: 700; letter-spacing: -.02em; }
 /* A constrained welcome area can scroll; fixed controls remain reachable. */
 @media(max-width:359px) {
   :root .ocean-app .ui-stat-label { font-size: var(--type-caption); }
 }
+
+/* Description/caption roles: tinted slate, not one washed-out gray for every line. */
+:root .ocean-app :is(.workspace-heading p,.studio-footnote,.forecast-disclaimer,.settings-ai-help p) {
+  font-size: 14px; line-height: 1.6; color: var(--type-description-ink); font-weight: 400;
+}
+:root .ocean-app .dashboard-flow .hero-message { color: var(--type-description-ink); }
+:root .ocean-app :is(.hero-forecast-label,.hero-forecast-hint,.hero-forecast-value > span,.forecast-badge,.forecast-legend,.kpi-badge) {
+  font-size: 12.5px; line-height: 1.5; text-transform: none; letter-spacing: normal;
+}
+:root .ocean-app .hero-forecast .hero-forecast-label { font-size: 13px; font-weight: 500; color: var(--type-description-ink); }
+:root .ocean-app :is(.hero-forecast-hint,.hero-forecast-value > span,.forecast-badge,.forecast-legend) { color: var(--type-caption-ink); }
+.buddy-chat-root :is(.chat-start > p,.chat-welcome > p) { font-size: 14px; line-height: 1.6; color: var(--type-description-ink); }
+.buddy-chat-root :is(.chat-scope-list small,.chat-privacy p) { font-size: 13.5px; line-height: 1.6; color: var(--type-description-ink); }
+.buddy-chat-root .chat-eyebrow { font-size: 12.5px; line-height: 1.5; font-weight: 500; letter-spacing: normal; text-transform: none; }
+.buddy-chat-root .chat-context-bar { font-size: 12px; line-height: 1.5; }
+.buddy-chat-root .chat-context-bar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buddy-chat-root .chat-scope-list > button,
+.buddy-chat-root .chat-privacy { background: var(--chat-surface); border: 1px solid var(--chat-line); }
+:root:not([data-theme="dark"]) .buddy-chat-root .chat-scope-list > button,
+:root:not([data-theme="dark"]) .buddy-chat-root .chat-privacy { background: #ffffff; border-color: #e2e8f0; }
+:root:not([data-theme="dark"]) .buddy-chat-root .chat-scope-list > button:is(:hover,:focus-visible) { background: #ffffff; border-color: var(--chat-primary); box-shadow: 0 3px 12px #0f172a08; }

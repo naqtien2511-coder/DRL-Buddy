@@ -186,8 +186,8 @@
 /* Welcome copy refinement: readable under the main title, with an easy CTA gap. */
 :root .ocean-app .dashboard-flow .hero-greeting { overflow-wrap: anywhere; }
 :root .ocean-app .dashboard-flow .hero-message { font-size: 15px; line-height: 1.6; margin-top: 12px; }
-:root[data-theme="dark"] .ocean-app .dashboard-flow .hero-message { color: #e2e8f0; }
-:root:not([data-theme="dark"]) .ocean-app .dashboard-flow .hero-message { color: #425d72; }
+:root[data-theme="dark"] .ocean-app .dashboard-flow .hero-message { color: var(--type-description-ink); }
+:root:not([data-theme="dark"]) .ocean-app .dashboard-flow .hero-message { color: var(--type-description-ink); }
 :root .ocean-app .dashboard-flow .dashboard-next-step { margin-top: 16px; }
 @media(max-width:639px) {
   :root .ocean-app .dashboard-flow .hero-message { font-size: 14px; }

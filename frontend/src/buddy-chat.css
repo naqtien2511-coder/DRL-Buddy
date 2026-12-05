@@ -104,8 +104,8 @@
  .buddy-chat-header h2 { font-size:14px; gap:4px; }
 }
 /* Floating layer has its own visual plane, even above dark dashboard notes. */
-.buddy-chat-panel { box-shadow:0 25px 65px -12px #0009,0 8px 24px #02061730; transform-origin:bottom right; }
-[data-theme="light"] .buddy-chat-panel { box-shadow:0 25px 65px -12px #0f172a50,0 8px 24px #02061720; }
+.buddy-chat-panel { box-shadow:0 28px 80px -12px #000b,-12px 0 36px -12px #0008,0 0 0 1px #ffffff08; transform-origin:bottom right; }
+[data-theme="light"] .buddy-chat-panel { box-shadow:0 26px 70px -12px #0f172a47,-10px 0 32px -12px #0f172a26,0 0 0 1px #0f172a05; }
 @media(prefers-reduced-motion:no-preference) {
  [data-buddy-motion="on"] .buddy-chat-launcher { transition:transform .22s cubic-bezier(.22,.8,.25,1),box-shadow .22s,border-color .22s; }
  [data-buddy-motion="on"] .buddy-chat-launcher:is(:hover,:focus-visible) { transform:translateY(-4px); border-color:var(--chat-primary); box-shadow:0 5px 0 color-mix(in srgb,var(--chat-primary) 18%,transparent),0 14px 32px #0f172a26; }

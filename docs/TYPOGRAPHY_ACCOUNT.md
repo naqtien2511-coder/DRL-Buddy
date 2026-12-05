@@ -90,3 +90,11 @@ Changes will be published in a dedicated visual commit; `git revert <commit>` is
 preferred to reset/force-push. This trial does not alter the prior safe AI error
 classification, server-managed AI, backend config, database or authentication
 protocol. Source workspace is preserved; public export is copy-only.
+
+## Later hierarchy refinement
+
+`SOFT_HIERARCHY.md` supersedes the initial stat/chat scale above: sentence-case
+13px stat labels, 14px/1.6 chat, tinted description/caption roles, 1.5 caption
+leading, white Light Mode scope/privacy cards and stronger floating shadow.
+The font files, heading/numeric treatment, account behavior and safe paragraph
+rendering described here remain in place.

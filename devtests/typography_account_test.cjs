@@ -41,10 +41,10 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
    assert.match((await style('body')).family,/^"Plus Jakarta Sans"/);
    for(const selector of ['.account-chip','.theme-toggle','.nav-label'])assert.match((await style(selector)).family,/Plus Jakarta Sans/);
    assert.equal((await style('.nav-label')).weight,'500');assert.equal((await style('.nav-label')).size,'14px');
-   assert.equal((await style('.kpi-label')).weight,'500');assert.equal((await style('.kpi-label')).size,'14px');
+   assert.equal((await style('.kpi-label')).weight,'500');assert.equal((await style('.kpi-label')).size,'13px');
    assert.equal((await style('.summary-value')).weight,'700');assert.match((await style('.summary-value')).numbers,/tabular-nums/);
    const title=await style('.hero-greeting');assert.equal(title.weight,'700');assert.ok(Math.abs(parseFloat(title.spacing)+parseFloat(title.size)*.02)<.01);
-   const note=await style('.kpi-note');assert.equal(note.size,'12.5px');assert.equal(note.line,'17.5px');if(theme==='dark')assert.equal(note.color,'rgb(148, 163, 184)');
+   const note=await style('.kpi-note');assert.equal(note.size,'12.5px');assert.equal(note.line,'18.75px');if(theme==='dark')assert.equal(note.color,'rgb(148, 163, 184)');
    // Prove the accented Vietnamese glyphs use an actual custom Jakarta font,
    // not just a CSS font-family declaration falling back to a system font.
    const cdp=await page.context().newCDPSession(page);await cdp.send('DOM.enable');await cdp.send('CSS.enable');
@@ -97,7 +97,7 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
    assert.equal(await page.locator('.chat-bubble script').count(),0);assert.match(await page.locator('.chat-bubble').last().innerText(),/<script>/);
    assert.match((await style('.chat-input-wrap textarea')).family,/Plus Jakarta Sans/);
    for(const who of ['user','assistant']){
-    const s=await style(`.is-${who} .chat-bubble`);assert.equal(s.size,'14.5px');assert.equal(s.weight,'400');assert.ok(Math.abs(parseFloat(s.line)-22.475)<.01);if(theme==='dark')assert.equal(s.color,'rgb(241, 245, 249)');
+    const s=await style(`.is-${who} .chat-bubble`);assert.equal(s.size,'14px');assert.equal(s.weight,'400');assert.ok(Math.abs(parseFloat(s.line)-22.4)<.01);if(theme==='dark')assert.equal(s.color,'rgb(241, 245, 249)');
    }
    for(const width of [1440,390,320]){
     await page.setViewportSize({width,height:568});const panel=await page.locator('.buddy-chat-panel').boundingBox(),composer=await page.locator('.chat-composer').boundingBox();

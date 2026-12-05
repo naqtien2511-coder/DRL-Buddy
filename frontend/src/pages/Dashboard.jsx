@@ -93,7 +93,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
 
       {isGuest && <aside className="dashboard-guest-note"><span><strong>Chế độ khách</strong> · Dữ liệu bản chạy thử được lưu trên máy chủ dùng chung, không chỉ trong trình duyệt.</span><button type="button" onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={14} aria-hidden="true" /></button></aside>}
       <div className="dashboard-stat-section">
-        <div className="dashboard-section-heading dashboard-stat-heading"><h2>TỔNG QUAN HỌC KỲ</h2><span>Dữ liệu hiện có của bạn</span></div>
+        <div className="dashboard-section-heading dashboard-stat-heading"><h2>Tổng quan học kỳ</h2><span>Dữ liệu hiện có của bạn</span></div>
         {err && <p className="dashboard-refresh-error" role="alert">Chưa cập nhật được số liệu mới nhất: {err}</p>}
         <DashboardSummary stats={stats} onNavigate={onSummaryNavigate} />
       </div>

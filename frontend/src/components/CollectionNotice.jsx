@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react';
 import CollectionProgress from './CollectionProgress.jsx';
-import {Radar, Loader2, ArrowRight, RefreshCw, X} from 'lucide-react';
+import {Radar, Loader2, ArrowRight, RefreshCw, X, CheckCircle2, AlertTriangle} from 'lucide-react';
 
 /** Truthful first-run feedback shared by Home and Warehouse. No fabricated activities. */
 export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCrawler,onOpenIngest,compact=false}){
@@ -36,16 +36,24 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
     title=c.phase==='paused'?'Chưa cập nhật được tiến độ':'Chưa hoàn tất thu thập hoạt động';
     description=c.error||'Bạn có thể thử lại hoặc xem chi tiết các nguồn thu thập.';
   }
-  if(compact && c.phase==='done' && c.count>0)return <section ref={root} className="collection-notice is-compact" aria-label="Tự tìm hoạt động đầu tiên">
-    <CollectionProgress job={c.job} done compact/>
-    <div><h2>Kho hoạt động đã sẵn sàng</h2><p role="status">{Number.isFinite(added)?`Đã thêm ${added} hoạt động.`:'Đã cập nhật kho.'}{failed?` ${failed}/${c.job.total} nguồn gặp lỗi.`:''}</p></div>
-    <button className="btn btn-ghost" onClick={onOpenCrawler} aria-label="Xem chi tiết thu thập"><Radar size={17}/></button>
-    <button className="btn btn-ghost" onClick={dismiss} aria-label="Đóng thông báo thu thập"><X size={16}/></button>
-  </section>;
+  if(c.phase==='done' && c.count>0){
+    const posts=Number.isSafeInteger(inventory?.n_posts)&&inventory.n_posts>=0?inventory.n_posts:null;
+    const summary=Number.isSafeInteger(added)&&added>=0
+      ? `${added>0?`Đã thêm ${added} hoạt động mới`:'Không thêm hoạt động mới'}${posts!==null?` (${posts} bài đăng trong kho).`:'.'}`
+      : `Đã cập nhật kho${posts!==null?` (${posts} bài đăng).`:'.'}`;
+    return <section ref={root} className={`collection-notice is-ready ${compact?'is-compact':''} ${failed?'has-source-errors':''}`} aria-label="Tự tìm hoạt động đầu tiên">
+      <span className="collection-ready-icon" aria-hidden="true">{failed?<AlertTriangle size={20}/>:<CheckCircle2 size={20}/>}</span>
+      <div className="collection-ready-copy"><h2>Kho hoạt động đã sẵn sàng</h2><p role="status" aria-live="polite">{summary}{failed?` ${failed}/${c.job.total} nguồn gặp lỗi.`:''}{c.error?` ${c.error}`:''}</p></div>
+      <div className="collection-ready-actions">
+        <button type="button" className="collection-ready-details" onClick={onOpenCrawler} aria-label="Xem chi tiết thu thập">Xem chi tiết thu thập<ArrowRight size={14}/></button>
+        {!compact&&<button type="button" className="collection-ready-warehouse" onClick={onOpenWarehouse}>Xem kho<ArrowRight size={14}/></button>}
+        <button type="button" className="collection-ready-close" onClick={dismiss} aria-label="Đóng thông báo thu thập"><X size={17}/></button>
+      </div>
+    </section>;
+  }
   return <section ref={root} className={`collection-notice is-${c.phase}`} aria-label="Tự tìm hoạt động đầu tiên" aria-busy={running}>
-    {c.phase==='done' && c.count>0 && <button type="button" className="btn btn-ghost collection-notice-close" onClick={dismiss} aria-label="Đóng thông báo thu thập"><X size={17}/></button>}
     <div className="collection-notice-copy"><span className="collection-notice-icon" aria-hidden="true">{running?<Loader2 size={20}/>:<Radar size={20}/>}</span><div><h2>{title}</h2><p role="status" aria-live="polite">{description}</p></div></div>
-    {['running','done'].includes(c.phase)&&<CollectionProgress job={c.job} done={c.phase==='done'}/>}
+    {running&&<CollectionProgress job={c.job}/>}
     {c.error&&['running','done'].includes(c.phase)&&<p role="alert">{c.error}</p>}
     <div className="collection-notice-actions">
       {c.count>0&&!running&&<button className="btn btn-primary" onClick={onOpenWarehouse}>Xem kho hoạt động<ArrowRight size={15}/></button>}

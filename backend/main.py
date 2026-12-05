@@ -43,10 +43,10 @@ app.add_middleware(
 
 @app.middleware("http")
 async def _no_cache_index(request: Request, call_next):
-    """index.html luôn tải mới (tránh 'trang mới + JS cũ trong cache')."""
+    """Keep the entrypoint and live API state out of browser/proxy caches."""
     resp = await call_next(request)
     path = request.url.path
-    if path == "/" or path.endswith(".html"):
+    if path == "/" or path.endswith(".html") or path.startswith("/api/"):
         resp.headers["Cache-Control"] = "no-store"
     return resp
 

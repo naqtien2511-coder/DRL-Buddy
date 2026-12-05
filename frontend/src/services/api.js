@@ -31,6 +31,8 @@ const emitBusy = () => {
 
 async function request(path, { method = "GET", body, formData } = {}) {
   const opts = { method, credentials: "include", headers: {} };
+  // Inventory/auth reads are live state, never reuse a browser-cached snapshot.
+  if (method === "GET") opts.cache = "no-store";
   if (formData) {
     opts.body = formData;
   } else if (body !== undefined) {

@@ -1,3 +1,4 @@
+import useStickyTools from "../components/useStickyTools.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -36,6 +37,7 @@ function CriterionDisclosure({ children, ...props }) {
 }
 
 export default function Criteria() {
+  const stickyTools = useStickyTools();
   const toast = useToast();
   const [items, setItems] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -65,7 +67,7 @@ export default function Criteria() {
         { title: "Nhóm nội dung", value: items ? groups.length : null, Icon: Layers, tone: "sky" },
         { title: "Bắt buộc", value: items ? items.filter(c => Boolean(Number(c.mandatory))).length : null, Icon: ShieldCheck, tone: "mint" },
       ]} />
-      <section className="card studio-panel criteria-search-panel space-y-4" aria-label="Tìm kiếm tiêu chí">
+      <section ref={stickyTools} className="card studio-panel criteria-search-panel space-y-4" aria-label="Tìm kiếm tiêu chí">
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative min-w-[180px] flex-1"><span className="sr-only">Tìm tiêu chí</span><Search size={17} className="absolute left-3 top-3 text-violet-500" /><input className="input pl-10" placeholder="Tìm mã, tên tiêu chí hoặc minh chứng…" value={query} onChange={e=>setQuery(e.target.value)} /></label>
           <MobileDisclosure label="Công cụ">

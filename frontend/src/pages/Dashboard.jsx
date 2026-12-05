@@ -6,6 +6,7 @@ import BannerOcean from "../components/BannerOcean.jsx";
 import ProjectedProgress from "../components/ProjectedProgress.jsx";
 import HeroForecast from "../components/HeroForecast.jsx";
 import DashboardSummary from "../components/DashboardSummary.jsx";
+import { withCommittedInventory } from "../components/dashboardInventory.mjs";
 import { dashboardGreeting } from "../components/dashboardGreeting.mjs";
 
 export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAccount, onOpenCriteria, isGuest = true, greetingName = '' }) {
@@ -15,11 +16,11 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
   const request = useRef(0);
   const load = event => {
     const snapshot = event?.detail?.inventory;
-    if (snapshot) setD(current => current ? {...current, stats: {...current.stats, ...snapshot}} : current);
+    if (snapshot) setD(current => withCommittedInventory(current, snapshot));
     const version = ++request.current;
     api
       .get("/dashboard")
-      .then(next => { if(version === request.current) { setD(next); setErr(""); } })
+      .then(next => { if(version === request.current) { setD(withCommittedInventory(next, snapshot)); setErr(""); } })
       .catch(e => { if(version === request.current) setErr(e.message); });
   };
   useEffect(() => {

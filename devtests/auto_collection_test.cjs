@@ -70,7 +70,7 @@ const assert=require('node:assert/strict');
      const tile=await p.locator('.activity-title').boundingBox();
      if(viewport.width<1024){const bar=await p.locator('.mobile-navigation').boundingBox();assert.ok(tile.y+tile.height<bar.y,'new activity visible above fold after completion');await p.locator('[data-mobile-nav="dashboard"]').click();}
      else await p.getByRole('button',{name:'Tổng quan',exact:true}).click();
-     await notice.getByRole('button',{name:'Xem kho hoạt động',exact:true}).click();assert.equal(await notice.count(),0);
+     await notice.getByRole('button',{name:'Xem kho',exact:true}).click();assert.equal(await notice.count(),0);
     }else{
      await notice.getByText('Đã quét xong, chưa tìm được hoạt động mới',{exact:true}).waitFor();
      assert.ok(await notice.getByRole('button',{name:'Dán bài đăng để thêm',exact:true}).isVisible());

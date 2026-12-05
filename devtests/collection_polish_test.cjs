@@ -20,7 +20,7 @@ const assert=require('node:assert/strict');
     if(path==='auth/me')data={user:null};
     if(path==='auth/config')data={google_ready:false};
     if(path==='dashboard'){
-     data={profile:{},stats:inventory(),totals:{},progress_rows:[]};
+     data={profile:{},stats:stage===6?{n_posts:0,n_activities:0}:inventory(),totals:{},progress_rows:[]};
      if(holdNext){holdNext=false;const older=data;held=()=>r.fulfill({json:older});return;}
     }
     if(path==='activities')data={items:stage?[{id:900,title:'Hoạt động kiểm thử',label:'POTENTIAL_DRL',status:'NONE'}]:[],total:stage===6?3:stage?1:0};
@@ -63,17 +63,22 @@ const assert=require('node:assert/strict');
    stage=6;await notice.getByText('Kho hoạt động đã sẵn sàng',{exact:true}).waitFor();
    await waitValue('n_posts',4);await waitValue('n_activities',3);
    await held();await p.waitForTimeout(100);assert.equal(await value('n_activities').innerText(),'3','stale response ignored');
-   assert.match(await notice.innerText(),/Tổng trong kho sau lượt quét: 4 bài đăng · 3 hoạt động/);
+   assert.match(await notice.innerText(),/Đã thêm 3 hoạt động mới \(4 bài đăng trong kho\)\./);
+   assert.equal(await notice.locator('progress').count(),0,'completed progress removed');
+   assert.ok((await notice.boundingBox()).height<=82,'compact horizontal success bar');
    await ambient();await p.screenshot({path:`/home/user/pwtest/collection-polish-ready-${theme}.png`});
    const before=await p.locator('.dashboard-hero').boundingBox();
    const close=notice.getByRole('button',{name:'Đóng thông báo thu thập',exact:true});
    const box=await close.boundingBox();assert.ok(box.width>=44&&box.height>=44);
    await close.focus();await p.keyboard.press('Enter');assert.equal(await notice.count(),0);
-   const after=await p.locator('.dashboard-hero').boundingBox();assert.ok(after.y<before.y-80);await ambient();
+   const after=await p.locator('.dashboard-hero').boundingBox();assert.ok(after.y<before.y-60);await ambient();
    assert.equal(await value('n_posts').innerText(),'4');assert.equal(starts,1);
    await help.click();await p.locator('.account-tutorial').waitFor();await p.keyboard.press('Escape');
    assert.equal(await p.locator('.account-tutorial').count(),0);
    await p.setViewportSize({width:320,height:568});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   // An ordinary authoritative refresh may legitimately decrease (e.g. deletion).
+   await p.evaluate(()=>window.dispatchEvent(new Event('activities:changed')));
+   await waitValue('n_posts',0);await waitValue('n_activities',0);
    assert.deepEqual(errors,[]);assert.deepEqual(writes,['crawler/bootstrap']);await p.close();
   }
   console.log('PASS viewport-anchored atmosphere/no seam,styled progress,4/6 live inventory vs 8 kept,6/6 exact totals,Home close+hero reclaim,teal bordered help+opt-in tutorial,light/dark+mobile,no unintended writes/errors');

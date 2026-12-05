@@ -81,3 +81,39 @@
 /* Compact breathing room: visible bar to next action is exactly 12px. */
 .collection-progress:not(.is-compact) { height:34px; margin-top:8px; }
 .collection-progress + .collection-notice-actions { margin-top:10px; }
+/* Finished scans become a notification bar, never a second hero/progress card. */
+.collection-notice.is-ready { display:flex; align-items:center; gap:10px; padding:9px 10px 9px 14px; min-height:64px; margin-bottom:16px; }
+.collection-ready-icon { flex:none; display:grid; place-items:center; width:28px; height:28px; color:#0f766e; }
+[data-theme="dark"] .collection-ready-icon { color:#5eead4; }
+.collection-notice.has-source-errors .collection-ready-icon { color:#b45309; }
+[data-theme="dark"] .collection-notice.has-source-errors .collection-ready-icon { color:#fcd34d; }
+.collection-notice.is-ready .collection-ready-copy { flex:1; min-width:0; line-height:1.5; }
+.collection-notice.is-ready h2 { display:inline; font-size:13px; font-weight:600; line-height:1.5; }
+.collection-notice.is-ready p { display:inline; margin:0; font-size:12.5px; line-height:1.5; color:var(--type-caption-ink); }
+.collection-notice.is-ready h2::after { content:' · '; color:var(--type-caption-ink); font-weight:400; }
+.collection-notice.is-ready .collection-ready-actions { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+.collection-ready-actions button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:44px; font-size:12px; font-weight:500; border-radius:10px; }
+.collection-ready-details { color:var(--type-description-ink); padding:6px; }
+.collection-ready-details:hover { color:var(--ui-primary); text-decoration:underline; text-underline-offset:3px; }
+.collection-ready-warehouse { padding:6px 11px; color:#0f766e; border:1px solid #14b8a666; background:#14b8a61a; }
+[data-theme="dark"] .collection-ready-warehouse { color:#5eead4; }
+.collection-ready-warehouse:hover { border-color:var(--ui-primary); background:#14b8a626; }
+.collection-ready-close { width:44px; color:var(--type-caption-ink); }
+.collection-ready-close:hover { background:var(--ui-inset); color:var(--ui-text); }
+.collection-ready-actions button:focus-visible { outline:2px solid var(--ui-primary); outline-offset:3px; }
+@media(max-width:767px) {
+ .collection-notice.is-ready { flex-wrap:wrap; gap:3px 8px; padding:9px 10px; margin-bottom:12px; }
+ .collection-notice.is-ready .collection-ready-copy { flex:1; padding-right:36px; }
+ .collection-notice.is-ready h2 { display:block; }
+ .collection-notice.is-ready h2::after { content:none; }
+ .collection-notice.is-ready p { display:block; }
+ .collection-notice.is-ready .collection-ready-actions { width:100%; justify-content:flex-end; gap:8px; }
+ .collection-ready-close { position:absolute; right:4px; top:4px; }
+ .collection-notice.is-ready.is-compact { flex-wrap:nowrap; }
+ .collection-notice.is-ready.is-compact .collection-ready-copy { padding-right:0; }
+ .collection-notice.is-ready.is-compact .collection-ready-actions { width:auto; }
+ .collection-notice.is-ready.is-compact .collection-ready-close { position:static; }
+ .collection-notice.is-ready.is-compact h2 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+ .collection-notice.is-ready.is-compact .collection-ready-details { font-size:0; min-width:44px; }
+ .collection-notice.is-ready.is-compact .collection-ready-details svg { width:17px; height:17px; }
+}

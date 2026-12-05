@@ -7,6 +7,7 @@ import SummaryStats from "../components/SummaryStats.jsx";
 import {activityListLocation} from "../components/activityLocation.mjs";
 import {activityKind,activityWhen} from "../components/activityCard.mjs";
 import ActivityDetail from "../components/ActivityDetail.jsx";
+import useStickyTools from "../components/useStickyTools.js";
 import useActivityMorph from "../components/useActivityMorph.js";
 import { Search, Save, Archive, ArrowLeft, ChevronLeft, ChevronRight, ArrowUpRight, GraduationCap, BriefcaseBusiness, HeartHandshake, Wrench, CalendarDays, Award, MapPin, Building2, BadgeCheck, Sparkles, CheckCircle2, RefreshCw, SlidersHorizontal, Inbox } from "lucide-react";
 
@@ -35,7 +36,7 @@ function WarehousePagination({ position, page, pageSize, totalPages, total, onPa
               <span className="text-xs text-muted">{(page - 1) * pageSize + 1} đến {Math.min(page * pageSize, total)} / {total} hoạt động</span>
               <div className="flex items-center gap-2">
                 <button className="btn btn-ghost" aria-label="Trang trước" disabled={page <= 1} onClick={() => onPageChange(page - 1, position)}><ChevronLeft size={16} /></button>
-                <span className="rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-ocean" aria-live={position === "top" ? "polite" : "off"}>Trang {page} / {totalPages}</span>
+                <span aria-current="page" className="rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-ocean" aria-live={position === "top" ? "polite" : "off"}>Trang {page} / {totalPages}</span>
                 <button className="btn btn-ghost" aria-label="Trang sau" disabled={page >= totalPages} onClick={() => onPageChange(page + 1, position)}><ChevronRight size={16} /></button>
               </div>
             </nav>);
@@ -68,6 +69,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
   const selectedTile = () => document.querySelector('[data-activity-id="' + selectedId.current + '"]');
   const detailTitle = useRef(null);
   const resultsHeading = useRef(null);
+  const stickyTools = useStickyTools();
   const scrollAfterPageChange = useRef(false);
   const pageSize = 10;
   const filteredItems = items ? items.filter(it => (!doneOnly || it.done || participationWaves[it.id]?.direction === "leave") && (!criterion || it.criterion_code === criterion)) : null;
@@ -243,7 +245,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
             { title: "Đã tham gia", value: filteredItems?.filter(it => it.done).length, Icon: CheckCircle2, tone: "violet" },
           ]} />
 
-          <div className={`card warehouse-surface warehouse-filters ${filtersOpen ? "is-expanded" : ""}`}>
+          <div ref={stickyTools} className={`card warehouse-surface warehouse-filters ${filtersOpen ? "is-expanded" : ""}`}>
             <label className="fld warehouse-search min-w-0 flex-1">
               <span>Tìm hoạt động của bạn</span>
               <div className="relative">
@@ -266,7 +268,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
             </div>
           </div>
 
-          <div ref={resultsHeading} className="warehouse-results-heading" style={{ scrollMarginTop: 24 }}>
+          <div ref={resultsHeading} className="warehouse-results-heading" style={{ scrollMarginTop: "var(--sticky-tools-clearance,120px)" }}>
             <div><h2>Khám phá hoạt động</h2><p>Chọn một hoạt động để xem chi tiết và cập nhật tiến độ.</p></div>
             <span>{filteredItems?.length ?? "..."} kết quả</span>
           </div>

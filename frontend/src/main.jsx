@@ -19,6 +19,7 @@ import "./activity-discovery.css";
 import "./buddy-chat.css";
 import "./typography.css";
 import "./account-toolbar.css";
+import "./floating-glass.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

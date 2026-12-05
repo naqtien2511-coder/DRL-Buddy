@@ -1,0 +1,91 @@
+/* Limited glass: floating controls + small score surface, NOT reading cards.
+   Opaque fallback is deliberate; translucency is progressive enhancement. */
+:root {
+  --glass-solid:#fff; --glass-float:rgba(255,255,255,.9);
+  --glass-tools:rgba(255,255,255,.94); --glass-line:#cbd5e180;
+  --glass-top:#ffffffed; --glass-score:rgba(255,255,255,.46);
+  --glass-inset:inset 0 1px 0 #fff9;
+}
+:root[data-theme="dark"] {
+  --glass-solid:#101e30; --glass-float:rgba(15,23,42,.9);
+  --glass-tools:rgba(15,23,42,.94); --glass-line:#ffffff1a;
+  --glass-top:#ffffff29; --glass-score:rgba(255,255,255,.05);
+  --glass-inset:inset 0 1px 0 #ffffff09;
+}
+:root .buddy-chat-launcher,
+:root .buddy-chat-panel,
+:root .account-toolbar .account-dropdown-menu,
+:root .account-tutorial .tutorial-caption {
+  background:var(--glass-solid); border-color:var(--glass-line); border-top-color:var(--glass-top);
+}
+/* Keep start choices, privacy, messages, input and the six statistics opaque. */
+:root .buddy-chat-panel { isolation:isolate; }
+:root .account-toolbar .account-dropdown-menu { box-shadow:var(--glass-inset),0 24px 56px -16px #02061766; }
+:root .account-tutorial .tutorial-caption { box-shadow:var(--glass-inset),0 20px 60px #02061740; }
+:root .ocean-app :is(.warehouse-filters,.criteria-search-panel) {
+  position:sticky; top:16px; z-index:20; isolation:isolate;
+  background-color:var(--glass-solid) !important;
+  box-shadow:var(--glass-inset),0 8px 26px -18px #02061750;
+}
+:root[data-theme="dark"] .ocean-app :is(.warehouse-filters,.criteria-search-panel) {
+  border-color:var(--glass-line) !important; border-top-color:var(--glass-top) !important;
+}
+:root .ocean-app .warehouse-pagination { border-top-color:var(--glass-top); }
+:root .ocean-app :is(.warehouse-results-heading,.warehouse-activity-list > .activity-entry,.criteria-item) { scroll-margin-top:var(--sticky-tools-clearance,144px); }
+:root .ocean-app .dashboard-flow .hero-forecast {
+  padding:10px 4px; border-radius:18px; border:1px solid var(--glass-line);
+  border-top-color:var(--glass-top); background:var(--glass-solid); box-shadow:var(--glass-inset);
+}
+:root .ocean-app .dashboard-flow .hero-forecast-dial { width:104px; height:104px; }
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root .buddy-chat-launcher,
+  :root .buddy-chat-panel,
+  :root .account-toolbar .account-dropdown-menu,
+  :root .account-tutorial .tutorial-caption {
+    background:var(--glass-float); -webkit-backdrop-filter:blur(20px) saturate(110%); backdrop-filter:blur(20px) saturate(110%);
+  }
+  :root .ocean-app :is(.warehouse-filters,.criteria-search-panel) {
+    background-color:var(--glass-tools) !important; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  }
+  :root .ocean-app .warehouse-pagination {
+    background-color:var(--glass-tools) !important; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  }
+  :root .ocean-app .dashboard-flow .hero-forecast {
+    background:var(--glass-score); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+}
+@media(max-width:1023px) {
+  :root .ocean-app :is(.warehouse-filters,.criteria-search-panel) { top:8px; }
+  :root .buddy-chat-launcher,:root .buddy-chat-panel { -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+}
+@media(max-width:639px) {
+  :root .ocean-app .dashboard-flow .hero-forecast-dial { width:96px; height:96px; }
+}
+@media(max-height:600px) {
+  :root .ocean-app .warehouse-filters.is-expanded,
+  :root .ocean-app .criteria-search-panel:has(.mobile-disclosure.is-expanded) { max-height:45dvh; overflow:auto; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  :root .buddy-chat-launcher,:root .buddy-chat-panel,
+  :root .account-toolbar .account-dropdown-menu,:root .account-tutorial .tutorial-caption,
+  :root .ocean-app :is(.warehouse-filters,.criteria-search-panel,.warehouse-pagination),
+  :root .ocean-app .dashboard-flow .hero-forecast {
+    background:var(--glass-solid) !important; -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+}
+@media(forced-colors:active) {
+  :root .buddy-chat-launcher,:root .buddy-chat-panel,
+  :root .account-toolbar .account-dropdown-menu,:root .account-tutorial .tutorial-caption,
+  :root .ocean-app :is(.warehouse-filters,.criteria-search-panel,.warehouse-pagination),
+  :root .ocean-app .dashboard-flow .hero-forecast {
+    background:Canvas !important; border-color:CanvasText !important; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none;
+  }
+}
+/* A little elevation communicates selection without glassing whole lists. */
+:root .ocean-app :is(.warehouse-filters,.criteria-search-panel) [aria-pressed="true"],
+:root .ocean-app .warehouse-pagination [aria-current="page"] {
+  box-shadow:var(--glass-inset),0 2px 5px #02061714;
+}
+:root .ocean-app :is(.activity-entry,.criteria-item,.activity-brief-card) {
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}

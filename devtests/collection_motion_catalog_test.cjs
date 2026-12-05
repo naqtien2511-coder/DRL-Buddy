@@ -28,12 +28,9 @@ const assert=require('node:assert/strict');
    await page.waitForFunction(()=>document.querySelector('.collection-swimmer')?.style.left==='50%');
    const active=motion&&!reduced;
    assert.equal(await page.locator('.collection-whale').evaluate(e=>getComputedStyle(e).animationName),active?'collection-swim':'none');
-   completed=6;await page.waitForFunction(()=>Boolean(document.querySelector('.collection-progress.is-done')));
-   assert.equal(await swimmer.evaluate(e=>getComputedStyle(e).animationName),active?'collection-goodbye':'none');
-   if(active){
-    assert.equal(await page.locator('.collection-whale-fin').evaluate(e=>getComputedStyle(e).animationName),'collection-wave');
-    await page.waitForTimeout(1850);assert.equal(await swimmer.evaluate(e=>getComputedStyle(e).opacity),'0');
-   }
+   completed=6;await page.locator('.collection-notice.is-ready').waitFor();
+   assert.equal(await notice.locator('progress,.collection-swimmer').count(),0,'no 100% progress/whale in completed notice');
+   assert.equal(await notice.locator('.collection-ready-icon svg').count(),1);
    await page.screenshot({path:`/home/user/pwtest/collection-motion-${theme}-${active?'on':'off'}.png`});
    await notice.getByRole('button',{name:'Đóng thông báo thu thập',exact:true}).click();
    if(active){
@@ -52,6 +49,6 @@ const assert=require('node:assert/strict');
    assert.doesNotMatch(await page.locator('.crawl-stage-summary').innerText(),/Chưa có bài mới để lọc/);
    assert.deepEqual(errors,[]);assert.deepEqual(writes,['crawler/bootstrap']);await page.close();
   }
-  console.log('PASS whale follows progress,waves+pops on completion,animated close,motion/reduced-motion settings,6 catalog vs3 saved,URL fallback,error≠no new posts,light/dark,no real writes');
+  console.log('PASS whale follows progress,compact success without completed progress,animated close,motion/reduced-motion settings,6 catalog vs3 saved,URL fallback,error≠no new posts,light/dark,no real writes');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

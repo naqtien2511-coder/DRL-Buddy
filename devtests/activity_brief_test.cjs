@@ -31,10 +31,11 @@ const assert = require('node:assert/strict');
    const info=await p.locator('.activity-brief-card').evaluate(el => ({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom, height:innerHeight,scroll:scrollY}));
    console.log(width,height,info);
    assert.equal(info.scroll,0);
-   // Approved editorial redesign uses natural page scrolling on short screens,
-   // never an inner text cage or font shrinking to force the entire form to fit.
+   // Desktop default: the whole brief, Save and footer fit without scrolling.
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight),'desktop brief must not require page scrolling');
+   assert.ok(info.bottom<=height-8,`complete brief fits: ${JSON.stringify(info)}`);
    assert.ok(await p.locator('.detail-facts').evaluate(e=>!['auto','scroll','hidden'].includes(getComputedStyle(e).overflowY)), 'reading content is not clipped/caged');
-   for(const selector of ['.brief-fact-strip','.detail-register-link']) {
+   for(const selector of ['.brief-fact-strip','.detail-save','.detail-register-link','.brief-footer']) {
     const box=await p.locator(selector).boundingBox(); assert.ok(box.y>=0 && box.y+box.height<=height,selector);
    }
    const cta = await registration.boundingBox();
@@ -51,7 +52,7 @@ const assert = require('node:assert/strict');
   };
   for (const theme of ['dark','light']) {
    await p.evaluate(t => document.documentElement.dataset.theme=t,theme);
-   for(const [w,h] of [[1568,787],[1440,900],[1366,768]]) await checkFit(w,h);
+   for(const [w,h] of [[1568,763],[1440,900],[1366,768],[1280,720]]) await checkFit(w,h);
    await p.setViewportSize({width:1568,height:787});
    await p.screenshot({path:`/home/user/pwtest/activity-brief-${theme}.png`,fullPage:false});
   }
@@ -75,7 +76,7 @@ const assert = require('node:assert/strict');
   await p.getByRole('button',{name:'Quay lại danh sách'}).click();
   overview={...overview,audience:['Đối tượng: sinh viên năm 2 trở lên. Số lượng: 100 sinh viên.'],notes:['Bắt buộc tham gia đầy đủ; vắng mặt không phép sẽ không được xác nhận.'],highlights:[...overview.highlights,'Thông tin tiếp theo vẫn có trong bản đầy đủ.']};
   await open(); await full.waitFor();
-  for(const [w,h] of [[1568,787],[1366,768]]) await checkFit(w,h);
+  for(const [w,h] of [[1568,763],[1366,768],[1280,720]]) await checkFit(w,h);
   for(const width of [768,390,320]) {
    await p.setViewportSize({width,height:900});
    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -85,6 +86,6 @@ const assert = require('node:assert/strict');
   }
   await p.screenshot({path:'/home/user/pwtest/activity-brief-mobile.png',fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('PASS header registration CTA,footer note only,above-fold registration/facts+reachable save,source highlights,full-source dialog/Escape/focus,full address,mobile320–768,no overflow,save unchanged (mocked)');
+  console.log('PASS header registration CTA,footer note only,complete default brief+Save+footer above fold,source highlights,full-source dialog/Escape/focus,full address,mobile320–768,no overflow,save unchanged (mocked)');
  } finally {await b.close();}
 })().catch(e => {console.error(e);process.exit(1);});

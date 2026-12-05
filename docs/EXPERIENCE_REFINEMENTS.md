@@ -18,9 +18,9 @@ external dependencies.
 - Activity detail receives an editorial title/action header, readable fact tiles,
   separate reading/editing surfaces and larger controls. Original source, literal
   address, opt-in map, registration link, save, title/score morph and unsaved/back
-  protections remain. Short screens may scroll naturally; text is not clipped or
-  shrunk to force the entire form into one screen. The old amber whole-card focus
-  halo is removed; actual controls retain their accessible focus indicators.
+  protections remain. The latest compact-reading correction below supersedes the
+  original natural-scrolling desktop layout. The old amber whole-card focus halo
+  is removed; actual controls retain their accessible focus indicators.
 - TC_1…TC_5 badges share sky/indigo/teal/amber/rose semantic palettes. Unknown codes
   retain a neutral fallback. No classification values are changed.
 - Week grid is a bounded 560px desktop / 420px phone scrollport, with sticky weekday
@@ -79,7 +79,7 @@ one-third desktop column.
   hour lines/event geometry/sticky weekday header, calendar loading/selection,
   ML spinner/skeleton/busy state and off/reduced-motion cleanup.
 - Visual assertions in 4 older tests were deliberately updated for toast-only
-  receipts, default-open guide, natural detail scrolling and new fact-tile size.
+  receipts, default-open guide, the revised detail layout and new fact-tile size.
   Functional assertions (save/source/maps/registration/privacy/payload) remain.
 - Targeted Python sync/calendar tests passed, including isolated SQLite receipt
   scoping/no writes. Extension Node test suites passed.
@@ -89,3 +89,35 @@ one-third desktop column.
 
 Rollback: revert this follow-up commit only; the preceding workspace redesign and
 all earlier dashboard/toast work remain. Do not reset/clean the private source tree.
+
+
+## Compact-reading correction (following 6a9ea5f)
+
+- Removed the competing teal inset stripe on participated/leaving activity cards.
+  The literal category edge remains (including academic purple); the participation
+  badge, temporary water response and save/error behavior are unchanged.
+- Checklist titles are “Đăng nhập hồ sơ”, “Nhập JSON từ HCMUS”, “Đặt mục tiêu ĐRL”.
+  Each action sits below its title at all breakpoints; completion still uses real
+  auth/import/target state rather than local flags.
+- Desktop >=1200px uses compact spacing, paired insight tiles and a shared final
+  checkbox/Save row. Back and account controls occupy separate horizontal lanes.
+  Tested default briefs, including a long AI workshop title and a three-insight
+  seminar, fit entirely at 1280×720, 1366×768 and larger tested desktop viewports:
+  no page scrolling, with facts, registration, Save and footer visible. This is
+  not implemented with clipped page overflow or font scaling. Fact tiles retain
+  their 112px minimum. Unusually long source metadata, browser zoom, expanded
+  addresses/maps and the full-source dialog may still need scrolling; mobile
+  intentionally keeps natural scrolling and accessible controls.
+- Excerpts are shorter, explicitly labeled as excerpts. Original stored source
+  remains unchanged and accessible through “Đọc nội dung đầy đủ” and source links.
+- Current correction QA: production Vite build and 15 Chromium browser suites
+  passed (activity_brief, activity_readability_map, final_polish, activity_morph,
+  activity_blank_exit, mobile_content, experience_refinements, workspace_stationery,
+  account_security_motion, dashboard_alignment, dashboard_bento, dashboard_quick_goal,
+  toast_notifications, overview_chat_exit, compact_reading). The new compact test
+  checks purple category edges during join/leave/hover and after transitions,
+  failed saves, reduced motion, 320–1440px checklist readability, desktop no-scroll
+  in both themes, full source, mobile controls and mocked-only writes. The brief
+  test now requires the whole default card above the fold down to 1280×720.
+- No backend, scoring, auth, data or extension changes in this correction. No real
+  user mutations. Safari, hosted deployment and live external auth remain unverified.

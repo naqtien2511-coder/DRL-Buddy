@@ -4,9 +4,9 @@ import { semesterGoal } from './dashboardPulse.mjs';
 /** Server/auth evidence only. No local completion flags or automatic writes. */
 export default function QuickStartChecklist({ profile, syncStatus, isGuest, onOpenAccount }) {
  const steps=[
-  {done:!isGuest,title:'Đăng nhập tài khoản cá nhân',action:'Đăng nhập ngay',section:'account-login'},
-  {done:Number(syncStatus?.count)>0,title:'Nhập điểm & TKB từ HCMUS',action:'Đồng bộ JSON',section:'account-sync'},
-  {done:semesterGoal(profile).target!==null,title:'Chọn mục tiêu điểm ĐRL học kỳ',action:'Đặt mục tiêu',section:'account-profile'},
+  {done:!isGuest,title:'Đăng nhập hồ sơ',action:'Đăng nhập ngay',section:'account-login'},
+  {done:Number(syncStatus?.count)>0,title:'Nhập JSON từ HCMUS',action:'Đồng bộ JSON',section:'account-sync'},
+  {done:semesterGoal(profile).target!==null,title:'Đặt mục tiêu ĐRL',action:'Đặt mục tiêu',section:'account-profile'},
  ];
  const completed=steps.filter(s=>s.done).length;
  if(completed===3)return null;

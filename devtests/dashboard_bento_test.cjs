@@ -29,7 +29,7 @@ const assert=require('node:assert/strict');
     assert.match(await p.locator('.weekly-pulse-streak').innerText(),/0 ngày/);
     const note=await p.locator('[data-stat="n_completed"] .kpi-note').evaluate(e=>getComputedStyle(e).color);
     assert.equal(note,theme==='light'?'rgb(71, 85, 105)':'rgb(203, 213, 225)');
-    assert.equal(await p.locator('.hero-greeting').evaluate(e=>getComputedStyle(e).fontSize),'28px');
+    assert.equal(await p.locator('.hero-greeting').evaluate(e=>getComputedStyle(e).fontSize),width>=768?'32px':'30px');
     assert.equal(await p.locator('.hero-message').evaluate(e=>getComputedStyle(e).fontSize),'15px');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow');
     for(const s of await p.locator('.kpi-label').evaluateAll(els=>els.map(e=>({size:getComputedStyle(e).fontSize,weight:getComputedStyle(e).fontWeight,clipped:e.scrollWidth>e.clientWidth+1}))))assert.deepEqual(s,{size:'14px',weight:'700',clipped:false});
@@ -51,6 +51,6 @@ const assert=require('node:assert/strict');
    assert.match(await p.locator('.weekly-pulse-streak').innerText(),/Chưa đủ dữ liệu/);assert.match(await p.locator('.weekly-pulse-goal').innerText(),/Chưa đặt/);assert.equal(await p.locator('[data-stat="n_schedule"] .summary-value').innerText(),'—');
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);await p.close();
   }
-  console.log('PASS bento1:2+4metrics,real weekly classes/streak/profile target+honest missing,caption contrast,28px/15px hero,5 criterion cards+disclosure+filtered-explore/pathway,light/dark320–1568,no overflow/writes/errors');
+  console.log('PASS bento1:2+4metrics,real weekly classes/streak/profile target+honest missing,caption contrast,32px-desktop/30px-mobile+15px hero,5 criterion cards+disclosure+filtered-explore/pathway,light/dark320–1568,no overflow/writes/errors');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

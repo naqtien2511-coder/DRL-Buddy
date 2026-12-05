@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import DashboardStickerIcon from './DashboardStickerIcon.jsx';
 import CollectionProgress from './CollectionProgress.jsx';
-import {Radar, Loader2, ArrowRight, RefreshCw, X, AlertTriangle} from 'lucide-react';
+import {Radar, ArrowRight, RefreshCw, X, AlertTriangle} from 'lucide-react';
 
 /** Truthful first-run feedback shared by Home and Warehouse. No fabricated activities. */
 export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCrawler,onOpenIngest,compact=false}){
@@ -48,7 +48,7 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
   let title,description;
   if(running){
     title='Buddy đang tìm hoạt động đầu tiên cho bạn';
-    description=c.job?`Buddy đã xem ${c.job.completed}/${c.job.total} nguồn của trường.${Number.isFinite(savedPosts)?` Đã lưu ${savedPosts} bài đăng${Number.isFinite(added)?` và tìm được ${added} hoạt động`:''}.`:''} Bạn có thể xem kết quả trong kho ngay khi sẵn sàng.`:'Kho còn trống, Buddy đang tìm hoạt động từ các kênh của trường cho bạn. Không cần cài đặt nguồn trước.';
+    description=c.job?`${Number.isFinite(savedPosts)?`Đã lưu ${savedPosts} bài đăng${Number.isFinite(added)?` và tìm được ${added} hoạt động`:''}.`:'Buddy đang đọc và đối chiếu dữ liệu từ các kênh của trường.'} Kết quả được cập nhật vào Kho trong khi thu thập.`:'Kho còn trống, Buddy đang tìm hoạt động từ các kênh của trường cho bạn. Không cần cài đặt nguồn trước.';
   }else if(c.phase==='done'){
     title=c.count===null?'Đã quét xong, chưa tải lại được kho':c.count>0?'Kho hoạt động đã sẵn sàng':'Đã quét xong, chưa tìm được hoạt động mới';
     description=c.count===null?'Dữ liệu đã lưu vẫn được giữ. Mở kho hoặc xem chi tiết để kiểm tra kết quả.':c.count>0?`${Number.isFinite(added)?`Lượt quét đã thêm ${added} hoạt động. `:''}Bạn có thể xem chi tiết và chọn hoạt động phù hợp.`:'Các nguồn vừa quét chưa cung cấp hoạt động mới có thể lưu. Bạn có thể thử lại hoặc dán một bài đăng để phân tích.';
@@ -78,7 +78,7 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
     </section>;
   }
   return <section ref={root} {...interaction} className={`collection-notice is-${c.phase}`} aria-label="Tự tìm hoạt động đầu tiên" aria-busy={running}>
-    <div className="collection-notice-copy"><span className="collection-notice-icon" aria-hidden="true">{running?<Loader2 size={20}/>:<Radar size={20}/>}</span><div><h2>{title}</h2><p role="status" aria-live="polite">{description}</p></div></div>
+    <div className="collection-notice-copy"><span className="collection-notice-icon" aria-hidden="true">{running?<svg className="collection-scanner" data-original-drawing="buddy-source-scanner" viewBox="0 0 44 44" fill="none"><path d="M12 8L29 10L32 35L10 34Z" fill="currentColor" opacity=".13"/><path d="M12 8L29 10L32 35L10 34Z M17 15L25 16M16 21L27 22M16 27L22 28" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="30" cy="29" r="7" fill="var(--scan-icon-bg)" stroke="currentColor" strokeWidth="1.7"/><path d="M35 34L39 38M27 29L29 31L33 27" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M6 16V10Q6 5 11 5H17M27 5H33Q38 5 38 10V16" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity=".5"/></svg>:<Radar size={20}/>}</span><div><div className="collection-scan-heading"><h2>{title}</h2>{running&&<span className="collection-scan-status"><i aria-hidden="true"/>Đang thu thập</span>}</div><p role="status" aria-live="polite">{description}</p></div></div>
     {running&&<CollectionProgress job={c.job}/>}
     {c.error&&['running','done'].includes(c.phase)&&<p role="alert">{c.error}</p>}
     <div className="collection-notice-actions">

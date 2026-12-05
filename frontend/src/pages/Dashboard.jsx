@@ -97,7 +97,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
           </p>
           <div className="dashboard-next-step">
             <button className="btn btn-primary dashboard-explore-cta" onClick={() => onOpenWarehouse()}>Khám phá hoạt động <ArrowRight size={16} aria-hidden="true" /></button>
-            <a href="#dashboard-progress" onClick={scrollToProgress} className="dashboard-progress-link">Xem tiến độ của tôi</a>
+            <a href="#dashboard-progress" onClick={scrollToProgress} className="dashboard-progress-link"><span className="buddy-action-label">Xem tiến độ của tôi</span><ArrowRight size={14} className="buddy-action-arrow" aria-hidden="true"/></a>
           </div>
         </div>
         <BannerOcean />

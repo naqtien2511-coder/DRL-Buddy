@@ -20,6 +20,6 @@ export default function HeroForecast({ totals = {}, onViewDetails }) {
     <span className="forecast-summary-progress" role={cap>0?'meter':undefined} aria-label={cap>0?'Tiến trình điểm dự kiến':undefined} aria-valuemin={cap>0?0:undefined} aria-valuemax={cap>0?cap:undefined} aria-valuenow={cap>0?Math.max(0,Math.min(cap,high)):undefined} aria-valuetext={cap>0?`Khoảng ước tính ${value} trên ${fmt(cap)} điểm, không phải điểm chính thức`:undefined}>
       {cap>0?<span className="forecast-progress-track" aria-hidden="true"><i className="forecast-progress-range" style={{width:`${level}%`}}/><i className="forecast-progress-solid" style={{width:`${lowLevel}%`}}/></span>:<span className="forecast-progress-caption">Chưa có mức trần</span>}
     </span>
-    <span className="hero-forecast-hint">Xem chi tiết ↗</span>
+    <span className="hero-forecast-hint"><span className="buddy-action-label">Xem chi tiết</span><span className="buddy-action-arrow is-diagonal" aria-hidden="true">↗</span></span>
   </a>;
 }

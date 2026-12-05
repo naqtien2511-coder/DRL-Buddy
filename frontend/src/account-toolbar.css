@@ -18,7 +18,7 @@
   --dock-shadow: 0 6px 20px #02061728,inset 0 1px 0 #ffffff05;
 }
 :root .account-toolbar .account-chip-shell { width: 204px; max-width: calc(100vw - 100px); }
-:root .account-toolbar .account-chip-shell.has-account-menu { width: 288px; }
+:root .account-toolbar .account-chip-shell.has-account-menu { width: 312px; }
 :root .account-toolbar .account-chip,
 :root .account-toolbar .theme-toggle {
   height: 54px; min-height: 44px; border: 1px solid var(--dock-border); border-radius: 16px;

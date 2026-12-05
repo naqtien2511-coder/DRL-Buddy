@@ -5,6 +5,7 @@ import Sidebar from "./components/Sidebar.jsx";
 import useAutoCollection from "./components/useAutoCollection.js";
 import CollectionNotice from "./components/CollectionNotice.jsx";
 import BuddyChat from "./components/BuddyChat.jsx";
+import { shortGreetingName } from "./components/dashboardGreeting.mjs";
 import MobileNavigation from "./components/MobileNavigation.jsx";
 import AccountDropdown from "./components/AccountDropdown.jsx";
 import AccountTutorial from "./components/AccountTutorial.jsx";
@@ -155,7 +156,7 @@ export default function App() {
   const page = (() => {
     switch (tab) {
       case "dashboard":
-        return <Dashboard key={dashKey} isGuest={!user} onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
+        return <Dashboard key={dashKey} isGuest={!user} greetingName={shortGreetingName(user)} onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
           if (key === "n_verified") nav("warehouse", { label: "VERIFIED_DRL" });
           else if (key === "n_completed") nav("warehouse", { doneOnly: true });
           else nav(({ n_activities: "warehouse", n_posts: "crawler", n_criteria: "criteria", n_schedule: "schedule" })[key] || "dashboard");

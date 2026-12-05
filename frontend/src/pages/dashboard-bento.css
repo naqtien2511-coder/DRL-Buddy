@@ -1,0 +1,107 @@
+/* Bento & Soft Stationery trial: Dashboard only. Remove import + revert the
+   dedicated trial commit to restore the previous layout; no stored data changes. */
+:root .ocean-app:has([data-page="dashboard"]) .dashboard-content-width { max-width:1024px; left:0; }
+:root .ocean-app .dashboard-bento { --bento-paper:#fff; --bento-tint:#f0f7f3; --bento-line:#dce6e1; --bento-ink:#1e293b; --bento-note:#475569; left:0; gap:24px; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento { --bento-paper:#142131; --bento-tint:#101e29; --bento-line:#304254; --bento-ink:#e2e8f0; --bento-note:#cbd5e1; }
+:root .ocean-app .dashboard-bento .dashboard-hero {
+ background:linear-gradient(115deg,#f1faf6,#eef5fb 78%,#f5f2fc); border:1px solid var(--bento-line); border-radius:24px; box-shadow:0 4px 20px #33415505;
+ padding:28px; min-height:224px; grid-template-columns:minmax(0,1fr) 184px; gap:24px;
+}
+:root[data-theme="dark"] .ocean-app .dashboard-bento .dashboard-hero { background:linear-gradient(115deg,#142e32,#152636 78%,#20283c); }
+:root .ocean-app .dashboard-bento .hero-greeting { font-size:28px; line-height:1.25; letter-spacing:-.03em; }
+:root .ocean-app .dashboard-bento .hero-message { font-size:15px; line-height:1.6; color:var(--bento-note); max-width:500px; }
+:root .ocean-app .dashboard-bento .dashboard-next-step { margin-top:18px; }
+:root .ocean-app .dashboard-bento .dashboard-explore-cta { box-shadow:0 2px 0 #0f766e55; border-radius:14px; letter-spacing:0; text-transform:none; font-size:14px; }
+:root .ocean-app .dashboard-bento .dashboard-hero > .interactive-buddy::before { content:''; position:absolute; inset:20% -10% 0; border-radius:50%; background:radial-gradient(ellipse,#5eead42e,transparent 70%); pointer-events:none; }
+:root .ocean-app .dashboard-bento .banner-sea { opacity:.1; }
+:root .ocean-app .dashboard-bento .weekly-pulse { display:flex; align-items:center; gap:12px 20px; flex-wrap:wrap; border:1px solid var(--bento-line); border-radius:16px; padding:12px 16px; background:var(--bento-paper); color:var(--bento-note); font-size:12.5px; line-height:1.5; }
+:root .ocean-app .dashboard-bento .weekly-pulse h2 { font-size:13px; font-weight:600; color:var(--bento-ink); }
+:root .ocean-app .dashboard-bento .weekly-pulse-streak,
+:root .ocean-app .dashboard-bento .weekly-pulse-goal { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+:root .ocean-app .dashboard-bento .weekly-pulse strong { font-weight:600; color:var(--bento-ink); }
+:root .ocean-app .dashboard-bento .weekly-pulse-route { margin-left:auto; display:inline-flex; align-items:center; gap:5px; min-height:32px; color:#0f766e; font-weight:600; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .weekly-pulse-route { color:#5eead4; }
+:root .ocean-app .dashboard-bento .weekly-pulse button:focus-visible,
+:root .ocean-app .dashboard-bento .dashboard-inventory-links button:focus-visible { outline:2px solid #14b8a6; outline-offset:4px; border-radius:6px; }
+:root .ocean-app .dashboard-bento .dashboard-stat-heading { padding-bottom:16px; }
+:root .ocean-app .dashboard-bento .dashboard-overview-grid { grid-template-columns:minmax(200px,1fr) minmax(0,2fr); gap:20px; }
+:root .ocean-app .dashboard-bento .forecast-summary-card { min-height:320px; padding:24px 16px; background:var(--bento-tint); border:1px solid var(--bento-line); border-top:3px solid #5bbcab; border-radius:20px; box-shadow:none; gap:12px; }
+:root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-dial { width:152px; height:152px; }
+:root .ocean-app .dashboard-bento .dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+:root .ocean-app [data-page="dashboard"] .dashboard-bento .dashboard-summary .mockup-kpi {
+ display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; gap:12px; position:relative;
+ padding:20px; min-height:152px; grid-column:auto; border:1px solid var(--bento-line) !important; border-radius:18px; background:var(--bento-paper) !important;
+ box-shadow:0 3px 12px #33415505 !important;
+}
+:root .ocean-app [data-page="dashboard"] .dashboard-bento .dashboard-summary .mockup-kpi:is(:hover,:focus-visible) { border-color:#14b8a6 !important; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-badge { display:none; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-main { padding-right:32px; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-label { font-size:14px; font-weight:700; color:var(--bento-ink); line-height:1.5; }
+:root .ocean-app .dashboard-bento .dashboard-summary .summary-value { font-size:30px; line-height:1.2; margin-top:8px; }
+:root .ocean-app .dashboard-bento .summary-unit { margin-left:3px; font-size:12.5px; font-weight:500; color:var(--bento-note); }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { position:absolute; right:16px; top:18px; width:30px; height:32px; border-radius:10px; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon svg { width:19px; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-meta { width:100%; gap:7px; }
+:root .ocean-app .dashboard-bento .dashboard-summary .kpi-mini-track { height:6px; background:#e7eeeb; box-shadow:none; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento .dashboard-summary .kpi-mini-track { background:#304254; }
+:root .ocean-app .dashboard-bento .dashboard-summary .mockup-kpi .kpi-note { font-size:12.5px; line-height:1.5; color:var(--bento-note); }
+:root .ocean-app .dashboard-bento .dashboard-inventory-links { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px 20px; margin-top:12px; }
+:root .ocean-app .dashboard-bento .dashboard-inventory-links button { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; color:var(--bento-note); min-height:32px; }
+:root .ocean-app .dashboard-bento .dashboard-inventory-links .summary-value { font-size:12.5px; font-weight:600; }
+:root .ocean-app .dashboard-bento .forecast.card { background:var(--bento-tint) !important; border:1px solid var(--bento-line) !important; border-radius:22px; box-shadow:none; }
+:root .ocean-app .dashboard-bento .forecast-heading { padding:24px 24px 16px; }
+:root .ocean-app .dashboard-bento .forecast-breakdown { padding:0 24px 24px; }
+:root .ocean-app .dashboard-bento .forecast-breakdown > .space-y-2\.5 { display:flex; flex-direction:column; gap:16px; }
+:root .ocean-app .dashboard-bento .forecast-breakdown > .space-y-2\.5 > * { margin:0; }
+:root .ocean-app .dashboard-bento .forecast-group { background:var(--bento-paper); border:1px solid var(--bento-line); border-radius:16px; padding:0; }
+:root .ocean-app .dashboard-bento .forecast-row-summary { padding:20px; gap:14px; }
+:root .ocean-app .dashboard-bento .forecast-row { background:transparent; }
+:root .ocean-app .dashboard-bento .forecast-group-name { font-size:15px; font-weight:600; color:var(--bento-ink); }
+:root .ocean-app .dashboard-bento .forecast-group-score { font-size:18px; }
+:root .ocean-app .dashboard-bento .forecast-group-score small { font-size:12.5px; color:var(--bento-note); }
+:root .ocean-app .dashboard-bento .forecast-row-footer { margin:0; padding:0 20px 16px 72px; gap:10px 16px; }
+:root .ocean-app .dashboard-bento .forecast-row-caption { font-size:12.5px; color:var(--bento-note); }
+:root .ocean-app .dashboard-bento .forecast-row-actions { gap:8px 16px; }
+:root .ocean-app .dashboard-bento .forecast-row-actions button { min-height:36px; font-size:12.5px; }
+:root .ocean-app .dashboard-bento .forecast-quick-explore { border:1px solid #14b8a633; background:#14b8a60a; border-radius:8px; padding:5px 10px; }
+:root .ocean-app .dashboard-bento .forecast-row-detail { padding:0 20px 20px 72px; }
+:root .ocean-app .dashboard-bento .forecast-disclaimer { margin:0 24px 24px; background:transparent; border-color:var(--bento-line); color:var(--bento-note); }
+@media(max-width:1023px) {
+ :root .ocean-app .dashboard-bento .weekly-pulse { gap:8px 16px; }
+ :root .ocean-app .dashboard-bento .weekly-pulse h2 { flex-basis:100%; }
+}
+@media(max-width:767px) {
+ :root .ocean-app .dashboard-bento .dashboard-overview-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card { min-height:156px; padding:18px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-dial { width:110px; height:110px; }
+ :root .ocean-app .dashboard-bento .dashboard-hero { padding:24px; }
+ :root .ocean-app .dashboard-bento .forecast-heading { padding:20px 16px 16px; }
+ :root .ocean-app .dashboard-bento .forecast-breakdown { padding:0 16px 20px; }
+ :root .ocean-app .dashboard-bento .forecast-disclaimer { margin:0 16px 20px; }
+}
+@media(max-width:639px) {
+ :root .ocean-app .dashboard-bento .weekly-pulse > :not(h2) { width:100%; margin:0; min-height:32px; }
+ :root .ocean-app .dashboard-bento .weekly-pulse button { min-height:44px; }
+ :root .ocean-app .dashboard-bento .forecast-row-summary { padding:20px 16px; }
+ :root .ocean-app .dashboard-bento .forecast-row-footer,
+ :root .ocean-app .dashboard-bento .forecast-row-detail { padding-left:16px; padding-right:16px; }
+ :root .ocean-app .dashboard-bento .forecast-row-footer .forecast-row-caption { flex-basis:100%; }
+ :root .ocean-app .dashboard-bento .forecast-row-actions { justify-content:space-between; width:100%; margin:0; }
+ :root .ocean-app .dashboard-bento .forecast-row-actions button { min-height:44px; }
+}
+@media(max-width:419px) {
+ :root .ocean-app .dashboard-bento .dashboard-summary { grid-template-columns:minmax(0,1fr); }
+ :root .ocean-app .dashboard-bento .dashboard-summary .mockup-kpi { min-height:140px; }
+ :root .ocean-app .dashboard-bento .dashboard-summary .kpi-icon { display:grid; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card { grid-template-columns:88px minmax(0,1fr); gap:6px 10px; padding:14px; }
+ :root .ocean-app .dashboard-bento .forecast-summary-card .hero-forecast-dial { width:88px; height:88px; }
+}
+@media(max-width:639px) {
+ :root .ocean-app .dashboard-bento .dashboard-hero { padding:24px 20px 12px; gap:0; }
+ :root .ocean-app .dashboard-bento .weekly-pulse { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px 12px; padding:10px 14px; }
+ :root .ocean-app .dashboard-bento .weekly-pulse h2 { grid-column:1; grid-row:1; }
+ :root .ocean-app .dashboard-bento .weekly-pulse-route { grid-column:2; grid-row:1; justify-content:flex-end; font-size:12.5px; }
+ :root .ocean-app .dashboard-bento .weekly-pulse-streak { grid-column:1; grid-row:2; }
+ :root .ocean-app .dashboard-bento .weekly-pulse-goal { grid-column:2; grid-row:2; }
+ :root .ocean-app .dashboard-bento .weekly-pulse > :not(h2) { width:auto; }
+}

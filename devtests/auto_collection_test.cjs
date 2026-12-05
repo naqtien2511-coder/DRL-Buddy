@@ -23,6 +23,7 @@ const assert=require('node:assert/strict');
     }
     let data;
     if(path==='auth/me')data={user:null};
+    if(path==='schedule')data={items:[]};
     if(path==='auth/config')data={google_ready:false};
     if(path==='activities'){
      const hasData=mode==='existing'||(finished&&['success','partial'].includes(mode));

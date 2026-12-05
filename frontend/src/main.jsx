@@ -21,6 +21,7 @@ import "./typography.css";
 import "./account-toolbar.css";
 import "./floating-glass.css";
 import "./pages/dashboard-overview.css";
+import "./pages/dashboard-bento.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

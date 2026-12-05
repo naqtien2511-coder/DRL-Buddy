@@ -18,6 +18,7 @@ const assert=require('node:assert/strict');
      return r.fulfill({status:403,json:{detail:'Unexpected write blocked'}});
     }
     if(path==='auth/me')data={user:null};
+    if(path==='schedule')data={items:[]};
     if(path==='auth/config')data={google_ready:false};
     if(path==='dashboard'){
      data={profile:{},stats:stage===6?{n_posts:0,n_activities:0}:inventory(),totals:{},progress_rows:[]};
@@ -47,7 +48,7 @@ const assert=require('node:assert/strict');
    stage=4;await waitValue('n_posts',2);await waitValue('n_activities',1);
    assert.doesNotMatch(await notice.innerText(),/qua bộ lọc|chưa phải số đã lưu/);
    assert.match(await notice.innerText(),/Đã lưu 1 bài đăng và tìm được 1 hoạt động/);
-   assert.match(await p.locator('[data-stat="n_posts"]').innerText(),/Đã lưu trong kho/);
+   assert.match(await p.locator('[data-stat="n_posts"]').innerText(),/bài đăng/);
    const bar=await notice.locator('progress').boundingBox(),action=await notice.locator('.collection-notice-actions button').first().boundingBox();
    assert.ok(action.y-bar.y-bar.height>=12&&action.y-bar.y-bar.height<=14,'12–14px progress/action gap');
    assert.equal(await notice.locator('progress').getAttribute('value'),'4');

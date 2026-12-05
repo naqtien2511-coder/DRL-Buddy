@@ -60,7 +60,7 @@ const assert = require('node:assert/strict');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.locator('[data-nav-id="dashboard"]').click();
     await page.locator('.dashboard-hero').waitFor();
-    assert.equal(await page.locator('.mockup-kpi').count(), 6);
+    assert.equal(await page.locator('.mockup-kpi').count(), 4);
     assert.equal(await page.locator('.section-banner').count(), 0);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.locator('[data-nav-id="warehouse"]').click();
@@ -72,6 +72,6 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('.banner-scene-props').evaluate(e => getComputedStyle(e).animationName), 'none');
     assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);
-    console.log('PASS nine distinct banner palettes+scenes, light/dark320–1440, no title-art overlap/clipped subtitles, interactive whales, reduced/settings-off motion, original dashboard6KPIs, no runtime errors/writes');
+    console.log('PASS nine distinct banner palettes+scenes, light/dark320–1440, no title-art overlap/clipped subtitles, interactive whales, reduced/settings-off motion, dashboard4KPIs, no runtime errors/writes');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

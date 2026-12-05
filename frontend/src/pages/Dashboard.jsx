@@ -7,16 +7,21 @@ import ProjectedProgress from "../components/ProjectedProgress.jsx";
 import HeroForecast from "../components/HeroForecast.jsx";
 import DashboardSummary from "../components/DashboardSummary.jsx";
 import { withCommittedInventory } from "../components/dashboardInventory.mjs";
+import { activityStreak, weeklyClasses, semesterGoal } from "../components/dashboardPulse.mjs";
 import { dashboardGreeting } from "../components/dashboardGreeting.mjs";
 
-export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAccount, onOpenCriteria, isGuest = true, greetingName = '' }) {
+export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAccount, onOpenCriteria, onOpenPathway, isGuest = true, greetingName = '' }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
+  const [schedule, setSchedule] = useState(null);
+  const scheduleRequest = useRef(0);
 
   const request = useRef(0);
   const load = event => {
     const snapshot = event?.detail?.inventory;
     if (snapshot) setD(current => withCommittedInventory(current, snapshot));
+    const scheduleVersion = ++scheduleRequest.current;
+    api.get('/schedule').then(value=>{if(scheduleVersion===scheduleRequest.current)setSchedule(Array.isArray(value?.items)?value.items:null);}).catch(()=>{if(scheduleVersion===scheduleRequest.current)setSchedule(null);});
     const version = ++request.current;
     api
       .get("/dashboard")
@@ -30,7 +35,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
     window.addEventListener("activities:changed", load);
     document.addEventListener("visibilitychange", visible);
     return () => {
-      request.current++;
+      request.current++;scheduleRequest.current++;
       window.removeEventListener("focus", load);
       window.removeEventListener("activities:changed", load);
       document.removeEventListener("visibilitychange", visible);
@@ -58,6 +63,10 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
     );
 
   const stats = d.stats || {};
+  const streak = activityStreak(d.completed);
+  const classes = weeklyClasses(schedule);
+  const goal = semesterGoal(d.profile);
+  const fmt = value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value);
   const scrollToProgress = event => {
     const target = document.getElementById("dashboard-progress");
     if (!target) return;
@@ -68,7 +77,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
   };
 
   return (
-    <div className="dashboard-flow dashboard-editorial dashboard-proportions">
+    <div className="dashboard-flow dashboard-editorial dashboard-proportions dashboard-bento">
       {/* Hero Banner + Cá voi góc phải trên */}
       <section
         className="dashboard-hero relative px-2 py-4 sm:px-4"
@@ -91,14 +100,25 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
         <BannerOcean />
       </section>
 
+      <section className="weekly-pulse" aria-label="Nhịp độ tuần này">
+        <h2>Nhịp độ tuần này</h2>
+        <span className="weekly-pulse-streak" title="Số ngày liên tiếp có hoạt động đã đánh dấu tham gia, tính theo ngày diễn ra; chuỗi được giữ nếu ngày gần nhất là hôm qua. Không phải số ngày đăng nhập."><span aria-hidden="true">🔥</span> Chuỗi hoạt động <strong>{streak===null?'Chưa đủ dữ liệu':`${streak} ngày`}</strong></span>
+        <button type="button" className="weekly-pulse-goal" onClick={onOpenAccount} title="Điểm hiện tại và mục tiêu đã lưu trong hồ sơ; không tự thay bằng điểm dự kiến."><span aria-hidden="true">🎯</span> Mục tiêu kỳ này: <strong>{goal.target===null?'Chưa đặt':`${goal.current===null?'—':fmt(goal.current)}/${fmt(goal.target)}đ`}</strong></button>
+        <button type="button" className="weekly-pulse-route" onClick={onOpenPathway}>Lộ trình tối ưu <ArrowRight size={14} aria-hidden="true"/></button>
+      </section>
+
       {isGuest && <aside className="dashboard-guest-note"><span><strong>Chế độ khách</strong> · Dữ liệu bản chạy thử được lưu trên máy chủ dùng chung, không chỉ trong trình duyệt.</span><button type="button" onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={14} aria-hidden="true" /></button></aside>}
       <div className="dashboard-stat-section">
         <div className="dashboard-section-heading dashboard-stat-heading"><h2>Tổng quan học kỳ</h2><span>Dữ liệu hiện có của bạn</span></div>
         {err && <p className="dashboard-refresh-error" role="alert">Chưa cập nhật được số liệu mới nhất: {err}</p>}
         <div className="dashboard-overview-grid">
           <HeroForecast totals={d.totals || {}} onViewDetails={scrollToProgress} />
-          <DashboardSummary stats={stats} onNavigate={onSummaryNavigate} />
+          <DashboardSummary stats={stats} weeklyClasses={classes} onNavigate={onSummaryNavigate} />
         </div>
+        <nav className="dashboard-inventory-links" aria-label="Dữ liệu bổ sung">
+          <button type="button" data-stat="n_posts" onClick={()=>onSummaryNavigate?.('n_posts')}><span className="summary-value">{stats.n_posts??'—'}</span> bài đăng <ArrowRight size={13}/></button>
+          <button type="button" data-stat="n_criteria" onClick={()=>onSummaryNavigate?.('n_criteria')}><span className="summary-value">{stats.n_criteria??'—'}</span> tiêu chí <ArrowRight size={13}/></button>
+        </nav>
       </div>
 
       <div id="dashboard-progress" className="dashboard-progress-anchor">

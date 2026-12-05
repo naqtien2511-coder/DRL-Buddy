@@ -38,8 +38,8 @@ const assert=require('node:assert/strict');
     if(width>=768){assert.ok(forecast.x+forecast.width<=six.x,'score is first left column');assert.ok(Math.abs(forecast.y-six.y)<1);}
     else assert.ok(forecast.y+forecast.height<=six.y,'mobile score first, then six tiles');
     assert.equal(await p.locator('.hero-forecast-value > span').innerText(),'/ 100 điểm');
-    assert.equal(await p.locator('.mockup-kpi').count(),6);
-    for(const value of await p.locator('.kpi-label').evaluateAll(els=>els.map(e=>{const s=getComputedStyle(e);return [s.fontSize,s.fontWeight,s.color];})))assert.deepEqual(value,['14px','600',theme==='light'?'rgb(30, 41, 59)':'rgb(226, 232, 240)']);
+    assert.equal(await p.locator('.mockup-kpi').count(),4);
+    for(const value of await p.locator('.kpi-label').evaluateAll(els=>els.map(e=>{const s=getComputedStyle(e);return [s.fontSize,s.fontWeight,s.color];})))assert.deepEqual(value,['14px','700',theme==='light'?'rgb(30, 41, 59)':'rgb(226, 232, 240)']);
     const overlap=await p.locator('.dashboard-hero').evaluate(e=>{const a=e.querySelector('.hero-copy').getBoundingClientRect(),b=e.querySelector('.interactive-buddy').getBoundingClientRect();return Math.min(a.right,b.right)>Math.max(a.left,b.left)+2&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+2;});
     assert.equal(overlap,false,`hero copy never intersects whale at ${width}`);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`no overflow ${width}`);
@@ -77,6 +77,6 @@ const assert=require('node:assert/strict');
    }
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);await p.close();
   }
-  console.log('PASS score relocated/actual range+cap,7-card overview,14px600 labels,hero whale clearance320–1568,unclipped tiles,exit monotonic/early/resize/double-close,cancel after unmount,focus,motion-off+reduce,light/dark,no writes');
+  console.log('PASS score relocated/actual range+cap,5-card overview,14px700 labels,hero whale clearance320–1568,unclipped tiles,exit monotonic/early/resize/double-close,cancel after unmount,focus,motion-off+reduce,light/dark,no writes');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

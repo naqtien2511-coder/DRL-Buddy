@@ -35,7 +35,7 @@ const assert=require('node:assert/strict');
    assert.ok(await p.locator('.account-chip-subtitle').evaluate(e=>getComputedStyle(e).textOverflow==='ellipsis'),'long email still truncates');
    const description=await p.locator('.hero-message').evaluate(e=>{const s=getComputedStyle(e);return {size:s.fontSize,color:s.color,top:s.marginTop};});
    assert.equal(description.size,'15px');assert.equal(description.top,'12px');if(theme==='dark')assert.equal(description.color,'rgb(203, 213, 225)');
-   assert.equal(await p.locator('.dashboard-next-step').evaluate(e=>getComputedStyle(e).marginTop),'16px');
+   assert.equal(await p.locator('.dashboard-next-step').evaluate(e=>getComputedStyle(e).marginTop),'18px');
    const intro=p.locator('.bubble-entrance');assert.equal(await intro.count(),1);assert.equal(await p.locator('.entrance-bubble').count(),42);
    assert.equal(await intro.evaluate(e=>getComputedStyle(e).pointerEvents),'none','not a click/scroll gate');
    assert.equal(await p.evaluate(()=>window.__bubbleAudio.created),0,'no new-document audio before a gesture');

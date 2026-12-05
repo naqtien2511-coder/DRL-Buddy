@@ -158,7 +158,7 @@ export default function App() {
   const page = (() => {
     switch (tab) {
       case "dashboard":
-        return <Dashboard key={dashKey} isGuest={!user} greetingName={shortGreetingName(user)} onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
+        return <Dashboard onOpenPathway={() => { nav("pathway"); window.scrollTo({top:0,behavior:"instant"}); }} key={dashKey} isGuest={!user} greetingName={shortGreetingName(user)} onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenCriteria={() => { nav("criteria"); window.scrollTo({ top: 0, behavior: "instant" }); }} onOpenWarehouse={criterion => { nav("warehouse", criterion ? { criterion } : {}); window.scrollTo({ top: 0, behavior: "instant" }); }} onSummaryNavigate={key => {
           if (key === "n_verified") nav("warehouse", { label: "VERIFIED_DRL" });
           else if (key === "n_completed") nav("warehouse", { doneOnly: true });
           else nav(({ n_activities: "warehouse", n_posts: "crawler", n_criteria: "criteria", n_schedule: "schedule" })[key] || "dashboard");

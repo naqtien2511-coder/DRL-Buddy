@@ -145,9 +145,6 @@ class SchedulePatchIn(BaseModel):
 class IngestRequest(BaseModel):
     text: str = Field(min_length=20, description="Bài đăng cần ≥20 ký tự")
     url: str = ""
-    provider: str = "LOCAL"
-    api_key: str = ""
-    model: str = ""
 
 
 # ---------------------------------------------------------------------------

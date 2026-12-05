@@ -6,8 +6,8 @@ const assert=require('node:assert/strict');
  try{
   for(const theme of ['light','dark']){
    const p=await b.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
-   let chats=[],held=null,fail=false;const writes=[],errors=[];p.on('pageerror',e=>errors.push(e.message));
-   await p.addInitScript(theme=>localStorage.setItem('drl_settings',JSON.stringify({theme})),theme);
+   let chats=[],held=null,fail=false,ready=false;const writes=[],errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.addInitScript(theme=>localStorage.setItem('drl_settings',JSON.stringify({theme,ai:{provider:'GEMINI',api_key:'retired-browser-secret',model:'retired-model'}})),theme);
    const names=['Thông báo Seminar Xác suất – Thống kê: Logistic Regression Model For Differentially-Private Matrix Masking Data','Đăng ký tham quan công ty DXC VIETNAM','Chương trình tập huấn sinh viên về kỹ năng Toán học'];
    const items=names.map((title,i)=>({id:i+1,title,organizer:'Khoa Toán - Tin học, HCMUS',location:'Phòng F208',start_time:'2026-12-05 14:00',label:'POTENTIAL_DRL',status:'NEEDS_HUMAN_REVIEW',score_range:'3–5đ',criterion_code:'TC_3',preview:'In the age of data-driven innovation, privacy-protected data collection methods have become essential for balancing the interests of organizations and individuals.',url:'https://school.test/article',registration_url:'https://forms.gle/fixture',done:false}));
    const overview={intro:'',highlights:['In the age of data-driven innovation, privacy-protected data collection methods have become essential for balancing the interests of organizations and individuals.'],audience:[],notes:['Thời hạn đăng ký: 01/12 – 05/12/2026'],registration:['Tham dự tự do nhưng cần đăng ký trước để Ban Tổ chức chuẩn bị phòng seminar phù hợp.'],source_text:'ORIGINAL FULL CONTENT\nTóm tắt báo cáo\nIn the age of data-driven innovation\nTHỜI HẠN ĐĂNG KÝ\n01/12 – 05/12/2026',has_content:true};
@@ -22,7 +22,7 @@ const assert=require('node:assert/strict');
      }
      return r.fulfill({status:403,json:{detail:'Blocked real write'}});
     }
-    const data=path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='activities'?{items,total:3}:path.match(/^activities\/\d+$/)?{id:1,overview}:path==='dashboard'?{profile:{},stats:{n_activities:3,n_posts:3},totals:{},progress_rows:[]}:{};
+    const data=path==='chat/config'?{ready,mode:'AI',managed_by:'server'}:path==='auth/me'?{user:null}:path==='auth/config'?{google_ready:false}:path==='activities'?{items,total:3}:path.match(/^activities\/\d+$/)?{id:1,overview}:path==='dashboard'?{profile:{},stats:{n_activities:3,n_posts:3},totals:{},progress_rows:[]}:{};
     return r.fulfill({json:data});
    });
    await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});
@@ -47,11 +47,13 @@ const assert=require('node:assert/strict');
    await p.screenshot({path:`/home/user/pwtest/chat-start-${theme}.png`});
    await p.locator('.chat-scope-list button').first().click();
    const input=p.getByRole('textbox',{name:'Nhắn cho Sóng'}),send=p.getByRole('button',{name:'Gửi câu hỏi'});
-   await input.fill('Mình nên bắt đầu từ đâu?');await send.click();assert.equal(chats.length,0);assert.match(await p.locator('.chat-error').innerText(),/chưa cấu hình API key/);
-   await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('drl_settings'));s.ai={provider:'GEMINI',api_key:'fixture-key',model:''};localStorage.setItem('drl_settings',JSON.stringify(s));dispatchEvent(new Event('settings:changed'));});
+   await input.fill('Mình nên bắt đầu từ đâu?');await send.click();assert.equal(chats.length,0);assert.match(await p.locator('.chat-error').innerText(),/quản trị viên.*máy chủ/);
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('drl_settings')).ai),undefined,'legacy browser AI secrets removed');
+   ready=true;await p.getByRole('button',{name:'Đóng chat',exact:true}).click();await launch.click();
+   await p.waitForFunction(()=>document.querySelector('.chat-context-bar')?.textContent.includes('AI do máy chủ quản lý'));
    await send.click();await p.waitForFunction(()=>Boolean(document.querySelector('.chat-thinking')));
    await p.keyboard.press('Enter');assert.equal(chats.length,1,'single-flight');
-   assert.equal(chats[0].scope,'guide');assert.equal(chats[0].provider,'GEMINI');assert.equal(chats[0].api_key,'fixture-key');
+   assert.equal(chats[0].scope,'guide');assert.deepEqual(Object.keys(chats[0]).sort(),['messages','scope']);
    await held();await p.locator('.chat-message.is-assistant').waitFor();
    assert.equal(await p.locator('.chat-message img').count(),0,'AI text cannot inject HTML');
    assert.equal(await p.locator('.chat-message strong').innerText(),'Kho hoạt động');

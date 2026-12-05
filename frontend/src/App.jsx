@@ -254,7 +254,7 @@ export default function App() {
         </div>
       </main>
 
-      <BuddyChat onOpenSettings={() => { nav("settings"); setTimeout(() => { const target=document.getElementById('settings-ai'); target?.scrollIntoView({block:'start',behavior:'instant'}); target?.focus({preventScroll:true}); },100); }} />
+      <BuddyChat />
       {/* Overlay kéo-thả JSON */}
       <div className={`drop-overlay ${drag ? "on" : ""}`}>
         <div className="drop-box">

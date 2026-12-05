@@ -187,6 +187,15 @@ def call_openai(prompt: str, api_key: str, model: str = "gpt-4o-mini") -> tuple[
             ) from exc_rest
 
 
+def call_openrouter(prompt: str, api_key: str, model: str = "google/gemini-2.5-flash") -> tuple[str, str]:
+    data = _http_post_json("https://openrouter.ai/api/v1/chat/completions", {
+        "model":model, "temperature":0.1, "max_tokens":2200,
+        "response_format":{"type":"json_object"},
+        "messages":[{"role":"system","content":SYSTEM_PROMPT}, {"role":"user","content":prompt}],
+    }, {"Authorization":f"Bearer {api_key}"})
+    return data["choices"][0]["message"]["content"], "OpenRouter (server)"
+
+
 # ---------------------------------------------------------------------------
 # Hợp nhất & kiểm duyệt JSON của AI
 # ---------------------------------------------------------------------------
@@ -347,6 +356,8 @@ def analyze_post_with_ai(
     try:
         if provider == "GEMINI":
             text, label = call_gemini(prompt, api_key, model or "gemini-2.5-flash")
+        elif provider == "OPENROUTER":
+            text, label = call_openrouter(prompt, api_key, model or "google/gemini-2.5-flash")
         elif provider == "OPENAI":
             text, label = call_openai(prompt, api_key, model or "gpt-4o-mini")
         else:

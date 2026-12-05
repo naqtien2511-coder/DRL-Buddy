@@ -29,7 +29,7 @@ Có thể nhập dữ liệu của bạn qua luồng đồng bộ trong ứng d�
 
 ## Triển khai và cập nhật
 
-Xem [hướng dẫn triển khai](docs/DEPLOY.md). GitHub Actions kiểm tra build và một nhóm test hồi quy khi push lên `main` hoặc tạo pull request.
+Xem [hướng dẫn triển khai](docs/DEPLOY.md). Cấu hình AI do chủ máy chủ quản lý theo [hướng dẫn AI máy chủ](docs/SERVER_AI.md); người dùng không cần nhập API key hoặc chọn mô hình. GitHub Actions kiểm tra build và một nhóm test hồi quy khi push lên `main` hoặc tạo pull request.
 `Dockerfile` build giao diện và chạy backend cùng một origin. GitHub Pages không chạy được backend này.
 
 ## Dữ liệu và bảo mật

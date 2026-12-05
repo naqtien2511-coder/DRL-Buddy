@@ -17,7 +17,8 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
   const toast = useToast();
   const { theme, setTheme } = useTheme();
   const [ui, setUi] = useState({ pageAnim: loadSettings().pageAnim !== false });
-  const [ai, setAi] = useState(() => ({ provider: 'GEMINI', api_key: '', model: '', ...loadSettings().ai }));
+  const [aiStatus, setAiStatus] = useState(null);
+  useEffect(()=>{let active=true;api.get('/chat/config').then(v=>{if(active)setAiStatus(v);}).catch(()=>{if(active)setAiStatus({unavailable:true});});return()=>{active=false;};},[]);
   const [gid, setGid] = useState('');
   const [ready, setReady] = useState(false);
   const [gidBusy, setGidBusy] = useState(false);
@@ -148,11 +149,6 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
     saveSettings({ pageAnim: value }); setUi({ pageAnim: value });
     window.dispatchEvent(new Event('settings:changed'));
   };
-  const saveAi = () => {
-    saveSettings({ ai: { ...ai, model: ai.model || '' } });
-    window.dispatchEvent(new Event('settings:changed'));
-    toast('Đã lưu cấu hình AI trên trình duyệt này', 'ok');
-  };
   return <div className="settings-page settings-redesign ocean-feature space-y-5">
     <PageHeader variant="settings" title="Cài đặt" subtitle="Chọn sắc màu, gặp các phiên bản Buddy và tinh chỉnh không gian của riêng bạn." icon={SettingsIcon} />
     <div className="settings-layout">
@@ -196,14 +192,10 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
           {gidNotice && <p role={gidNotice.error ? 'alert' : 'status'} className={gidNotice.error ? 'msg-err' : 'msg-ok'}>{gidNotice.text}</p>}
         </section>
         <section tabIndex={-1} id="settings-ai" className="card settings-room">
-          <RoomHeading number="04" title="Trợ lý theo cách bạn chọn" subtitle="Tùy chọn nâng cao cho phân tích nội dung hoạt động." Icon={Sparkles} />
-          <div className="feature-form settings-ai-form grid gap-4">
-            <label className="fld">Nhà cung cấp<select aria-label="Nhà cung cấp AI" className="input" value={ai.provider} onChange={e => setAi({ ...ai, provider: e.target.value })}>{['GEMINI', 'OPENROUTER', 'LOCAL'].map(p => <option key={p} value={p}>{p}</option>)}</select></label>
-            <label className="fld">Tên mô hình (tuỳ chọn)<input className="input" placeholder="Tên mô hình từ nhà cung cấp" value={ai.model} onChange={e => setAi({ ...ai, model: e.target.value })} /></label>
-            <label className="fld settings-ai-key">API key<input className="input font-mono" type="password" placeholder="Nhập API key của bạn" value={ai.api_key} onChange={e => setAi({ ...ai, api_key: e.target.value })} autoComplete="off" /></label>
-            <p className="settings-security-note settings-ai-key"><KeyRound size={14} />API key lưu trong localStorage, gửi kèm yêu cầu phân tích và chat tới máy chủ rồi nhà cung cấp AI đã chọn. Yêu cầu dùng hạn mức API của bạn. Không nhập khóa trên thiết bị dùng chung.</p>
-            <button className="btn btn-primary settings-save" onClick={saveAi}><Save size={15} />Lưu cấu hình AI</button>
-          </div>
+          <RoomHeading number="04" title="Trợ lý Sóng luôn bên bạn" subtitle="AI do quản trị viên cấu hình trên máy chủ. Bạn chỉ cần mở chat và đặt câu hỏi." Icon={Sparkles} />
+          <div className="settings-login-status"><span className="workspace-icon"><Sparkles size={22}/></span><div><strong>{!aiStatus?'Đang kiểm tra…':aiStatus.unavailable?'Chưa kiểm tra được kết nối':aiStatus.ready?aiStatus.mode==='LOCAL_LOOKUP'?'Tra cứu cục bộ':'AI máy chủ đã được cấu hình':'AI chưa được kết nối'}</strong><p>Không cần chọn mô hình, nhập API key hay lưu khóa trên trình duyệt.</p></div></div>
+          <div className="settings-ai-help"><div><strong>Bắt đầu thật đơn giản</strong><p>Mở Hỏi Sóng ở góc dưới bên phải, chọn hướng dẫn ứng dụng hoặc hỏi từ kho hoạt động, rồi nhập câu hỏi của bạn.</p></div><div><strong>Bạn luôn là người quyết định</strong><p>Sóng chỉ đọc và giải thích; không tự đăng ký, đánh dấu tham gia hay thay đổi điểm. Hãy đối chiếu câu trả lời với bài gốc và quy chế.</p></div></div>
+          <p className="workspace-note">Câu hỏi chỉ được gửi khi bạn bấm Gửi trong Hỏi Sóng. Nếu AI chưa sẵn sàng, quản trị viên sẽ thiết lập kết nối; bạn vẫn sử dụng được các tính năng khác.</p>
         </section>
         <footer className="settings-footer"><Info size={17} /><div><strong>ĐRL Buddy · Bạn đồng hành rèn luyện</strong><p>Phát triển bởi Huy. AI gợi ý, sinh viên quyết định. Điểm dự kiến không thay thế điểm chính thức.</p></div></footer>
       </div>

@@ -77,10 +77,12 @@ export const api = {
   upload: (path, formData) => request(path, { method: "POST", formData }),
 };
 
-/** AI config (giữ localStorage "drl_settings" như bản cũ). */
+/** UI preferences only. Retire legacy browser AI secrets/config, never upload them. */
 export function loadSettings() {
   try {
-    return JSON.parse(localStorage.getItem("drl_settings") || "{}");
+    const settings = JSON.parse(localStorage.getItem("drl_settings") || "{}");
+    if(settings && Object.hasOwn(settings,"ai")){ delete settings.ai; localStorage.setItem("drl_settings",JSON.stringify(settings)); }
+    return settings || {};
   } catch {
     return {};
   }

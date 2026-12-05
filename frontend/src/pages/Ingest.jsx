@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, loadSettings } from "../services/api.js";
+import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import ExtensionConnect from "../components/ExtensionConnect.jsx";
 import MobileDisclosure from "../components/MobileDisclosure.jsx";
@@ -23,8 +23,9 @@ export default function Ingest() {
   const [ocrBusy, setOcrBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const ai = loadSettings().ai || {};
-  const hasAi = Boolean(ai.api_key);
+  const [aiStatus,setAiStatus]=useState(null);
+  useEffect(()=>{let active=true;api.get('/chat/config').then(v=>{if(active)setAiStatus(v);}).catch(()=>{});return()=>{active=false;};},[]);
+  const hasAi=aiStatus?.ready && aiStatus?.mode!=='LOCAL_LOOKUP';
 
   useEffect(() => {
     const onKey = (e) => {
@@ -45,9 +46,6 @@ export default function Ingest() {
       const r = await api.post("/ingest", {
         text: text.trim(),
         url: url.trim(),
-        provider: ai.provider || "LOCAL",
-        api_key: ai.api_key || "",
-        model: ai.model || "",
       });
       setReport(r);
       toast(`Đã lưu bài đăng #${r.post_id} → hoạt động #${r.activity_id}`, "ok");
@@ -82,7 +80,7 @@ export default function Ingest() {
       <MobileDisclosure label="Extension & nhập RSS / Atom"><ExtensionConnect compact /></MobileDisclosure>
       <div className="studio-split">
         <section className="card studio-panel" aria-labelledby="ingest-editor-title">
-          <div className="studio-section-heading"><span className="studio-icon"><FileText size={21} /></span><div><span className="studio-eyebrow">01 / NỘI DUNG ĐẦU VÀO</span><h2 id="ingest-editor-title">Bài đăng của bạn</h2></div><span className="studio-tag">{hasAi ? ai.provider || "LOCAL" : "LOCAL"}</span></div>
+          <div className="studio-section-heading"><span className="studio-icon"><FileText size={21} /></span><div><span className="studio-eyebrow">01 / NỘI DUNG ĐẦU VÀO</span><h2 id="ingest-editor-title">Bài đăng của bạn</h2></div><span className="studio-tag">{hasAi ? "AI máy chủ" : "LOCAL"}</span></div>
           <div className="studio-fields">
             <label className="fld"><span className="flex items-center gap-2"><Link2 size={14} />Link bài đăng <small>(tùy chọn)</small></span><input className="input" placeholder="https://…" value={url} onChange={e => setUrl(e.target.value)} /></label>
             <label className="fld"><span>Nội dung bài đăng <span className="text-red-500">*</span></span><textarea className="input ingest-textarea" placeholder="Dán nội dung hoạt động từ OSA, khoa hoặc câu lạc bộ…" value={text} onChange={e => setText(e.target.value)} /></label>
@@ -93,7 +91,7 @@ export default function Ingest() {
           </div>
         </section>
         <aside className="studio-side space-y-4">
-          <section className="card studio-panel"><div className="studio-section-heading"><span className="studio-icon is-mint"><Sparkles size={20} /></span><div><span className="studio-eyebrow">BUDDY HỖ TRỢ</span><h2>Tách thông tin, bớt thao tác</h2></div></div><ol className="studio-steps">{[["Dán nội dung", "Giữ lại tên, thời gian, địa điểm và đơn vị tổ chức."],["Phân tích hoạt động", "Tách thông tin và gợi ý tiêu chí từ nội dung bạn cung cấp."],["Kiểm tra trong kho", "Hoạt động được lưu để bạn xem và cập nhật tiến độ."]].map(([t,n],i) => <li key={t}><span>{i+1}</span><div><h3>{t}</h3><p>{n}</p></div></li>)}</ol><p className="studio-footnote"><Info size={15} />{hasAi ? `Đang dùng ${ai.provider || "LOCAL"}.` : "Đang dùng bộ phân tích Local. Bạn có thể cấu hình AI trong Cài đặt."}</p></section>
+          <section className="card studio-panel"><div className="studio-section-heading"><span className="studio-icon is-mint"><Sparkles size={20} /></span><div><span className="studio-eyebrow">BUDDY HỖ TRỢ</span><h2>Tách thông tin, bớt thao tác</h2></div></div><ol className="studio-steps">{[["Dán nội dung", "Giữ lại tên, thời gian, địa điểm và đơn vị tổ chức."],["Phân tích hoạt động", "Tách thông tin và gợi ý tiêu chí từ nội dung bạn cung cấp."],["Kiểm tra trong kho", "Hoạt động được lưu để bạn xem và cập nhật tiến độ."]].map(([t,n],i) => <li key={t}><span>{i+1}</span><div><h3>{t}</h3><p>{n}</p></div></li>)}</ol><p className="studio-footnote"><Info size={15} />{hasAi ? "AI được cấu hình trên máy chủ, không cần nhập API key." : "Đang dùng bộ phân tích Local. Cấu hình AI do quản trị viên quản lý trên máy chủ."}</p></section>
           <div className="studio-alert"><CheckCircle2 size={17} /><p>Điểm là dự kiến. Bạn vẫn cần đối chiếu quy chế và xác minh hoạt động.</p></div>
         </aside>
       </div>

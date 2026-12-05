@@ -88,7 +88,6 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
             <a href="#dashboard-progress" onClick={scrollToProgress} className="dashboard-progress-link">Xem tiến độ của tôi</a>
           </div>
         </div>
-        <HeroForecast totals={d.totals || {}} onViewDetails={scrollToProgress} />
         <BannerOcean />
       </section>
 
@@ -96,7 +95,10 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
       <div className="dashboard-stat-section">
         <div className="dashboard-section-heading dashboard-stat-heading"><h2>Tổng quan học kỳ</h2><span>Dữ liệu hiện có của bạn</span></div>
         {err && <p className="dashboard-refresh-error" role="alert">Chưa cập nhật được số liệu mới nhất: {err}</p>}
-        <DashboardSummary stats={stats} onNavigate={onSummaryNavigate} />
+        <div className="dashboard-overview-grid">
+          <HeroForecast totals={d.totals || {}} onViewDetails={scrollToProgress} />
+          <DashboardSummary stats={stats} onNavigate={onSummaryNavigate} />
+        </div>
       </div>
 
       <div id="dashboard-progress" className="dashboard-progress-anchor">

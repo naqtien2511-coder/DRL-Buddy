@@ -41,7 +41,7 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
    assert.match((await style('body')).family,/^"Plus Jakarta Sans"/);
    for(const selector of ['.account-chip','.theme-toggle','.nav-label'])assert.match((await style(selector)).family,/Plus Jakarta Sans/);
    assert.equal((await style('.nav-label')).weight,'500');assert.equal((await style('.nav-label')).size,'14px');
-   assert.equal((await style('.kpi-label')).weight,'500');assert.equal((await style('.kpi-label')).size,'13px');
+   assert.equal((await style('.kpi-label')).weight,'600');assert.equal((await style('.kpi-label')).size,'14px');
    assert.equal((await style('.summary-value')).weight,'700');assert.match((await style('.summary-value')).numbers,/tabular-nums/);
    const title=await style('.hero-greeting');assert.equal(title.weight,'700');assert.ok(Math.abs(parseFloat(title.spacing)+parseFloat(title.size)*.02)<.01);
    const note=await style('.kpi-note');assert.equal(note.size,'12.5px');assert.equal(note.line,'18.75px');if(theme==='dark')assert.equal(note.color,'rgb(148, 163, 184)');

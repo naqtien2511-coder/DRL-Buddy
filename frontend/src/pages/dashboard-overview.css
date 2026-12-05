@@ -1,0 +1,75 @@
+/* Isolated, reversible overview layout. Hero is greeting + Buddy only. */
+:root .ocean-app .dashboard-flow .dashboard-hero {
+  grid-template-columns:minmax(0,1fr) 188px; column-gap:28px;
+}
+:root .ocean-app .dashboard-flow .hero-copy { grid-column:1; }
+:root .ocean-app .dashboard-flow .dashboard-overview-grid {
+  display:grid; grid-template-columns:210px minmax(0,1fr); gap:12px; align-items:stretch;
+}
+:root .ocean-app .dashboard-flow .forecast-summary-card {
+  width:100%; height:100%; min-width:0; min-height:276px; grid-column:auto;
+  align-self:stretch; justify-self:stretch; gap:10px; padding:20px 16px;
+  border:1px solid #99d9d1; border-top:3px solid #14b8a6; border-radius:16px;
+  background:#f0fdfa; color:#1e293b; box-shadow:0 3px 16px #0f766e0a;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+:root[data-theme="dark"] .ocean-app .dashboard-flow .forecast-summary-card {
+  background:#102c33; border-color:#28505a; border-top-color:#2dd4bf; color:#e2e8f0;
+}
+:root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-label { font-size:14px; font-weight:600; color:inherit; }
+:root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-dial { width:140px; height:140px; }
+:root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-value strong { font-size:32px; }
+:root .ocean-app .dashboard-flow .forecast-summary-card.is-range .hero-forecast-value strong { font-size:var(--hero-score-size,26px); }
+:root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-value > span { font-size:12.5px; font-weight:500; }
+:root .ocean-app .dashboard-flow .forecast-summary-note { font-size:12.5px; line-height:1.5; color:var(--type-description-ink); text-align:center; max-width:180px; }
+:root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-hint { font-size:12.5px; font-weight:600; color:#0f766e; }
+:root[data-theme="dark"] .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-hint { color:#5eead4; }
+:root .ocean-app .dashboard-flow .forecast-summary-card:hover { border-color:#14b8a6; }
+:root .ocean-app .dashboard-flow .dashboard-summary { min-width:0; grid-template-columns:repeat(4,minmax(0,1fr)); }
+:root .ocean-app .dashboard-flow .dashboard-summary .mockup-kpi { min-width:0; min-height:136px; padding:32px 12px 12px; }
+:root .ocean-app .dashboard-flow .dashboard-summary .kpi-main { display:block; min-width:0; }
+:root .ocean-app .dashboard-flow .dashboard-summary .kpi-label {
+  font-size:14px; line-height:1.5; font-weight:600; color:#1e293b;
+}
+:root[data-theme="dark"] .ocean-app .dashboard-flow .dashboard-summary .kpi-label { color:#e2e8f0; }
+:root .ocean-app .dashboard-flow .dashboard-summary .summary-value { font-size:30px; line-height:1.15; margin-top:4px; }
+:root .ocean-app .dashboard-flow .dashboard-summary .kpi-icon { height:34px; width:34px; align-self:start; }
+/* The upper pair remain larger, with consistent label/value/note hierarchy. */
+:root .ocean-app .dashboard-flow .dashboard-summary :is([data-stat="n_activities"],[data-stat="n_completed"]) { grid-column:span 2; }
+@media(min-width:768px) and (max-width:1279px) {
+ :root .ocean-app .dashboard-flow .dashboard-overview-grid { grid-template-columns:190px minmax(0,1fr); }
+ :root .ocean-app .dashboard-flow .dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ :root .ocean-app .dashboard-flow .dashboard-summary :is([data-stat="n_activities"],[data-stat="n_completed"]) { grid-column:span 1; }
+}
+@media(min-width:640px) and (max-width:899px) {
+ :root .ocean-app .dashboard-flow .dashboard-hero { grid-template-columns:minmax(0,1fr) 148px; gap:16px; }
+}
+@media(max-width:767px) {
+ :root .ocean-app .dashboard-flow .dashboard-overview-grid { grid-template-columns:minmax(0,1fr); }
+ :root .ocean-app .dashboard-flow .dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ :root .ocean-app .dashboard-flow .dashboard-summary :is([data-stat="n_activities"],[data-stat="n_completed"]) { grid-column:span 1; }
+ :root .ocean-app .dashboard-flow .forecast-summary-card {
+  display:grid; grid-template-columns:110px minmax(0,1fr); grid-template-rows:auto auto auto;
+  min-height:148px; height:auto; gap:5px 16px; padding:14px 18px; text-align:left; align-content:center;
+ }
+ :root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-dial { grid-column:1; grid-row:1 / 4; width:110px; height:110px; }
+ :root .ocean-app .dashboard-flow .forecast-summary-card :is(.hero-forecast-label,.forecast-summary-note,.hero-forecast-hint) { grid-column:2; text-align:left; }
+ :root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-label { grid-row:1; }
+ :root .ocean-app .dashboard-flow .forecast-summary-card .forecast-summary-note { grid-row:2; }
+ :root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-hint { grid-row:3; }
+}
+@media(max-width:639px) {
+ :root .ocean-app .dashboard-flow .dashboard-hero { display:flex; flex-direction:column; align-items:stretch; padding:20px 16px 10px; gap:0; }
+ :root .ocean-app .dashboard-flow .hero-copy { width:100%; }
+ :root .ocean-app .dashboard-flow .dashboard-hero > .interactive-buddy.is-compact { position:relative; inset:auto; align-self:flex-end; width:120px; height:82px; margin-top:4px; }
+ :root .ocean-app .dashboard-flow .dashboard-hero .is-compact .buddy-play { width:120px; height:96px; }
+ :root .ocean-app .dashboard-flow .dashboard-summary .mockup-kpi { grid-template-columns:28px minmax(0,1fr); column-gap:7px; padding:32px 10px 12px; }
+ :root .ocean-app .dashboard-flow .dashboard-summary .kpi-icon { width:28px; height:30px; }
+ :root .ocean-app .dashboard-flow .dashboard-summary .kpi-icon svg { width:20px; }
+}
+@media(max-width:359px) {
+ :root .ocean-app .dashboard-flow .dashboard-summary .mockup-kpi { grid-template-columns:minmax(0,1fr); }
+ :root .ocean-app .dashboard-flow .dashboard-summary .kpi-icon { display:none; }
+ :root .ocean-app .dashboard-flow .forecast-summary-card { grid-template-columns:96px minmax(0,1fr); gap:5px 12px; padding:12px; }
+ :root .ocean-app .dashboard-flow .forecast-summary-card .hero-forecast-dial { width:96px; height:96px; }
+}

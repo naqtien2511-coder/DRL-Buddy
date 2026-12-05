@@ -38,7 +38,7 @@ const assert=require('node:assert/strict');
    };
    for(const width of [320,390,768,1024,1366,1568]){
     await p.setViewportSize({width,height:950});await p.waitForTimeout(100);
-    const n=await notice.boundingBox(),hero=await p.locator('.dashboard-hero').boundingBox(),summary=await p.locator('.dashboard-summary').boundingBox();
+    const n=await notice.boundingBox(),hero=await p.locator('.dashboard-hero').boundingBox(),summary=await p.locator('.dashboard-overview-grid').boundingBox();
     assert.ok(Math.abs(n.x-hero.x)<1&&Math.abs(n.width-hero.width)<1,`shared hero edges ${width}: ${JSON.stringify({n,hero})}`);
     assert.ok(Math.abs(n.x-summary.x)<1&&Math.abs(n.width-summary.width)<1,`shared summary edges ${width}`);
    }

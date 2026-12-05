@@ -37,3 +37,7 @@ This fixes reproducible frontend stale-response behavior. It does not claim that
 - Screenshots are mocked fixtures, not production inventory. No real crawl, AI request or user-data change was needed for verification.
 
 Published as an isolated reversible UI/data-refresh change using copy-only public export. Private Git history and local/student data remain untouched; source changes stay in the authoritative private workspace.
+
+## Follow-up
+
+`OVERVIEW_CHAT_EXIT.md` supersedes the Hero-score location, Dashboard label size/weight and glass-opacity settings above, and documents the chat exit lifecycle correction. Inventory and compact-notice behavior remain unchanged.

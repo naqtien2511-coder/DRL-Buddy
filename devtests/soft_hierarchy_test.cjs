@@ -24,8 +24,8 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
    await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await p.locator('.kpi-label').first().waitFor();await p.evaluate(()=>document.fonts.ready);
    const css=selector=>p.locator(selector).first().evaluate(e=>{const s=getComputedStyle(e);return {text:e.innerText,size:s.fontSize,weight:s.fontWeight,line:s.lineHeight,transform:s.textTransform,spacing:s.letterSpacing,color:s.color,background:s.backgroundColor,border:s.borderTopColor};});
    assert.deepEqual(await p.locator('.kpi-label').allInnerTexts(),['Hoạt động','Đã tham gia','Đã xác minh','Bài đăng','Tiêu chí','Tiết TKB']);
-   for(const s of await p.locator('.kpi-label').evaluateAll(items=>items.map(e=>{const s=getComputedStyle(e);return {size:s.fontSize,weight:s.fontWeight,transform:s.textTransform,spacing:s.letterSpacing,line:s.lineHeight};}))){assert.deepEqual(s,{size:'13px',weight:'500',transform:'none',spacing:'normal',line:'19.5px'});}
-   assert.equal((await css('.hero-forecast-label')).text,'Điểm dự kiến');assert.equal((await css('.hero-forecast-label')).size,'13px');
+   for(const s of await p.locator('.kpi-label').evaluateAll(items=>items.map(e=>{const s=getComputedStyle(e);return {size:s.fontSize,weight:s.fontWeight,transform:s.textTransform,spacing:s.letterSpacing,line:s.lineHeight};}))){assert.deepEqual(s,{size:'14px',weight:'600',transform:'none',spacing:'normal',line:'21px'});}
+   assert.equal((await css('.hero-forecast-label')).text,'Điểm dự kiến');assert.equal((await css('.hero-forecast-label')).size,'14px');
    assert.equal((await css('.dashboard-stat-heading h2')).text,'Tổng quan học kỳ');assert.equal((await css('#forecast-title')).text,'Phân bổ điểm theo tiêu chí');
    const desc=theme==='light'?'rgb(71, 85, 105)':'rgb(203, 213, 225)',caption=theme==='light'?'rgb(100, 116, 139)':'rgb(148, 163, 184)';
    assert.equal((await css('.hero-message')).color,desc);assert.equal((await css('.kpi-note')).color,caption);assert.equal((await css('.kpi-note')).line,'18.75px');
@@ -34,7 +34,7 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
    const privacy=await css('.chat-privacy p'),scope=await css('.chat-scope-list small');
    for(const value of [privacy,scope]){assert.equal(value.size,'13.5px');assert.equal(value.color,desc);assert.equal(value.line,'21.6px');}
    assert.equal((await css('.chat-eyebrow')).text,'Một chút tò mò, nhiều khám phá');
-   const panelShadow=await p.locator('.buddy-chat-panel').evaluate(e=>getComputedStyle(e).boxShadow);assert.ok((panelShadow.match(/rgba?\(/g)||[]).length>=3,panelShadow);
+   const panelShadow=await p.locator('.buddy-chat-panel').evaluate(e=>getComputedStyle(e).boxShadow);assert.ok((panelShadow.match(/rgba?\(/g)||[]).length>=2,panelShadow);
    const back=theme==='light'?'rgb(255, 255, 255)':'rgb(16, 30, 48)';
    for(const selector of ['.chat-scope-list > button','.chat-privacy']){
     const s=await css(selector);assert.equal(s.background,back);assert.ok(contrast(desc,s.background)>=4.5,'description contrast');
@@ -63,6 +63,6 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
    await p.setViewportSize({width:1440,height:1000});await p.screenshot({path:`/home/user/pwtest/soft-hierarchy-chat-${theme}.png`});
    assert.deepEqual(errors,[]);assert.deepEqual(writes,['chat']);await p.close();
   }
-  console.log('PASS sentence-case labels/13px500, one dashboard eyebrow, slate description+caption roles, >=4.5 contrast,14px bubbles+10px paragraphs,13.5px privacy,white bordered light cards/dark surfaces,strong 3-layer shadow,no reflow,320px scroll+composer,no real writes/AI');
+  console.log('PASS sentence-case labels/14px600, one dashboard eyebrow, slate description+caption roles, >=4.5 contrast,14px bubbles+10px paragraphs,13.5px privacy,white bordered light cards/dark surfaces,glass inset+drop shadow,no reflow,320px scroll+composer,no real writes/AI');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

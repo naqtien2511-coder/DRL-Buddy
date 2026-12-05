@@ -32,3 +32,33 @@ Bản cũ lưu tùy chọn AI trong `drl_settings.ai`. Khi đọc cài đặt UI
 ## Kiểm thử
 
 `tests/test_buddy_chat.py` kiểm tra khóa/mô hình/provider chỉ từ môi trường, client không override được, trạng thái công khai không lộ bí mật, thiếu cấu hình, Local, lỗi provider được làm sạch, giới hạn lượt, chat chỉ đọc và cấu hình máy chủ cho ingest. Tất cả dùng mock/temp DB, không gọi AI thật.
+
+## Chẩn đoán không cần Render Shell
+
+Gói Render Free không cần nâng cấp chỉ để đọc lỗi chat. Sau khi triển khai bản mới,
+Hỏi Sóng hiển thị thông báo tiếng Việt theo mã HTTP nhà cung cấp. Yêu cầu thất bại
+vẫn trả HTTP 502 từ backend (504 nếu timeout); số trong thông báo là **mã upstream**.
+Header `X-AI-Error-Code` có mã ổn định. Render Logs có dòng cảnh báo dạng
+`AI provider failure provider=GEMINI http_status=404 code=AI_MODEL_NOT_FOUND`.
+Không ghi khóa, tên mô hình, URL yêu cầu, câu hỏi hay nội dung lỗi thô từ nhà cung cấp.
+
+| Upstream | Mã chẩn đoán | Việc quản trị viên cần kiểm tra |
+| --- | --- | --- |
+| 400 | `AI_REQUEST_REJECTED` | Khóa, mô hình, định dạng/cấu hình yêu cầu; chưa đủ dữ kiện để kết luận khóa sai |
+| 401 | `AI_AUTH_FAILED` | Thông tin xác thực của máy chủ |
+| 402 | `AI_PAYMENT_REQUIRED` | Trạng thái thanh toán hoặc lựa chọn cấu hình khác; không tự bật billing |
+| 403 | `AI_ACCESS_DENIED` | Quyền của khóa/dự án, điều kiện truy cập; không mặc định là cần thanh toán |
+| 404 | `AI_MODEL_NOT_FOUND` | Mô hình hoặc đường dẫn API không khả dụng; kiểm tra `DRL_AI_MODEL` và hỗ trợ tạo nội dung trên dự án |
+| 429 | `AI_QUOTA_LIMIT` | Giới hạn tốc độ hoặc quota; chờ trước khi thử lại, kiểm tra hạn mức nếu lỗi kéo dài |
+| 5xx | `AI_PROVIDER_UNAVAILABLE` | Trạng thái dịch vụ nhà cung cấp; thử lại sau |
+| Khác | `AI_PROVIDER_REJECTED` | Cấu hình và trạng thái dịch vụ; không hiển thị nội dung lỗi thô |
+
+Mã 404 **không chứng minh cần bật billing hoặc nâng cấp Render**. Nhãn Free tier
+cũng không bảo đảm mọi mô hình có quota. Giá trị mô hình mặc định trong ứng dụng
+không bảo đảm còn được cung cấp ở mọi thời điểm: kiểm tra danh sách mô hình và
+phương thức được hỗ trợ của nhà cung cấp trước khi đổi `DRL_AI_MODEL` trong
+Environment, rồi Save/redeploy. Bản sửa không tự đổi mô hình, không lấy danh sách
+mô hình khi mở chat, không thử lại tự động và không gọi AI để kiểm tra readiness.
+
+Nếu khóa đã xuất hiện trong ảnh/chat, thu hồi tại nhà cung cấp rồi thay khóa mới
+trong Environment. Không gửi khóa vào issue, log hoặc trò chuyện hỗ trợ.

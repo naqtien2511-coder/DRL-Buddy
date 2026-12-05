@@ -124,3 +124,54 @@ def test_ingest_uses_server_configuration_not_browser(monkeypatch):
     assert r.status_code==200 and observed['provider']=='GEMINI'
     assert observed['api_key']=='server-fixture-secret' and observed['model']=='gemini-2.5-flash'
     assert 'server-fixture-secret' not in r.text
+
+@pytest.mark.parametrize('provider', ['GEMINI', 'OPENROUTER'])
+@pytest.mark.parametrize('upstream,code,fragment', [
+    (400, 'AI_REQUEST_REJECTED', 'cấu hình yêu cầu'),
+    (401, 'AI_AUTH_FAILED', 'xác thực'),
+    (402, 'AI_PAYMENT_REQUIRED', 'yêu cầu thanh toán'),
+    (403, 'AI_ACCESS_DENIED', 'quyền truy cập'),
+    (404, 'AI_MODEL_NOT_FOUND', 'DRL_AI_MODEL'),
+    (429, 'AI_QUOTA_LIMIT', 'hạn mức'),
+    (500, 'AI_PROVIDER_UNAVAILABLE', 'tạm thời'),
+    (503, 'AI_PROVIDER_UNAVAILABLE', 'tạm thời'),
+    (418, 'AI_PROVIDER_REJECTED', 'chưa xử lý'),
+    (None, 'AI_PROVIDER_REJECTED', 'chưa xử lý'),
+])
+def test_provider_http_diagnostics_are_static_and_safe(monkeypatch, caplog, provider, upstream, code, fragment):
+    monkeypatch.setenv('DRL_AI_PROVIDER', provider)
+    monkeypatch.setenv('DRL_AI_MODEL', 'private-fixture-model')
+    calls=[]
+    def fail(url, **kwargs):
+        calls.append(url)
+        # A provider body may echo prompts/credentials/URLs or contain markup.
+        # Diagnostics must not even read it, nor log the exception.
+        class UnsafeResponse:
+            status_code=upstream
+            @property
+            def text(self):
+                pytest.fail('do not access raw provider body')
+            def json(self):
+                pytest.fail('do not access raw provider JSON')
+        raise requests.HTTPError('server-fixture-secret PRIVATE_QUESTION https://secret.test', response=UnsafeResponse())
+    monkeypatch.setattr(chat.requests, 'post', fail)
+    with caplog.at_level('WARNING', logger='backend.ai_errors'):
+        r=client.post('/api/v1/chat', json=body())
+    assert r.status_code==502  # Keep the existing frontend/API error contract.
+    assert r.headers['X-AI-Error-Code']==code
+    assert fragment in r.json()['detail']
+    assert f'provider={provider}' in caplog.text and code in caplog.text
+    for private in ['server-fixture-secret', 'private-fixture-model', 'PRIVATE_QUESTION', 'https://secret.test']:
+        assert private not in r.text+str(r.headers)+caplog.text
+    assert len(calls)==1, 'no retry, model discovery or fallback paid request'
+    if upstream==404:
+        assert 'không phải cách sửa mặc định' in r.text
+    if upstream==429:
+        assert 'chờ' in r.text
+
+
+def test_guide_describes_server_owned_ai(monkeypatch):
+    monkeypatch.setenv('DRL_AI_PROVIDER', 'LOCAL')
+    r=client.post('/api/v1/chat', json=body())
+    assert 'người dùng không nhập API key' in r.json()['reply']
+    assert 'cấu hình AI trên trình duyệt' not in r.json()['reply']

@@ -13,6 +13,7 @@ from typing import Literal
 from drl import database
 from .activity_overview import normalized, activity_overview
 from .ai_settings import server_ai
+from .ai_errors import provider_http_error
 
 GUIDE = '''ĐRL Buddy hỗ trợ sinh viên tìm hoạt động, xem quy chế và lập lộ trình ĐRL.
 Kho hoạt động: tìm kiếm, lọc tiêu chí, xem nội dung/bài gốc, đăng ký bằng liên kết bên ngoài.
@@ -22,7 +23,7 @@ Thu thập tự động quét các kênh trường; Thu thập OSA nhận nội 
 Tài khoản có Google hoặc tài khoản cục bộ; không cần đăng nhập để xem dữ liệu công khai.
 Hồ sơ/dữ liệu học tập hiện dùng chung trên máy chủ, chưa tách theo tài khoản.
 Kết nối HCMUS bằng nhập JSON hoặc extension; không yêu cầu mật khẩu cổng trường.
-Cài đặt có giao diện sáng/tối, giảm chuyển động, cấu hình AI trên trình duyệt.
+Cài đặt có giao diện sáng/tối, giảm chuyển động và trạng thái AI do quản trị viên cấu hình trên máy chủ; người dùng không nhập API key.
 Chat không thể đăng ký, cập nhật điểm, thay đổi dữ liệu, truy cập web hoặc xác nhận đã tham gia thay người dùng.'''
 SYSTEM = '''Bạn là Sóng, trợ lý của ứng dụng ĐRL Buddy. Trả lời tiếng Việt rõ ràng, thân thiện, ngắn gọn.
 Chỉ dựa vào hướng dẫn ứng dụng và tài liệu được gửi. Không bịa điểm, hạn đăng ký, điều kiện,
@@ -132,8 +133,7 @@ def answer(req):
         raise HTTPException(504, 'AI phản hồi quá lâu. Nội dung bạn nhập vẫn được giữ để thử lại.') from None
     except requests.HTTPError as exc:
         status = getattr(exc.response,'status_code',None)
-        message = 'Kết nối AI của máy chủ chưa được chấp nhận. Quản trị viên cần kiểm tra cấu hình.' if status in (401,403) else 'Nhà cung cấp AI chưa xử lý được yêu cầu. Bạn thử lại sau nhé.'
-        raise HTTPException(502, message) from None
+        raise provider_http_error(status, cfg.provider) from None
     except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, AttributeError):
         raise HTTPException(502, 'Chưa kết nối được AI hoặc phản hồi không hợp lệ. Bạn thử lại sau nhé.') from None
     finally:

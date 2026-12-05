@@ -5,12 +5,16 @@
   --glass-tools:rgba(255,255,255,.75); --glass-line:#e2e8f0cc;
   --glass-top:#ffffff99; --glass-shadow:0 8px 32px #0f172a14;
   --glass-inset:inset 0 0 0 1px #ffffff99;
+  --account-glass:rgba(255,255,255,.72); --account-glass-border:rgba(203,213,225,.8);
+  --account-glass-shadow:0 16px 40px rgba(15,23,42,.12);
 }
 :root[data-theme="dark"] {
   --glass-solid:#101e30; --glass-float:rgba(15,23,42,.75);
   --glass-tools:rgba(15,23,42,.75); --glass-line:#ffffff1a;
   --glass-top:#ffffff1a; --glass-shadow:0 8px 32px #00000073;
   --glass-inset:inset 0 0 0 1px #ffffff0d;
+  --account-glass:rgba(15,23,42,.62); --account-glass-border:rgba(255,255,255,.14);
+  --account-glass-shadow:0 16px 40px rgba(0,0,0,.5);
 }
 :root .buddy-chat-launcher,
 :root .buddy-chat-panel,
@@ -22,7 +26,9 @@
 /* Keep start choices, privacy, messages, input and the six statistics opaque. */
 :root .buddy-chat-panel { isolation:isolate; }
 :root .account-toolbar .account-dropdown-menu,
-:root[data-theme="dark"] .account-toolbar .account-dropdown-menu { box-shadow:var(--glass-inset),var(--glass-shadow); }
+:root[data-theme="dark"] .account-toolbar .account-dropdown-menu {
+  border-color:var(--account-glass-border); box-shadow:var(--glass-inset),var(--account-glass-shadow);
+}
 :root .account-tutorial .tutorial-caption { box-shadow:var(--glass-inset),var(--glass-shadow); }
 :root .ocean-app :is(.warehouse-filters,.criteria-search-panel) {
   position:sticky; top:16px; z-index:20; isolation:isolate;
@@ -42,6 +48,11 @@
   :root .account-tutorial .tutorial-caption {
     background:var(--glass-float); -webkit-backdrop-filter:blur(20px) saturate(110%); backdrop-filter:blur(20px) saturate(110%);
   }
+  /* A dedicated material: no opaque focused row masking the backdrop. */
+  :root .account-toolbar .account-dropdown-menu {
+    background:var(--account-glass);
+    -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%);
+  }
   :root .ocean-app :is(.warehouse-filters,.criteria-search-panel) {
     background-color:var(--glass-tools) !important; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
   }
@@ -50,6 +61,13 @@
   }
 
 }
+/* Text/layout wrappers remain transparent; only avatars, separators and
+   low-opacity interaction tints paint above the actual glass surface. */
+:root .account-toolbar .account-dropdown-menu :is(.account-menu-identity,.account-identity,.account-identity-copy,.account-menu-action-copy,.account-identity-status,.account-menu-action-icon) { background:transparent; }
+:root .account-toolbar .account-dropdown-menu > button { background:transparent; }
+:root .account-toolbar .account-dropdown-menu > button:is(:hover,:focus-visible) { background:rgba(20,184,166,.10); }
+:root .account-toolbar .account-dropdown-menu > .account-menu-logout:is(:hover,:focus-visible) { background:rgba(244,63,94,.10); }
+
 @media(max-width:1023px) {
   :root .ocean-app :is(.warehouse-filters,.criteria-search-panel) { top:8px; }
   :root .buddy-chat-launcher,:root .buddy-chat-panel { -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }

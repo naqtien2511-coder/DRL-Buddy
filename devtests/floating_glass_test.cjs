@@ -22,7 +22,7 @@ const assert=require('node:assert/strict');
    const opaque=async sel=>{const s=await css(sel);assert.equal(s.blur,'none',`${sel} never blur`);assert.equal(alpha(s),1,`${sel} opaque`);};
    await glass('.buddy-chat-launcher');await opaque('.hero-forecast');
    await opaque('.mockup-kpi');
-   await p.locator('.account-menu-trigger').click();await glass('.account-dropdown-menu');await p.keyboard.press('Escape');
+   await p.locator('.account-menu-trigger').click();await glass('.account-dropdown-menu',.6);await p.keyboard.press('Escape');
    await p.getByRole('button',{name:'Hỏi Sóng — trợ lý AI',exact:true}).click();await glass('.buddy-chat-panel');await opaque('.chat-privacy');
    await p.screenshot({path:`/home/user/pwtest/floating-glass-chat-${theme}.png`});
    await p.getByRole('button',{name:'Đóng chat',exact:true}).click();

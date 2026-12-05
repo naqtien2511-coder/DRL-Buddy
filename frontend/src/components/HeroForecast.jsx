@@ -13,7 +13,7 @@ export default function HeroForecast({ totals = {}, onViewDetails }) {
       <svg viewBox="0 0 128 128" aria-hidden="true"><circle className="hero-ring-track" cx="64" cy="64" r="54" /><circle className="hero-ring-fill" cx="64" cy="64" r="54" pathLength="100" strokeDasharray={`${level} 100`} style={{ opacity: level > 0 ? 1 : 0 }} /></svg>
       <span className="hero-forecast-value"><strong style={low === high && value.length > 5 ? { fontSize: 22 } : undefined}>{value}</strong><span>{cap > 0 ? `/ ${fmt(cap)} điểm` : 'điểm'}</span></span>
     </span>
-    <span className="forecast-summary-note">Ước tính, không phải điểm chính thức</span>
+    <span className="forecast-summary-note">Điểm ước tính tạm thời</span>
     <span className="hero-forecast-hint">Xem chi tiết ↗</span>
   </a>;
 }

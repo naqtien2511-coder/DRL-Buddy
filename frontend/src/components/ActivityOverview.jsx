@@ -32,12 +32,14 @@ export default function ActivityOverview({ activityId, source }) {
   const tiles = data ? [
     { key:'highlights', title:'Nội dung nổi bật', Icon:ScanText, text:data.highlights?.[0], limit:data.audience?.length || data.notes?.length ? 145 : 220 },
     { key:'audience', title:'Ai có thể tham gia?', Icon:UsersRound, text:data.audience?.[0], limit:155 },
+    { key:'registration', title:'Cách tham gia', Icon:BookOpen, text:data.registration?.[0], limit:155 },
     { key:'notes', title:'Lưu ý trước khi tham gia', Icon:TriangleAlert, text:data.notes?.[0], limit:165 },
   ].filter(item => item.text) : [];
   const fullText = data?.source_text || [data?.intro, ...(data?.highlights || []), ...(data?.audience || []), ...(data?.notes || [])].filter(Boolean).join('\n\n');
   return <section className="activity-overview brief-overview" aria-labelledby={titleId} aria-busy={!data && !error}>
     <div className="activity-overview-heading"><FileText size={17} aria-hidden="true" /><h3 id={titleId}>Tóm tắt hoạt động</h3><span className="brief-excerpt-label">TRÍCH NỘI DUNG</span></div>
     {error ? <div className="activity-overview-unavailable" role="status"><p>{error} Bạn vẫn có thể mở bài đăng gốc.</p><button className="btn btn-ghost" type="button" onClick={() => setRetry(n => n + 1)}><RefreshCw size={13} />Thử lại</button></div> : !data ? <p className="activity-overview-muted" role="status">Đang đọc nội dung đã lưu…</p> : !data.has_content ? <p className="activity-overview-muted">Chưa có mô tả trong dữ liệu đã lưu. Hãy xem bài đăng gốc để biết nội dung, đối tượng và yêu cầu tham gia.</p> : <>
+      {!data.intro && !tiles.length && <p className="activity-overview-muted">Chưa trích được đoạn mô tả rõ ràng từ bài đã lưu. Bạn có thể đọc nội dung đầy đủ bên dưới.</p>}
       {data.intro && <p className="activity-overview-intro"><MarkedText text={excerpt(data.intro, 215)} /></p>}
       <div className={`brief-insights ${tiles.length === 1 ? 'has-one' : ''}`}>{tiles.map(({key,title,Icon,text,limit}) => <div className={`brief-insight insight-${key}`} key={key}><h4><Icon size={14} aria-hidden="true" />{title}{data[key]?.length > 1 && <span title="Còn nội dung trong bản đầy đủ">+{data[key].length - 1}</span>}</h4><p><MarkedText text={excerpt(text,limit)} /></p></div>)}</div>
     </>}

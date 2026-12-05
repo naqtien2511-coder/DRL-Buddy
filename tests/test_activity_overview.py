@@ -59,3 +59,35 @@ def test_short_imported_title_not_repeated_as_summary():
     assert result['intro'] == full
     assert result['source_text'] == text
     assert short not in result['intro']
+
+
+def test_seminar_abstract_is_not_just_english_title_or_address():
+    title = 'Thông báo Seminar Xác suất – Thống kê: Logistic Regression Model For Differentially-Private Matrix Masking Data'
+    text = '''LOGISTIC REGRESSION MODEL FOR DIFFERENTIALLY-PRIVATE MATRIX MASKING DATA
+Trường Đại học Khoa học tự nhiên, ĐHQG-HCM
+227 Nguyễn Văn Cừ, phường Chợ Quán, TP. Hồ Chí Minh
+Tóm tắt báo cáo
+In the age of data-driven innovation, privacy-protected data collection methods have become essential
+for balancing the interests of organizations and individuals.
+As such, statistical analysis is particularly challenging for nonlinear models.
+ĐĂNG KÝ THAM DỰ
+Đăng ký Seminar Thống kê
+Tham dự tự do nhưng cần đăng ký trước để Ban Tổ chức chuẩn bị phòng seminar phù hợp.
+THỜI HẠN ĐĂNG KÝ
+01/12 – 05/12/2026
+Đến hết Thứ Bảy, ngày 05/12/2026
+'''
+    result = activity_overview({'title':title,'description':text})
+    assert result['intro'] == ''
+    assert result['highlights'][0] == ('In the age of data-driven innovation, privacy-protected data collection methods have become essential '
+                                        'for balancing the interests of organizations and individuals.')
+    assert result['registration'] == ['Tham dự tự do nhưng cần đăng ký trước để Ban Tổ chức chuẩn bị phòng seminar phù hợp.']
+    assert result['notes'] == ['Thời hạn đăng ký: 01/12 – 05/12/2026']
+    assert result['source_text'] == text.strip()
+
+
+def test_english_abstract_heading_and_no_invented_translation():
+    result = activity_overview({'title':'Seminar: Privacy protected data',
+        'description':'Privacy protected data\nAbstract:\nThis method estimates nonlinear models.\nRegistration:\n'})
+    assert result['highlights'][0] == 'This method estimates nonlinear models.'
+    assert result['audience'] == []

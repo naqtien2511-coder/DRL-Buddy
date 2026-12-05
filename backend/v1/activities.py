@@ -40,10 +40,13 @@ def list_activities(label: str = "", q: str = "", limit: int = 400):
         est = score_estimate.estimate_for_activity(d)
         aid = int(d.get("id") or 0)
         links = registration_links(d.get("raw_text") or d.get("description") or "")
+        overview = activity_overview(d)
+        preview = overview["intro"] or next(iter(overview["highlights"]), "")
         rows.append({
             "id": aid,
             "title": d.get("title"),
             "organizer": d.get("organizer"),
+            "preview": preview[:200] + ("…" if len(preview) > 200 else ""),
             "location": d.get("location"),
             "campus": d.get("campus"),
             "start_time": d.get("start_time"),

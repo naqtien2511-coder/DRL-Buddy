@@ -25,3 +25,26 @@
 .collection-notice.is-compact h2 { font-size: 12px; }
 .collection-notice.is-compact p { font-size: 10px; margin-top: 2px; }
 .collection-notice.is-compact .btn { min-width: 36px; min-height: 44px; padding: 6px; }
+
+/* Keep the atmosphere viewport-anchored: inserting a notice must never expose
+   the hard top edge of Dashboard's old content-relative gradient. */
+.ocean-app .dashboard-flow.dashboard-proportions::before { content: none; }
+.ocean-app:has([data-page="dashboard"]) .dashboard-backdrop::after {
+  content: ''; position: absolute; inset: 0 0 auto; height: 730px; pointer-events: none;
+  background: radial-gradient(ellipse 95% 58% at 72% 8%,#8fc5dc30,transparent 85%),linear-gradient(180deg,#d8e7f04d,transparent 92%);
+}
+[data-theme="dark"] .ocean-app:has([data-page="dashboard"]) .dashboard-backdrop::after {
+  background: radial-gradient(ellipse 95% 58% at 72% 8%,#07598566,transparent 85%),linear-gradient(180deg,#0c4a6e33,transparent 92%);
+}
+/* Explicit native progress styling avoids the platform's green/grey hard line. */
+.collection-notice > progress { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: var(--ui-inset); color: #14b8a6; }
+.collection-notice > progress::-webkit-progress-bar { background: var(--ui-inset); border-radius: 999px; }
+.collection-notice > progress::-webkit-progress-value { background: #14b8a6; border-radius: 999px; }
+.collection-notice > progress::-moz-progress-bar { background: #14b8a6; border-radius: 999px; }
+.collection-notice { position: relative; }
+.collection-notice:has(> .collection-notice-close) { padding-right: 64px; }
+.collection-notice > .collection-notice-close { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; padding: 8px; border-radius: 10px; }
+.sidebar-shell .tutorial-launcher-desktop { min-height: 44px; border: 1px solid #99d5d0; border-radius: 12px; background: #f0fdfa; color: #0f766e; }
+[data-theme="dark"] .sidebar-shell .tutorial-launcher-desktop { border-color: #294448; background: #0f172a80; color: #99f6e4; }
+.sidebar-shell .tutorial-launcher-desktop:hover { border-color: var(--ui-primary); background: #14b8a61a; }
+.dashboard-refresh-error { margin-bottom: 10px; color: var(--ui-muted); font-size: 12px; }

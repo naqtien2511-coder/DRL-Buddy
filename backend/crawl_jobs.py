@@ -104,8 +104,15 @@ def _run(jid):
                 _update(jid, key, state='error' if failed else 'done', message=note or 'Đã xử lý nguồn',
                         collected=len(records), scanned=counts.get('scanned'),
                         kept=counts.get('kept', len(records)), expired=counts.get('expired'))
+                # Publish committed inventory counts, not fetched/kept record counts.
+                # A stats-read failure must not discard successfully saved source data.
+                try:
+                    inventory = database.dashboard_stats()
+                except Exception:
+                    inventory = None
                 with _lock:
                     job = _jobs[jid]
+                    job['inventory'] = inventory
                     job['completed'] += 1
                     job['n_records'] += len(records)
                     job['result']['status'].extend(statuses)

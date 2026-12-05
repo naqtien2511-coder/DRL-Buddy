@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { api } from "../services/api.js";
 import Skeleton from "../components/Skeleton.jsx";
@@ -18,11 +18,15 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
 
-  const load = () => {
+  const request = useRef(0);
+  const load = event => {
+    const snapshot = event?.detail?.inventory;
+    if (snapshot) setD(current => current ? {...current, stats: {...current.stats, ...snapshot}} : current);
+    const version = ++request.current;
     api
       .get("/dashboard")
-      .then(setD)
-      .catch((e) => setErr(e.message));
+      .then(next => { if(version === request.current) { setD(next); setErr(""); } })
+      .catch(e => { if(version === request.current) setErr(e.message); });
   };
   useEffect(() => {
     load();
@@ -31,13 +35,14 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
     window.addEventListener("activities:changed", load);
     document.addEventListener("visibilitychange", visible);
     return () => {
+      request.current++;
       window.removeEventListener("focus", load);
       window.removeEventListener("activities:changed", load);
       document.removeEventListener("visibilitychange", visible);
     };
   }, []);
 
-  if (err)
+  if (err && !d)
     return (
       <div className="card border-red-200 p-6 text-sm text-red-600">{err}</div>
     );
@@ -96,6 +101,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
       {isGuest && <aside className="dashboard-guest-note"><span><strong>Chế độ khách</strong> · Dữ liệu bản chạy thử được lưu trên máy chủ dùng chung, không chỉ trong trình duyệt.</span><button type="button" onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={14} aria-hidden="true" /></button></aside>}
       <div className="dashboard-stat-section">
         <div className="dashboard-section-heading dashboard-stat-heading"><h2>TỔNG QUAN HỌC KỲ</h2><span>Dữ liệu hiện có của bạn</span></div>
+        {err && <p className="dashboard-refresh-error" role="alert">Chưa cập nhật được số liệu mới nhất: {err}</p>}
         <DashboardSummary stats={stats} onNavigate={onSummaryNavigate} />
       </div>
 

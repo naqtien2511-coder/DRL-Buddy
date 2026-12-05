@@ -4,7 +4,7 @@ const KPIS = [
   { key: "n_activities", label: "Hoạt động", Icon: Activity, tone: "sky", badge: "Trong kho" },
   { key: "n_completed", label: "Đã tham gia", Icon: CheckCircle2, tone: "teal", badge: "Tiến độ" },
   { key: "n_verified", label: "Đã xác minh", Icon: BadgeCheck, tone: "mint", badge: "Đã kiểm tra", note: "Hoạt động ĐRL" },
-  { key: "n_posts", label: "Bài đăng", Icon: FileText, tone: "violet", badge: "Đã thu thập", note: "Từ các nguồn" },
+  { key: "n_posts", label: "Bài đăng", Icon: FileText, tone: "violet", badge: "Đã thu thập", note: "Đã lưu trong kho" },
   { key: "n_criteria", label: "Tiêu chí", Icon: ScrollText, tone: "amber", badge: "Quy chế", note: "Đang theo dõi" },
   { key: "n_schedule", label: "Tiết TKB", Icon: CalendarClock, tone: "rose", badge: "Lịch học", note: "Trong lịch của bạn" },
 ];

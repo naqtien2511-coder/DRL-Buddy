@@ -15,7 +15,9 @@ export function createAutoCollection({api, storage, changed = () => {}, schedule
     if (!job?.id || !['running','done','error'].includes(job.state)) throw new Error('Máy chủ chưa trả về lượt thu thập hợp lệ.');
     failures=0;
     if(job.state==='running') {
+      const sourceFinished = job.id !== state.job?.id ? job.completed > 0 : job.completed > (state.job?.completed || 0);
       remember(job.id); publish({phase:'running',job,error:''});
+      if(sourceFinished)changed(job);
       timer=schedule(poll,1800);return;
     }
     remember(null);
@@ -23,7 +25,7 @@ export function createAutoCollection({api, storage, changed = () => {}, schedule
     let count=null, error='';
     try { count=await countInventory(); } catch(e) { error=e.message; }
     publish({phase:job.state==='error'?'error':'done',job,count,error:job.error||error});
-    changed();
+    changed(job);
   };
   const poll = async () => {
     timer=null;

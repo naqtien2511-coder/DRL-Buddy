@@ -33,6 +33,7 @@ def test_job_single_flight_two_workers_partial_save_and_resume(monkeypatch):
     count_lock = threading.Lock()
     counts = {'active': 0, 'peak': 0}
     saves = []
+    monkeypatch.setattr(jobs.database, 'dashboard_stats', lambda: {'n_posts': len(saves), 'n_activities': len(saves)})
 
     def fake_fetch(source_keys, max_pages, per_page, known_urls, session, progress):
         key = source_keys[0]
@@ -68,6 +69,7 @@ def test_job_single_flight_two_workers_partial_save_and_resume(monkeypatch):
     assert result['state'] == 'done'
     assert result['completed'] == result['total'] == 3
     assert result['result']['saved']['n_posts'] == 3
+    assert result['inventory'] == {'n_posts': 3, 'n_activities': 3}
     assert counts['peak'] == 2
     assert len(saves) == 3 and all(len(batch) == 1 for batch in saves)
     assert next(s for s in result['sources'] if s['key'] == 'two')['state'] == 'error'
@@ -112,3 +114,20 @@ def test_sources_api_distinguishes_saved_and_supported(tmp_path, monkeypatch):
     assert len(data['supported_sources']) == len(crawler.ALL_SOURCES) == 6
     assert len(data['sources']) == 2
     assert all(s['source_type'].startswith('math_') for s in data['sources'])
+
+
+def test_inventory_read_failure_keeps_successful_scan(monkeypatch):
+    monkeypatch.setattr(jobs, '_jobs', {'fixture': {
+        'state': 'running', 'sources': [{'key': 'one'}], 'completed': 0, 'n_records': 0,
+        'result': {'status': [], 'saved': {}, 'n_records': 0},
+    }})
+    monkeypatch.setattr(crawler, 'ALL_SOURCES', {'one': SimpleNamespace(name='one')})
+    monkeypatch.setattr(jobs.database, 'query_df', lambda *a: pd.DataFrame({'url': []}))
+    monkeypatch.setattr(crawler, 'crawl_to_records', lambda **kw: ([], [{'Trạng thái': 'OK'}]))
+    def unavailable():
+        raise RuntimeError('Temporary summary read failure')
+    monkeypatch.setattr(jobs.database, 'dashboard_stats', unavailable)
+    jobs._run('fixture')
+    result = jobs.snapshot('fixture')
+    assert result['state'] == 'done'
+    assert result['completed'] == 1 and result['inventory'] is None

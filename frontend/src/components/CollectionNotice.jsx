@@ -6,13 +6,16 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
   const running=c.phase==='running'||c.phase==='starting';
   const failed=c.job?.sources?.filter(s=>s.state==='error').length||0;
   const added=c.job?.result?.saved?.n_activities;
+  const savedPosts=c.job?.result?.saved?.n_posts;
+  const inventory=c.job?.inventory;
   let title,description;
   if(running){
     title='Buddy đang tìm hoạt động đầu tiên cho bạn';
-    description=c.job?`Đã xử lý ${c.job.completed}/${c.job.total} nguồn · ${c.job.n_records} bài qua bộ lọc. Hoạt động tìm được sẽ tự xuất hiện khi quét xong.`:'Kho chưa có hoạt động. Buddy tự bắt đầu một lượt quét nhanh từ các nguồn của trường; bạn không cần thiết lập nguồn.';
+    description=c.job?`Đã xử lý ${c.job.completed}/${c.job.total} nguồn · ${c.job.n_records} bài qua bộ lọc (chưa phải số đã lưu).${Number.isFinite(savedPosts)?` Đã lưu mới ${savedPosts} bài đăng${Number.isFinite(added)?`, ${added} hoạt động`:""}.`:""} Số liệu trong kho cập nhật sau mỗi nguồn.`:'Kho chưa có hoạt động. Buddy tự bắt đầu một lượt quét nhanh từ các nguồn của trường; bạn không cần thiết lập nguồn.';
   }else if(c.phase==='done'){
     title=c.count===null?'Đã quét xong, chưa tải lại được kho':c.count>0?'Kho hoạt động đã sẵn sàng':'Đã quét xong, chưa tìm được hoạt động mới';
     description=c.count===null?'Dữ liệu đã lưu vẫn được giữ. Mở kho hoặc xem chi tiết để kiểm tra kết quả.':c.count>0?`${Number.isFinite(added)?`Lượt quét đã thêm ${added} hoạt động. `:''}Bạn có thể xem chi tiết và chọn hoạt động phù hợp.`:'Các nguồn vừa quét chưa cung cấp hoạt động mới có thể lưu. Bạn có thể thử lại hoặc dán một bài đăng để phân tích.';
+    if(Number.isFinite(inventory?.n_posts)&&Number.isFinite(inventory?.n_activities))description+=` Tổng trong kho sau lượt quét: ${inventory.n_posts} bài đăng · ${inventory.n_activities} hoạt động.`;
     if(failed)description+=` ${failed}/${c.job.total} nguồn gặp lỗi; xem chi tiết để biết nguồn nào.`;
   }else if(c.phase==='cooldown'){
     title='Kho vẫn chưa có hoạt động';
@@ -27,6 +30,7 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
     <button className="btn btn-ghost" onClick={c.dismiss} aria-label="Đóng thông báo thu thập"><X size={16}/></button>
   </section>;
   return <section className={`collection-notice is-${c.phase}`} aria-label="Tự tìm hoạt động đầu tiên" aria-busy={running}>
+    {c.phase==='done' && c.count>0 && <button type="button" className="btn btn-ghost collection-notice-close" onClick={c.dismiss} aria-label="Đóng thông báo thu thập"><X size={17}/></button>}
     <div className="collection-notice-copy"><span className="collection-notice-icon" aria-hidden="true">{running?<Loader2 size={20}/>:<Radar size={20}/>}</span><div><h2>{title}</h2><p role="status" aria-live="polite">{description}</p></div></div>
     {c.phase==='running'&&c.job?.total>0&&<progress value={c.job.completed} max={c.job.total} aria-label="Tiến độ tự thu thập"/>}
     {c.error&&['running','done'].includes(c.phase)&&<p role="alert">{c.error}</p>}

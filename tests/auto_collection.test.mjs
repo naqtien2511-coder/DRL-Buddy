@@ -49,3 +49,14 @@ test('lost session job after restart uses guarded bootstrap, never automatic man
  assert.equal(f.calls.some(([m,path])=>m==='POST'&&path==='/crawler/jobs'),false);
  assert.equal(f.storage.has('drl_crawl_job'),false);
 });
+
+test('source completion refreshes committed inventory exactly once per source advance',async()=>{
+ const f=fixture();await f.store.ensure();
+ let progress={...job(),total:6,completed:4,n_records:8,inventory:{n_posts:2,n_activities:1}};
+ f.api.get=async()=>progress;
+ await f.queue.shift()();assert.equal(f.changed(),1);
+ await f.queue.shift()();assert.equal(f.changed(),1,'unchanged polling must not refetch full dashboard');
+ progress={...progress,completed:5,inventory:{n_posts:3,n_activities:2}};
+ await f.queue.shift()();assert.equal(f.changed(),2);
+ assert.deepEqual(f.store.getSnapshot().job.inventory,{n_posts:3,n_activities:2});
+});

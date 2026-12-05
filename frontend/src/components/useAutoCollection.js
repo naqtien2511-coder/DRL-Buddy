@@ -4,7 +4,7 @@ import {createAutoCollection} from '../services/autoCollection.mjs';
 
 let storage;
 try { storage=window.sessionStorage; } catch { /* Server cooldown still protects private browsing. */ }
-const collection=createAutoCollection({api,storage,changed:()=>window.dispatchEvent(new Event('activities:changed'))});
+const collection=createAutoCollection({api,storage,changed:job=>window.dispatchEvent(new CustomEvent('activities:changed',{detail:{inventory:job?.inventory}}))});
 
 export default function useAutoCollection(){
   const state=useSyncExternalStore(collection.subscribe,collection.getSnapshot);

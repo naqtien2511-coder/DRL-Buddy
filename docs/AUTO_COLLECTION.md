@@ -35,3 +35,15 @@ All browser API mutations are mocked. Backend tests use temporary databases and 
 ## Rollback
 
 Isolated commit; revert with `git revert`, no history reset or force-push. The additive guard table is inert after rollback and need not be removed. Auth, subscriptions, deployment configuration and existing activity data are unchanged.
+
+## Progress / visual refinements
+
+- The old Dashboard-content-relative ambient pseudo-element is disabled. Its atmosphere is now drawn at the fixed background's viewport origin, so inserting/removing the collection notice cannot expose a sharp horizontal top edge. Both themes retain their background and grid.
+- Native progress bars explicitly use the rounded teal track/fill in Chromium/WebKit and Firefox, rather than platform-dependent green/grey styling.
+- Each completed source publishes an `inventory` snapshot using the same `database.dashboard_stats()` as Home, after the source's save completes. These are committed inventory totals, distinct from `n_records` (posts passing the crawler's filter) and `result.saved` (new items saved by this scan). Failure to read summary counts does not fail a successful scan.
+- The app emits an inventory refresh when the completed-source counter advances, not on every unchanged poll, and again at completion. Home immediately applies that committed snapshot and refreshes the full dashboard; request sequence guards prevent older responses replacing newer data. Reload failures retain existing cards and display a warning instead of discarding the dashboard.
+- Running copy distinguishes filtered posts from saved items; the posts card says **Đã lưu trong kho**. Completion reports committed total posts/activities when available, rather than equating filtered, new, and total counts.
+- Home's successful completion notice has a 44px close target at top right. Dismissal reclaims space above the Hero without clearing data or restarting collection; the existing compact Warehouse close remains.
+- The desktop tutorial launcher has a subtle theme-aware border/surface and teal text. It remains opt-in and keyboard accessible.
+
+Additional regression: `devtests/collection_polish_test.cjs` verifies 4/6 source progress with 8 filtered posts vs actual card counts, exact 6/6 final totals, no content-relative background seam, progress styling, close/space reclamation, tutorial replay, light/dark and mobile overflow. Test APIs and writes are mocked.

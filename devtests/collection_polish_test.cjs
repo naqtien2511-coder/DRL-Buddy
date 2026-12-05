@@ -36,10 +36,17 @@ const assert=require('node:assert/strict');
     assert.equal(await p.locator('.dashboard-flow').evaluate(e=>getComputedStyle(e,'::before').content),'none','no content-relative hard gradient edge');
     assert.equal(await p.locator('.dashboard-backdrop').evaluate(e=>getComputedStyle(e,'::after').top),'0px','atmosphere anchored to viewport top');
    };
+   for(const width of [320,390,768,1024,1366,1568]){
+    await p.setViewportSize({width,height:950});await p.waitForTimeout(100);
+    const n=await notice.boundingBox(),hero=await p.locator('.dashboard-hero').boundingBox(),summary=await p.locator('.dashboard-summary').boundingBox();
+    assert.ok(Math.abs(n.x-hero.x)<1&&Math.abs(n.width-hero.width)<1,`shared hero edges ${width}: ${JSON.stringify({n,hero})}`);
+    assert.ok(Math.abs(n.x-summary.x)<1&&Math.abs(n.width-summary.width)<1,`shared summary edges ${width}`);
+   }
+   await p.setViewportSize({width:1568,height:950});
    await ambient();assert.equal(await notice.getByRole('button',{name:'Đóng thông báo thu thập'}).count(),0,'do not dismiss a running scan');
    stage=4;await waitValue('n_posts',2);await waitValue('n_activities',1);
-   assert.match(await notice.innerText(),/8 bài qua bộ lọc \(chưa phải số đã lưu\)/);
-   assert.match(await notice.innerText(),/Đã lưu mới 1 bài đăng, 1 hoạt động/);
+   assert.doesNotMatch(await notice.innerText(),/qua bộ lọc|chưa phải số đã lưu/);
+   assert.match(await notice.innerText(),/Đã lưu 1 bài đăng và tìm được 1 hoạt động/);
    assert.match(await p.locator('[data-stat="n_posts"]').innerText(),/Đã lưu trong kho/);
    assert.equal(await notice.locator('progress').getAttribute('value'),'4');
    assert.equal(await notice.locator('progress').evaluate(e=>getComputedStyle(e).appearance),'none');

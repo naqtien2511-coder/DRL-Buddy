@@ -43,3 +43,17 @@ html:has(.account-tutorial[open]) { overflow: hidden; scrollbar-gutter: stable; 
   .tutorial-controls button { min-height: 40px; padding-inline: 10px; }
 }
 @media(prefers-reduced-motion:reduce) { .tutorial-spotlight { transition: none; } }
+
+/* Anchored, collision-aware popover. Positions come from tutorialPosition.mjs. */
+.tutorial-caption { width: min(370px,calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 18px; }
+.tutorial-caption h2 { font-size: 22px; line-height: 1.4; }
+.tutorial-label { font-size: 12px; letter-spacing: .045em; }
+.tutorial-copy > p { font-size: 15px; line-height: 1.75; }
+.tutorial-footer { display: block; margin-top: 14px; }
+.tutorial-tip { font-size: 12px; padding: 0; margin-bottom: 10px; }
+.tutorial-navigation { align-items: stretch; }
+.tutorial-controls { justify-content: flex-end; gap: 5px; }
+.tutorial-controls button { min-height: 44px; padding-inline: 8px; }
+.tutorial-progress { justify-content: flex-end; }
+.tutorial-arrow { position: fixed; width: 12px; height: 12px; transform: rotate(45deg); background: var(--tour-panel); border: 1px solid var(--tour-border); pointer-events: none; }
+@media(max-width:600px) { .tutorial-copy > p { font-size: 13px; } .tutorial-caption { padding: 16px; } }

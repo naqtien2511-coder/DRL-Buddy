@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { tutorialPosition } from './tutorialPosition.mjs';
 import { accountTutorialSteps } from './accountTutorialSteps.mjs';
 
 /** Opt-in, view-only walkthrough. Native modal keeps focus in its real controls;
@@ -8,6 +9,7 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
   const dialog = useRef(null), panel = useRef(null);
   const [googleStatus, setGoogleStatus] = useState('loading');
   const [rect, setRect] = useState(null);
+  const [placement, setPlacement] = useState(null);
   const descriptor = accountTutorialSteps({ signedIn, googleStatus })[step];
   const close = () => { dialog.current?.close(); onClose(); };
   useEffect(() => {
@@ -23,20 +25,22 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
       const status = document.querySelector('[data-tutorial="auth-card"]')?.dataset.googleReady;
       if (status) setGoogleStatus(previous => previous === status ? previous : status);
       const target = document.querySelector(descriptor.target);
-      if (!target || !target.getBoundingClientRect().height) { setRect(null); return; }
-      const bottom = panel.current?.getBoundingClientRect().top ?? innerHeight - 240;
-      const top = step === 0 ? 8 : Math.min(90, Math.max(16, bottom / 5));
-      let box = target.getBoundingClientRect();
-      // Position the current target above the caption, not underneath its buttons.
-      // Tall regions are clipped to the available spotlight viewport, never scaled.
-      if (lastTarget !== target || box.top < top || box.top > bottom - 60 || box.bottom > bottom - 20) {
-        window.scrollTo({ top: Math.max(0, scrollY + box.top - top - 10), behavior: 'instant' });
-        box = target.getBoundingClientRect(); lastTarget = target;
+      if (!target || !target.getBoundingClientRect().height) {
+        setRect(null);
+        const width=Math.min(370,innerWidth-24),height=panel.current?.offsetHeight || 330;
+        setPlacement({panel:{left:(innerWidth-width)/2,top:Math.max(12,(innerHeight-height)/2),width},arrow:null,side:'fallback'});
+        return;
       }
-      const left = Math.max(6, box.left - 10), right = Math.min(innerWidth - 6, box.right + 10);
-      const y = Math.max(6, box.top - 10), end = Math.min(bottom - 14, box.bottom + 10);
-      const next = end > y && right > left ? { left, top: y, width: right - left, height: end - y } : null;
-      setRect(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+      let box = target.getBoundingClientRect();
+      if ((lastTarget !== target && step !== 0) || box.top < 6 || box.top > innerHeight - 70) {
+        window.scrollTo({ top: Math.max(0, scrollY + box.top - (step === 0 ? 12 : 28)), behavior: 'instant' });
+        box = target.getBoundingClientRect();
+      }
+      lastTarget = target;
+      const next = tutorialPosition(box,{width:Math.min(370,innerWidth-24),height:panel.current?.offsetHeight || 330},{width:innerWidth,height:innerHeight},step === 0 ? 'bottom' : 'right');
+      setRect(previous => JSON.stringify(previous) === JSON.stringify(next.rect) ? previous : next.rect);
+      setPlacement(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     // Auth config and tab content can arrive after Account mounts. Observe only
@@ -63,7 +67,8 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
   }}>
     <div className={`tutorial-shade ${rect ? 'has-spotlight' : ''}`} aria-hidden="true" />
     {rect && <div className="tutorial-spotlight" style={rect} aria-hidden="true" />}
-    <section className="tutorial-caption" ref={panel}>
+    {placement?.arrow && <div className="tutorial-arrow" style={placement.arrow} aria-hidden="true" />}
+    <section className="tutorial-caption" ref={panel} data-placement={placement?.side} style={placement ? {...placement.panel,right:'auto',bottom:'auto'} : {visibility:'hidden'}}>
       <div className="tutorial-copy" aria-live="polite" aria-atomic="true">
         <div className="tutorial-label">BẮT ĐẦU VỚI ĐRL BUDDY · BƯỚC {step + 1}/4</div>
         <h2 id="account-tutorial-title">{descriptor.title}</h2>

@@ -1,7 +1,19 @@
+import {useEffect,useRef} from 'react';
+import CollectionProgress from './CollectionProgress.jsx';
 import {Radar, Loader2, ArrowRight, RefreshCw, X} from 'lucide-react';
 
 /** Truthful first-run feedback shared by Home and Warehouse. No fabricated activities. */
 export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCrawler,onOpenIngest,compact=false}){
+  const root=useRef(null),closing=useRef(null);
+  useEffect(()=>()=>closing.current?.cancel(),[]);
+  const dismiss=()=>{
+    if(closing.current)return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('[data-buddy-motion="off"]') || !root.current?.animate){c.dismiss();return;}
+    const node=root.current;
+    const animation=node.animate([{height:`${node.getBoundingClientRect().height}px`,opacity:1},{height:'0px',opacity:0,paddingTop:0,paddingBottom:0,marginBottom:0,borderTopWidth:0,borderBottomWidth:0}],{duration:280,easing:'cubic-bezier(.22,.8,.25,1)',fill:'forwards'});
+    node.style.overflow='hidden';closing.current=animation;
+    animation.finished.then(()=>{c.dismiss();closing.current=null;animation.cancel();node.style.overflow='';}).catch(()=>{});
+  };
   if(c.phase==='idle')return null;
   const running=c.phase==='running'||c.phase==='starting';
   const failed=c.job?.sources?.filter(s=>s.state==='error').length||0;
@@ -11,7 +23,7 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
   let title,description;
   if(running){
     title='Buddy đang tìm hoạt động đầu tiên cho bạn';
-    description=c.job?`Đã xử lý ${c.job.completed}/${c.job.total} nguồn · ${c.job.n_records} bài qua bộ lọc (chưa phải số đã lưu).${Number.isFinite(savedPosts)?` Đã lưu mới ${savedPosts} bài đăng${Number.isFinite(added)?`, ${added} hoạt động`:""}.`:""} Số liệu trong kho cập nhật sau mỗi nguồn.`:'Kho chưa có hoạt động. Buddy tự bắt đầu một lượt quét nhanh từ các nguồn của trường; bạn không cần thiết lập nguồn.';
+    description=c.job?`Buddy đã xem ${c.job.completed}/${c.job.total} nguồn của trường.${Number.isFinite(savedPosts)?` Đã lưu ${savedPosts} bài đăng${Number.isFinite(added)?` và tìm được ${added} hoạt động`:''}.`:''} Bạn có thể xem kết quả trong kho ngay khi sẵn sàng.`:'Kho còn trống, Buddy đang tìm hoạt động từ các kênh của trường cho bạn. Không cần cài đặt nguồn trước.';
   }else if(c.phase==='done'){
     title=c.count===null?'Đã quét xong, chưa tải lại được kho':c.count>0?'Kho hoạt động đã sẵn sàng':'Đã quét xong, chưa tìm được hoạt động mới';
     description=c.count===null?'Dữ liệu đã lưu vẫn được giữ. Mở kho hoặc xem chi tiết để kiểm tra kết quả.':c.count>0?`${Number.isFinite(added)?`Lượt quét đã thêm ${added} hoạt động. `:''}Bạn có thể xem chi tiết và chọn hoạt động phù hợp.`:'Các nguồn vừa quét chưa cung cấp hoạt động mới có thể lưu. Bạn có thể thử lại hoặc dán một bài đăng để phân tích.';
@@ -24,15 +36,16 @@ export default function CollectionNotice({collection:c,onOpenWarehouse,onOpenCra
     title=c.phase==='paused'?'Chưa cập nhật được tiến độ':'Chưa hoàn tất thu thập hoạt động';
     description=c.error||'Bạn có thể thử lại hoặc xem chi tiết các nguồn thu thập.';
   }
-  if(compact && c.phase==='done' && c.count>0)return <section className="collection-notice is-compact" aria-label="Tự tìm hoạt động đầu tiên">
+  if(compact && c.phase==='done' && c.count>0)return <section ref={root} className="collection-notice is-compact" aria-label="Tự tìm hoạt động đầu tiên">
+    <CollectionProgress job={c.job} done compact/>
     <div><h2>Kho hoạt động đã sẵn sàng</h2><p role="status">{Number.isFinite(added)?`Đã thêm ${added} hoạt động.`:'Đã cập nhật kho.'}{failed?` ${failed}/${c.job.total} nguồn gặp lỗi.`:''}</p></div>
     <button className="btn btn-ghost" onClick={onOpenCrawler} aria-label="Xem chi tiết thu thập"><Radar size={17}/></button>
-    <button className="btn btn-ghost" onClick={c.dismiss} aria-label="Đóng thông báo thu thập"><X size={16}/></button>
+    <button className="btn btn-ghost" onClick={dismiss} aria-label="Đóng thông báo thu thập"><X size={16}/></button>
   </section>;
-  return <section className={`collection-notice is-${c.phase}`} aria-label="Tự tìm hoạt động đầu tiên" aria-busy={running}>
-    {c.phase==='done' && c.count>0 && <button type="button" className="btn btn-ghost collection-notice-close" onClick={c.dismiss} aria-label="Đóng thông báo thu thập"><X size={17}/></button>}
+  return <section ref={root} className={`collection-notice is-${c.phase}`} aria-label="Tự tìm hoạt động đầu tiên" aria-busy={running}>
+    {c.phase==='done' && c.count>0 && <button type="button" className="btn btn-ghost collection-notice-close" onClick={dismiss} aria-label="Đóng thông báo thu thập"><X size={17}/></button>}
     <div className="collection-notice-copy"><span className="collection-notice-icon" aria-hidden="true">{running?<Loader2 size={20}/>:<Radar size={20}/>}</span><div><h2>{title}</h2><p role="status" aria-live="polite">{description}</p></div></div>
-    {c.phase==='running'&&c.job?.total>0&&<progress value={c.job.completed} max={c.job.total} aria-label="Tiến độ tự thu thập"/>}
+    {['running','done'].includes(c.phase)&&<CollectionProgress job={c.job} done={c.phase==='done'}/>}
     {c.error&&['running','done'].includes(c.phase)&&<p role="alert">{c.error}</p>}
     <div className="collection-notice-actions">
       {c.count>0&&!running&&<button className="btn btn-primary" onClick={onOpenWarehouse}>Xem kho hoạt động<ArrowRight size={15}/></button>}

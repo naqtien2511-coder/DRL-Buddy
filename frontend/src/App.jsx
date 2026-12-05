@@ -4,6 +4,7 @@ import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import useAutoCollection from "./components/useAutoCollection.js";
 import CollectionNotice from "./components/CollectionNotice.jsx";
+import BuddyChat from "./components/BuddyChat.jsx";
 import MobileNavigation from "./components/MobileNavigation.jsx";
 import AccountDropdown from "./components/AccountDropdown.jsx";
 import AccountTutorial from "./components/AccountTutorial.jsx";
@@ -253,6 +254,7 @@ export default function App() {
         </div>
       </main>
 
+      <BuddyChat onOpenSettings={() => { nav("settings"); setTimeout(() => { const target=document.getElementById('settings-ai'); target?.scrollIntoView({block:'start',behavior:'instant'}); target?.focus({preventScroll:true}); },100); }} />
       {/* Overlay kéo-thả JSON */}
       <div className={`drop-overlay ${drag ? "on" : ""}`}>
         <div className="drop-box">

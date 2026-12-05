@@ -5,6 +5,7 @@ from fastapi import APIRouter
 
 from . import (
     activities,
+    chat,
     auth,
     crawler,
     criteria,
@@ -24,6 +25,7 @@ api_router = APIRouter()
 # THỨ TỰ QUAN TRỌNG: đường cố định trước đường động (/activities/merge vs /{id})
 for _m in (
     health,
+    chat,
     roadmap,
     dashboard,
     profile,

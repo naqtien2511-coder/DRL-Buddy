@@ -150,6 +150,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
   };
   const saveAi = () => {
     saveSettings({ ai: { ...ai, model: ai.model || '' } });
+    window.dispatchEvent(new Event('settings:changed'));
     toast('Đã lưu cấu hình AI trên trình duyệt này', 'ok');
   };
   return <div className="settings-page settings-redesign ocean-feature space-y-5">
@@ -200,7 +201,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
             <label className="fld">Nhà cung cấp<select aria-label="Nhà cung cấp AI" className="input" value={ai.provider} onChange={e => setAi({ ...ai, provider: e.target.value })}>{['GEMINI', 'OPENROUTER', 'LOCAL'].map(p => <option key={p} value={p}>{p}</option>)}</select></label>
             <label className="fld">Tên mô hình (tuỳ chọn)<input className="input" placeholder="Tên mô hình từ nhà cung cấp" value={ai.model} onChange={e => setAi({ ...ai, model: e.target.value })} /></label>
             <label className="fld settings-ai-key">API key<input className="input font-mono" type="password" placeholder="Nhập API key của bạn" value={ai.api_key} onChange={e => setAi({ ...ai, api_key: e.target.value })} autoComplete="off" /></label>
-            <p className="settings-security-note settings-ai-key"><KeyRound size={14} />API key lưu trong localStorage, gửi kèm yêu cầu phân tích. Không nhập khóa trên thiết bị dùng chung.</p>
+            <p className="settings-security-note settings-ai-key"><KeyRound size={14} />API key lưu trong localStorage, gửi kèm yêu cầu phân tích và chat tới máy chủ rồi nhà cung cấp AI đã chọn. Yêu cầu dùng hạn mức API của bạn. Không nhập khóa trên thiết bị dùng chung.</p>
             <button className="btn btn-primary settings-save" onClick={saveAi}><Save size={15} />Lưu cấu hình AI</button>
           </div>
         </section>

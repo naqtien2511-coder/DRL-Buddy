@@ -15,6 +15,8 @@ import "./account-tutorial.css";
 import "./mobile-navigation.css";
 import "./mobile-content.css";
 import "./auto-collection.css";
+import "./activity-discovery.css";
+import "./buddy-chat.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

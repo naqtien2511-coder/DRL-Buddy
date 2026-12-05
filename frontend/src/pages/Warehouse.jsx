@@ -4,9 +4,10 @@ import { useToast } from "../context/ToastContext.jsx";
 import { TableSkeleton } from "../components/Skeleton.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import SummaryStats from "../components/SummaryStats.jsx";
+import {activityKind,activityWhen} from "../components/activityCard.mjs";
 import ActivityDetail from "../components/ActivityDetail.jsx";
 import useActivityMorph from "../components/useActivityMorph.js";
-import { Search, Save, Archive, ArrowLeft, ChevronLeft, ChevronRight, ArrowUpRight, CalendarDays, Award, MapPin, Building2, BadgeCheck, Sparkles, CheckCircle2, RefreshCw, SlidersHorizontal, Inbox } from "lucide-react";
+import { Search, Save, Archive, ArrowLeft, ChevronLeft, ChevronRight, ArrowUpRight, GraduationCap, BriefcaseBusiness, HeartHandshake, Wrench, CalendarDays, Award, MapPin, Building2, BadgeCheck, Sparkles, CheckCircle2, RefreshCw, SlidersHorizontal, Inbox } from "lucide-react";
 
 const LABELS = [
   ["", "Tất cả nhãn"],
@@ -281,16 +282,20 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
           ) : (
             <div className="warehouse-activity-list space-y-3">
               {visibleItems.map(it => {
-                const Icon = LABEL_ICONS[it.label] || CalendarDays;
+                const kind=activityKind(it.title);
+                const Icon = ({academic:GraduationCap,career:BriefcaseBusiness,community:HeartHandshake,skills:Wrench})[kind.id] || CalendarDays;
                 return (
-                  <article key={it.id} className={`card warehouse-surface activity-entry ${it.done ? "is-participated" : participationWaves[it.id]?.direction === "leave" ? "is-leaving" : ""}`} data-done={!!it.done}>
+                  <article key={it.id} className={`card warehouse-surface activity-entry ${it.done ? "is-participated" : participationWaves[it.id]?.direction === "leave" ? "is-leaving" : ""}`} data-done={!!it.done} data-kind={kind.id}>
                   {participationWaves[it.id] && <span key={participationWaves[it.id].id} className={`activity-participation-wave is-${participationWaves[it.id].direction}`} aria-hidden="true" onAnimationEnd={() => setParticipationWaves(current => { const next = { ...current }; if (next[it.id]?.id === participationWaves[it.id]?.id) delete next[it.id]; return next; })} />}
                   <button type="button" data-activity-id={it.id}
                     className={`activity-tile tone-${it.label || "EVENT_CANDIDATE"}`}
                     aria-label={`Xem chi tiết ${it.title}`} onClick={() => pick(it)}>
                     <span className="activity-art" aria-hidden="true"><Icon size={25} strokeWidth={1.8} /></span>
                     <span className="activity-body">
+                      <span className="activity-type">{kind.label}<span>{kind.format}</span></span>
                       <span className="activity-title" data-morph-part="title" title={it.title}>{it.title}</span>
+                      <span className="activity-preview">{it.preview || "Mở chi tiết để đọc nội dung và điều kiện từ bài đăng gốc."}</span>
+                      <span className="activity-meta activity-date"><CalendarDays size={13} aria-hidden="true" /><span>{activityWhen(it.start_time)}</span></span>
                       <span className="activity-meta"><Building2 size={12} aria-hidden="true" /><span>{it.organizer || "Chưa rõ đơn vị tổ chức"}</span></span>
                       <span className="activity-meta activity-location"><MapPin size={12} aria-hidden="true" /><span>{it.location || "Địa điểm sẽ được cập nhật"}</span></span>
 

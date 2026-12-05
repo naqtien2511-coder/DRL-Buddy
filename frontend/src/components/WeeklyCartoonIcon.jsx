@@ -1,24 +1,23 @@
-/** Original inline drawings for Weekly Pulse; no emoji, font or icon package. */
+/** Buddy originals: a tide-flame and a star-chart, not the reference silhouettes. */
 export default function WeeklyCartoonIcon({kind}){
- return <svg className={`weekly-cartoon weekly-cartoon-${kind}`} data-original-drawing={kind} viewBox="0 0 40 44" fill="none" aria-hidden="true" focusable="false">
+ return <svg className={`weekly-cartoon weekly-cartoon-${kind}`} data-original-drawing={kind} data-design={kind==='fire'?'buddy-tide-flame-v2':'buddy-star-chart-v2'} viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false">
   {kind==='fire'?<>
-   <ellipse cx="20" cy="40" rx="12" ry="2.3" fill="#9A6A3A" opacity=".12"/>
-   <path d="M21 3C23 11 30 12 28 21C31 20 32 16 32 14C39 24 35 38 22 39C8 41 3 30 8 21C9 25 11 25 12 23C10 16 17 12 21 3Z" fill="#FFC681" stroke="#9C613F" strokeWidth="1.65" strokeLinejoin="round"/>
-   <path d="M21 18C20 24 15 24 15 29C15 34 19 37 24 35C28 33 27 29 25 26C25 29 22 28 23 25C23 22 22 20 21 18Z" fill="#FFE7A4"/>
-   <path d="M19 8C19 12 15 15 14 18" stroke="#FFF0C6" strokeWidth="2.4" strokeLinecap="round"/>
-   <ellipse cx="14.3" cy="29.3" rx="2.6" ry="1.7" fill="#F29A85" opacity=".8"/><ellipse cx="27.7" cy="29.3" rx="2.6" ry="1.7" fill="#F29A85" opacity=".8"/>
-   <path d="M16 25.7V27.2M26 25.7V27.2M19 30C20.2 31.5 22 31.5 23.2 30" stroke="#875340" strokeWidth="1.6" strokeLinecap="round"/>
-   <path d="M31 6L31.5 8M35 10L36.5 9" stroke="#DDA761" strokeWidth="1.3" strokeLinecap="round"/>
+   <ellipse cx="22" cy="40" rx="15" ry="2" fill="#246777" opacity=".12"/>
+   <path d="M18 37C9 34 8 25 14 19C13 23 16 24 18 20C22 14 19 8 25 3C23 12 34 14 34 24C34 30 30 35 25 37Z" fill="#FFB59C" stroke="#345F70" strokeWidth="1.7" strokeLinejoin="round"/>
+   <path d="M25 9C25 14 30 17 30 21" stroke="#FFEBD3" strokeWidth="2.8" strokeLinecap="round"/>
+   <path d="M31 26C28 20 23 20 19 24C15 28 15 32 11 31L6 27L7 34L3 35C8 41 14 39 17 36C25 41 34 35 31 29C29 26 26 25 23 27C21 29 23 33 27 31" fill="#73D5D7" stroke="#345F70" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+   <path d="M19 32C20 28 23 26 26 27" stroke="#DFFBF4" strokeWidth="2.2" strokeLinecap="round"/>
+   <path d="M36 8L37 11L40 12L37 13L36 16L35 13L32 12L35 11Z" fill="#F8D77B" stroke="#8A7853" strokeWidth="1" strokeLinejoin="round"/>
   </>:<>
-   <ellipse cx="20" cy="40" rx="13" ry="2.3" fill="#8E7854" opacity=".12"/>
-   <path d="M12 33L9 39M27 33L30 39" stroke="#8B735A" strokeWidth="2.3" strokeLinecap="round"/>
-   <path d="M35 21C35 31 29 37 20 37C11 37 5 31 5 21C5 12 11 6 20 6C29 6 35 12 35 21Z" fill="#FFF4CC" stroke="#9A8061" strokeWidth="1.65"/>
-   <circle cx="20" cy="21" r="10.7" fill="#F8C6AC" stroke="#B37F65" strokeWidth="1.2"/>
-   <circle cx="20" cy="21" r="5.7" fill="#FFEFBB" stroke="#B37F65" strokeWidth="1.2"/>
-   <path d="M20 21L31 8" stroke="#6D8F83" strokeWidth="2" strokeLinecap="round"/>
-   <path d="M28 10L28.5 4L32 5L36 5.5L32 10.5L28 10Z" fill="#B6D8C7" stroke="#6D8F83" strokeWidth="1.2" strokeLinejoin="round"/>
-   <path d="M11 23.5L11.5 24M28.5 23.5L29 24M17 29C18.5 30.5 21 30.5 22.5 29" stroke="#9A705D" strokeWidth="1.4" strokeLinecap="round"/>
-   <path d="M8.5 15C10 11.5 12 10.5 14 10" stroke="white" strokeOpacity=".8" strokeWidth="2.2" strokeLinecap="round"/>
+   <ellipse cx="22" cy="40" rx="16" ry="2" fill="#246777" opacity=".12"/>
+   <path d="M5 12L16 9L28 13L39 9V34L28 38L16 34L5 38Z" fill="#DCF3E8" stroke="#345F70" strokeWidth="1.7" strokeLinejoin="round"/>
+   <path d="M16 10V33L28 37V14Z" fill="#B3DDDC"/>
+   <path d="M16 12V32M28 16V35" stroke="#6B9EAA" strokeWidth="1.1" strokeLinecap="round"/>
+   <path d="M10 31C11 24 22 31 23 24C24 21 28 24 31 18" stroke="#347C99" strokeWidth="1.8" strokeDasharray="2 3.7" strokeLinecap="round"/>
+   <circle cx="10" cy="31" r="2.3" fill="#70C8D6" stroke="#345F70" strokeWidth="1.1"/>
+   <path d="M32 3L34.5 8.1L40 9L36 13L36.9 18.5L32 16L27.1 18.5L28 13L24 9L29.5 8.1Z" fill="#FFE39B" stroke="#8A7853" strokeWidth="1.5" strokeLinejoin="round"/>
+   <path d="M31 7L32 9.5L34 10" stroke="#FFF9DE" strokeWidth="1.7" strokeLinecap="round"/>
+   <path d="M6 17L9 16M33 31L36 30" stroke="#FFFDF2" strokeWidth="2" strokeLinecap="round"/>
   </>}
  </svg>;
 }

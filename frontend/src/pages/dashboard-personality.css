@@ -13,7 +13,7 @@
 :root .ocean-app .dashboard-bento .greeting-ink { display:inline-block; max-width:100%; color:#155e75; }
 :root[data-theme="dark"] .ocean-app .dashboard-bento .greeting-ink { color:#a5f3fc; }
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
- :root .ocean-app .dashboard-bento .greeting-ink { background:linear-gradient(105deg,#0f766e,#1d4ed8 60%,#6d28d9); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+ :root .ocean-app .dashboard-bento .greeting-ink { background:linear-gradient(105deg,#245e67,#365e77 62%,#4a5c79); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
  :root[data-theme="dark"] .ocean-app .dashboard-bento .greeting-ink { background-image:linear-gradient(105deg,#5eead4,#7dd3fc 60%,#c4b5fd); }
 }
 @media(prefers-reduced-motion:no-preference) {

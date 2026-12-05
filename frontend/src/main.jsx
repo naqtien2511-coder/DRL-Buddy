@@ -23,6 +23,7 @@ import "./floating-glass.css";
 import "./pages/dashboard-overview.css";
 import "./pages/dashboard-bento.css";
 import "./pages/dashboard-personality.css";
+import "./pages/dashboard-alignment.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

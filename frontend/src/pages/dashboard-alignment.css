@@ -1,0 +1,20 @@
+/* One content axis: card inset + 36px icon + 12px gap, on every viewport. */
+:root .ocean-app .dashboard-bento .forecast-group { --criterion-inset:20px; --criterion-icon:36px; --criterion-gap:12px; --criterion-text-start:calc(var(--criterion-inset) + var(--criterion-icon) + var(--criterion-gap)); }
+:root .ocean-app .dashboard-bento .forecast-row-summary { padding:20px var(--criterion-inset); gap:var(--criterion-gap); }
+:root .ocean-app .dashboard-bento .forecast-group-icon { width:var(--criterion-icon); height:var(--criterion-icon); flex:0 0 var(--criterion-icon); }
+:root .ocean-app .dashboard-bento .forecast-row-main { min-width:0; flex:1; }
+/* Clear old margins before applying padding: otherwise the offsets add up. */
+:root .ocean-app .dashboard-bento .forecast-row-detail { margin:0; border-top:0; padding:0 var(--criterion-inset) 16px var(--criterion-text-start); font-size:13.5px; line-height:1.65; }
+:root .ocean-app .dashboard-bento .forecast-row-detail p { font-size:13.5px; line-height:1.65; }
+:root .ocean-app .dashboard-bento .forecast-row-detail .text-muted { color:var(--bento-note); }
+:root .ocean-app .dashboard-bento .forecast-row-footer { margin:0; padding:0 var(--criterion-inset) 16px var(--criterion-text-start); }
+:root .ocean-app .dashboard-bento .dashboard-guest-note { position:relative; gap:6px 12px; padding:8px 12px; font-size:12.5px; line-height:1.5; }
+:root .ocean-app .dashboard-bento .dashboard-guest-note > span { flex:1; min-width:0; }
+:root .ocean-app .dashboard-bento .dashboard-guest-note .guest-note-close { display:grid; place-items:center; flex:0 0 28px; width:28px; height:28px; padding:0; font-size:21px; font-weight:400; line-height:1; border-radius:8px; color:var(--bento-note); }
+:root .ocean-app .dashboard-bento .dashboard-guest-note .guest-note-close:hover { background:#14b8a617; color:var(--bento-ink); }
+@media(max-width:639px) {
+ :root .ocean-app .dashboard-bento .forecast-group { --criterion-inset:16px; }
+ :root .ocean-app .dashboard-bento .dashboard-guest-note { padding-right:42px; }
+ :root .ocean-app .dashboard-bento .dashboard-guest-note > span { flex-basis:100%; }
+ :root .ocean-app .dashboard-bento .dashboard-guest-note .guest-note-close { position:absolute; right:8px; top:8px; }
+}

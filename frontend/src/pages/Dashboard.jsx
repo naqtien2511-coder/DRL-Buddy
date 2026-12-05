@@ -15,6 +15,9 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
   const [schedule, setSchedule] = useState(null);
+  const statsHeading=useRef(null);
+  const [guestNoteDismissed,setGuestNoteDismissed] = useState(()=>{try{return sessionStorage.getItem('drl_guest_note_dismissed_v1')==='1';}catch{return false;}});
+  const dismissGuestNote=()=>{statsHeading.current?.focus({preventScroll:true});setGuestNoteDismissed(true);try{sessionStorage.setItem('drl_guest_note_dismissed_v1','1');}catch{/* Dismiss still works with storage disabled. */}};
   const scheduleRequest = useRef(0);
 
   const request = useRef(0);
@@ -108,9 +111,9 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
         <button type="button" className="weekly-pulse-route" onClick={onOpenPathway}>Lộ trình tối ưu <ArrowRight size={14} aria-hidden="true"/></button>
       </section>
 
-      {isGuest && <aside className="dashboard-guest-note"><span><strong>Chế độ khách</strong> · Dữ liệu bản chạy thử được lưu trên máy chủ dùng chung, không chỉ trong trình duyệt.</span><button type="button" onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={14} aria-hidden="true" /></button></aside>}
+      {isGuest && !guestNoteDismissed && <aside className="dashboard-guest-note"><span><strong>Chế độ khách</strong> · Dữ liệu bản chạy thử được lưu trên máy chủ dùng chung, không chỉ trong trình duyệt.</span><button type="button" onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={14} aria-hidden="true" /></button><button type="button" className="guest-note-close" aria-label="Ẩn thông báo chế độ khách" onClick={dismissGuestNote}>×</button></aside>}
       <div className="dashboard-stat-section">
-        <div className="dashboard-section-heading dashboard-stat-heading"><h2>Tổng quan học kỳ</h2><span>Dữ liệu hiện có của bạn</span></div>
+        <div className="dashboard-section-heading dashboard-stat-heading"><h2 ref={statsHeading} tabIndex={-1}>Tổng quan học kỳ</h2><span>Dữ liệu hiện có của bạn</span></div>
         {err && <p className="dashboard-refresh-error" role="alert">Chưa cập nhật được số liệu mới nhất: {err}</p>}
         <div className="dashboard-overview-grid">
           <HeroForecast totals={d.totals || {}} onViewDetails={scrollToProgress} />

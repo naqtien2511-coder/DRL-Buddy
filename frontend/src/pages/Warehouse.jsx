@@ -4,6 +4,7 @@ import { useToast } from "../context/ToastContext.jsx";
 import { TableSkeleton } from "../components/Skeleton.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import SummaryStats from "../components/SummaryStats.jsx";
+import {activityListLocation} from "../components/activityLocation.mjs";
 import {activityKind,activityWhen} from "../components/activityCard.mjs";
 import ActivityDetail from "../components/ActivityDetail.jsx";
 import useActivityMorph from "../components/useActivityMorph.js";
@@ -297,7 +298,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                       <span className="activity-preview">{it.preview || "Mở chi tiết để đọc nội dung và điều kiện từ bài đăng gốc."}</span>
                       <span className="activity-meta activity-date"><CalendarDays size={13} aria-hidden="true" /><span>{activityWhen(it.start_time)}</span></span>
                       <span className="activity-meta"><Building2 size={12} aria-hidden="true" /><span>{it.organizer || "Chưa rõ đơn vị tổ chức"}</span></span>
-                      <span className="activity-meta activity-location"><MapPin size={12} aria-hidden="true" /><span>{it.location || "Địa điểm sẽ được cập nhật"}</span></span>
+                      <span className="activity-meta activity-location"><MapPin size={12} aria-hidden="true" /><span title={it.location || undefined}>{activityListLocation(it.location,it.campus) || "Địa điểm sẽ được cập nhật"}</span></span>
 
                     </span>
                     <span className="activity-aside">

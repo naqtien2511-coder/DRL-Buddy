@@ -41,3 +41,32 @@
  [data-buddy-motion="on"] .warehouse-page .activity-entry { transition:border-color .18s,box-shadow .18s; }
  [data-buddy-motion="on"] .warehouse-page .activity-entry:hover { border-color:color-mix(in srgb,var(--entry-accent) 50%,var(--ui-border)); box-shadow:0 8px 24px color-mix(in srgb,var(--entry-accent) 9%,transparent); }
 }
+/* Reserve a full floating-launcher lane below the final row on mobile too. */
+@media(max-width:1023px) {
+ :root main.ocean-app > div:has(> [data-page]) { padding-bottom:calc(var(--mobile-navigation-height,68px) + 96px); }
+}
+/* Four default facts stay equal regardless of address length. Expanding the
+   explicit full-address disclosure may grow the row, never clip its content. */
+.activity-brief-card .brief-fact-strip > div { min-height:112px; }
+.activity-brief-card .brief-place-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.activity-brief-card .brief-fact-place .detail-campus-badge { white-space:nowrap; }
+@media(min-width:1024px) {
+ .activity-brief-card .brief-fact-strip > div { height:112px; }
+ .activity-brief-card .brief-fact-strip:has(details[open]) > div { height:auto; }
+ .activity-brief-card .brief-fact-place .brief-place-name { -webkit-line-clamp:1; }
+ .activity-brief-card .brief-fact-place .detail-address-full:not([open]) { display:inline-block; margin:0 6px 0 0; vertical-align:baseline; }
+}
+@media(min-width:1024px) and (max-width:1199px) {
+ .activity-brief-card .brief-fact-strip > div { height:136px; }
+}
+@media(min-width:1200px) and (max-height:800px) {
+ .activity-brief-card .brief-fact-strip { padding-top:6px; padding-bottom:6px; }
+ .activity-brief-card .detail-facts,.activity-brief-card .detail-update { padding-top:8px; padding-bottom:8px; }
+ .activity-brief-card .brief-footer { padding-top:4px; padding-bottom:4px; }
+}
+@media(min-width:1024px) {
+ .activity-brief-card .brief-fact-strip .brief-fact-place { padding-top:8px; padding-bottom:8px; }
+ .activity-brief-card .brief-fact-place dd { margin-top:5px; }
+ .activity-brief-card .brief-fact-place .activity-map { margin-top:0; }
+ .activity-brief-card .brief-fact-place .activity-map-links > :is(a,button) { min-height:28px; }
+}

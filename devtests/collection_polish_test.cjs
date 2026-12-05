@@ -48,6 +48,8 @@ const assert=require('node:assert/strict');
    assert.doesNotMatch(await notice.innerText(),/qua bộ lọc|chưa phải số đã lưu/);
    assert.match(await notice.innerText(),/Đã lưu 1 bài đăng và tìm được 1 hoạt động/);
    assert.match(await p.locator('[data-stat="n_posts"]').innerText(),/Đã lưu trong kho/);
+   const bar=await notice.locator('progress').boundingBox(),action=await notice.locator('.collection-notice-actions button').first().boundingBox();
+   assert.ok(action.y-bar.y-bar.height>=12&&action.y-bar.y-bar.height<=14,'12–14px progress/action gap');
    assert.equal(await notice.locator('progress').getAttribute('value'),'4');
    assert.equal(await notice.locator('progress').evaluate(e=>getComputedStyle(e).appearance),'none');
    const help=p.getByRole('button',{name:'Mở hướng dẫn bắt đầu',exact:true});

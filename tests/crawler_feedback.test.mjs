@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { healthFeedback, maintenanceFeedback } from '../frontend/src/components/crawlerFeedback.mjs';
-import { activityLocation } from '../frontend/src/components/activityLocation.mjs';
+import { activityLocation,activityListLocation } from '../frontend/src/components/activityLocation.mjs';
 test('health reports HTTP, JSON readability and unverified content separately', () => {
   const result = healthFeedback({items:[{HTTP:200, json_readable:true}, {HTTP:200,json_readable:false}, {HTTP:200}, {HTTP:503}, {HTTP:0}, {}]});
   assert.equal(result.type, 'warning');
@@ -25,4 +25,18 @@ test('only shorten explicit known room/address and retain full original', () => 
  assert.equal(activityLocation('227 Nguyễn Văn Cừ','NVC').shortened,false);
  assert.equal(activityLocation('Phòng E307, địa điểm khác','NVC').shortened,false);
  assert.equal(activityLocation('',null).short,'');
+});
+
+
+test('short venue labels use only explicit NVC or DHQG address/campus evidence',()=>{
+ const nvc='Phòng F207, Trường Đại học Khoa học tự nhiên (227 Nguyễn Văn Cừ, P. Chợ Quán, TP. Hồ Chí Minh)';
+ const dhqg='Hội trường B, Trường Đại học Khoa học tự nhiên (Khu đô thị ĐHQG, Phường Đông Hòa, TP. Hồ Chí Minh)';
+ assert.equal(activityListLocation(nvc,'NVC'),'Phòng F207 · Cơ sở NVC');
+ assert.equal(activityListLocation(dhqg,'Linh Trung'),'Hội trường B · Cơ sở ĐHQG');
+ assert.equal(activityLocation(dhqg,'').badge,'Cơ sở ĐHQG');
+ assert.equal(activityLocation(dhqg,'').short,'Hội trường B');
+ assert.equal(activityLocation(dhqg,'NVC').short,dhqg,'conflict is not silently resolved');
+ assert.equal(activityLocation('Hội trường B','').badge,'','room alone is not campus evidence');
+ assert.equal(activityListLocation('Hội trường B, Trường ĐH KHTN, ĐHQG-HCM',''),'Hội trường B, Trường ĐH KHTN, ĐHQG-HCM','affiliation is not a campus');
+ assert.equal(activityLocation(dhqg,'Linh Trung').full,dhqg);
 });

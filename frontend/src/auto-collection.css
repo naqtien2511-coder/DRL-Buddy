@@ -78,3 +78,6 @@
   .collection-progress .collection-whale,.collection-progress .collection-whale-fin { animation: none !important; }
   .collection-progress.is-done .collection-swimmer { opacity: 0; }
 }
+/* Compact breathing room: visible bar to next action is exactly 12px. */
+.collection-progress:not(.is-compact) { height:34px; margin-top:8px; }
+.collection-progress + .collection-notice-actions { margin-top:10px; }

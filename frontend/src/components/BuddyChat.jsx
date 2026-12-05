@@ -8,13 +8,20 @@ function Text({value}){return String(value).split(/(\*\*[^*]+\*\*)/g).map((p,i)=
 const SCOPES={guide:{title:'Làm quen ĐRL Buddy',subtitle:'Hỏi cách tìm hoạt động, dùng tính năng và đọc điểm dự kiến.',prompts:['Mình nên bắt đầu từ đâu?','Điểm dự kiến có phải điểm chính thức không?']},activities:{title:'Hỏi từ kho hoạt động',subtitle:'Đọc trích đoạn công khai trong kho, kèm tài liệu tham khảo.',prompts:['Có hoạt động học thuật nào trong kho?','Mình cần kiểm tra gì trước khi đăng ký?']}};
 
 export default function BuddyChat(){
- const id=useId(),launcher=useRef(null),input=useRef(null),panel=useRef(null),bottom=useRef(null),flight=useRef(null),sequence=useRef(0);
+ const id=useId(),launcher=useRef(null),input=useRef(null),panel=useRef(null),bottom=useRef(null),flight=useRef(null),sequence=useRef(0),closing=useRef(null);
  const [open,setOpen]=useState(false),[expanded,setExpanded]=useState(false),[scope,setScope]=useState(null),[messages,setMessages]=useState([]),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[aiStatus,setAIStatus]=useState(null);
  useEffect(()=>{if(!open)return;let active=true;api.get('/chat/config').then(value=>{if(active)setAIStatus(value);}).catch(()=>{if(active)setAIStatus({unavailable:true});});return()=>{active=false;};},[open]);
- useEffect(()=>()=>{flight.current?.abort();},[]);
+ useEffect(()=>()=>{flight.current?.abort();closing.current?.cancel();},[]);
  useEffect(()=>{if(open){requestAnimationFrame(()=>panel.current?.querySelector('button')?.focus());}},[open]);
  useEffect(()=>{if(open)bottom.current?.scrollIntoView({block:'nearest',behavior:'instant'});},[messages,busy,open]);
- const close=()=>{setOpen(false);requestAnimationFrame(()=>launcher.current?.focus());};
+ const close=()=>{
+  if(closing.current)return;
+  const finish=()=>{setOpen(false);requestAnimationFrame(()=>launcher.current?.focus());};
+  const motion=document.querySelector('[data-buddy-motion]')?.dataset.buddyMotion!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!motion||!panel.current?.animate){finish();return;}
+  const anim=panel.current.animate([{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(10px) scale(.98)'}],{duration:170,easing:'ease-in',fill:'forwards'});
+  closing.current=anim;anim.finished.then(()=>{finish();closing.current=null;anim.cancel();}).catch(()=>{});
+ };
  const stop=e=>{e?.preventDefault();e?.stopPropagation();sequence.current++;flight.current?.abort();flight.current=null;setBusy(false);setError('Đã dừng chờ phản hồi. Bạn có thể sửa câu hỏi và gửi lại.');};
  const choose=key=>{setScope(key);setMessages([]);setDraft('');setError('');requestAnimationFrame(()=>input.current?.focus());};
  const send=async e=>{

@@ -1,0 +1,82 @@
+/* Account corner trial: a quiet ocean dock, not a second page banner.
+   Profile navigation and the account menu remain separate real buttons. */
+:root .account-toolbar {
+  --dock-surface: #ffffff;
+  --dock-hover: #f0fdfa;
+  --dock-border: #ccdae4;
+  --dock-ink: #173247;
+  --dock-accent: #0f766e;
+  --dock-shadow: 0 4px 16px #16334e08,inset 0 1px 0 #fff;
+  top: 18px; right: 24px; gap: 8px; align-items: center;
+}
+:root[data-theme="dark"] .account-toolbar {
+  --dock-surface: #101f2e;
+  --dock-hover: #152d3b;
+  --dock-border: #2a4052;
+  --dock-ink: #f1f5f9;
+  --dock-accent: #5eead4;
+  --dock-shadow: 0 6px 20px #02061728,inset 0 1px 0 #ffffff05;
+}
+:root .account-toolbar .account-chip-shell { width: 204px; max-width: calc(100vw - 100px); }
+:root .account-toolbar .account-chip-shell.has-account-menu { width: 288px; }
+:root .account-toolbar .account-chip,
+:root .account-toolbar .theme-toggle {
+  height: 54px; min-height: 44px; border: 1px solid var(--dock-border); border-radius: 16px;
+  background: var(--dock-surface); color: var(--dock-ink); box-shadow: var(--dock-shadow);
+  transition: border-color 160ms ease,background-color 160ms ease,box-shadow 160ms ease;
+}
+:root .account-toolbar .account-chip-shell .account-chip { padding: 7px 13px 7px 8px; gap: 10px; width: 100%; max-width: 100%; transform: none; }
+:root .account-toolbar .account-chip-shell.has-account-menu .account-chip { padding-right: 57px; }
+:root .account-toolbar .account-chip:is(:hover,:focus-visible),
+:root .account-toolbar .theme-toggle:is(:hover,:focus-visible) { background: var(--dock-hover); border-color: var(--dock-accent); }
+:root .account-toolbar .account-chip[aria-current="page"] { border-color: var(--dock-accent); }
+:root .account-toolbar .theme-toggle { width: 48px; flex-shrink: 0; }
+:root .account-toolbar .theme-toggle > svg { width: 20px; height: 20px; color: var(--dock-accent); }
+:root .account-toolbar .account-chip > .account-chip-avatar {
+  width: 36px; height: 36px; border-radius: 12px; font-weight: 700; font-size: 15px;
+  outline: 1px solid #ffffff20; outline-offset: -1px;
+}
+:root .account-toolbar .account-chip-copy { gap: 2px; letter-spacing: 0; }
+:root .account-toolbar .account-chip-name { font-family: var(--font-sans); font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--dock-ink); }
+:root .account-toolbar .account-chip-subtitle { font-size: 12.5px; line-height: 1.4; font-weight: 400; color: var(--type-caption-ink); }
+:root .account-toolbar .account-chip-chevron { color: var(--dock-accent); width: 16px; height: 16px; }
+:root .account-toolbar .account-menu-trigger {
+  right: 5px; top: 5px; width: 44px; height: 44px; border-radius: 11px; color: var(--type-caption-ink);
+}
+:root .account-toolbar .account-menu-trigger::before {
+  content: ''; position: absolute; width: 1px; height: 22px; left: -4px; top: 11px; background: var(--dock-border);
+}
+:root .account-toolbar .account-menu-trigger:is(:hover,[aria-expanded="true"]) { background: var(--dock-hover); color: var(--dock-accent); }
+:root .account-toolbar .account-dropdown-menu {
+  width: 336px; max-width: calc(100vw - 32px); top: calc(100% + 10px); padding: 8px;
+  border-radius: 18px; border-color: var(--dock-border); background: var(--dock-surface);
+  box-shadow: 0 18px 46px -12px #0f172a3d,0 4px 10px #0f172a0a;
+  max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain;
+}
+:root[data-theme="dark"] .account-toolbar .account-dropdown-menu { box-shadow: 0 22px 54px -12px #000a,0 4px 12px #0003; }
+:root .account-toolbar .account-menu-identity { background: transparent; border: 0; border-bottom: 1px solid var(--dock-border); border-radius: 0; padding: 12px 10px 18px; margin: 0 4px 6px; }
+:root .account-toolbar .account-identity { align-items: flex-start; gap: 12px; }
+:root .account-toolbar .account-identity-avatar { width: 42px; height: 42px; border-radius: 14px; border: 1px solid #ffffff20; padding: 0; font-size: 18px; font-weight: 700; }
+:root .account-toolbar .account-identity-avatar img { border-radius: 13px; }
+:root .account-toolbar .account-identity-copy { gap: 4px; }
+:root .account-toolbar .account-identity-name { font-size: 15px; font-weight: 700; line-height: 1.4; letter-spacing: -.02em; }
+:root .account-toolbar .account-identity-status { margin-top: 3px; padding: 0; border: 0; background: transparent; font-size: 12.5px; line-height: 1.4; font-weight: 500; }
+:root .account-toolbar .account-dropdown-menu > button { min-height: 54px; padding: 10px; font-size: 14px; line-height: 1.4; font-weight: 500; }
+:root .account-toolbar .account-menu-action-icon { width: 34px; height: 34px; border-radius: 11px; background: var(--dock-hover); color: var(--dock-accent); }
+:root .account-toolbar .account-menu-logout .account-menu-action-icon { background: #e11d480b; color: inherit; }
+:root .account-toolbar .account-menu-separator { margin: 4px 10px; background: var(--dock-border); }
+:root .account-toolbar :is(.account-chip,.theme-toggle,.account-menu-trigger,.account-dropdown-menu > button):focus-visible { outline: 2px solid var(--dock-accent); outline-offset: 3px; }
+@media(max-width:1023px) {
+  :root .account-toolbar { top: 12px; right: 16px; gap: 8px; }
+  :root .account-toolbar .account-chip-shell { width: 196px; max-width: calc(100vw - 92px); }
+  :root .account-toolbar .account-chip-shell.has-account-menu { width: 264px; }
+  :root .account-toolbar .theme-toggle { width: 44px; height: 52px; }
+  :root .account-toolbar .account-chip-shell .account-chip { height: 52px; padding-top: 6px; padding-bottom: 6px; }
+  :root .account-toolbar .account-menu-trigger { top: 4px; }
+  :root .account-toolbar .account-chip-name { font-size: 14px; }
+  :root .account-toolbar .account-chip-subtitle { font-size: 12.5px; }
+}
+[data-buddy-motion="off"] .account-toolbar :is(.account-chip,.theme-toggle) { transition: none; }
+@media(prefers-reduced-motion:reduce) {
+  .account-toolbar :is(.account-chip,.theme-toggle) { transition: none; }
+}

@@ -46,6 +46,7 @@ const assert = require('node:assert/strict');
    await p.evaluate(t => document.documentElement.dataset.theme = t, theme);
    for (const width of [1440,1280,1024,768,390,320]) {
     await p.setViewportSize({ width, height: 1050 });
+    await p.evaluate(async () => { await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${theme}/${width} overflow`);
     if (width >= 1280) {
      const profile = await p.locator('.profile-card').boundingBox();

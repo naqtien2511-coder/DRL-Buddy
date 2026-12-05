@@ -1072,14 +1072,11 @@ html.theme-reveal::view-transition { pointer-events: none; }
   .calendar-week-agenda li span svg { flex-shrink: 0; margin-top: 3px; }
 }
 
-/* Local Vietnamese reading font for supporting copy, not headings or figures. */
-@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/be-vietnam-pro-400.ttf') format('truetype'); }
-@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/be-vietnam-pro-500.ttf') format('truetype'); }
-@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/be-vietnam-pro-600.ttf') format('truetype'); }
+/* Supporting copy shares the self-hosted Jakarta Vietnamese font. */
 .ocean-app :is(p,.kpi-note,.activity-meta,.studio-editor-footer,.studio-facts dt,.studio-budget span,.studio-metric > span,.ml-score-pair dt,.ml-awaiting,.calendar-day-detail li,.calendar-week-agenda li span),
-.sidebar-brand .brand-tagline { font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif; }
+.sidebar-brand .brand-tagline { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
 .studio-page .studio-steps p { font-size: 13px; line-height: 1.85; font-weight: 400; }
-.studio-page :is(.studio-footnote,.studio-alert) { font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif; line-height: 1.85; }
+.studio-page :is(.studio-footnote,.studio-alert) { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; line-height: 1.85; }
 
 /* Moving dashes follow the rounded perimeter, never rotate the upload box. */
 .sync-card .sync-dropzone { position: relative; border: 0; border-radius: 18px; padding: 25px 15px 21px; background: #e6eef580; }
@@ -1104,7 +1101,7 @@ html.theme-reveal::view-transition { pointer-events: none; }
 .ocean-app :is(p,.activity-meta,.studio-editor-footer,.studio-footnote,.studio-alert),
 .sidebar-brand .brand-tagline { letter-spacing: .015em; word-spacing: .025em; }
 .settings-auth-section :is(button,input,.g-title,.g-sub),
-.account-chip > span:nth-child(2) { font-family: 'Be Vietnam Pro','Plus Jakarta Sans',sans-serif; letter-spacing: .02em; }
+.account-chip > span:nth-child(2) { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; letter-spacing: .02em; }
 .settings-auth-section h2 { letter-spacing: .01em; }
 .settings-auth-section p { line-height: 1.85; }
 
@@ -1140,15 +1137,13 @@ html.theme-reveal::view-transition { pointer-events: none; }
   .forecast .forecast-mini-stats > div { padding: 11px 12px; }
 }
 
-/* Deliberate pairing: Jakarta display type, Be Vietnam Pro reading and controls. */
-@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/be-vietnam-pro-700.ttf') format('truetype'); }
-@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/be-vietnam-pro-800.ttf') format('truetype'); }
-body { font-family: 'Be Vietnam Pro','Plus Jakarta Sans',sans-serif; }
+/* One family for display, Vietnamese reading and controls. */
+body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
 .sidebar-shell .nav-label,
-.ocean-app :is(button,input,select,textarea):not(.font-mono) { font-family: 'Be Vietnam Pro','Plus Jakarta Sans',sans-serif; }
+.ocean-app :is(button,input,select,textarea):not(.font-mono) { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
 .ocean-app :is(h1,h2,h3,.kpi-label,.summary-value,.forecast-total-number,.forecast-group-name,.activity-title,.studio-result-title),
 .ocean-app :is(.score-numbers,.forecast-mini-stats,.studio-budget,.studio-metric,.warehouse-metric,.metric-icon) strong,
-.ocean-app .ml-score-pair dd { font-family: 'Plus Jakarta Sans','Be Vietnam Pro',sans-serif; }
+.ocean-app .ml-score-pair dd { font-family: 'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif; }
 .ocean-app .fld { line-height: 1.7; }
 .sidebar-shell .nav-label { line-height: 1.75; }
 

@@ -1,0 +1,64 @@
+/* ĐRL Buddy typography. Loaded last to keep one explicit, shared type scale. */
+:root {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --type-body: 14.5px;
+  --type-label: 14px;
+  --type-caption: 12.5px;
+  --type-caption-ink: #52677d;
+}
+:root[data-theme="dark"] { --type-caption-ink: #94a3b8; }
+html, body { font-family: var(--font-sans); }
+body { font-weight: 400; }
+button, input, textarea, select { font-family: var(--font-sans); }
+/* Code samples retain their intentional monospace face; ordinary inputs do not. */
+.ocean-app :is(button,input,textarea,select):not(.font-mono) { font-family: var(--font-sans); }
+:root :is(h1,h2,h3,h4,.brand-name) { font-family: var(--font-sans); font-weight: 700; }
+:root .sidebar-brand .brand-name,
+:root .ocean-app :is(h1,.hero-greeting),
+:root .ocean-app .section-banner .banner-title-row h1 { font-weight: 700; letter-spacing: -.02em; }
+:root .sidebar-shell .nav-label { font-family: var(--font-sans); font-size: var(--type-label); font-weight: 500; line-height: 1.5; }
+:root .ocean-app .dashboard-summary .mockup-kpi .kpi-label,
+:root .ocean-app .dashboard-stat-heading h2,
+:root .ocean-app .ui-stat-label { font-size: var(--type-label); font-weight: 500; line-height: 1.45; }
+:root .ocean-app .dashboard-summary .mockup-kpi .summary-value,
+:root .ocean-app :is(.ui-stat-value,.criteria-stat-value,.forecast-total-number),
+:root .ocean-app .hero-forecast-value strong,
+:root .ocean-app :is(.forecast-mini-stats,.score-numbers,.warehouse-metric,.studio-metric) strong {
+  font-weight: 700; font-variant-numeric: tabular-nums;
+}
+/* Notes are semantic selectors, not every paragraph: source articles, error
+   states, links and colored status badges keep their own meaning and contrast. */
+:root .ocean-app :is(.text-muted,.kpi-note,.dashboard-stat-heading > span,.workspace-heading p,.studio-footnote,.studio-editor-footer,.forecast-disclaimer,.activity-score-footnote),
+:root .sidebar-brand .brand-tagline,
+:root .account-menu-action-copy small,
+:root .account-identity-email {
+  font-family: var(--font-sans); font-size: var(--type-caption); line-height: 1.4; color: var(--type-caption-ink); font-weight: 400;
+}
+/* Keep dashboard note specificity above the historical KPI style layer. */
+:root .ocean-app .dashboard-flow .dashboard-summary .mockup-kpi .kpi-note {
+  font-size: var(--type-caption); line-height: 1.4; color: var(--type-caption-ink); font-weight: 400;
+}
+/* Chat: genuine paragraphs, escaped text/inline bold only, never injected HTML. */
+.buddy-chat-root { --chat-muted: var(--type-caption-ink); }
+[data-theme="dark"] .buddy-chat-root { --chat-ink: #f1f5f9; --chat-muted: #94a3b8; }
+.buddy-chat-root .chat-bubble {
+  font-size: var(--type-body); font-weight: 400; line-height: 1.55;
+  white-space: normal;
+}
+.chat-bubble > p { margin: 0; white-space: pre-wrap; }
+.chat-bubble > p + p { margin-top: 10px; }
+.chat-bubble strong { font-weight: 600; }
+[data-theme="dark"] .buddy-chat-root .chat-bubble { color: #f1f5f9; }
+[data-theme="dark"] .buddy-chat-root .chat-message.is-user .chat-bubble { background: #123d3c; border-color: #28605b; color: #f1f5f9; }
+.buddy-chat-root :is(.chat-speaker,.chat-sources,.chat-thinking,.chat-privacy p,.buddy-chat-header p,.chat-composer > p,.buddy-chat-launcher small) {
+  font-size: var(--type-caption); font-weight: 400; line-height: 1.4; color: var(--chat-muted);
+}
+.buddy-chat-root .chat-input-wrap textarea { font-size: var(--type-body); font-weight: 400; line-height: 1.55; }
+.buddy-chat-root :is(.chat-welcome > p,.chat-start > p) { font-size: var(--type-label); font-weight: 400; line-height: 1.55; }
+.buddy-chat-root :is(.chat-prompts button,.chat-scope-list strong) { font-size: var(--type-label); font-weight: 500; line-height: 1.5; }
+.buddy-chat-root .chat-error { font-size: var(--type-caption); font-weight: 400; line-height: 1.55; }
+.buddy-chat-root :is(.chat-welcome h3,.chat-start h3,.buddy-chat-header h2) { font-weight: 700; letter-spacing: -.02em; }
+/* A constrained welcome area can scroll; fixed controls remain reachable. */
+@media(max-width:359px) {
+  :root .ocean-app .ui-stat-label { font-size: var(--type-caption); }
+}

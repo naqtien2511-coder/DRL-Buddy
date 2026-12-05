@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Moon, Sun, UserRound, ChevronDown } from "lucide-react";
+import { Moon, Sun, UserRound, ArrowUpRight } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import useAutoCollection from "./components/useAutoCollection.js";
@@ -37,6 +37,8 @@ export default function App() {
   const [warehouseEntry, setWarehouseEntry] = useState({});
   const [drag, setDrag] = useState(false);
   const [user, setUser] = useState(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  useEffect(() => setAvatarFailed(false), [user?.google_picture]);
   const [pageAnim, setPageAnim] = useState(true);
   const [tutorialStep, setTutorialStep] = useState(null);
   const startTutorial = () => { window.scrollTo({top:0, behavior:"instant"}); setTutorialStep(0); };
@@ -186,7 +188,7 @@ export default function App() {
   const initial = (displayName || "?").trim().charAt(0).toUpperCase();
   const subtitle = user
     ? user.google_email || user.email || "Tài khoản của bạn"
-    : "";
+    : "Hồ sơ & đồng bộ";
 
   return (
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>
@@ -194,8 +196,8 @@ export default function App() {
       <MobileNavigation tab={tab} onNav={nav} onHelp={startTutorial} />
       {tutorialStep !== null && <AccountTutorial step={tutorialStep} signedIn={!!user} onStep={next => { if (next > 0) nav("account"); setTutorialStep(next); }} onClose={() => setTutorialStep(null)} />}
 
-      {/* Chip tài khoản GÓC PHẢI: dài theo chiều ngang, avatar +2 dòng */}
-      <div className="account-toolbar absolute right-4 top-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2.5">
+      {/* Account dock: real profile navigation + separate keyboard-accessible menu. */}
+      <div className="account-toolbar absolute right-4 top-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2.5" role="group" aria-label="Tài khoản và giao diện">
         <button
           type="button"
           className="theme-toggle grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
@@ -210,30 +212,30 @@ export default function App() {
       <div className={`account-chip-shell ${user ? "has-account-menu" : ""}`}>
       <button
         onClick={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }}
-        className="account-chip group flex h-[66px] w-[280px] max-w-[calc(100vw-7rem)] items-center gap-2 rounded-2xl border border-line bg-white py-2.5 pl-2.5 pr-3 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-ocean hover:shadow-md"
+        className="account-chip group flex items-center gap-2.5 text-left"
         title="Mở tài khoản, hồ sơ và đồng bộ"
         aria-label="Mở tài khoản, hồ sơ và đồng bộ"
         aria-current={tab === "account" ? "page" : undefined}
       >
         <span
-          className={`grid ${user ? "h-11 w-11" : "h-7 w-7"} shrink-0 place-items-center overflow-hidden rounded-full text-base font-extrabold text-white ring-2 ring-white`}
+          className="account-chip-avatar grid shrink-0 place-items-center overflow-hidden text-base font-bold text-white"
           style={{ background: user?.avatar_color || "#0284C7" }}
         >
-          {user?.google_picture ? (
-            <img src={user.google_picture} alt="" className="h-full w-full object-cover" />
+          {user?.google_picture && !avatarFailed ? (
+            <img src={user.google_picture} alt="" className="h-full w-full object-cover" onError={() => setAvatarFailed(true)} />
           ) : (
             user ? initial : <UserRound size={17} aria-hidden="true" />
           )}
         </span>
         <span className="account-chip-copy min-w-0 flex-1">
-          <span className={`account-chip-name block text-[13.5px] font-extrabold text-ink ${user ? "truncate" : "whitespace-nowrap"}`} title={displayName}>
+          <span className="account-chip-name block truncate text-ink" title={displayName}>
             {displayName}
           </span>
-          {user && <span className="account-chip-subtitle block truncate text-muted" title={subtitle}>
+          <span className="account-chip-subtitle block truncate text-muted" title={subtitle}>
             {subtitle}
-          </span>}
+          </span>
         </span>
-        {!user && <ChevronDown className="account-chip-chevron" size={16} aria-hidden="true" />}
+        {!user && <ArrowUpRight className="account-chip-chevron" size={16} aria-hidden="true" />}
       </button>
       {user && <AccountDropdown user={user} onAccount={() => nav("account")} onLogout={() => { setUser(null); setDashKey(k => k + 1); nav("account"); }} onError={message => toast(message, "err")} />}
       </div>

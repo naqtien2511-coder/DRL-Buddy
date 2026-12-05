@@ -1,3 +1,4 @@
+import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -240,9 +241,9 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
       ) : (
         <section ref={sceneRef} key="list" className="warehouse-list space-y-5" aria-label="Danh sách hoạt động">
           <SummaryStats label="Thống kê kết quả đang lọc" items={[
-            { title: "Kết quả", value: filteredItems?.length, Icon: Archive, tone: "sky" },
-            { title: "Đã xác minh", value: filteredItems?.filter(it => it.is_verified ?? (["VERIFIED", "ADMIN_APPROVED", "RULE_CITED"].includes(it.status) || (it.status !== "REJECTED" && it.label === "VERIFIED_DRL"))).length, Icon: BadgeCheck, tone: "mint" },
-            { title: "Đã tham gia", value: filteredItems?.filter(it => it.done).length, Icon: CheckCircle2, tone: "violet" },
+            { title: "Kết quả", sticker:"warehouse", value: filteredItems?.length, Icon: Archive, tone: "sky" },
+            { title: "Đã xác minh", sticker:"verified", value: filteredItems?.filter(it => it.is_verified ?? (["VERIFIED", "ADMIN_APPROVED", "RULE_CITED"].includes(it.status) || (it.status !== "REJECTED" && it.label === "VERIFIED_DRL"))).length, Icon: BadgeCheck, tone: "mint" },
+            { title: "Đã tham gia", sticker:"joined", value: filteredItems?.filter(it => it.done).length, Icon: CheckCircle2, tone: "violet" },
           ]} />
 
           <div ref={stickyTools} className={`card warehouse-surface warehouse-filters ${filtersOpen ? "is-expanded" : ""}`}>
@@ -277,7 +278,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
             <TableSkeleton rows={6} cols={5} />
           ) : !filteredItems.length && !q && !label && !criterion && !doneOnly && collectionPhase !== "idle" ? null : !filteredItems.length ? (
             <div className="card warehouse-surface warehouse-empty">
-              <span><Inbox size={30} aria-hidden="true" /></span>
+              <span><WorkspaceStickerIcon kind="warehouse"/></span>
               <h3>Chưa tìm thấy hoạt động phù hợp</h3>
               <p>Thử từ khóa ngắn hơn hoặc đổi bộ lọc phân loại, tiêu chí nhé.</p>
               {(q || label || doneOnly || criterion) && <button className="btn btn-ghost mt-4" onClick={() => { setQ(""); setLabel(""); setDoneOnly(false); setCriterion(""); }}>Xóa bộ lọc</button>}

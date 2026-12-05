@@ -1,3 +1,4 @@
+import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
 import { useEffect, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -78,7 +79,7 @@ export default function ProfileCard({ profile, labels, onSaved }) {
   return (
     <section className="card profile-card workspace-card overflow-hidden p-5 sm:p-6" aria-labelledby="profile-title">
       <header className="workspace-heading">
-        <span className="workspace-icon profile-icon"><ContactRound size={21} aria-hidden="true" /></span>
+        <span className="workspace-icon profile-icon"><WorkspaceStickerIcon kind="account"/></span>
         <div>
           <h2 id="profile-title">HỒ SƠ SINH VIÊN</h2>
           <p>(Sinh viên tự điền)</p>

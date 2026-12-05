@@ -1,3 +1,4 @@
+import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import { useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -100,12 +101,12 @@ export default function ML() {
       {error && <div role="alert" className="studio-alert is-error">{error}</div>}
       <section className="grid gap-4 sm:grid-cols-2" aria-label="So sánh phương pháp">{[["TF-IDF + LinearSVC","Mô hình học máy","Học đặc trưng văn bản từ tập huấn luyện, sau đó phân loại bài đăng.",Cpu,"metrics_ml"],["Baseline từ khóa","Mốc so sánh","Phân loại bằng sự xuất hiện của từ khóa, làm mốc đối chiếu cho mô hình.",Tags,"metrics_baseline"]].map(([name,label,desc,Icon,key])=><article key={key} className="card studio-panel ml-method"><div className="studio-section-heading"><span className={`studio-icon ${key === "metrics_baseline" ? "is-amber" : ""}`}><Icon size={22}/></span><div><span className="studio-eyebrow">{label}</span><h2>{name}</h2></div></div><p>{desc}</p>{r ? <dl className="ml-score-pair">{[["Accuracy",r[key]?.accuracy],["F1 macro",r[key]?.f1_macro]].map(([l,v])=><div key={l}><dt>{l}</dt><dd>{format(v)}</dd></div>)}</dl> : <div className="ml-awaiting">{busy ? "Đang tính các chỉ số…" : "Chưa chạy đánh giá"}</div>}</article>)}</section>
       {busy && <div role="status" className="studio-alert"><Cpu size={18}/><p>Đang huấn luyện và đánh giá. Các thao tác chạy lại được tạm khóa để tránh gửi trùng.</p></div>}
-      {!r ? <section className="card studio-empty"><span className="studio-empty-icon"><ChartNoAxesCombined size={34}/></span><h2>Chỉ hiển thị kết quả sau khi chạy</h2><p>Không có chỉ số minh họa. Kết quả bên dưới sẽ lấy trực tiếp từ lần đánh giá của bạn.</p><p className="ml-runtime-hint">Dự kiến vài giây với bộ dữ liệu nhỏ. Lần đầu chạy hoặc khi dữ liệu lớn có thể lâu hơn, tùy tài nguyên máy chủ.</p></section> : <>
+      {!r ? <section className="card studio-empty"><span className="studio-empty-icon"><WorkspaceStickerIcon kind="ml"/></span><h2>Chỉ hiển thị kết quả sau khi chạy</h2><p>Không có chỉ số minh họa. Kết quả bên dưới sẽ lấy trực tiếp từ lần đánh giá của bạn.</p><p className="ml-runtime-hint">Dự kiến vài giây với bộ dữ liệu nhỏ. Lần đầu chạy hoặc khi dữ liệu lớn có thể lâu hơn, tùy tài nguyên máy chủ.</p></section> : <>
         <SummaryStats label="Bộ dữ liệu đánh giá" items={[
-          {title:"Mẫu huấn luyện",value:r.n_train,Icon:Cpu,tone:"sky"},
-          {title:"Mẫu kiểm thử",value:r.n_test,Icon:FileCheck2,tone:"violet"},
-          {title:"Nhãn phân loại",value:r.labels?.length ?? 0,Icon:Tags,tone:"mint"},
-          {title:"F1 kiểm định chéo",value:format(cv),Icon:ChartNoAxesCombined,tone:"rose"},
+          {title:"Mẫu huấn luyện", sticker:"ml",value:r.n_train,Icon:Cpu,tone:"sky"},
+          {title:"Mẫu kiểm thử", sticker:"papers",value:r.n_test,Icon:FileCheck2,tone:"violet"},
+          {title:"Nhãn phân loại", sticker:"layers",value:r.labels?.length ?? 0,Icon:Tags,tone:"mint"},
+          {title:"F1 kiểm định chéo", sticker:"chart",value:format(cv),Icon:ChartNoAxesCombined,tone:"rose"},
         ]} />
         <p className="studio-alert"><Info size={17}/><span>Accuracy đo tỷ lệ dự đoán đúng. F1 macro cân bằng precision và recall giữa các nhãn. Các kết quả chỉ phản ánh bộ dữ liệu được dùng trong lần chạy này.</span></p>
         <section className="grid gap-5 xl:grid-cols-2" aria-label="Ma trận nhầm lẫn">{[["Mô hình ML",r.confusion_ml],["Baseline từ khóa",r.confusion_baseline]].map(([title,m])=><div className="card overflow-hidden" key={title}><div className="studio-table-heading"><Table2 size={18}/><div><h2>Ma trận nhầm lẫn</h2><p>{title} · Hàng: nhãn thực, cột: dự đoán</p></div></div><ConfusionTable m={m} labels={r.labels || []}/></div>)}</section>

@@ -1,6 +1,7 @@
+import WorkspaceStickerIcon from './WorkspaceStickerIcon.jsx';
 import BannerScene, { BANNER_THEMES } from './BannerScene.jsx';
 
-/** Overview-only hero; explicit variants give each section a visual identity. */
+/** Shared stationery hero; each workspace retains its own ocean vignette. */
 export default function PageHeader({ title, subtitle, icon: Icon, variant = 'warehouse' }) {
   const kind = BANNER_THEMES[variant] ? variant : 'warehouse';
   const theme = BANNER_THEMES[kind];
@@ -9,12 +10,12 @@ export default function PageHeader({ title, subtitle, icon: Icon, variant = 'war
     '--banner-ink': theme.ink, '--banner-bright': theme.bright,
     '--banner-soft-light': theme.soft, '--banner-border-light': theme.border,
   };
-  return <header className={`page-header product-page-header ui-page-hero section-banner banner-${kind}`} data-banner={kind} style={style}>
+  return <header className={`page-header product-page-header ui-page-hero section-banner banner-${kind}`} data-banner={kind} data-workspace-design="stationery-v1" style={style}>
     <div className="ui-hero-copy">
       <div className="min-w-0 banner-text">
         <span className="banner-eyebrow">{theme.label}</span>
         <div className="banner-title-row">
-          {Icon && <span className="page-icon ui-hero-icon"><Icon size={24} aria-hidden="true" /></span>}
+          {Icon && <span className="page-icon ui-hero-icon"><WorkspaceStickerIcon kind={kind}/></span>}
           <h1>{title}</h1>
         </div>
         {subtitle && <>
@@ -23,6 +24,7 @@ export default function PageHeader({ title, subtitle, icon: Icon, variant = 'war
         </>}
       </div>
     </div>
+    <svg className="workspace-banner-tide" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 55C180 5 240 100 420 55S700 15 1000 60V90H0Z" fill="currentColor" opacity=".06"/><path d="M0 75C200 40 300 105 530 64S820 45 1000 73V90H0Z" fill="currentColor" opacity=".08"/></svg>
     <div className="ui-hero-whale"><BannerScene kind={kind} /></div>
   </header>;
 }

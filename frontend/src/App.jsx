@@ -252,7 +252,7 @@ export default function App() {
           <div
             key={tab}
             data-page={tab}
-            className={`${pageAnim ? "page-content page-fade-in" : "page-content"} ${tab === "dashboard" ? "dark:[&_.card]:!border dark:[&_.card]:!border-[#1E293B] dark:[&_.card]:!bg-[#0F172A] dark:[&_.card]:!shadow-none" : ""}`}
+            className={`${tab !== "dashboard" ? "workspace-page " : ""}${pageAnim ? "page-content page-fade-in" : "page-content"} ${tab === "dashboard" ? "dark:[&_.card]:!border dark:[&_.card]:!border-[#1E293B] dark:[&_.card]:!bg-[#0F172A] dark:[&_.card]:!shadow-none" : ""}`}
           >
             {page}
           </div>

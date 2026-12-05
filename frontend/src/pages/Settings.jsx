@@ -1,3 +1,4 @@
+import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { api, loadSettings, saveSettings } from '../services/api.js';
@@ -203,5 +204,5 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
   </div>;
 }
 function RoomHeading({ number, title, subtitle, Icon }) {
-  return <header className="settings-room-heading"><span className="settings-room-icon"><Icon size={21} /></span><div><span className="settings-room-number">TÙY CHỈNH {number}</span><h2>{title}</h2><p>{subtitle}</p></div></header>;
+  return <header className="settings-room-heading"><span className="settings-room-icon"><WorkspaceStickerIcon kind={({"01":"settings","02":"pathway","03":"account","04":"crawler"})[number]||"settings"}/></span><div><span className="settings-room-number">TÙY CHỈNH {number}</span><h2>{title}</h2><p>{subtitle}</p></div></header>;
 }

@@ -9,9 +9,9 @@ export const BANNER_THEMES = {
   schedule: { label: 'MỘT TUẦN CÓ NHỊP ĐIỆU', light: '#fff0df', dark: '#3a2b20', ink: '#b86a25', bright: '#fdba74', soft: '#f6d5ae', border: '#f1cda5' },
   pathway: { label: 'HÀNH TRÌNH CỦA BẠN', light: '#e7f4df', dark: '#283720', ink: '#557f30', bright: '#bef264', soft: '#cce3b7', border: '#c3dbae' },
   criteria: { label: 'THƯ VIỆN RÈN LUYỆN', light: '#eef2ff', dark: '#1e1b4b', ink: '#5b50b5', bright: '#a5b4fc', soft: '#d9ddfb', border: '#c7d2fe' },
-  ml: { label: 'PHÒNG THÍ NGHIỆM DỮ LIỆU', light: '#e9edfc', dark: '#232c48', ink: '#5464b6', bright: '#a5b4fc', soft: '#cbd2f3', border: '#c8cfef' },
+  ml: { label: 'PHÒNG THÍ NGHIỆM DỮ LIỆU', light: '#f9edf4', dark: '#352436', ink: '#9d174d', bright: '#f9a8d4', soft: '#f2cee1', border: '#e8c6d9' },
   settings: { label: 'BUỒNG LÁI CỦA BUDDY', light: '#e3f3f2', dark: '#193536', ink: '#247d7c', bright: '#99f6e4', soft: '#bfe3de', border: '#b4dcd6' },
-  account: { label: 'GÓC RIÊNG CỦA BẠN', light: '#fcebec', dark: '#3c2733', ink: '#aa5870', bright: '#f9a8d4', soft: '#efc9d3', border: '#edc4ce' },
+  account: { label: 'GÓC RIÊNG CỦA BẠN', light: '#e6f3fa', dark: '#163044', ink: '#075985', bright: '#7dd3fc', soft: '#c7e8f5', border: '#bdddea' },
 };
 
 function Paper({ x = 40, y = 28, w = 128, h = 122, children }) {

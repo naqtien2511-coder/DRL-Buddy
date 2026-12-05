@@ -1,3 +1,4 @@
+import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -86,9 +87,9 @@ export default function Schedule() {
     <div className="schedule-page ocean-feature space-y-5">
       <PageHeader variant="schedule" title="Thời khóa biểu" subtitle="Dành chỗ cho việc học, hoạt động và cả thời gian của bạn." icon={CalendarDays} />
       <SummaryStats label="Tổng quan thời khóa biểu" items={[
-        { Icon: BookOpen, title: "Mục trong lịch", value: list?.length, tone: "sky" },
-        { Icon: CalendarDays, title: "Ngày có lịch", value: list ? new Set(list.map(i => i.day_of_week?.toLowerCase().slice(0, 3)).filter(Boolean)).size : null, tone: "mint" },
-        { Icon: ListChecks, title: "Lịch cá nhân", value: list?.filter(i => i.event_type === "personal").length, tone: "violet" },
+        { Icon: BookOpen, title: "Mục trong lịch", sticker:"schedule", value: list?.length, tone: "sky" },
+        { Icon: CalendarDays, title: "Ngày có lịch", sticker:"layers", value: list ? new Set(list.map(i => i.day_of_week?.toLowerCase().slice(0, 3)).filter(Boolean)).size : null, tone: "mint" },
+        { Icon: ListChecks, title: "Lịch cá nhân", sticker:"account", value: list?.filter(i => i.event_type === "personal").length, tone: "violet" },
       ]} />
       <section className="card feature-surface schedule-calendar overflow-hidden" aria-label="Lịch học tháng và tuần">
         <div className="schedule-toolbar">
@@ -97,7 +98,7 @@ export default function Schedule() {
             <button aria-pressed={view === "month"} onClick={() => { calDirection.current = "fade"; setView("month"); }}>Tháng</button>
             <button aria-pressed={view === "week"} onClick={() => { calDirection.current = "fade"; setView("week"); }}>Tuần</button>
           </div>
-          <button className="btn btn-ghost schedule-add-shortcut" onClick={() => { const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector("[data-buddy-motion]")?.dataset.buddyMotion === "off"; planForm.current?.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" }); planName.current?.focus({ preventScroll: true }); }}><Plus size={15} />Thêm lịch cá nhân</button>
+          <button className="btn btn-ghost schedule-add-shortcut" aria-label="Thêm lịch cá nhân" onClick={() => { const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector("[data-buddy-motion]")?.dataset.buddyMotion === "off"; planForm.current?.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" }); planName.current?.focus({ preventScroll: true }); }}><Plus size={15} /><span>Thêm lịch<span className="schedule-add-label-extra"> cá nhân</span></span></button>
           <div className="schedule-date-nav">
             <button className="btn btn-ghost" onClick={() => step(-1)} aria-label="Trước"><ChevronLeft size={16} /></button>
             <button className="btn btn-ghost" onClick={() => { calDirection.current = "fade"; setOffset(0); setMonthOff(0); }}>Hôm nay</button>
@@ -116,7 +117,7 @@ export default function Schedule() {
       </section>
       <div className="grid items-start gap-5 xl:grid-cols-5">
         <section ref={planForm} className="card feature-surface schedule-plan-form p-5 sm:p-6 xl:col-span-2">
-          <header className="workspace-heading"><span className="workspace-icon profile-icon"><Plus size={22} aria-hidden="true" /></span><div><h2>Thêm một kế hoạch</h2><p>Hoạt động cá nhân lặp lại theo tuần.</p></div></header>
+          <header className="workspace-heading"><span className="workspace-icon profile-icon"><WorkspaceStickerIcon kind="schedule"/></span><div><h2>Thêm một kế hoạch</h2><p>Hoạt động cá nhân lặp lại theo tuần.</p></div></header>
           <form onSubmit={add} className="feature-form mt-5 grid gap-4">
             <label className="fld"><span>Tên hoạt động <span className="text-red-500">*</span></span><input ref={planName} className="input" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Ví dụ: CLB tiếng Anh" required /></label>
             <label className="fld">Ngày trong tuần<select aria-label="Ngày trong tuần" className="input" value={form.day_of_week} onChange={e => setForm({ ...form, day_of_week: e.target.value })}>{DAYS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
@@ -131,7 +132,7 @@ export default function Schedule() {
         </section>
         <section className="card feature-surface overflow-hidden xl:col-span-3" aria-label="Danh sách lịch đã lưu">
           <div className="feature-section-heading"><div><h2>Lịch đã lưu</h2><p>Tất cả môn học và kế hoạch của bạn.</p></div><span className="workspace-chip">{list?.length ?? "..."} mục</span></div>
-          {!list ? <div className="p-5"><Skeleton className="h-40 w-full" /></div> : !list.length ? <div className="feature-empty"><CalendarDays size={30} /><h3>Lịch đang chờ kế hoạch đầu tiên</h3><p>Thêm hoạt động cá nhân hoặc đồng bộ lịch từ HCMUS.</p></div> : <div className="schedule-agenda">{list.map(it => <div className={`agenda-row ${it.event_type === "personal" ? "is-personal" : ""}`} key={it.id}>
+          {!list ? <div className="p-5"><Skeleton className="h-40 w-full" /></div> : !list.length ? <div className="feature-empty"><WorkspaceStickerIcon kind="schedule"/><h3>Lịch đang chờ kế hoạch đầu tiên</h3><p>Thêm hoạt động cá nhân hoặc đồng bộ lịch từ HCMUS.</p></div> : <div className="schedule-agenda">{list.map(it => <div className={`agenda-row ${it.event_type === "personal" ? "is-personal" : ""}`} key={it.id}>
             <span className={`agenda-day ${it.event_type === "personal" ? "" : `course-tone-${it.course_tone ?? 0}`}`}>{dayText(it.day_of_week)}</span>
             <div className="min-w-0 flex-1"><h3>{it.course_name || it.name || it.course_code || "Chưa có tên"}</h3><p><Clock3 size={11} aria-hidden="true" />{it.start_time || "?"} – {it.end_time || "?"}{(it.room || it.notes) && <><MapPin size={11} aria-hidden="true" />{[it.room, it.notes].filter(Boolean).join(" · ")}</>}</p></div>
             <button className="agenda-delete" onClick={() => del(it.id)} disabled={deleting !== null} aria-label={`Xoá ${it.course_name || it.name || "hoạt động"}`} title="Xoá khỏi lịch"><Trash2 size={15} /></button>

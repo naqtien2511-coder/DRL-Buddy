@@ -1,3 +1,4 @@
+import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import useStickyTools from "../components/useStickyTools.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../services/api.js";
@@ -63,9 +64,9 @@ export default function Criteria() {
     <div className="studio-page criteria-studio space-y-5">
       <PageHeader variant="criteria" title="Quy chế ĐRL" subtitle="Hiểu tiêu chí, chuẩn bị minh chứng và theo dõi đúng mục tiêu rèn luyện của bạn." icon={BookOpen} />
       <SummaryStats label="Tổng quan quy chế" items={[
-        { title: "Tiêu chí", value: items?.length, Icon: BookOpen, tone: "violet" },
-        { title: "Nhóm nội dung", value: items ? groups.length : null, Icon: Layers, tone: "sky" },
-        { title: "Bắt buộc", value: items ? items.filter(c => Boolean(Number(c.mandatory))).length : null, Icon: ShieldCheck, tone: "mint" },
+        { title: "Tiêu chí", sticker:"criteria", value: items?.length, Icon: BookOpen, tone: "violet" },
+        { title: "Nhóm nội dung", sticker:"layers", value: items ? groups.length : null, Icon: Layers, tone: "sky" },
+        { title: "Bắt buộc", sticker:"verified", value: items ? items.filter(c => Boolean(Number(c.mandatory))).length : null, Icon: ShieldCheck, tone: "mint" },
       ]} />
       <section ref={stickyTools} className="card studio-panel criteria-search-panel space-y-4" aria-label="Tìm kiếm tiêu chí">
         <div className="flex flex-wrap items-center gap-3">
@@ -97,7 +98,7 @@ export default function Criteria() {
             </div>
           </CriterionDisclosure>;
         })}
-        {!filtered.length && <div className="card p-8 text-center"><BookOpen size={32} className="mx-auto mb-3 text-violet-400" /><p className="text-sm font-bold">{items.length ? "Không có tiêu chí phù hợp" : "Chưa có tiêu chí"}</p><p className="mt-2 text-xs text-muted">{items.length ? "Thử từ khóa hoặc nhóm nội dung khác." : "Bấm Nạp khung quy chế để bắt đầu tra cứu."}</p>{items.length > 0 && <button className="btn btn-ghost mt-4" onClick={()=>{setQuery("");setGroup("");}}>Xóa bộ lọc</button>}</div>}
+        {!filtered.length && <div className="card p-8 text-center"><span className="workspace-empty-art"><WorkspaceStickerIcon kind="criteria"/></span><p className="text-sm font-bold">{items.length ? "Không có tiêu chí phù hợp" : "Chưa có tiêu chí"}</p><p className="mt-2 text-xs text-muted">{items.length ? "Thử từ khóa hoặc nhóm nội dung khác." : "Bấm Nạp khung quy chế để bắt đầu tra cứu."}</p>{items.length > 0 && <button className="btn btn-ghost mt-4" onClick={()=>{setQuery("");setGroup("");}}>Xóa bộ lọc</button>}</div>}
       </section>}
     </div>
   );

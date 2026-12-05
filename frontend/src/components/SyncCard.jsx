@@ -1,3 +1,4 @@
+import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
 import { useRef, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -67,7 +68,7 @@ export default function SyncCard({ onSynced }) {
   return (
     <section className="card sync-card workspace-card overflow-hidden p-5 sm:p-6" aria-labelledby="sync-title">
       <header className="workspace-heading">
-        <span className="workspace-icon sync-icon"><FileJson size={22} aria-hidden="true" /></span>
+        <span className="workspace-icon sync-icon"><WorkspaceStickerIcon kind="papers"/></span>
         <div>
           <h2 id="sync-title">KẾT NỐI DỮ LIỆU HCMUS</h2>
           <p>Mang tiến độ của bạn về một nơi.</p>

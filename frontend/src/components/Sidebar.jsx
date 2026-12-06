@@ -89,7 +89,7 @@ export default function Sidebar({ tab, onNav, motion = true, onHelp }) {
               data-nav-id={item.id}
               aria-current={active ? "page" : undefined}
               onClick={() => onNav(item.id)}
-              className={`sidebar-nav-item relative z-10 group flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-left text-[15px] font-extrabold transition-colors duration-200 ${
+              className={`sidebar-nav-item relative z-10 group flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-left text-[16px] font-semibold transition-colors duration-200 ${
                 active
                   ? "nav-selected text-ocean-deep"
                   : "text-slate-600 hover:bg-ice hover:text-ocean"

@@ -71,8 +71,8 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
       <header className="workspace-heading">
         <span className="workspace-icon profile-icon"><WorkspaceStickerIcon kind="account"/></span>
         <div>
-          <h2 id="profile-title">HỒ SƠ SINH VIÊN</h2>
-          <p>Điền thông tin, chọn mục tiêu rồi lưu hồ sơ.</p>
+          <h2 id="profile-title">Hồ sơ sinh viên</h2>
+
         </div>
       </header>
 
@@ -92,13 +92,13 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
           </label>
           <label className="fld">
             <span>Họ và tên</span>
-            <span className={`profile-name-row ${googleName&&!f.full_name?'has-suggestion':''}`}><input className="input" aria-label="Họ và tên" value={f.full_name} onChange={set("full_name")} placeholder={googlePreview||"Tên của bạn"} title={!f.full_name&&googleName?googleName:undefined} autoComplete="name" aria-describedby={`${hintId}-name`} />{googleName&&!f.full_name&&<button type="button" className="profile-name-accept" onClick={()=>setF(previous=>({...previous,full_name:googleName}))} aria-label={`Dùng tên Google: ${googleName}`}>Gợi ý</button>}</span>
-            <small id={`${hintId}-name`} className="profile-field-hint">{googleName&&!f.full_name?'Tên Google chỉ là gợi ý; bấm để điền, lưu để xác nhận.':'Họ tên từ JSON HCMUS / hồ sơ đã lưu được ưu tiên.'}</small>
+            <span className={`profile-name-row ${googleName&&!f.full_name?'has-suggestion':''}`}><input className="input" aria-label="Họ và tên" value={f.full_name} onChange={set("full_name")} placeholder={googlePreview||"Tên của bạn"} title={!f.full_name&&googleName?googleName:undefined} autoComplete="name" aria-describedby={googleName&&!f.full_name?`${hintId}-name`:undefined} />{googleName&&!f.full_name&&<button type="button" className="profile-name-accept" onClick={()=>setF(previous=>({...previous,full_name:googleName}))} aria-label={`Dùng tên Google: ${googleName}`}>Gợi ý</button>}</span>
+            <small id={`${hintId}-name`} className="profile-field-hint">{googleName&&!f.full_name?'Bấm Gợi ý để dùng tên Google.':null}</small>
           </label>
           <label className="fld">
             <span>Khoa</span>
-            <input className="input" aria-label="Khoa" value={f.faculty} onChange={set("faculty")} placeholder="Khoa đang theo học" aria-describedby={`${hintId}-faculty`} />
-            <small id={`${hintId}-faculty`} className="profile-field-hint">Nếu JSON chưa có thông tin khoa, bạn có thể bổ sung.</small>
+            <input className="input" aria-label="Khoa" value={f.faculty} onChange={set("faculty")} placeholder="Khoa đang theo học" />
+
           </label>
         </div>
         <fieldset id="account-goal" tabIndex={-1} className="profile-score-fields min-w-0">
@@ -123,7 +123,7 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
         <button className="btn btn-primary profile-save w-full" onClick={save} disabled={saving}>
           <Save size={16} /> {saving ? "Đang lưu…" : "Lưu hồ sơ"}
         </button>
-        <p className="workspace-note text-center">Điểm tự khai dùng để gợi ý, không thay thế điểm chính thức.</p>
+        <details className="account-form-help"><summary>Lưu ý về điểm tự khai</summary><p>Chỉ dùng để gợi ý, không thay thế điểm chính thức.</p></details>
       </div>
     </section>
   );

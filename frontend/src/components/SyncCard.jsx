@@ -50,12 +50,12 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
       <header className="workspace-heading">
         <span className="workspace-icon sync-icon"><WorkspaceStickerIcon kind="papers"/></span>
         <div>
-          <h2 id="sync-title">KẾT NỐI DỮ LIỆU HCMUS</h2>
-          <p>Mang tiến độ của bạn về một nơi.</p>
+          <h2 id="sync-title">Dữ liệu HCMUS</h2>
+
         </div>
       </header>
 
-      <div className="sync-format-row"><span>hcmus_sync_*.json</span><div className="sync-format-badges"><span className="workspace-chip">Schema 2</span><button type="button" className="sync-guide-quick" aria-controls={guideId} aria-expanded={guideOpen} onClick={showGuide}><CircleHelp size={14}/>Cách lấy file?</button></div></div>
+      <div className="sync-format-row"><span>File JSON HCMUS</span><div className="sync-format-badges"><span className="workspace-chip">Schema 2</span><button type="button" className="sync-guide-quick" aria-controls={guideId} aria-expanded={guideOpen} onClick={showGuide}><CircleHelp size={14}/>Cách lấy file?</button></div></div>
 
       <button
         type="button"
@@ -73,8 +73,8 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
       >
         <svg className="sync-dashed-outline" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" rx="17" /></svg>
         <span className="sync-upload-icon"><UploadCloud size={30} strokeWidth={1.6} aria-hidden="true" /></span>
-        <strong>{busy ? "Đang đồng bộ dữ liệu…" : "Thả file JSON vào đây"}</strong>
-        <span className="sync-drop-hint">hoặc chọn từ máy tính của bạn</span>
+        <strong>{busy ? "Đang đồng bộ dữ liệu…" : "Thả file JSON tại đây"}</strong>
+
         <span className="sync-file-action">Chọn file JSON <ArrowUpRight size={14} aria-hidden="true" /></span>
       </button>
       <input
@@ -82,10 +82,10 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
         aria-label="Chọn tệp dữ liệu JSON"
         onChange={e => { onFile(e.target.files?.[0]); e.target.value = ""; }}
       />
-      <div className="sync-auto-note"><Check size={14} aria-hidden="true" /> Chọn hoặc thả file là tự động đồng bộ</div>
+      <div className="sync-auto-note"><Check size={14} aria-hidden="true" /> Tự động đồng bộ khi chọn file</div>
       <p className="sync-storage-note" role="status">{Number(syncStatus?.count)>0
-        ? (accountUser?'Đã lưu riêng theo tài khoản. Không cần nhập lại JSON khi đăng nhập lại.':'Đã lưu cho phiên khách. Đăng nhập rồi nhập lại JSON để lưu theo tài khoản.')
-        : (accountUser?'JSON lưu riêng theo tài khoản. Dữ liệu từ bản cũ cần nhập lại một lần.':'Đăng nhập trước khi nhập JSON để lưu và khôi phục theo tài khoản.')}</p>
+        ? (accountUser?'Đã lưu theo tài khoản. Không cần nhập lại.':'Phiên khách: đăng nhập rồi nhập lại file để lưu.')
+        : (accountUser?'Dữ liệu lưu riêng theo tài khoản.':'Đăng nhập trước để lưu dữ liệu theo tài khoản.')}</p>
       <details ref={guideRef} id={guideId} className="sync-json-guide" open={guideOpen} onToggle={e=>{setGuideOpen(e.currentTarget.open);if(!e.currentTarget.open)setVideoOpen(false);}}>
         <summary onClick={()=>{if(guideOpen)setVideoOpen(false);}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
         <div className="sync-json-guide-content">
@@ -104,13 +104,13 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
         </div>
       </details>
 
-      <div className="sync-divider"><span>hoặc dán nội dung JSON</span></div>
+      <details className="sync-manual-entry"><summary>Dán JSON thủ công</summary><div className="sync-manual-content">
       <label className="sr-only" htmlFor="sync-json">Nội dung JSON</label>
       <div className="sync-editor">
         <div className="sync-editor-heading"><span className="flex items-center gap-1.5"><FileJson size={12} aria-hidden="true" /> JSON</span><span>Dán dữ liệu bên dưới</span></div>
         <textarea
           id="sync-json"
-          className="input font-mono text-[12px]"
+          className="input font-mono"
           placeholder={'{\n  "sync_source": "hcmus",\n  "student_profile": { ... }\n}'}
           value={text} spellCheck={false} onChange={e => setText(e.target.value)}
         />
@@ -118,12 +118,13 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
       <button className="btn btn-primary sync-submit mt-3 w-full" onClick={submitText} disabled={busy || !text.trim()}>
         <Zap size={15} /> {busy ? "Đang đồng bộ…" : "Đồng bộ nội dung JSON"}
       </button>
+      </div></details>
       {msg && (
         <div role="status" aria-live="polite" className={`mt-3 rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
           msg.type === "ok" ? "bg-emerald-50 text-emerald-700" : msg.type === "err" ? "bg-red-50 text-red-700" : "bg-ocean-soft text-ocean-deep"
         }`}>{msg.text}</div>
       )}
-      <p className="workspace-note mt-4">Sử dụng file JSON đã xuất từ HCMUS để giữ dữ liệu đúng với hồ sơ của bạn.</p>
+
     </section>
   );
 }

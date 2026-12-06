@@ -1,3 +1,5 @@
+> **Superseded toast policy:** the current toast is top-center, 2500ms for every type, with 320ms vertical entrance / 220ms exit and friendly Vietnamese errors. See `TOAST_TOP_CENTER_FRIENDLY_ERRORS.md`. Other unrelated refinements below remain.
+
 # Toast glass/motion and landing type scale
 
 ## Toast

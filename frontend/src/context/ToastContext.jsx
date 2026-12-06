@@ -1,13 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Check, AlertTriangle, Info, X, ArrowRight } from "lucide-react";
 
+import { friendlyError } from "../services/friendlyError.mjs";
+
 const ToastCtx = createContext(() => {});
-const TYPES = { ok: { Icon: Check, label: 'Thành công', duration: 3800 }, err: { Icon: AlertTriangle, label: 'Cần kiểm tra', duration: 3800 }, info: { Icon: Info, label: 'Thông tin', duration: 3800 } };
+const TYPES = { ok: { Icon: Check, label: 'Thành công', duration: 2500 }, err: { Icon: AlertTriangle, label: 'Sóng nhắc nhẹ nè', duration: 2500 }, info: { Icon: Info, label: 'Thông tin', duration: 2500 } };
 const motionAllowed = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.querySelector('[data-buddy-motion="off"]');
 
 function ToastItem({item,onRemove,onClosing}) {
   const {Icon,label,duration:normalDuration}=TYPES[item.type];
-  const duration=item.action?9000:normalDuration;
+  const duration=normalDuration;
   const root=useRef(null),alive=useRef(true),closing=useRef(false),animation=useRef(null),paused=useRef(false),busyRef=useRef(false);
   const opener=useRef(document.activeElement),[busy,setBusy]=useState(false),[actionError,setActionError]=useState(''),[attempt,setAttempt]=useState(0),[remaining,setRemaining]=useState(duration);
   const finish=useCallback(()=>{
@@ -22,7 +24,7 @@ function ToastItem({item,onRemove,onClosing}) {
     const node=root.current;
     if(!node||!motionAllowed()||!node.animate){finish();return;}
     node.dataset.state='closing';
-    animation.current=node.animate([{height:`${node.getBoundingClientRect().height}px`,opacity:1,transform:'none'},{height:'0px',paddingBottom:0,opacity:0,transform:'scale(0.96)'}],{duration:180,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
+    animation.current=node.animate([{height:`${node.getBoundingClientRect().height}px`,opacity:1,transform:'none'},{height:'0px',paddingBottom:0,opacity:0,transform:'translateY(-6px) scale(0.98)'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
     animation.current.finished.then(finish).catch(()=>{});
   },[finish,item.id,onClosing]);
   const dismissLatest=useRef(dismiss);dismissLatest.current=dismiss;
@@ -47,7 +49,7 @@ function ToastItem({item,onRemove,onClosing}) {
     if(busyRef.current||closing.current)return;
     busyRef.current=true;setBusy(true);setActionError('');
     try{await item.action.onClick();busyRef.current=false;if(alive.current)dismissLatest.current();}
-    catch(error){if(alive.current){setActionError(error?.message||'Chưa thực hiện được. Bạn có thể thử lại.');setAttempt(n=>n+1);}}
+    catch(error){if(alive.current){setActionError(friendlyError(error));setAttempt(n=>n+1);}}
     finally{busyRef.current=false;if(alive.current)setBusy(false);}
   };
   return <div ref={root} className="buddy-toast-slot" data-state={item.closing?'closing':'open'} onPointerEnter={syncPause} onPointerLeave={syncPause} onFocusCapture={syncPause} onBlurCapture={()=>requestAnimationFrame(syncPause)}>
@@ -58,7 +60,7 @@ function ToastItem({item,onRemove,onClosing}) {
         {actionError&&<p className="buddy-toast-action-error" role="alert">{actionError}</p>}
       </div>
       <button type="button" className="buddy-toast-close" onClick={dismiss} disabled={busy} aria-label="Đóng thông báo"><X size={17} aria-hidden="true"/></button>
-      <span className="buddy-toast-timer" aria-hidden="true"><i style={{width:`${Math.max(0,remaining/duration*100)}%`}}/></span>
+      <span className="buddy-toast-timer" aria-hidden="true"><i style={{transform:`scaleX(${Math.max(0,remaining/duration)})`}}/></span>
     </div>
   </div>;
 }
@@ -67,8 +69,9 @@ function ToastItem({item,onRemove,onClosing}) {
 export function ToastProvider({ children }) {
   const [toasts,setToasts]=useState([]),seq=useRef(0);
   const toast=useCallback((msg,type='ok',action=null)=>{
-    const text=String(msg??'').trim();if(!text)return;
+    if(typeof msg==='string'&&!msg.trim())return;
     const tone=Object.hasOwn(TYPES,type)?type:'info';
+    const text=tone==='err'?friendlyError(msg):String(msg??'').trim();if(!text)return;
     const validAction=action&&typeof action.onClick==='function'?action:null;
     const id=++seq.current;
     setToasts(current=>{

@@ -1,6 +1,7 @@
 import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api } from "../services/api.js";
+import { validationMessage } from "../services/friendlyError.mjs";
 import { useToast } from "../context/ToastContext.jsx";
 import ScoreCompletion from "./ScoreCompletion.jsx";
 import { Save, ContactRound, SlidersHorizontal } from "lucide-react";
@@ -18,7 +19,8 @@ const profileValues=profile=>({
 /** Thẻ hồ sơ + THANH TIẾN ĐỘ: Điểm hiện tại / Mục tiêu (90). */
 export default function ProfileCard({ profile, labels, onSaved, loading=false, accountUser }) {
   const toast = useToast();
-  const hintId=useId();
+  const hintId=useId(),studentRef=useRef(null),semesterRef=useRef(null);
+  const [missing,setMissing]=useState([]);
   const googleName=(accountUser?.google_linked||accountUser?.google_email)?String(accountUser.display_name||'').trim():'';
   const googlePreview=googleName.replace(/\s*\([^)]*\)\s*$/u,'').trim()||googleName;
   const [f, setF] = useState(()=>profileValues(profile));
@@ -32,18 +34,21 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
     }
   }, [profile, loaded]);
 
-  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k) => (e) => {const value=e.target.value;setF(x=>({...x,[k]:value}));if(value.trim())setMissing(keys=>keys.filter(key=>key!==k));};
 
   const score = Number(f.current_total_score) || 0;
   const target = Number(f.target_score) || 90;
 
   const save = async () => {
     if(loading||saving)return;
+    const required=["student_id","semester"].filter(key=>!f[key].trim());
+    setMissing(required);
+    if(required.length){toast(validationMessage(required.map(key=>({loc:["body",key],type:"missing"}))),"err");(required[0]==="student_id"?studentRef:semesterRef).current?.focus();return;}
     setSaving(true);
     try {
       await api.put("/profile", {
-        student_id: f.student_id,
-        semester: f.semester,
+        student_id: f.student_id.trim(),
+        semester: f.semester.trim(),
         full_name: f.full_name,
         faculty: f.faculty,
         current_total_score: Number(f.current_total_score) || 0,
@@ -77,11 +82,13 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="fld">
             <span>Mã số sinh viên <span className="text-red-500">*</span></span>
-            <input className="input" value={f.student_id} onChange={set("student_id")} placeholder="00000002" autoComplete="off" />
+            <input ref={studentRef} aria-required="true" aria-invalid={missing.includes("student_id")} aria-describedby={missing.includes("student_id")?`${hintId}-student-error`:undefined} className="input" value={f.student_id} onChange={set("student_id")} placeholder="00000002" autoComplete="off" />
+            {missing.includes("student_id")&&<small id={`${hintId}-student-error`} className="profile-validation-hint">Bạn chưa điền mã số sinh viên nè.</small>}
           </label>
           <label className="fld">
             <span>Học kỳ <span className="text-red-500">*</span></span>
-            <input className="input" value={f.semester} onChange={set("semester")} placeholder="HK1_2026_2027" />
+            <input ref={semesterRef} aria-required="true" aria-invalid={missing.includes("semester")} aria-describedby={missing.includes("semester")?`${hintId}-semester-error`:undefined} className="input" value={f.semester} onChange={set("semester")} placeholder="HK1_2026_2027" />
+            {missing.includes("semester")&&<small id={`${hintId}-semester-error`} className="profile-validation-hint">Bạn điền thêm học kỳ giúp Sóng nhé.</small>}
           </label>
           <label className="fld">
             <span>Họ và tên</span>

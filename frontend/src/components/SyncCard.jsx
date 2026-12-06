@@ -1,3 +1,4 @@
+import { friendlyError } from "../services/friendlyError.mjs";
 import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
 import { useEffect, useRef, useState, useId } from "react";
 import {importSyncJson} from "../services/syncImport.js";
@@ -37,10 +38,11 @@ export default function SyncCard({ onSynced, syncStatus }) {
         toast("Đồng bộ dữ liệu thành công","ok");
         setGuideOpen(false);guideTouched.current=true;onSynced?.();
       }else{
-        setMsg({type:"err",text:"Thiếu trường dữ liệu: "+(r.errors||[]).join(" · ")});
-        toast("Thiếu trường dữ liệu trong JSON","err");
+        const message=friendlyError("Thiếu trường dữ liệu: "+(r.errors||[]).join(" · "));
+        setMsg({type:"err",text:message});
+        toast(message,"err");
       }
-    }catch(error){setMsg({type:"err",text:error.message});toast(error.message,"err");}
+    }catch(error){const message=friendlyError(error);setMsg({type:"err",text:message});toast(message,"err");}
   };
   const onFile=file=>{if(file)void run({file});};
   const submitText=()=>void run({text});

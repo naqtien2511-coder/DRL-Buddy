@@ -1,23 +1,10 @@
+import { friendlyError } from "./friendlyError.mjs";
+
 /**
  * Client API tập trung, async/await, cookie HttpOnly, lỗi có thông báo rõ ràng.
  * Mọi trang đều gọi qua đây (không fetch rải rác).
  */
 const BASE = "/api/v1";
-
-function formatDetail(data, status) {
-  const d = data?.detail;
-  if (typeof d === "string") return d;
-  if (Array.isArray(d)) {
-    return d
-      .map((e) => {
-        const loc = Array.isArray(e.loc) ? e.loc.slice(1).join(".") : "";
-        return loc ? `${loc}: ${e.msg}` : e.msg;
-      })
-      .join(" · ");
-  }
-  if (Array.isArray(data?.errors)) return data.errors.join(" · ");
-  return data?.message || `Lỗi ${status}`;
-}
 
 /* Báo bận toàn cục → thanh loading kiểu YouTube ở đầu trang */
 let busyN = 0;
@@ -46,7 +33,7 @@ async function request(path, { method = "GET", body, formData } = {}) {
     try {
       res = await fetch(BASE + path, opts);
     } catch {
-      throw new Error("Không kết nối được máy chủ, server có đang chạy không?");
+      throw new Error(friendlyError(null, 0));
     }
     let data = null;
     const text = await res.text();
@@ -58,7 +45,7 @@ async function request(path, { method = "GET", body, formData } = {}) {
       }
     }
     if (!res.ok) {
-      const err = new Error(formatDetail(data, res.status));
+      const err = new Error(friendlyError(data, res.status));
       err.status = res.status;
       err.data = data;
       throw err;

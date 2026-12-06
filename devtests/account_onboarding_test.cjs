@@ -28,11 +28,12 @@ const assert = require('node:assert/strict');
   await p.getByRole('button',{name:'Đăng ký',exact:true}).click();
   await p.getByPlaceholder('Họ tên',{exact:true}).waitFor();
   await p.getByRole('button',{name:'Đăng nhập',exact:true}).first().click();
-  await p.locator('.login-guest').click();await p.locator('.profile-fields').waitFor();
+  await p.locator('.login-guest').click();await p.locator('.profile-card[aria-busy="false"]').waitFor();
   const guide=p.locator('.sync-json-guide');
   if(await guide.getAttribute('open')===null)await guide.locator('summary').click();
+  await p.waitForTimeout(80);
   assert.ok(await guide.getByText('chrome://extensions',{exact:true}).isVisible());
-  assert.equal(await guide.locator('a[download]').getAttribute('href'),'/api/extension/download');
+  assert.equal(await guide.locator('.sync-extension-download[download]').getAttribute('href'),'/api/extension/download');
   assert.match(await guide.innerText(),/Quét trang/);assert.match(await guide.innerText(),/Xuất hcmus_sync.json/);assert.match(await guide.innerText(),/lưu chung/);
   for(const theme of ['light','dark']){
    await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);

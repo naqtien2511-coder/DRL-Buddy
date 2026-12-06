@@ -50,8 +50,8 @@ const enterWorkspace=require('./enter_workspace.cjs');
  // Multiple files are rejected explicitly instead of silently taking just one.
  await begin([valid,{name:'second.json',text:'{}'}]);await drop();await idle();assert.equal(writes.length,3);
  // Schema rejection and network error both allow a subsequent new import.
- mode='schema';await begin();await drop();await count(4);await idle();assert.match(await page.locator('.sync-card [role="status"]').innerText(),/student_profile/);
- mode='network';await begin();await drop();await count(5);await idle();assert.match(await page.locator('.sync-card [role="status"]').innerText(),/Không kết nối/);mode='success';
+ mode='schema';await begin();await drop();await count(4);await idle();assert.match(await page.locator('.sync-card [role="status"]').innerText(),/thiếu hồ sơ sinh viên/);
+ mode='network';await begin();await drop();await count(5);await idle();assert.match(await page.locator('.sync-card [role="status"]').innerText(),/chưa kết nối được máy chủ/);mode='success';
  // Acquire the shared lock BEFORE file.text() resolves; repeated local/global
  // drops and the picker cannot create an additional POST during the read.
  await page.evaluate(()=>{File.prototype.text=function(){if(this.name==='slow.json')return new Promise(resolve=>{window.releaseRead=()=>resolve('{"schema_version":2}');});return originalFileText.call(this);};});

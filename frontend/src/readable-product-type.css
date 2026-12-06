@@ -143,3 +143,8 @@
 @media(min-width:1200px) {
  :root .buddy-landing .landing-header { width:min(1280px,80%); }
 }
+
+/* Give the desktop copy/CTA group more breathing room from Buddy's artwork. */
+@media(min-width:1200px) {
+ :root .buddy-landing .landing-hero-copy { position:relative; left:clamp(24px,2vw,32px); }
+}

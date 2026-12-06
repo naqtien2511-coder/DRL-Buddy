@@ -66,7 +66,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
 
   return (
     <div className="dashboard-flow dashboard-editorial dashboard-proportions dashboard-bento" data-dashboard-state={!d?(err?'error':'loading'):'ready'} data-setup={setupIncomplete?(setupCollapsed?'collapsed':'expanded'):'complete'}>
-      <DashboardHero greetingName={greetingName} completedCount={stats.n_completed} onOpenWarehouse={onOpenWarehouse} onViewProgress={scrollToProgress}/>
+      <DashboardHero greetingName={greetingName} onOpenWarehouse={onOpenWarehouse} onViewProgress={scrollToProgress}/>
       {!d ? <section id="dashboard-progress" className="dashboard-loading space-y-5" aria-label={err?'Không tải được số liệu':'Đang tải số liệu Tổng quan'} aria-busy={!err}>
         {err ? <div className="dashboard-load-error card p-6" role="alert"><p>Chưa tải được số liệu: {err}</p><button type="button" className="btn btn-ghost" onClick={()=>{setErr('');load();}}>Thử tải lại số liệu</button></div> : <>
           <span className="sr-only">Banner đã sẵn sàng. Đang tải số liệu học kỳ.</span>

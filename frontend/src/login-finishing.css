@@ -122,7 +122,8 @@
 .quick-start-restore:focus-visible { outline:2px solid var(--ui-primary); outline-offset:3px; }
 @media(min-width:1280px) {
  :root .ocean-app .dashboard-bento[data-setup="collapsed"] { gap:16px; }
- :root .ocean-app .dashboard-bento[data-setup="collapsed"] .dashboard-hero { padding-block:22px; }
+ /* Hero geometry depends on viewport, never on arriving setup data. */
+ :root .ocean-app .dashboard-bento .dashboard-hero { padding-block:22px; }
 }
 @media(max-width:767px) {
  .quick-start-header-actions { width:100%; justify-content:space-between; gap:8px; }

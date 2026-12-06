@@ -4,7 +4,7 @@
 
 - Extracted `DashboardHero` from the data-dependent body. Greeting, locally computed short name, generic useful description, ocean art and navigation render as soon as the Dashboard component mounts, without waiting for `/dashboard` or `/schedule`.
 - Only API-dependent panels have skeletons. Initial API failure retains the usable banner and offers a data-only Retry action. Missing counts are not replaced by fabricated zero-completion claims.
-- The SAME hero/mascot DOM survives data resolution, refresh and error recovery. An optional real completion count may update the description; data arrival does not remount or replay the banner.
+- The SAME hero/mascot DOM survives data resolution, refresh and error recovery. Follow-up geometry correction: welcome copy is fully independent of completion counts, and desktop hero padding is uniform across setup states. See `DASHBOARD_HERO_GEOMETRY.md`; keeping DOM identity alone was not enough to prevent reflow.
 - A managed finite transform/opacity entrance replaces the duplicate CSS greeting entrance. It runs on page entry even if the old banner session marker exists. Existing gradient text and interactive Buddy are preserved.
 - One quiet replay is scheduled every 90 seconds while the banner is visible, the document is visible and motion is allowed. No page reload, API request, data reset, focus move or scroll jump is performed by the timer.
 - Replay defers when pointer/keyboard focus is in the banner or Buddy is speaking. Hidden/offscreen/motion-off/OS reduced-motion cancels finite work and clears the replay timer; returning does not trigger catch-up bursts. Offscreen idle art is paused. Cleanup removes timers/listeners/observer; browsers without Web Animations retain visible static content.

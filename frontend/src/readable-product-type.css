@@ -148,3 +148,22 @@
 @media(min-width:1200px) {
  :root .buddy-landing .landing-hero-copy { position:relative; left:clamp(24px,2vw,32px); }
 }
+
+/* A slightly quieter desktop Account scale; retain mobile input legibility. */
+@media(min-width:768px) {
+ :root[data-theme] .ocean-app .workspace-page .account-guided .section-banner .banner-title-row h1 { font-size:32px; }
+ :root[data-theme] .ocean-app .account-guided > :not([hidden]) ~ :not([hidden]) { margin-top:16px; }
+ :root[data-theme] .ocean-app .account-guided .account-workspace { gap:18px; }
+ :root[data-theme] .ocean-app .workspace-page .account-guided .account-workspace :is(.profile-card,.sync-card) { padding:18px 20px; }
+ :root[data-theme] .ocean-app .account-guided :is(.profile-card,.sync-card) .workspace-heading h2 { font-size:20px; }
+ :root[data-theme] .ocean-app .account-guided .profile-card .fld { font-size:15px; }
+ :root[data-theme] .ocean-app .account-guided .account-mission-steps strong { font-size:15px; }
+ :root[data-theme] .ocean-app .account-guided .account-mission-steps :is(button,a) { min-height:56px; padding-block:10px; }
+ :root[data-theme] .ocean-app .account-guided .account-mission-copy h2 { font-size:18px; }
+ :root[data-theme] .ocean-app .account-guided .banner-content .account-mission-top { gap:8px; padding-bottom:12px; }
+ :root[data-theme] .ocean-app .workspace-page .account-guided .btn { font-size:15px; min-height:44px; padding-block:10px; }
+ :root[data-theme] .ocean-app .account-guided .sync-dropzone strong { font-size:18px; }
+ :root[data-theme] .ocean-app .account-guided .profile-card .score-completion { padding:14px; margin-top:14px; }
+ :root[data-theme] .ocean-app .account-guided .profile-fields { margin-top:16px; gap:12px; }
+ :root[data-theme] .ocean-app .account-guided :is(.account-form-help,.sync-manual-entry) > summary { font-size:15px; }
+}

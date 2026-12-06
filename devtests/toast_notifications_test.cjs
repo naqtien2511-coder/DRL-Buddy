@@ -38,8 +38,8 @@ const css=fs.readFileSync(path.join(front,'dist/assets',fs.readdirSync(path.join
     for(const toast of await p.locator('.buddy-toast').all()){
      const box=await toast.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width&&box.y>=76);
      assert.ok(await toast.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-     const style=await toast.evaluate(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,border:s.borderLeftWidth,font:getComputedStyle(e.querySelector('p')).fontSize};});
-     assert.equal(style.bg,theme==='dark'?'rgb(20, 37, 54)':'rgb(255, 255, 255)');assert.equal(style.border,'1px');assert.equal(style.font,'14px');
+     const style=await toast.evaluate(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,border:s.borderLeftWidth,font:getComputedStyle(e.querySelector('p')).fontSize,blur:s.backdropFilter,outline:s.borderTopColor,enter:s.animationDuration,ease:s.animationTimingFunction};});
+     assert.equal(style.bg,theme==='dark'?'rgba(15, 23, 42, 0.8)':'rgba(255, 255, 255, 0.85)');assert.equal(style.border,'1px');assert.equal(style.font,'14px');assert.equal(style.blur,'blur(24px)');assert.equal(style.outline,theme==='dark'?'rgba(255, 255, 255, 0.1)':'rgba(15, 23, 42, 0.1)');assert.equal(style.enter,'0.22s');assert.equal(style.ease,'cubic-bezier(0.16, 1, 0.3, 1)');
      const button=await toast.locator('.buddy-toast-close').boundingBox();assert.ok(button.width>=44&&button.height>=44,'usable close target');
     }
     if([1440,390].includes(width))await p.screenshot({path:`${scratch}/toast-notifications-${theme}-${width}.png`});
@@ -51,7 +51,7 @@ const css=fs.readFileSync(path.join(front,'dist/assets',fs.readdirSync(path.join
    assert.equal(await forecast.locator('.buddy-action-arrow').evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
    assert.equal(await forecast.locator('.buddy-action-label').evaluate(e=>getComputedStyle(e,'::after').content),'""');
    // Real exit shrinks the occupied slot; repeated close cannot duplicate removal.
-   const slot=p.locator('.buddy-toast-slot').first(),before=await slot.boundingBox();await slot.locator('.buddy-toast-close').click();await p.waitForTimeout(90);
+   const slot=p.locator('.buddy-toast-slot').first(),before=await slot.boundingBox();await slot.locator('.buddy-toast-close').click();assert.ok(await slot.evaluate(e=>e.getAnimations().some(a=>a.effect.getTiming().duration===180&&a.effect.getKeyframes().some(f=>f.transform==='scale(0.96)'))),'180ms scale(.96) exit');await p.waitForTimeout(90);
    const during=await slot.boundingBox();assert.ok(during.height<before.height&&during.height>0,'animated occupied-height collapse');
    await p.waitForTimeout(180);assert.equal(await p.locator('.buddy-toast').count(),2);
    await closeAll(p);
@@ -63,11 +63,11 @@ const css=fs.readFileSync(path.join(front,'dist/assets',fs.readdirSync(path.join
   {
    const p=await lab('dark',false);await emit(p,'First');await emit(p,'Second');await emit(p,'Third');await emit(p,'Queued');assert.equal(await p.locator('.buddy-toast').count(),3);assert.equal(await p.getByText('Queued',{exact:true}).count(),0);
    await p.locator('.buddy-toast-close').first().click();assert.ok(await p.getByText('Queued',{exact:true}).isVisible(),'queued toast starts only when visible');assert.equal(await p.locator('.buddy-toast-timer i').last().evaluate(e=>e.style.width),'100%');await closeAll(p);await emit(p,'First');await p.locator('.buddy-toast').waitFor();
-   await p.mouse.move(0,0);await p.clock.runFor(2500);assert.ok(Math.abs(await p.locator('.buddy-toast-timer i').first().evaluate(e=>parseFloat(e.style.width))-50)<1);
+   await p.mouse.move(0,0);await p.clock.runFor(1900);assert.ok(Math.abs(await p.locator('.buddy-toast-timer i').first().evaluate(e=>parseFloat(e.style.width))-50)<1);
    await p.locator('.buddy-toast').first().hover();await p.clock.runFor(5000);assert.equal(await p.locator('.buddy-toast-message').first().innerText(),'First','hover keeps remaining time');
    await p.mouse.move(0,0);await p.locator('.buddy-toast-close').first().focus();await p.clock.runFor(5000);assert.equal(await p.locator('.buddy-toast-message').first().innerText(),'First','keyboard focus pauses timer');
-   await p.locator('.buddy-toast-close').first().evaluate(e=>e.blur());await p.clock.runFor(16);await p.clock.runFor(2500);await p.waitForTimeout(30);assert.equal(await p.getByText('First',{exact:true}).count(),0);
-   await closeAll(p);await emit(p,'Duplicate','err');await p.clock.runFor(6000);await emit(p,'Duplicate','err');assert.equal(await p.locator('.buddy-toast').count(),1);assert.equal(await p.locator('.buddy-toast-repeat').innerText(),'×2');await p.clock.runFor(6999);assert.equal(await p.locator('.buddy-toast').count(),1);await p.clock.runFor(1);assert.equal(await p.locator('.buddy-toast').count(),0);
+   await p.locator('.buddy-toast-close').first().evaluate(e=>e.blur());await p.clock.runFor(16);await p.clock.runFor(1900);await p.waitForTimeout(30);assert.equal(await p.getByText('First',{exact:true}).count(),0);
+   await closeAll(p);await emit(p,'Duplicate','err');await p.clock.runFor(3000);await emit(p,'Duplicate','err');assert.equal(await p.locator('.buddy-toast').count(),1);assert.equal(await p.locator('.buddy-toast-repeat').innerText(),'×2');await p.clock.runFor(3799);assert.equal(await p.locator('.buddy-toast').count(),1);await p.clock.runFor(1);assert.equal(await p.locator('.buddy-toast').count(),0);
    assert.deepEqual(p.errors,[]);await p.close();
   }
   // Action lifecycle, failure/retry and single flight; callback is local only.
@@ -104,6 +104,6 @@ const css=fs.readFileSync(path.join(front,'dist/assets',fs.readdirSync(path.join
    await p.setViewportSize({width:390,height:1000});await p.locator('.buddy-toast').hover();await p.screenshot({path:`${scratch}/toast-google-app-dark-390.png`});
    const toast=await p.locator('.buddy-toast').boundingBox();assert.ok(toast.x>=0&&toast.x+toast.width<=390);assert.deepEqual(writes,['auth/google']);assert.deepEqual(errors,[]);await p.close();
   }
-  console.log('PASS shared toast ok/err/info,opaque theme surfaces,44px close,mobile320,long text/XSS,one forecast underline,real animated exit,off/reduce,queue3,timer+hover/focus pause,dedup reset,action pending/fail/retry/single-flight,unmount cleanup,no real APIs');
+  console.log('PASS shared toast ok/err/info,glass theme surfaces/24px blur+10% border,220ms enter/180ms scale exit/3800ms timer,44px close,mobile320,long text/XSS,one forecast underline,real animated exit,off/reduce,queue3,timer+hover/focus pause,dedup reset,action pending/fail/retry/single-flight,unmount cleanup,no real APIs');
  }finally{await b.close();fs.rmSync(entry,{force:true});fs.rmSync(bundle,{force:true});}
 })().catch(e=>{console.error(e);process.exit(1);});

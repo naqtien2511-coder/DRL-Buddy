@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { Check, AlertTriangle, Info, X, ArrowRight } from "lucide-react";
 
 const ToastCtx = createContext(() => {});
-const TYPES = { ok: { Icon: Check, label: 'Thành công', duration: 5000 }, err: { Icon: AlertTriangle, label: 'Cần kiểm tra', duration: 7000 }, info: { Icon: Info, label: 'Thông tin', duration: 5000 } };
+const TYPES = { ok: { Icon: Check, label: 'Thành công', duration: 3800 }, err: { Icon: AlertTriangle, label: 'Cần kiểm tra', duration: 3800 }, info: { Icon: Info, label: 'Thông tin', duration: 3800 } };
 const motionAllowed = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.querySelector('[data-buddy-motion="off"]');
 
 function ToastItem({item,onRemove,onClosing}) {
@@ -22,7 +22,7 @@ function ToastItem({item,onRemove,onClosing}) {
     const node=root.current;
     if(!node||!motionAllowed()||!node.animate){finish();return;}
     node.dataset.state='closing';
-    animation.current=node.animate([{height:`${node.getBoundingClientRect().height}px`,opacity:1,transform:'none'},{height:'0px',paddingBottom:0,opacity:0,transform:'translateX(12px)'}],{duration:200,easing:'cubic-bezier(.22,.8,.25,1)',fill:'forwards'});
+    animation.current=node.animate([{height:`${node.getBoundingClientRect().height}px`,opacity:1,transform:'none'},{height:'0px',paddingBottom:0,opacity:0,transform:'scale(0.96)'}],{duration:180,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
     animation.current.finished.then(finish).catch(()=>{});
   },[finish,item.id,onClosing]);
   const dismissLatest=useRef(dismiss);dismissLatest.current=dismiss;

@@ -22,6 +22,7 @@ from typing import Any, Iterable, Optional
 import pandas as pd
 
 from . import config
+from .academic_scope import current_owner
 
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -35,6 +36,8 @@ def get_connection(db_path: Optional[Path | str] = None) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path), timeout=30)
     conn.row_factory = sqlite3.Row
+    owner = current_owner()
+    conn.create_function("current_owner", 0, lambda: owner)
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.execute("PRAGMA journal_mode = WAL;")
     return conn
@@ -288,6 +291,38 @@ def _migrate(conn) -> list[str]:
     return added
 
 
+# Private academic rows remain in the same SQLite file as accounts/catalogs.
+ACADEMIC_TABLES = ('StudentProfile', 'StudentCriterionProgress', 'StudentSchedule', 'StudentActivityDone', 'AuditLogs')
+
+def _migrate_academic_owners(conn):
+    """Preserve all historical rows as unassigned; never guess their account.
+
+    Rebuild only the two old UNIQUE constraints which would otherwise prevent
+    two accounts syncing the same MSSV. IDs/columns/rows are retained atomically.
+    """
+    import re
+    for table in ACADEMIC_TABLES:
+        cols = {row[1] for row in conn.execute(f'PRAGMA table_info({table})')}
+        if 'owner_key' not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN owner_key TEXT NOT NULL DEFAULT ''")
+    for table in ('StudentCriterionProgress', 'StudentActivityDone'):
+        ddl = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()[0]
+        if re.search(r'UNIQUE\s*\(\s*owner_key', ddl, re.I):
+            continue
+        temp = '_owned_' + table
+        new = re.sub(r'CREATE TABLE\s+(?:IF NOT EXISTS\s+)?["`\[]?' + table + r'["`\]]?', 'CREATE TABLE ' + temp, ddl, count=1, flags=re.I)
+        new = re.sub(r'UNIQUE\s*\(', 'UNIQUE(owner_key, ', new, flags=re.I)
+        columns = ','.join('"' + row[1] + '"' for row in conn.execute(f'PRAGMA table_info({table})'))
+        conn.execute(new)
+        conn.execute(f'INSERT INTO {temp} ({columns}) SELECT {columns} FROM {table}')
+        conn.execute(f'DROP TABLE {table}')
+        conn.execute(f'ALTER TABLE {temp} RENAME TO {table}')
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_done_student ON StudentActivityDone(student_id)')
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_progress_student ON StudentCriterionProgress(student_id, semester)')
+    for table in ACADEMIC_TABLES:
+        conn.execute(f'CREATE INDEX IF NOT EXISTS idx_{table}_owner ON {table}(owner_key)')
+
+
 def init_db(db_path: Optional[Path | str] = None) -> Path:
     """Tạo toàn bộ bảng nếu chưa tồn tại. Trả về đường dẫn DB thực tế.
 
@@ -296,7 +331,9 @@ def init_db(db_path: Optional[Path | str] = None) -> Path:
     path = Path(db_path) if db_path else config.DB_PATH
     with transaction(path) as conn:
         conn.executescript(SCHEMA_SQL)
+        conn.execute("BEGIN IMMEDIATE")
         _migrate(conn)
+        _migrate_academic_owners(conn)
     return path
 
 
@@ -319,7 +356,7 @@ def content_hash(text: str) -> str:
 
 
 def row_to_dict(row: sqlite3.Row | None) -> dict:
-    return dict(row) if row is not None else {}
+    return {k: v for k, v in dict(row).items() if k != "owner_key"} if row is not None else {}
 
 
 def query_df(sql: str, params: Iterable[Any] = (), db_path: Optional[Path | str] = None) -> pd.DataFrame:
@@ -346,14 +383,14 @@ def log_action(action: str, details: str | dict, db_path: Optional[Path | str] =
         details = json.dumps(details, ensure_ascii=False)
     with transaction(db_path) as conn:
         conn.execute(
-            "INSERT INTO AuditLogs(action, details, created_at) VALUES (?,?,?)",
+            "INSERT INTO AuditLogs(action, details, created_at, owner_key) VALUES (?,?,?,current_owner())",
             (action, details, utcnow_iso()),
         )
 
 
 def recent_audit(limit: int = 30, db_path: Optional[Path | str] = None) -> pd.DataFrame:
     return query_df(
-        "SELECT action, details, created_at FROM AuditLogs ORDER BY id DESC LIMIT ?",
+        "SELECT action, details, created_at FROM AuditLogs WHERE owner_key=current_owner() ORDER BY id DESC LIMIT ?",
         (limit,),
         db_path,
     )
@@ -373,7 +410,7 @@ def profile_sync_status(student_id: str | None, semester: str | None,
     try:
         rows = conn.execute(
             "SELECT details, created_at FROM AuditLogs "
-            "WHERE action = 'SYNC_FROM_EXTENSION' ORDER BY id DESC"
+            "WHERE owner_key=current_owner() AND action = 'SYNC_FROM_EXTENSION' ORDER BY id DESC"
         )
         for row in rows:
             try:
@@ -834,14 +871,14 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
     semester = str(profile["semester"]).strip()
     with transaction(db_path) as conn:
         row = conn.execute(
-            "SELECT id FROM StudentProfile WHERE student_id=? AND semester=?",
+            "SELECT id FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? AND semester=?",
             (sid, semester),
         ).fetchone()
         if row:
             conn.execute(
                 """UPDATE StudentProfile SET full_name=?, faculty=?, current_total_score=?,
                        score_type=?, target_score=?, has_detailed_criteria=?, updated_at=?
-                   WHERE id=?""",
+                   WHERE owner_key=current_owner() AND id=?""",
                 (
                     profile.get("full_name", ""),
                     profile.get("faculty", ""),
@@ -856,8 +893,8 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
             return int(row["id"])
         cur = conn.execute(
             """INSERT INTO StudentProfile(student_id, full_name, faculty, semester,
-                   current_total_score, score_type, target_score, has_detailed_criteria, updated_at)
-               VALUES (?,?,?,?,?,?,?,?,?)""",
+                   current_total_score, score_type, target_score, has_detailed_criteria, updated_at, owner_key)
+               VALUES (?,?,?,?,?,?,?,?,?,current_owner())""",
             (
                 sid,
                 profile.get("full_name", ""),
@@ -879,13 +916,13 @@ def get_profile(student_id: str, semester: str | None = None,
     try:
         if semester:
             row = conn.execute(
-                "SELECT * FROM StudentProfile WHERE student_id=? AND semester=? "
+                "SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? AND semester=? "
                 "ORDER BY updated_at DESC LIMIT 1",
                 (student_id, semester),
             ).fetchone()
         else:
             row = conn.execute(
-                "SELECT * FROM StudentProfile WHERE student_id=? ORDER BY updated_at DESC LIMIT 1",
+                "SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? ORDER BY updated_at DESC LIMIT 1",
                 (student_id,),
             ).fetchone()
         return row_to_dict(row)
@@ -895,7 +932,7 @@ def get_profile(student_id: str, semester: str | None = None,
 
 def list_profiles(db_path: Optional[Path | str] = None) -> pd.DataFrame:
     return query_df(
-        "SELECT * FROM StudentProfile ORDER BY updated_at DESC", (), db_path
+        "SELECT * FROM StudentProfile WHERE owner_key=current_owner() ORDER BY updated_at DESC", (), db_path
     )
 
 
@@ -907,20 +944,20 @@ def update_profile_target(student_id: str, semester: str, target_score: float,
     if not math.isfinite(target) or not 0 < target <= 100:
         raise ValueError("Mục tiêu phải lớn hơn 0 và không quá 100 điểm.")
     with transaction(db_path) as conn:
-        row = conn.execute("SELECT id FROM StudentProfile WHERE student_id=? AND semester=?",
+        row = conn.execute("SELECT id FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? AND semester=?",
                            (student_id.strip(), semester.strip())).fetchone()
         if not row:
             return {}
-        conn.execute("UPDATE StudentProfile SET target_score=?, updated_at=? WHERE id=?",
+        conn.execute("UPDATE StudentProfile SET target_score=?, updated_at=? WHERE owner_key=current_owner() AND id=?",
                      (target, utcnow_iso(), int(row["id"])))
-        return row_to_dict(conn.execute("SELECT * FROM StudentProfile WHERE id=?", (int(row["id"]),)).fetchone())
+        return row_to_dict(conn.execute("SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND id=?", (int(row["id"]),)).fetchone())
 
 
 def latest_profile(db_path: Optional[Path | str] = None) -> dict:
     conn = get_connection(db_path)
     try:
         row = conn.execute(
-            "SELECT * FROM StudentProfile ORDER BY updated_at DESC LIMIT 1"
+            "SELECT * FROM StudentProfile WHERE owner_key=current_owner() ORDER BY updated_at DESC LIMIT 1"
         ).fetchone()
         return row_to_dict(row)
     finally:
@@ -942,14 +979,14 @@ def mark_activity_done(activity_id: int, student_id: str | None = None,
         sid = "UNKNOWN"  # khớp quy ước Tab Thời khóa biểu khi chưa có hồ sơ
     with transaction(db_path) as conn:
         before = conn.execute(
-            "SELECT COUNT(*) FROM StudentActivityDone WHERE student_id=? AND activity_id=?",
+            "SELECT COUNT(*) FROM StudentActivityDone WHERE owner_key=current_owner() AND student_id=? AND activity_id=?",
             (sid, int(activity_id)),
         ).fetchone()[0]
         if before:
             return False
         conn.execute(
-            """INSERT INTO StudentActivityDone(student_id, activity_id, completed_at, note)
-               VALUES (?,?,?,?)""",
+            """INSERT INTO StudentActivityDone(student_id, activity_id, completed_at, note, owner_key)
+               VALUES (?,?,?,?,current_owner())""",
             (sid, int(activity_id), utcnow_iso(), (note or "").strip() or None),
         )
     log_action("MARK_DONE", {"student_id": sid, "activity_id": int(activity_id)},
@@ -968,7 +1005,7 @@ def unmark_activity_done(activity_id: int, student_id: str | None = None,
         sid = "UNKNOWN"
     with transaction(db_path) as conn:
         cur = conn.execute(
-            "DELETE FROM StudentActivityDone WHERE student_id=? AND activity_id=?",
+            "DELETE FROM StudentActivityDone WHERE owner_key=current_owner() AND student_id=? AND activity_id=?",
             (sid, int(activity_id)),
         )
         removed = cur.rowcount > 0
@@ -994,7 +1031,7 @@ def get_completed_activities(student_id: str | None = None,
                   a.score_estimate_source
            FROM StudentActivityDone d
            JOIN Activities a ON a.id = d.activity_id
-           WHERE d.student_id = ?
+           WHERE d.owner_key=current_owner() AND d.student_id = ?
            ORDER BY d.completed_at DESC""",
         (sid,),
         db_path,
@@ -1011,7 +1048,7 @@ def clear_completed_activities(student_id: str | None = None,
     if not sid:
         sid = "UNKNOWN"
     with transaction(db_path) as conn:
-        cur = conn.execute("DELETE FROM StudentActivityDone WHERE student_id=?", (sid,))
+        cur = conn.execute("DELETE FROM StudentActivityDone WHERE owner_key=current_owner() AND student_id=?", (sid,))
         n = cur.rowcount
     if n:
         log_action("RESET_COMPLETED", {"student_id": sid, "rows": n}, db_path)
@@ -1043,35 +1080,35 @@ def purge_all_demo_data(db_path: Optional[Path | str] = None) -> dict:
         # 2. Hồ sơ có tên bắt đầu bằng nhãn demo
         cur = conn.execute(
             "SELECT student_id, semester FROM StudentProfile "
-            "WHERE full_name LIKE '[DEMO]%'OR full_name LIKE '%[DEMO]%'"
+            "WHERE owner_key=current_owner() AND (full_name LIKE '[DEMO]%'OR full_name LIKE '%[DEMO]%')"
         )
         demo_profiles = cur.fetchall()
         for sid, sem in demo_profiles:
             cur = conn.execute(
-                "DELETE FROM StudentCriterionProgress WHERE student_id = ? AND semester = ?",
+                "DELETE FROM StudentCriterionProgress WHERE owner_key=current_owner() AND student_id = ? AND semester = ?",
                 (sid, sem),
             )
             counts["progress"] += int(cur.rowcount or 0)
             cur = conn.execute(
-                "DELETE FROM StudentSchedule WHERE student_id = ? AND semester = ?",
+                "DELETE FROM StudentSchedule WHERE owner_key=current_owner() AND student_id = ? AND semester = ?",
                 (sid, sem),
             )
             counts["schedule"] += int(cur.rowcount or 0)
             conn.execute(
-                "DELETE FROM StudentProfile WHERE student_id = ? AND semester = ?",
+                "DELETE FROM StudentProfile WHERE owner_key=current_owner() AND student_id = ? AND semester = ?",
                 (sid, sem),
             )
             counts["profiles"] += 1
 
         # 3. Tiến độ / thời khóa biểu còn sót của hồ sơ demo đã xoá
         cur = conn.execute(
-            "DELETE FROM StudentCriterionProgress WHERE student_id NOT IN "
-            "(SELECT student_id FROM StudentProfile)"
+            "DELETE FROM StudentCriterionProgress WHERE owner_key=current_owner() AND student_id NOT IN "
+            "(SELECT student_id FROM StudentProfile WHERE owner_key=current_owner())"
         )
         counts["progress"] += int(cur.rowcount or 0)
         cur = conn.execute(
-            "DELETE FROM StudentSchedule WHERE student_id NOT IN "
-            "(SELECT student_id FROM StudentProfile)"
+            "DELETE FROM StudentSchedule WHERE owner_key=current_owner() AND student_id NOT IN "
+            "(SELECT student_id FROM StudentProfile WHERE owner_key=current_owner())"
         )
         counts["schedule"] += int(cur.rowcount or 0)
         # Bảng AIAnalyses ở vài bản không có cột is_demo → kiểm tra schema trước.
@@ -1104,19 +1141,19 @@ def wipe_demo_profile(db_path: Optional[Path | str] = None) -> dict:
     with transaction(db_path) as conn:
         demo_ids = [
             str(row[0]) for row in conn.execute(
-                "SELECT student_id FROM StudentProfile WHERE full_name LIKE '[DEMO]%' "
-                "OR full_name LIKE '%[DEMO]%'"
+                "SELECT student_id FROM StudentProfile WHERE owner_key=current_owner() AND (full_name LIKE '[DEMO]%' "
+                "OR full_name LIKE '%[DEMO]%')"
             )
         ]
         for sid in demo_ids:
-            cur = conn.execute("DELETE FROM StudentCriterionProgress WHERE student_id=?", (sid,))
+            cur = conn.execute("DELETE FROM StudentCriterionProgress WHERE owner_key=current_owner() AND student_id=?", (sid,))
             counts["progress"] += int(cur.rowcount or 0)
-            cur = conn.execute("DELETE FROM StudentSchedule WHERE student_id=?", (sid,))
+            cur = conn.execute("DELETE FROM StudentSchedule WHERE owner_key=current_owner() AND student_id=?", (sid,))
             counts["schedule"] += int(cur.rowcount or 0)
-            cur = conn.execute("DELETE FROM StudentProfile WHERE student_id=?", (sid,))
+            cur = conn.execute("DELETE FROM StudentProfile WHERE owner_key=current_owner() AND student_id=?", (sid,))
             counts["profiles"] += int(cur.rowcount or 0)
         # TKB mẫu có thể nằm dưới MSSV khác: xoá theo cờ is_demo
-        cur = conn.execute("DELETE FROM StudentSchedule WHERE is_demo = 1 OR synced_from LIKE '%DEMO%'")
+        cur = conn.execute("DELETE FROM StudentSchedule WHERE owner_key=current_owner() AND (is_demo = 1 OR synced_from LIKE '%DEMO%')")
         counts["schedule"] += int(cur.rowcount or 0)
     return counts
 
@@ -1131,7 +1168,7 @@ def clear_criterion_progress(student_id: str, semester: str,
     """
     with transaction(db_path) as conn:
         cur = conn.execute(
-            "DELETE FROM StudentCriterionProgress WHERE student_id=? AND semester=?",
+            "DELETE FROM StudentCriterionProgress WHERE owner_key=current_owner() AND student_id=? AND semester=?",
             (student_id, semester),
         )
         return int(cur.rowcount or 0)
@@ -1174,7 +1211,7 @@ def replace_criterion_progress(student_id: str, semester: str, rows: list[dict],
             for row in conn.execute("SELECT code, max_score FROM DRLCriteria")
         }
         conn.execute(
-            "DELETE FROM StudentCriterionProgress WHERE student_id=? AND semester=?",
+            "DELETE FROM StudentCriterionProgress WHERE owner_key=current_owner() AND student_id=? AND semester=?",
             (student_id, semester),
         )
         records = []
@@ -1198,8 +1235,8 @@ def replace_criterion_progress(student_id: str, semester: str, rows: list[dict],
             ))
         conn.executemany(
             """INSERT INTO StudentCriterionProgress(student_id, semester, criterion_code,
-                   current_score, max_score, status, updated_at)
-               VALUES (?,?,?,?,?,?,?)""",
+                   current_score, max_score, status, updated_at, owner_key)
+               VALUES (?,?,?,?,?,?,?,current_owner())""",
             records,
         )
     return len(rows)
@@ -1214,7 +1251,7 @@ def get_criterion_progress(student_id: str, semester: str,
                   COALESCE(c.mandatory, 0) AS mandatory
            FROM StudentCriterionProgress pr
            LEFT JOIN DRLCriteria c ON c.code = pr.criterion_code
-           WHERE pr.student_id = ? AND pr.semester = ?
+           WHERE pr.owner_key=current_owner() AND pr.student_id = ? AND pr.semester = ?
            ORDER BY pr.criterion_code""",
         (student_id, semester),
         db_path,
@@ -1230,11 +1267,11 @@ def replace_schedule(student_id: str, semester: str, rows: list[dict],
                      db_path: Optional[Path | str] = None) -> int:
     now = utcnow_iso()
     with transaction(db_path) as conn:
-        conn.execute("DELETE FROM StudentSchedule WHERE student_id=?", (student_id,))
+        conn.execute("DELETE FROM StudentSchedule WHERE owner_key=current_owner() AND student_id=?", (student_id,))
         conn.executemany(
             """INSERT INTO StudentSchedule(student_id, semester, course_code, course_name,
-                   day_of_week, start_time, end_time, room, campus, synced_from, is_demo, updated_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   day_of_week, start_time, end_time, room, campus, synced_from, is_demo, updated_at, owner_key)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,current_owner())""",
             [
                 (
                     student_id,
@@ -1296,8 +1333,8 @@ def add_schedule_entry(student_id: str, semester: str, entry: dict,
             """INSERT INTO StudentSchedule(
                    student_id, semester, course_code, course_name, day_of_week,
                    start_time, end_time, room, campus, synced_from, is_demo,
-                   updated_at, event_type, event_date, color, notes, repeat_until)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   updated_at, event_type, event_date, color, notes, repeat_until, owner_key)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,current_owner())""",
             (
                 student_id, semester, payload["course_code"], payload["course_name"],
                 payload["day_of_week"], payload["start_time"], payload["end_time"],
@@ -1319,7 +1356,7 @@ def update_schedule_entry(entry_id: int, updates: dict,
     sets = ", ".join(f"{k} = ?"for k in allowed)
     with transaction(db_path) as conn:
         conn.execute(
-            f"UPDATE StudentSchedule SET {sets} WHERE id = ?",
+            f"UPDATE StudentSchedule SET {sets} WHERE owner_key=current_owner() AND id = ?",
             [*allowed.values(), entry_id],
         )
 
@@ -1327,18 +1364,18 @@ def update_schedule_entry(entry_id: int, updates: dict,
 def delete_schedule_entry(entry_id: int,
                           db_path: Optional[Path | str] = None) -> None:
     with transaction(db_path) as conn:
-        conn.execute("DELETE FROM StudentSchedule WHERE id = ?", (entry_id,))
+        conn.execute("DELETE FROM StudentSchedule WHERE owner_key=current_owner() AND id = ?", (entry_id,))
 
 
 def get_schedule_entry(entry_id: int,
                        db_path: Optional[Path | str] = None) -> Optional[dict]:
-    df = query_df("SELECT * FROM StudentSchedule WHERE id = ?", (entry_id,), db_path)
+    df = query_df("SELECT * FROM StudentSchedule WHERE owner_key=current_owner() AND id = ?", (entry_id,), db_path)
     return df.iloc[0].to_dict() if not df.empty else None
 
 
 def get_schedule(student_id: str, db_path: Optional[Path | str] = None) -> pd.DataFrame:
     return query_df(
-        """SELECT * FROM StudentSchedule WHERE student_id = ?
+        """SELECT * FROM StudentSchedule WHERE owner_key=current_owner() AND student_id = ?
            ORDER BY CASE day_of_week
                 WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3
                 WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6
@@ -1380,11 +1417,11 @@ def dashboard_stats(db_path: Optional[Path | str] = None) -> dict:
             "n_potential": one("SELECT COUNT(*) FROM Activities WHERE relevance_label='POTENTIAL_DRL'"),
             "n_insufficient": one("SELECT COUNT(*) FROM Activities WHERE relevance_label='INSUFFICIENT_INFO'"),
             "n_not_relevant": one("SELECT COUNT(*) FROM Activities WHERE relevance_label='NOT_RELEVANT'"),
-            "n_schedule": one("SELECT COUNT(*) FROM StudentSchedule"),
+            "n_schedule": one("SELECT COUNT(*) FROM StudentSchedule WHERE owner_key=current_owner()"),
             "n_criteria": one("SELECT COUNT(*) FROM DRLCriteria"),
-            "n_completed": one("SELECT COUNT(DISTINCT d.activity_id) FROM StudentActivityDone d JOIN Activities a ON a.id=d.activity_id WHERE d.student_id=? AND a.is_demo=0", (sid,)),
-            "n_completed_unavailable": one("SELECT COUNT(DISTINCT d.activity_id) FROM StudentActivityDone d LEFT JOIN Activities a ON a.id=d.activity_id WHERE a.id IS NULL AND d.student_id=?", (sid,)),
-            "n_completed_verified": one("SELECT COUNT(DISTINCT d.activity_id) FROM StudentActivityDone d JOIN Activities a ON a.id=d.activity_id WHERE d.student_id=? AND a.is_demo=0 AND (" + verified_sql("a") + ")", (sid,)),
+            "n_completed": one("SELECT COUNT(DISTINCT d.activity_id) FROM StudentActivityDone d JOIN Activities a ON a.id=d.activity_id WHERE d.owner_key=current_owner() AND d.student_id=? AND a.is_demo=0", (sid,)),
+            "n_completed_unavailable": one("SELECT COUNT(DISTINCT d.activity_id) FROM StudentActivityDone d LEFT JOIN Activities a ON a.id=d.activity_id WHERE d.owner_key=current_owner() AND a.id IS NULL AND d.student_id=?", (sid,)),
+            "n_completed_verified": one("SELECT COUNT(DISTINCT d.activity_id) FROM StudentActivityDone d JOIN Activities a ON a.id=d.activity_id WHERE d.owner_key=current_owner() AND d.student_id=? AND a.is_demo=0 AND (" + verified_sql("a") + ")", (sid,)),
         }
     finally:
         conn.close()

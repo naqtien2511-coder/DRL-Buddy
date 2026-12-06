@@ -78,7 +78,7 @@ const assert=require('node:assert/strict');
   user={id:777,username:'fixture',display_name:'Fixture Student',email:'fixture@example.test',google_linked:true,has_password:true};
   await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);await launcher.click();await next();await step(2);
   assert.match(await p.locator('#account-tutorial-title').innerText(),/đã đăng nhập/);
-  await next();await step(3);assert.match(await p.locator('#account-tutorial-description').innerText(),/dùng chung/);
+  await next();await step(3);assert.match(await p.locator('#account-tutorial-description').innerText(),/lưu riêng theo tài khoản/);
   await next();await step(4);assert.match(await p.locator('#account-tutorial-description').innerText(),/JSON/);
   await p.keyboard.press('Escape');assert.equal(await guide.count(),0);
   assert.equal(await p.locator('.tutorial-spotlight').count(),0);

@@ -282,7 +282,7 @@ def _migrate_orphan_entries(student_id: str) -> int:
             database.update_schedule_entry(int(row.id), {}, db_path=None)
             with database.transaction() as conn:
                 conn.execute(
-                    "UPDATE StudentSchedule SET student_id = ? WHERE id = ?",
+                    "UPDATE StudentSchedule SET student_id = ? WHERE owner_key=current_owner() AND id = ?",
                     (student_id, int(row.id)),
                 )
             moved += 1

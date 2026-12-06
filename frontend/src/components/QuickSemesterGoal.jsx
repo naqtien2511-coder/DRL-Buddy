@@ -35,7 +35,7 @@ export default function QuickSemesterGoal({profile={},isGuest,onSaved,onOpenAcco
     <form className="pulse-goal-form" onSubmit={save} noValidate aria-label="Điều chỉnh mục tiêu kỳ này" aria-busy={saving} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}}}>
      <label className="sr-only" htmlFor={id}>Điểm mục tiêu kỳ này</label>
      <div className="pulse-goal-controls"><input ref={input} id={id} type="number" inputMode="decimal" min="0.01" max="100" step="any" placeholder="90" value={value} onChange={e=>{setValue(e.target.value);setError('');}} disabled={saving} aria-invalid={!!error} aria-describedby={error?`${id}-error`:`${id}-note`}/><span>điểm</span><button type="submit" disabled={saving}>{saving?'Đang lưu…':'Lưu'}</button><button type="button" onClick={close} disabled={saving}>Hủy</button></div>
-     <small id={`${id}-note`}>{isGuest?'Mục tiêu lưu trên máy chủ dùng chung.':'Chỉ đổi mục tiêu, không đổi điểm hiện tại.'}</small>
+     <small id={`${id}-note`}>{isGuest?'Mục tiêu lưu cho phiên khách; chưa gắn với tài khoản.':'Chỉ đổi mục tiêu, không đổi điểm hiện tại.'}</small>
      {error&&<p id={`${id}-error`} role="alert">{error}{(!snapshot.current?.student_id||!snapshot.current?.semester)&&<button type="button" onClick={onOpenAccount}>Mở hồ sơ</button>}</p>}
     </form>}
    <span className="sr-only" role="status">{status}</span>

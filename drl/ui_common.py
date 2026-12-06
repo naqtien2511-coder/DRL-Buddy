@@ -535,16 +535,20 @@ def apply_sync_payload(payload: dict, db_path=None) -> dict:
         name = framework_name or packet_name or code
         if max_score is None:
             missing_max.append(code)
-        database.upsert_criterion({
-            "code": code,
-            "name": name,
-            "category": (existing or {}).get("category", ""),
-            "max_score": max_score if max_score is not None else 0.0,
-            "mandatory": bool(row.get("mandatory", (existing or {}).get("mandatory", 0))),
-            "evidence_required": (existing or {}).get("evidence_required", ""),
-            "rule_reference": (existing or {}).get("rule_reference", ""),
-            "is_demo": (existing or {}).get("is_demo", int(is_demo)),
-        }, db_path)
+        # Account/guest imports must not publish private JSON names or alter
+        # the shared official framework. Their scores/maxima stay in owned rows.
+        from .academic_scope import current_owner
+        if not current_owner():
+            database.upsert_criterion({
+                "code": code,
+                "name": name,
+                "category": (existing or {}).get("category", ""),
+                "max_score": max_score if max_score is not None else 0.0,
+                "mandatory": bool(row.get("mandatory", (existing or {}).get("mandatory", 0))),
+                "evidence_required": (existing or {}).get("evidence_required", ""),
+                "rule_reference": (existing or {}).get("rule_reference", ""),
+                "is_demo": (existing or {}).get("is_demo", int(is_demo)),
+            }, db_path)
 
     # 2. Hồ sơ sinh viên (giữ nguyên target_score cũ nếu có)
     old_profile = database.get_profile(student_id, semester, db_path)

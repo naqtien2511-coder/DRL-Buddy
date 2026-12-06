@@ -22,7 +22,7 @@ def _clean(o: Any) -> Any:
     if isinstance(o, pd.Series):
         return o.tolist()
     if isinstance(o, dict):
-        return {str(k): _clean(v) for k, v in o.items()}
+        return {str(k): _clean(v) for k, v in o.items() if k != "owner_key"}
     if isinstance(o, (list, tuple, set)):
         return [_clean(v) for v in o]
     if isinstance(o, np.integer):

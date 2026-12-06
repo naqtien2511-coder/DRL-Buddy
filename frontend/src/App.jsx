@@ -239,7 +239,7 @@ export default function App() {
         <div data-workspace-content className={`${tab === "dashboard" ? "dashboard-content-width" : ""} mx-auto flex min-h-[80vh] max-w-[1040px] flex-col px-5 pb-32 pt-[68px] sm:px-6 lg:pt-[92px]`}>
           {["dashboard", "warehouse"].includes(tab) && <CollectionNotice compact={tab === "warehouse"} collection={collection} onOpenWarehouse={() => { collection.dismiss(); nav("warehouse"); }} onOpenCrawler={() => nav("crawler")} onOpenIngest={() => nav("ingest")} />}
           <div
-            key={tab}
+            key={`${tab}:${user?.id||"guest"}`}
             data-page={tab}
             className={`${tab !== "dashboard" ? "workspace-page " : ""}${pageAnim ? "page-content page-fade-in" : "page-content"} ${tab === "dashboard" ? "dark:[&_.card]:!border dark:[&_.card]:!border-[#1E293B] dark:[&_.card]:!bg-[#0F172A] dark:[&_.card]:!shadow-none" : ""}`}
           >

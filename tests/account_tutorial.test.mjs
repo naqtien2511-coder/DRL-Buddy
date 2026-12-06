@@ -13,10 +13,10 @@ test('guest tutorial distinguishes alternative sign-ins and no-config fallback',
   assert.match(missing[1].body,/chưa được cấu hình/);
   assert.match(accountTutorialSteps()[1].body,/Đang kiểm tra/);
 });
-test('signed-in tutorial never requests reauthentication and discloses shared data', () => {
+test('signed-in tutorial never requests reauthentication and explains per-account data', () => {
   const steps = accountTutorialSteps({signedIn:true});
   assert.equal(steps.length,4);
   assert.match(steps[1].body,/không cần đăng xuất/);
-  assert.match(steps[2].body,/dùng chung.*chưa tách riêng/);
+  assert.match(steps[2].body,/dữ liệu học tập.*lưu riêng theo tài khoản/);
   assert.match(steps[3].body,/không yêu cầu mật khẩu HCMUS/);
 });

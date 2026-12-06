@@ -23,7 +23,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  assert.equal(await p.locator('.dashboard').count(),0);assert.equal(await p.locator('[data-page="landing"]').count(),0);assert.ok(reads.every(k=>k==='auth/me'));assert.deepEqual(writes,[]);
  releaseAuth();hold=null;await p.locator('[data-page="landing"]').waitFor();
  assert.equal(await p.locator('.account-toolbar').count(),0);assert.equal(await p.locator('.mobile-navigation').count(),0);assert.equal(await p.locator('.buddy-chat-launcher').count(),0);
- assert.equal(await p.getByRole('heading',{level:1}).count(),1);assert.match(await p.locator('.landing-data-note').innerText(),/dùng chung.*chưa tách riêng/);
+ assert.equal(await p.getByRole('heading',{level:1}).count(),1);assert.match(await p.locator('.landing-data-note').innerText(),/lưu riêng.*dữ liệu học tập/);
  assert.ok(reads.every(k=>k==='auth/me'),'marketing page does not read shared student data or inventory');assert.deepEqual(writes,[]);
  for(const theme of ['light','dark']){
   await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);

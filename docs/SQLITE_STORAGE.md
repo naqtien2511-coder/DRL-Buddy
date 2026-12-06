@@ -16,7 +16,7 @@
 | Thời khóa biểu / lịch cá nhân | `StudentSchedule` |
 | Nhật ký thao tác và kết quả phân tích AI | `AuditLogs`, `AIAnalyses` |
 
-**Giới hạn hiện tại:** dữ liệu học tập vẫn là kho dùng chung như kiến trúc hiện có; avatar gắn với từng tài khoản. SQLite không tự bổ sung phân quyền hay cô lập dữ liệu học tập theo user. Tùy chọn giao diện phía trình duyệt, bản nháp chưa Lưu, lịch sử chat tạm thời và tiến độ crawler đang chạy không nằm trong các bảng nghiệp vụ trên; tiến độ job trong bộ nhớ có thể mất khi restart. Không lưu mật khẩu cổng trường. SQLite/backup chưa được mã hóa ở mức file: cần mã hóa ổ đĩa nếu dữ liệu nhạy cảm.
+**Phạm vi theo tài khoản:** hồ sơ, điểm/tiến độ, mục tiêu, lịch học, đánh dấu tham gia và lịch sử đồng bộ có `owner_key` riêng theo phiên đăng nhập; avatar vẫn gắn với tài khoản. Các tài khoản dùng cùng MSSV không ghi đè nhau. Dữ liệu cũ chưa rõ chủ sở hữu được giữ nguyên trong phạm vi legacy, không tự gán; đăng nhập rồi nhập lại JSON một lần. Dữ liệu khách gắn với cookie trình duyệt (30 ngày), không tự chuyển vào tài khoản. Hoạt động/bài đăng và khung tiêu chí chính thức vẫn là danh mục chung. Các API quản trị danh mục/cấu hình cần được bảo vệ riêng trước khi mở public. Tùy chọn giao diện phía trình duyệt, bản nháp chưa Lưu, lịch sử chat tạm thời và tiến độ crawler đang chạy không nằm trong các bảng nghiệp vụ trên; tiến độ job trong bộ nhớ có thể mất khi restart. Không lưu mật khẩu cổng trường. SQLite/backup chưa được mã hóa ở mức file: cần mã hóa ổ đĩa nếu dữ liệu nhạy cảm.
 
 ## Khởi tạo và kiểm tra
 

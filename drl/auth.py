@@ -235,6 +235,11 @@ def delete_account(user_id: int, password: Optional[str] = None) -> None:
         if row["password_hash"]:
             if not password or not verify_password(password, row["password_hash"]):
                 raise ValueError("Mật khẩu xác nhận không đúng.")
+        # Delete only this account's academic records in the same transaction.
+        existing = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for table in database.ACADEMIC_TABLES:
+            if table in existing and 'owner_key' in {r[1] for r in conn.execute(f'PRAGMA table_info({table})')}:
+                conn.execute(f'DELETE FROM {table} WHERE owner_key=?', (f'user:{int(user_id)}',))
         conn.execute("DELETE FROM sessions WHERE user_id=?", (user_id,))
         conn.execute("DELETE FROM users WHERE id=?", (user_id,))
 

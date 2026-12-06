@@ -38,7 +38,7 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
     setData(null);
     api.get("/dashboard").then(value => { if (active) setData(value); }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
-  }, [refreshToken, retry]);
+  }, [refreshToken, retry, user?.id]);
 
   const synced = () => {
     setSyncVersion(value => value + 1);
@@ -55,7 +55,7 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
     {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
     <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
       <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} accountUser={user} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <ProfileCard loading profile={{}} accountUser={user} />}</div>
-      <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard syncStatus={data?.sync_status} onSynced={synced} /></div>
+      <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard accountUser={user} syncStatus={data?.sync_status} onSynced={synced} /></div>
     </section>
     <section className="account-workspace-intro account-overview-strip" aria-label="Tổng quan hồ sơ và dữ liệu">
       <div className="account-session-summary"><span className="account-session-symbol"><UserRound size={21}/></span><div><span className="account-overview-label">Tài khoản ĐRL Buddy</span><strong>{user ? user.display_name || user.username || 'Đã đăng nhập' : 'Bạn đang ở chế độ khách'}</strong><p>{user ? 'Quản lý thông tin đăng nhập ở mục bảo mật.' : 'Vẫn có thể cập nhật hồ sơ & nhập JSON.'}</p></div>{!user&&<button onClick={onOpenLogin}>Đăng nhập<ArrowRight size={14}/></button>}</div>
@@ -75,7 +75,7 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
         <h2>Dữ liệu rõ ràng, an tâm sử dụng</h2>
         <p>Tài khoản đăng nhập và hồ sơ sinh viên là hai phần riêng. ĐRL Buddy không cần mật khẩu cổng trường của bạn.</p>
         <div className="account-guide-links"><a href="#account-profile" onClick={e=>navigateSection(e,"account-profile")}><span><ContactRound size={17} />Hồ sơ & mục tiêu ĐRL</span><ArrowRight size={15} /></a><a href="#account-sync" onClick={e=>navigateSection(e,"account-sync")}><span><FileJson size={17} />Đồng bộ dữ liệu HCMUS</span><ArrowRight size={15} /></a></div>
-        <div className="account-scope-notice"><LockKeyhole size={17} aria-hidden="true" /><p>Hồ sơ và dữ liệu học tập hiện lưu chung trên máy chủ, chưa tách riêng theo tài khoản.</p></div>
+        <div className="account-scope-notice"><LockKeyhole size={17} aria-hidden="true" /><p>Khi đăng nhập, hồ sơ, tiến độ và thời khóa biểu được lưu riêng theo tài khoản. Dữ liệu ở chế độ khách không tự chuyển vào tài khoản.</p></div>
         <details className="account-sync-explainer"><summary><CircleHelp size={14} />Đồng bộ hoạt động thế nào?</summary><p>Nhập file JSON hoặc dùng extension từ trình duyệt của bạn. ĐRL Buddy không tự đăng nhập cổng trường và không yêu cầu mật khẩu HCMUS.</p></details>
         <button className="account-settings-link" onClick={onOpenSettings}><Settings2 size={16} aria-hidden="true" />Cài đặt giao diện & kết nối<ArrowRight size={14} /></button>
       </aside>

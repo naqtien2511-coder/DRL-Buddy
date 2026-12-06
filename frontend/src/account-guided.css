@@ -177,3 +177,12 @@
 
 [data-theme="dark"] .character-option { color:#cbd5e1; }
 [data-theme="dark"] .character-stage-name span { color:#94a3b8; }
+
+/* When the two data panels share a row, their outer cards share its height.
+   Intrinsic content still sizes the row; no fixed height or mobile stretching. */
+@media(min-width:1100px) {
+ :root .ocean-app .account-guided .account-workspace { align-items:stretch; }
+ :root .ocean-app .account-guided .account-workspace > div { display:flex; align-items:stretch; }
+}
+
+.sync-storage-note { margin:10px 0 0; font-size:13px; line-height:1.65; color:var(--account-note,var(--ui-muted)); }

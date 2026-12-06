@@ -10,6 +10,12 @@ Chạy:
 from __future__ import annotations
 
 from pathlib import Path
+import re
+import secrets
+
+from drl.academic_scope import academic_owner
+from backend.deps import _session_user
+from starlette.concurrency import run_in_threadpool
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -44,8 +50,22 @@ app.add_middleware(
 @app.middleware("http")
 async def _no_cache_index(request: Request, call_next):
     """Keep the entrypoint and live API state out of browser/proxy caches."""
-    resp = await call_next(request)
     path = request.url.path
+    if path.startswith('/api/'):
+        user = await run_in_threadpool(_session_user, request)
+        guest = request.cookies.get('drl_guest_scope', '')
+        fresh_guest = not re.fullmatch(r'[A-Za-z0-9_-]{43}', guest)
+        if fresh_guest:
+            guest = secrets.token_urlsafe(32)
+        owner = f"user:{user['id']}" if user else f"guest:{guest}"
+        # ContextVars are copied into FastAPI's sync endpoint threadpool.
+        with academic_owner(owner):
+            resp = await call_next(request)
+        if not user and fresh_guest:
+            resp.set_cookie('drl_guest_scope', guest, max_age=30*86400,
+                            httponly=True, samesite='lax', secure=request.url.scheme == 'https', path='/')
+    else:
+        resp = await call_next(request)
     if path == "/" or path.endswith(".html") or path.startswith("/api/"):
         resp.headers["Cache-Control"] = "no-store"
     return resp

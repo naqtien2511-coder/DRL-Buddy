@@ -146,13 +146,18 @@ def test_manifest_preserves_old_permissions():
 
 
 def test_school_sync_keeps_score_when_only_timetable(client):
-    database.upsert_profile({'student_id': '00000001', 'semester': 'HK1_2026_2027', 'current_total_score': 61, 'target_score': 90})
+    from drl.academic_scope import academic_owner
+    client.get('/api/v1/auth/me')
+    owner = 'guest:' + client.cookies.get('drl_guest_scope')
+    with academic_owner(owner):
+        database.upsert_profile({'student_id': '00000001', 'semester': 'HK1_2026_2027', 'current_total_score': 61, 'target_score': 90})
     payload = json.loads((Path(__file__).resolve().parents[1] / 'devtests/fixtures_sync_real.json').read_text())
     r = client.post('/api/v1/extension/sync', json={'payload': payload})
     assert r.status_code == 200 and r.json()['ok'], r.text
-    profile = database.get_profile('00000001', 'HK1_2026_2027')
-    assert profile['current_total_score'] == 61 and profile['target_score'] == 90
-    assert len(database.get_schedule('00000001')) == 7
+    with academic_owner(owner):
+        profile = database.get_profile('00000001', 'HK1_2026_2027')
+        assert profile['current_total_score'] == 61 and profile['target_score'] == 90
+        assert len(database.get_schedule('00000001')) == 7
 
 
 def test_facebook_fallback_distinct_and_dedup(client):

@@ -19,8 +19,8 @@ def test_save_verified_updates_all_displays_without_relabeling(tmp_path, monkeyp
     monkeypatch.setattr(config, 'DB_PATH', db)
     database.init_db(db)
     aid = database.insert_activity({'title': 'Workshop kiểm thử', 'criterion_code': 'TC_1', 'relevance_label': 'POTENTIAL_DRL'}, db)
-    database.mark_activity_done(aid, db_path=db)
     client = TestClient(app)
+    assert client.post(f'/api/v1/activities/{aid}', json={'done': True}).status_code == 200
     assert client.post(f'/api/v1/activities/{aid}', json={'status': 'VERIFIED', 'label': 'POTENTIAL_DRL'}).status_code == 200
     d = client.get('/api/v1/dashboard').json()
     assert d['stats']['n_verified'] == d['stats']['n_completed_verified'] == 1

@@ -34,4 +34,4 @@ echo "[4/4] Khởi động Backend tại http://localhost:8000 (Ctrl+C để d�
 echo "  REST API:  http://localhost:8000/api/v1/..."
 echo "  Swagger:   http://localhost:8000/api/v1/docs"
 echo "  SPA:       http://localhost:8000/"
-exec python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+exec python3 -m backend.start

@@ -82,11 +82,12 @@
         if (errors.length) throw new Error(errors.slice(0, 3).join(' '));
         const web = await authorizeWeb();
         button.disabled = true;
-        setStatus(els.exportMsg, 'Đang gửi gói đồng bộ…');
-        const r = await fetch(web + '/api/v1/extension/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', body: JSON.stringify({ payload }), signal: AbortSignal.timeout(30000) });
-        const result = await r.json();
-        if (!r.ok || !result.ok) throw new Error(result.errors?.join(' ') || (typeof result.detail === 'string' ? result.detail : 'Không đồng bộ được. Hãy kiểm tra URL Web.'));
-        setStatus(els.exportMsg, 'Đã gửi gói về Smart DRL. Tải lại trang Web để xem dữ liệu mới.', 'ok');
+        // Cross-origin requests deliberately omit cookies; they cannot prove
+        // which Web account owns this private academic JSON. Never report a
+        // detached guest import as saved to the signed-in Web account.
+        await exportJson();
+        await chrome.tabs.create({ url: web });
+        setStatus(els.exportMsg, 'Đã mở Web. Đăng nhập đúng tài khoản → Tài khoản → nhập file JSON vừa xuất để lưu riêng.', 'ok');
       } catch (e) { setStatus(els.exportMsg, e.message, 'err'); }
       finally { button.disabled = false; }
     });

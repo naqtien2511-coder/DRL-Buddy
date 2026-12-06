@@ -29,4 +29,4 @@ jobs:
       - name: Install backend dependencies
         run: pip install -r requirements-dev.txt
       - name: Run focused regression tests
-        run: python -m pytest tests/test_sqlite_storage.py tests/test_account_character.py tests/test_auth_without_firebase.py tests/test_google_config.py tests/test_crawl_jobs.py tests/test_math_crawler.py tests/test_activity_overview.py tests/test_verification_consistency.py tests/test_dashboard_participation_counts.py tests/test_registration_links.py -q
+        run: python -m pytest tests/test_account_academic_scope.py tests/test_sqlite_storage.py tests/test_account_character.py tests/test_auth_without_firebase.py tests/test_google_config.py tests/test_crawl_jobs.py tests/test_math_crawler.py tests/test_activity_overview.py tests/test_verification_consistency.py tests/test_dashboard_participation_counts.py tests/test_registration_links.py -q

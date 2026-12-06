@@ -64,11 +64,15 @@ def add_entry(req: ScheduleEntryIn):
 
 @router.patch("/{entry_id}")
 def update_entry(entry_id: int, req: SchedulePatchIn) -> OkResponse:
+    if not database.get_schedule_entry(entry_id):
+        raise HTTPException(404, "Không tìm thấy mục lịch trong tài khoản của bạn.")
     database.update_schedule_entry(entry_id, req.updates)
     return {"ok": True}
 
 
 @router.delete("/{entry_id}")
 def delete_entry(entry_id: int) -> OkResponse:
+    if not database.get_schedule_entry(entry_id):
+        raise HTTPException(404, "Không tìm thấy mục lịch trong tài khoản của bạn.")
     database.delete_schedule_entry(entry_id)
     return {"ok": True}

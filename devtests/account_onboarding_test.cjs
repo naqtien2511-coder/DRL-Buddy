@@ -34,7 +34,7 @@ const assert = require('node:assert/strict');
   await p.waitForTimeout(80);
   assert.ok(await guide.getByText('chrome://extensions',{exact:true}).isVisible());
   assert.equal(await guide.locator('.sync-extension-download[download]').getAttribute('href'),'/api/extension/download');
-  assert.match(await guide.innerText(),/Quét trang/);assert.match(await guide.innerText(),/Xuất hcmus_sync.json/);assert.match(await guide.innerText(),/lưu chung/);
+  assert.match(await guide.innerText(),/Quét trang/);assert.match(await guide.innerText(),/Xuất hcmus_sync.json/);assert.match(await guide.innerText(),/lưu riêng theo tài khoản/);
   for(const theme of ['light','dark']){
    await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
    for(const width of [1440,1280,1024,768,390,320]){

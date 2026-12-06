@@ -8,7 +8,7 @@ import { useToast } from "../context/ToastContext.jsx";
 import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download, Play, X } from "lucide-react";
 
 /** Thẻ đồng bộ: textarea 90px (3-4 dòng) + kéo-thả file JSON + nút chạy. */
-export default function SyncCard({ onSynced, syncStatus }) {
+export default function SyncCard({ onSynced, syncStatus, accountUser }) {
   const toast = useToast();
   const [text, setText] = useState("");
   const [msg, setMsg] = useState(null); // {type, text}
@@ -85,6 +85,9 @@ export default function SyncCard({ onSynced, syncStatus }) {
         onChange={e => { onFile(e.target.files?.[0]); e.target.value = ""; }}
       />
       <div className="sync-auto-note"><Check size={14} aria-hidden="true" /> Chọn hoặc thả file là tự động đồng bộ</div>
+      <p className="sync-storage-note" role="status">{Number(syncStatus?.count)>0
+        ? (accountUser?'Dữ liệu HCMUS đã được lưu cho tài khoản này. Không cần nhập lại JSON khi đăng nhập lại; chỉ nhập khi muốn cập nhật.':'Dữ liệu đã được lưu cho phiên khách trên trình duyệt này. Đăng nhập rồi nhập lại JSON để lưu riêng theo tài khoản.')
+        : (accountUser?'Nhập JSON khi đang đăng nhập để lưu riêng hồ sơ, tiến độ và lịch học. Nếu đã đồng bộ trước bản cập nhật tài khoản, bạn nhập lại file một lần nhé.':'Bạn đang ở chế độ khách. Đăng nhập trước khi nhập JSON nếu muốn khôi phục dữ liệu bằng tài khoản ở lần sau.')}</p>
       <details ref={guideRef} id={guideId} className="sync-json-guide" open={guideOpen} onToggle={e=>{setGuideOpen(e.currentTarget.open);if(!e.currentTarget.open)setVideoOpen(false);}}>
         <summary onClick={()=>{guideTouched.current=true;if(guideOpen)setVideoOpen(false);}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
         <div className="sync-json-guide-content">
@@ -99,7 +102,7 @@ export default function SyncCard({ onSynced, syncStatus }) {
             <li>Tự đăng nhập <strong>HCMUS Portal</strong>, mở trang TKB hoặc điểm ĐRL. Bấm biểu tượng Extension → <strong>Quét trang</strong> → kiểm tra MSSV/học kỳ → <strong>Xuất hcmus_sync.json</strong>.</li>
             <li>Quay lại đây, kéo thả file vừa tải vào khung bên trên để tự động đồng bộ. Hoặc chọn <strong>Copy JSON</strong> rồi dán bên dưới.</li>
           </ol>
-          <p className="sync-guide-privacy">Bạn tự đăng nhập trên cổng trường; không nhập mật khẩu HCMUS vào ĐRL Buddy. File có dữ liệu cá nhân, chỉ dùng trên thiết bị tin cậy. Dữ liệu nhập hiện lưu chung trên máy chủ.</p>
+          <p className="sync-guide-privacy">Bạn tự đăng nhập trên cổng trường; không nhập mật khẩu HCMUS vào ĐRL Buddy. File có dữ liệu cá nhân, chỉ dùng trên thiết bị tin cậy. Khi đăng nhập, dữ liệu nhập được lưu riêng theo tài khoản. Ô dán JSON trống không có nghĩa là dữ liệu đã mất.</p>
         </div>
       </details>
 

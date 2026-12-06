@@ -1,9 +1,9 @@
-/** View-only guidance; never imply login or private per-account student storage is required. */
+/** View-only guidance: public browsing is optional-login; signed-in imports are private per account. */
 export function accountTutorialSteps({ signedIn = false, googleStatus = 'loading' } = {}) {
   const start = { target: '.account-chip', title: 'Mở trang Tài khoản', body: 'Chọn Tài khoản ở góc trên bên phải để xem cách đăng nhập, hồ sơ và kết nối HCMUS. Đăng nhập không phải điều kiện để xem các mục công khai.' };
   if (signedIn) return [start,
     { target: '.account-identity', title: 'Bạn đã đăng nhập rồi', body: 'Kiểm tra danh tính và các tùy chọn bảo mật tại đây. Bạn không cần đăng xuất hay đăng nhập lại để tiếp tục hướng dẫn.' },
-    { target: '#profile-title', title: 'Tiếp theo · Hồ sơ sinh viên', body: 'Kiểm tra hồ sơ và mục tiêu điểm ĐRL. Lưu ý: hồ sơ cùng dữ liệu học tập hiện dùng chung trên máy chủ, chưa tách riêng theo tài khoản.' },
+    { target: '#profile-title', title: 'Tiếp theo · Hồ sơ sinh viên', body: 'Kiểm tra hồ sơ và mục tiêu điểm ĐRL. Lưu ý: khi đăng nhập, hồ sơ và dữ liệu học tập được lưu riêng theo tài khoản; dữ liệu khách không tự chuyển vào tài khoản.' },
     { target: '.sync-json-guide', title: 'Kết nối dữ liệu HCMUS', body: 'Xem hướng dẫn nhập JSON hoặc dùng extension. ĐRL Buddy không tự đăng nhập cổng trường và không yêu cầu mật khẩu HCMUS. Chọn Hoàn tất để thao tác trực tiếp.' },
   ];
   const google = googleStatus === 'true' ? {

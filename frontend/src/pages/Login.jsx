@@ -45,6 +45,6 @@ export default function Login({ user, onClose, onOpenAccount, onAuthChange, moti
     <button className="login-guest" disabled={busy} onClick={()=>requestExit(onOpenAccount)}>Chưa đăng nhập? Vẫn có thể mở hồ sơ & nhập JSON<ArrowRight size={16}/></button>
    </section>
   </div>
-  <footer className="login-footer"><span>ĐRL Buddy · Người bạn nhỏ của học kỳ</span><span>Hồ sơ và dữ liệu học tập hiện dùng chung trên máy chủ, chưa tách riêng theo tài khoản.</span></footer>
+  <footer className="login-footer"><span>ĐRL Buddy · Người bạn nhỏ của học kỳ</span><span>Đăng nhập để lưu riêng hồ sơ và dữ liệu HCMUS cho những lần quay lại.</span></footer>
  </main>;
 }

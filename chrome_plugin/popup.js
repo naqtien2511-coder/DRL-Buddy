@@ -344,7 +344,7 @@ async function exportJson() {
     const dataUrl = `data:application/json;charset=utf-8,${encodeURIComponent(json)}`;
     await chrome.downloads.download({ url: dataUrl, filename, saveAs: true });
     setStatus(els.exportMsg,
-      `Đã xuất ${filename}. Mở Web App → Tab 1 → tải file này lên.`, "ok");
+      `Đã xuất ${filename}. Mở Web → đăng nhập → Tài khoản → nhập file này để lưu riêng.`, "ok");
     return;
   } catch (errorDownload) {
     // Cách 2: object URL + thẻ <a download>
@@ -364,7 +364,7 @@ async function exportJson() {
       await copyJson();
       setStatus(els.exportMsg,
         "Không tải được file trực tiếp. Đã tự động copy JSON vào clipboard · "
-        + "hãy dán vào Tab 1 của Web App.", "warn");
+        + "hãy đăng nhập Web rồi dán vào mục Đồng bộ JSON.", "warn");
     }
   }
 }

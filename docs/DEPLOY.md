@@ -33,7 +33,7 @@ docker run --rm -p 8000:8000 -e SMART_DRL_DB=/var/data/drl-buddy.db -v drl-buddy
 
 ## Cảnh báo trước khi dùng thật
 
-Database nghiệp vụ hiện dùng chung, chưa tách theo tài khoản. Một số endpoint thay đổi dữ liệu/cấu hình chưa có kiểm tra quyền quản trị. Public demo chỉ dùng dữ liệu giả hoặc công khai. Cần bổ sung phân quyền, cô lập dữ liệu, rate limiting và bảo vệ cấu hình trước khi vận hành nhiều người dùng thật.
+Hồ sơ, tiến độ và lịch học đã tách theo tài khoản; dữ liệu legacy chưa rõ chủ cần nhập lại JSON một lần sau đăng nhập. Danh mục hoạt động/bài đăng vẫn dùng chung. Một số endpoint thay đổi dữ liệu/cấu hình chưa có kiểm tra quyền quản trị. Public demo chỉ dùng dữ liệu giả hoặc công khai. Cần bổ sung phân quyền cho API quản trị, rate limiting và bảo vệ cấu hình trước khi vận hành nhiều người dùng thật.
 
 Google OAuth có thể cần thêm domain hosting vào danh sách cho phép. Cấu hình bí mật chỉ thực hiện ngoài repo sau khi bảo vệ quyền quản trị. OCR hoặc tự động hóa trình duyệt tùy chọn có thể cần thư viện hệ thống riêng; Dockerfile cơ bản chưa cài Tesseract/Playwright.
 
@@ -54,3 +54,7 @@ Trong Google Cloud > OAuth client, thêm origin HTTPS chính xác của website 
 ## SQLite toàn ứng dụng và backup
 
 Xem [SQLITE_STORAGE.md](SQLITE_STORAGE.md) cho sơ đồ bảng, công cụ `scripts/manage_database.py init/status/backup`, và `docker compose up -d --build` với named volume. Dùng SQLite Backup API khi app đang chạy, không copy riêng `.db` bỏ sót WAL. Compose tạo volume mới rỗng và không tự nhập dữ liệu cũ; không dùng `down -v` nếu cần giữ dữ liệu. Không có thay đổi tự động sang gói Render trả phí.
+
+## Dữ liệu học tập riêng theo tài khoản
+
+Xem [ACCOUNT_ACADEMIC_SCOPE.md](ACCOUNT_ACADEMIC_SCOPE.md) cho migration giữ nguyên legacy, nhập lại JSON một lần, cookie khách, kiểm thử và luồng extension. Dùng cùng file `SMART_DRL_DB` trên persistent disk; thay đổi này không tự cấp hoặc nâng gói hosting.

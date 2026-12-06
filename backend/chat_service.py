@@ -21,7 +21,7 @@ Kho hoạt động: tìm kiếm, lọc tiêu chí, xem nội dung/bài gốc, đ
 Điểm dự kiến không phải điểm chính thức; cần xác minh với đơn vị tổ chức/quy chế.
 Thu thập tự động quét các kênh trường; Thu thập OSA nhận nội dung bài đăng thủ công.
 Tài khoản có Google hoặc tài khoản cục bộ; không cần đăng nhập để xem dữ liệu công khai.
-Hồ sơ/dữ liệu học tập hiện dùng chung trên máy chủ, chưa tách theo tài khoản.
+Hồ sơ, tiến độ và thời khóa biểu được lưu riêng theo tài khoản đăng nhập; dữ liệu khách không tự chuyển vào tài khoản.
 Kết nối HCMUS bằng nhập JSON hoặc extension; không yêu cầu mật khẩu cổng trường.
 Cài đặt có giao diện sáng/tối, giảm chuyển động và trạng thái AI do quản trị viên cấu hình trên máy chủ; người dùng không nhập API key.
 Chat không thể đăng ký, cập nhật điểm, thay đổi dữ liệu, truy cập web hoặc xác nhận đã tham gia thay người dùng.'''

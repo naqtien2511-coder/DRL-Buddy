@@ -37,7 +37,15 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
         box = target.getBoundingClientRect();
       }
       lastTarget = target;
-      const next = tutorialPosition(box,{width:Math.min(370,innerWidth-24),height:panel.current?.offsetHeight || 330},{width:innerWidth,height:innerHeight},step === 0 ? 'bottom' : 'right');
+      let next = tutorialPosition(box,{width:Math.min(370,innerWidth-24),height:panel.current?.offsetHeight || 330},{width:innerWidth,height:innerHeight},step === 0 ? 'bottom' : 'right');
+      // A responsive reflow (including taller saved-data guidance) can leave
+      // the target between the viewport middle and the caption, with no room
+      // for a spotlight. Bring it back above the caption before measuring.
+      if (!next.rect && step !== 0) {
+        window.scrollTo({top:Math.max(0,scrollY+box.top-28),behavior:'instant'});
+        box=target.getBoundingClientRect();
+        next=tutorialPosition(box,{width:Math.min(370,innerWidth-24),height:panel.current?.offsetHeight || 330},{width:innerWidth,height:innerHeight},'right');
+      }
       setRect(previous => JSON.stringify(previous) === JSON.stringify(next.rect) ? previous : next.rect);
       setPlacement(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
 

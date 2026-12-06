@@ -48,7 +48,7 @@ Phản hồi Facebook/feed: `{ok, inserted, duplicates, activities, errors, mess
 Dự án này là React/Vite + FastAPI + SQLite, không phải Next.js/PostgreSQL. `saveFetchedPosts`/`extractInfo` TypeScript không tồn tại; adapter dùng pipeline Python hiện có, không tạo kho dữ liệu thứ hai.
 
 ## Giới hạn triển khai
-Các endpoint extension dùng CORS `*`, không gửi cookie và không đổi CORS có credentials của các API khác. Chúng cùng mô hình dữ liệu chung của app hiện tại, không phải hệ thống dữ liệu tách theo từng tài khoản. Khi công khai dịch vụ nhiều người dùng cần bổ sung xác thực, phân quyền dữ liệu và rate limit ở máy chủ/reverse proxy. Chỉ cấu hình Web tin cậy.
+Các endpoint extension dùng CORS `*`, không gửi cookie và không đổi CORS có credentials của các API khác. Bài đăng/hoạt động là danh mục chung. JSON học tập không gửi trực tiếp bằng request không có cookie: nút **Xuất JSON & mở Web** xuất file rồi mở Web để bạn đăng nhập và nhập file đúng tài khoản. Endpoint sync vẫn tồn tại cho client cùng phiên; request không cookie chỉ tạo dữ liệu khách tách biệt, không cập nhật tài khoản đang đăng nhập ở cửa sổ khác. Khi công khai dịch vụ nhiều người dùng cần bổ sung xác thực, phân quyền dữ liệu và rate limit ở máy chủ/reverse proxy. Chỉ cấu hình Web tin cậy.
 
 
 Facebook reader v1.1.1: hover timestamp anchors before reading; accept top-level role=article, expand See more, and accumulate each scroll. Text must exceed 30 characters. Missing permalinks use a stable SHA-256 #post- identifier on the source page; this is not a direct link to a specific post. Photo/fbid links are preserved. Default 10 scrolls (up to 15) increases coverage but cannot guarantee 10–15 posts when Facebook loads fewer. Only user-accessible DOM is read; no login or CAPTCHA bypass.

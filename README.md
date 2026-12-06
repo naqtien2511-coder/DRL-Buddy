@@ -34,7 +34,7 @@ Xem [hướng dẫn triển khai](docs/DEPLOY.md). Cấu hình AI do chủ máy 
 
 ## Dữ liệu và bảo mật
 
-Đây là MVP dùng database chung. Đăng nhập hiện chưa bảo đảm cô lập hồ sơ, lịch và hoạt động theo từng người dùng. Một số API sửa dữ liệu/cấu hình chưa yêu cầu quyền quản trị. **Không dùng bản public cho dữ liệu sinh viên thật hoặc khóa AI thật trước khi bổ sung phân quyền và cô lập dữ liệu.**
+Đây là MVP dùng một file SQLite, nhưng hồ sơ, tiến độ, lịch học và đánh dấu tham gia đã được tách riêng theo tài khoản đăng nhập. Đăng nhập rồi nhập JSON để lưu/khôi phục cho tài khoản đó; dữ liệu legacy chưa rõ chủ cần nhập lại một lần, không tự nhận theo MSSV. Danh mục bài đăng/hoạt động vẫn dùng chung. Một số API sửa danh mục/cấu hình chưa yêu cầu quyền quản trị. **Không dùng bản public cho dữ liệu sinh viên thật hoặc khóa AI thật trước khi bảo vệ các API quản trị, HTTPS và ổ lưu trữ bền vững.** Xem [phạm vi tài khoản](docs/ACCOUNT_ACADEMIC_SCOPE.md).
 
 Không commit `.env`, private key, SQLite, phiên đăng nhập hoặc bản chụp portal thật. Lịch sử Git cũ và các fixture portal có dữ liệu thật không nằm trong bản xuất bản ban đầu.
 

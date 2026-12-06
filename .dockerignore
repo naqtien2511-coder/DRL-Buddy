@@ -14,3 +14,9 @@ devtests
 .streamlit/secrets.toml
 *service-account*.json
 *serviceAccount*.json
+
+# Never bake local SQLite databases or private backups into an image.
+**/*.db
+**/*.db-*
+**/*.sqlite*
+backups

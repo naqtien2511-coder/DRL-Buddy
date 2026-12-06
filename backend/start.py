@@ -1,13 +1,11 @@
 """Production entry point. Initialize an empty database without personal/demo data."""
 import os
-from drl import auth, config, database
+from drl.storage import initialize_storage
 
 
 def main():
     import uvicorn
-    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    database.init_db()
-    auth.init_auth()
+    initialize_storage()
     uvicorn.run('backend.main:app', host='0.0.0.0', port=int(os.environ.get('PORT', '8000')))
 
 

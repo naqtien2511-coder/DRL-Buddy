@@ -50,3 +50,7 @@ Job ở bộ nhớ tiến trình, phù hợp một instance/worker. Chuyển tra
 Đặt `GOOGLE_CLIENT_ID` trong Render > dịch vụ > Environment, giá trị là OAuth Client ID loại Web có đuôi `.apps.googleusercontent.com`. Không dùng Client Secret. Backend ưu tiên biến này cho cả `/auth/config` và xác minh token `/auth/google`. Cấu hình qua UI vẫn được hỗ trợ khi biến môi trường chưa được đặt, nhưng lưu trong SQLite tạm có thể mất sau deploy.
 
 Trong Google Cloud > OAuth client, thêm origin HTTPS chính xác của website vào Authorized JavaScript origins, không có path hoặc dấu `/` cuối. Không đưa Client Secret hay access token vào repo. Khi GOOGLE_CLIENT_ID được quản lý bằng biến môi trường, UI không thể ghi đè bằng ID khác.
+
+## SQLite toàn ứng dụng và backup
+
+Xem [SQLITE_STORAGE.md](SQLITE_STORAGE.md) cho sơ đồ bảng, công cụ `scripts/manage_database.py init/status/backup`, và `docker compose up -d --build` với named volume. Dùng SQLite Backup API khi app đang chạy, không copy riêng `.db` bỏ sót WAL. Compose tạo volume mới rỗng và không tự nhập dữ liệu cũ; không dùng `down -v` nếu cần giữ dữ liệu. Không có thay đổi tự động sang gói Render trả phí.

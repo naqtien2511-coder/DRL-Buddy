@@ -17,14 +17,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
   for(const width of [1440,1280,1024,768,390,320]){
    await p.setViewportSize({width,height:900});await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
-   const box=await p.locator('.account-mission-avatar').boundingBox(),buddy=await p.locator('.account-hero-companions .buddy-play').boundingBox();
-   assert.equal(box.width,72);assert.equal(box.height,72);assert.ok(buddy.x>=box.x+box.width+7);assert.ok(buddy.x-box.x-box.width<=13);assert.ok(buddy.x+buddy.width<=width);
+   const box=await p.locator('.account-mission-avatar').boundingBox(),portrait=await p.locator('.account-mission-avatar > svg').boundingBox();
+   assert.equal(await p.locator('.section-banner .interactive-buddy').count(),0,'no extra whale beside personal cover');
+   assert.ok(box.width>=240&&box.height>=150,'large landscape profile cover');assert.ok(portrait.width>=160,'large character, not 72px thumbnail');assert.ok(box.x>=0&&box.x+box.width<=width);
    assert.equal((await p.locator('.account-chip-avatar').boundingBox()).width,36);
    assert.equal(await p.locator('.account-chip-subtitle').innerText(),'Tài khoản ĐRL Buddy');
    assert.ok(await p.locator('.account-chip-subtitle').evaluate(e=>e.scrollWidth<=e.clientWidth),`subtitle has room at ${theme}/${width}: ${JSON.stringify(await p.locator('.account-chip-subtitle').evaluate(e=>({w:e.clientWidth,s:e.scrollWidth,font:getComputedStyle(e).fontSize})))}`);
    for(const link of await p.locator('.account-mission-steps a').all())assert.ok(await link.isVisible());
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   if(width===1440)assert.ok((await p.locator('.section-banner').boundingBox()).height<=310);
+   if(width===1440)assert.ok((await p.locator('.section-banner').boundingBox()).height<=360);
    if(out&&[1440,390,320].includes(width))await p.screenshot({path:`${out}/account-${theme}-${width}.png`});
   }
  }
@@ -57,5 +58,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   }
  }
  p.once('dialog',d=>d.accept());await p.keyboard.press('Escape');assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
- console.log('PASS 72px avatar immediately beside Buddy/36px toolbar,light+dark320–1440,short nonclipped subtitle,compact explicit Google hint/no save,3 visible hero anchors+keyboard+goal focus+security,12px creator captions/exact dark colors,3 outfits×3 wave poses/fixed elbow/no hand clipping,no runtime errors or writes');
+ console.log('PASS large personal cover/no extra whale/36px toolbar,light+dark320–1440,short nonclipped subtitle,compact explicit Google hint/no save,3 visible hero anchors+keyboard+goal focus+security,12px creator captions/exact dark colors,3 outfits×3 wave poses/fixed elbow/no hand clipping,no runtime errors or writes');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,17 @@
+# Local/VPS SQLite persistence. Does NOT provision a paid hosting resource.
+# First start uses a new empty volume; it does not import an existing local DB.
+services:
+  buddy:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PORT: "8000"
+      SMART_DRL_DB: /var/data/drl-buddy.db
+    volumes:
+      - buddy-data:/var/data
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+volumes:
+  buddy-data:

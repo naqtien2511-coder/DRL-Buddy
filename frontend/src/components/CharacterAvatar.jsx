@@ -1,17 +1,31 @@
-import {useEffect} from 'react';
+import {useEffect,useRef} from 'react';
 import useCharacterMotion from './useCharacterMotion.js';
 import {characterColor as color,normalizeCharacter} from './characterCatalog.js';
 
 /** Original inline vector art, built only from finite recipe IDs; no remote images. */
-export default function CharacterAvatar({character,label,className='',animated=false}){
+export default function CharacterAvatar({character,label,className='',animated=false,entrance='gentle'}){
  const {root,active}=useCharacterMotion(animated);
- useEffect(()=>{if(!active)return;const animation=root.current?.querySelector('.character-greeting')?.animate?.([{transform:'translateY(3px) scale(.985)'},{transform:'translateY(-1px) scale(1.012)',offset:.6},{transform:'translateY(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});return()=>animation?.cancel();},[character,active]);
+ const greeted=useRef(false);
+ useEffect(()=>{
+  if(!active||entrance==='jump'&&greeted.current)return;
+  const node=root.current?.querySelector('.character-greeting');
+  const frames=entrance==='jump'?[
+   {transform:'translateY(290px) scale(.9,1.06)',offset:0},
+   {transform:'translateY(-13px) scale(.97,1.03)',offset:.52},
+   {transform:'translateY(5px) scale(1.035,.965)',offset:.73},
+   {transform:'translateY(-3px) scale(.99,1.01)',offset:.88},
+   {transform:'translateY(0) scale(1)',offset:1},
+  ]:[{transform:'translateY(3px) scale(.985)'},{transform:'translateY(-1px) scale(1.012)',offset:.6},{transform:'translateY(0) scale(1)'}];
+  const animation=node?.animate?.(frames,{duration:entrance==='jump'?820:300,easing:'cubic-bezier(.22,.7,.3,1)',id:'character-arrival'});
+  if(animation)greeted.current=true;
+  return()=>animation?.cancel();
+ },[character,active,entrance]);
  const c=normalizeCharacter(character),skin=color('skin',c.skin),hair=color('hair_color',c.hair_color),shirt=color('shirt',c.shirt),whale=color('whale_color',c.whale_color);
  const eyes=(x,y,gap=22)=><g className="character-eyes" fill="#24384b" stroke="#24384b" strokeWidth="4" strokeLinecap="round">{c.eyes==='happy'?<><path d={`M${x-gap-5} ${y}q5-9 10 0M${x+gap-5} ${y}q5-9 10 0`} fill="none"/></>:c.eyes==='calm'?<><path d={`M${x-gap-5} ${y}h10M${x+gap-5} ${y}h10`}/></>:<><ellipse cx={x-gap} cy={y} rx="4" ry="6"/><ellipse cx={x+gap} cy={y} rx="4" ry="6"/><g fill="white" stroke="none"><circle cx={x-gap+1} cy={y-2} r="1.5"/><circle cx={x+gap+1} cy={y-2} r="1.5"/></g></>}</g>;
  const mouth=(x,y)=><g stroke="#6a4240" strokeWidth="3.5" strokeLinecap="round" fill="none">{c.mouth==='grin'?<><path d={`M${x-13} ${y}q13 23 26 0Z`} fill="#fff"/><path d={`M${x-11} ${y+2}h22`} strokeWidth="2"/></>:<path d={c.mouth==='soft'?`M${x-6} ${y}q6 5 12 0`:`M${x-11} ${y}q11 12 22 0`}/>}</g>;
  const glasses=(x,y,gap=22,square=false)=><g fill="#fff" fillOpacity=".14" stroke="#263e55" strokeWidth="4">{[-gap,gap].map(dx=>square?<rect key={dx} x={x+dx-14} y={y-12} width="28" height="24" rx="6"/>:<circle key={dx} cx={x+dx} cy={y} r="15"/>)}<path d={`M${x-gap+15} ${y-1}q${gap-15} -5 ${gap*2-30} 0`} fill="none"/></g>;
- return <svg ref={root} data-character-motion={active?"on":"off"} data-character-kind={c.kind} viewBox="0 0 280 280" className={`character-avatar ${className}`} role={label?'img':undefined} aria-label={label} aria-hidden={label?undefined:true} xmlns="http://www.w3.org/2000/svg">
-  <rect width="280" height="280" rx="38" fill={color('background',c.background)}/><circle cx="216" cy="59" r="43" fill="#fff" opacity=".2"/><circle cx="44" cy="218" r="64" fill="#fff" opacity=".14"/><path d="M33 63h12m-6-6v12M235 210h12m-6-6v12" stroke={c.background==='night'?'#abdbe6':'#77bdb6'} strokeWidth="3" strokeLinecap="round"/>
+ return <svg ref={root} data-character-motion={active?"on":"off"} data-character-kind={c.kind} data-character-entrance={entrance} viewBox="0 0 280 280" className={`character-avatar ${className}`} role={label?'img':undefined} aria-label={label} aria-hidden={label?undefined:true} xmlns="http://www.w3.org/2000/svg">
+  <g className="character-backdrop"><rect width="280" height="280" rx="38" fill={color('background',c.background)}/><circle cx="216" cy="59" r="43" fill="#fff" opacity=".2"/><circle cx="44" cy="218" r="64" fill="#fff" opacity=".14"/><path d="M33 63h12m-6-6v12M235 210h12m-6-6v12" stroke={c.background==='night'?'#abdbe6':'#77bdb6'} strokeWidth="3" strokeLinecap="round"/></g>
   <g className="character-greeting">{c.kind==='human'?<g className="character-figure character-human">
    {c.hair==='bob'&&<path d="M78 130Q65 57 139 48q76 3 65 98l-4 62H80Z" fill={hair}/>}
    {c.hair==='bun'&&<circle cx="148" cy="51" r="31" fill={hair}/>}

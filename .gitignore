@@ -27,3 +27,9 @@ devtests/fixtures_real_ctdb.html
 devtests/fixtures_sync_real.json
 devtests/*_before*/
 devtests/extension_baseline/
+
+# Whole-application databases/backups may contain credentials and student data.
+*.db
+*.db-*
+*.sqlite*
+backups/

@@ -2,7 +2,7 @@ import WorkspaceStickerIcon from './WorkspaceStickerIcon.jsx';
 import BannerScene, { BANNER_THEMES } from './BannerScene.jsx';
 
 /** Shared stationery hero; each workspace retains its own ocean vignette. */
-export default function PageHeader({ title, subtitle, icon: Icon, variant = 'warehouse', art, children }) {
+export default function PageHeader({ title, subtitle, icon: Icon, variant = 'warehouse', art, children, introLabel = 'Giới thiệu mục này' }) {
   const kind = BANNER_THEMES[variant] ? variant : 'warehouse';
   const theme = BANNER_THEMES[kind];
   const style = {
@@ -20,7 +20,7 @@ export default function PageHeader({ title, subtitle, icon: Icon, variant = 'war
         </div>
         {subtitle && <>
           <p className="page-subtitle" title={subtitle}>{subtitle}</p>
-          <details className="mobile-page-intro"><summary>Giới thiệu mục này</summary><p>{subtitle}</p></details>
+          <details className="mobile-page-intro"><summary>{introLabel}</summary><p>{subtitle}</p></details>
         </>}
       </div>
     </div>

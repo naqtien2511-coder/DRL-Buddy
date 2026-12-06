@@ -26,14 +26,14 @@ _USERNAME_RE = re.compile(r"^[a-z0-9_.]{3,24}$")
 _AVATAR_COLORS = ["#0077B6", "#0096C7", "#00B4D8", "#023E8A", "#2BB673", "#8E24AA"]
 
 
-def _conn() -> sqlite3.Connection:
-    conn = database.get_connection(config.DB_PATH)
+def _conn(db_path=None) -> sqlite3.Connection:
+    conn = database.get_connection(db_path if db_path is not None else config.DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
-def init_auth() -> None:
-    with _conn() as conn:
+def init_auth(db_path=None) -> None:
+    with _conn(db_path) as conn:
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS users (

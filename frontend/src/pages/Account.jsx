@@ -3,12 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ContactRound, FileJson, Settings2, ShieldCheck, UserRound, LockKeyhole, CircleHelp, CalendarDays } from "lucide-react";
 import AuthCard from "../components/AuthCard.jsx";
 import useAccountNavigation from "../components/useAccountNavigation.js";
-import InteractiveWhale from "../components/InteractiveWhale.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ProfileCard from "../components/ProfileCard.jsx";
 import SyncCard from "../components/SyncCard.jsx";
 import CharacterAvatar from "../components/CharacterAvatar.jsx";
-import {DEFAULT_CHARACTER} from "../components/characterCatalog.js";
+import {DEFAULT_CHARACTER,normalizeCharacter,characterColor} from "../components/characterCatalog.js";
 import {Pencil,ChevronDown} from "lucide-react";
 import AccountMission from "../components/AccountMission.jsx";
 import CharacterCreator from "../components/CharacterCreator.jsx";
@@ -17,6 +16,7 @@ import { api } from "../services/api.js";
 export default function Account({ entry, tutorialStage = null, user, onAuthChange, onDataChanged, refreshToken, onOpenSettings, onOpenLogin, onCharacterSaved }) {
   const [data, setData] = useState(null);
   const characterStudio=useRef(null);
+  const coverCharacter=normalizeCharacter(user?.character||DEFAULT_CHARACTER);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [syncVersion, setSyncVersion] = useState(0);
@@ -47,7 +47,7 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
   };
 
   return <div className="account-page account-redesign account-refresh account-guided ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
-    <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} art={<div className="account-hero-companions"><button type="button" className="account-mission-avatar" aria-label={user?.character?"Chỉnh sửa nhân vật của bạn":"Tạo nhân vật của bạn"} onClick={()=>characterStudio.current?.open()}><CharacterAvatar animated character={user?.character||DEFAULT_CHARACTER}/><span><Pencil size={14}/></span></button><InteractiveWhale compact role="account"/></div>}>
+    <PageHeader variant="account" introLabel="Giới thiệu" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} art={<div className="account-avatar-cover" style={{"--avatar-cover":characterColor("background",coverCharacter.background)}}><button type="button" className="account-mission-avatar" aria-label={user?.character?"Chỉnh sửa nhân vật của bạn":"Tạo nhân vật của bạn"} onClick={()=>characterStudio.current?.open()}><CharacterAvatar animated entrance="jump" character={user?.character||DEFAULT_CHARACTER}/><span><Pencil size={18}/></span></button></div>}>
     <AccountMission user={user} data={data} error={error} activeSection={activeSection} onOpenLogin={onOpenLogin} onGo={(id,event)=>{navigate(id,event);if(id==='account-sync'&&!event)highlight();}} />
     </PageHeader>
 

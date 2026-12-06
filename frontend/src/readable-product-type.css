@@ -16,23 +16,23 @@
 :root .buddy-landing :is(.landing-primary,.landing-secondary) { font-size:16px; line-height:1.5; font-weight:700; padding:14px 24px; min-height:54px; }
 :root .buddy-landing .landing-guest-entry { font-size:16px; line-height:1.5; padding:8px 0; min-height:44px; }
 :root .buddy-landing .landing-hero {
- width:min(1280px,80%); grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);
+ width:min(1280px,80%); grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
  gap:clamp(28px,4vw,64px); padding-block:54px 64px;
 }
 :root .buddy-landing .landing-hero-copy { width:100%; max-width:720px; min-width:0; }
 :root .buddy-landing .landing-hero h1 {
- font-size:clamp(56px,4.45vw,64px); line-height:1.1; font-weight:800;
+ font-size:clamp(52px,4.17vw,60px); line-height:1.1; font-weight:800;
  letter-spacing:-.02em; margin-top:18px; color:#102f3e; text-wrap:initial;
 }
 :root .buddy-landing .landing-hero h1 > span { color:#0f766e; white-space:nowrap; }
 :root[data-theme="dark"] .buddy-landing .landing-hero h1 { color:#fff; }
 :root[data-theme="dark"] .buddy-landing .landing-hero h1 > span { color:#4fd1c5; }
 :root .buddy-landing .landing-hero-copy > p {
- font-size:20px; line-height:1.6; max-width:510px; margin-top:24px; color:#475569;
+ font-size:19px; line-height:1.6; max-width:500px; margin-top:24px; color:#475569;
 }
 :root[data-theme="dark"] .buddy-landing .landing-hero-copy > p { color:#cbd5e1; }
 :root .buddy-landing .landing-hero-copy .landing-eyebrow { font-size:13px; font-weight:600; letter-spacing:.07em; }
-:root .buddy-landing .landing-hero-cta { max-width:390px; gap:12px; margin-top:28px; }
+:root .buddy-landing .landing-hero-cta { max-width:390px; gap:12px; margin-top:24px; }
 :root .buddy-landing .landing-hero-note { font-size:14px; line-height:1.6; }
 :root .buddy-landing .landing-hero-art { min-width:0; }
 :root .buddy-landing .landing-art-orbit { max-width:110%; }
@@ -81,7 +81,7 @@
  :root .buddy-landing .landing-top-nav { display:none; }
  :root .buddy-landing .landing-hero { width:calc(100% - 64px); gap:28px; grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr); }
  :root .buddy-landing .landing-hero-art { max-width:340px; }
- :root .buddy-landing .landing-hero h1 { font-size:56px; }
+ :root .buddy-landing .landing-hero h1 { font-size:52px; }
 }
 @media(max-width:767px) {
  :root .buddy-landing .landing-width { width:calc(100% - 40px); }
@@ -91,7 +91,7 @@
  :root .buddy-landing .landing-login { grid-column:1/-1; padding:10px 14px; min-height:44px; }
  :root .buddy-landing .landing-hero { width:calc(100% - 40px); grid-template-columns:minmax(0,1fr); gap:22px; padding-block:18px 40px; }
  :root .buddy-landing .landing-hero-copy { max-width:560px; }
- :root .buddy-landing .landing-hero h1 { font-size:clamp(36px,7.8vw,48px); line-height:1.12; letter-spacing:-.02em; }
+ :root .buddy-landing .landing-hero h1 { font-size:clamp(35px,7.6vw,46px); line-height:1.12; letter-spacing:-.02em; }
  :root .buddy-landing .landing-hero-copy > p { font-size:18px; max-width:510px; margin:20px auto 0; line-height:1.6; }
  :root .buddy-landing .landing-hero-copy .landing-eyebrow { font-size:12px; letter-spacing:.04em; flex-wrap:wrap; }
  :root .buddy-landing .landing-hero-cta { max-width:390px; margin:24px auto 0; }
@@ -138,3 +138,8 @@
 :root[data-theme] .ocean-app .account-guided .score-heading h3 { font-size:16px; }
 :root[data-theme] .ocean-app .account-guided .account-mission-owner { color:var(--type-caption-ink); }
 :root[data-theme] .ocean-app .account-guided .has-banner-content .banner-eyebrow { font-size:15px; }
+
+/* Align the header and Hero on the same desktop composition edges. */
+@media(min-width:1200px) {
+ :root .buddy-landing .landing-header { width:min(1280px,80%); }
+}

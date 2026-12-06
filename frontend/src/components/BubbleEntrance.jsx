@@ -4,10 +4,7 @@ import { createBubbleSound } from "../services/bubbleSound.js";
 import "./BubbleEntrance.css";
 
 export const BUBBLE_SESSION_KEY = "drl_buddy_bubble_entrance_v2";
-export const BUBBLE_SOUND_SESSION_KEY = "drl_buddy_intro_sound_entry_v1";
-let soundEntryEncountered=false;
 function introSoundEnabled(){try{return JSON.parse(localStorage.getItem('drl_settings')||'{}').introSound!==false;}catch{return true;}}
-function firstSoundEntry(){try{return !soundEntryEncountered&&!sessionStorage.getItem(BUBBLE_SOUND_SESSION_KEY);}catch{return !soundEntryEncountered;}}
 const DURATION = 3200;
 const BUBBLES = Array.from({ length: 42 }, (_, i) => ({
   left: (i * 37 + 3) % 104 - 2,
@@ -26,7 +23,7 @@ function canEnter() {
 export default function BubbleEntrance({ enabled = true, home = true }) {
   const [visible, setVisible] = useState(canEnter);
   const [playing, setPlaying] = useState(false);
-  const sound = useRef(null), alive = useRef(false), entrySound = useRef(firstSoundEntry());
+  const sound = useRef(null), alive = useRef(false), soundWanted = useRef(introSoundEnabled());
   const supported = !!(window.AudioContext || window.webkitAudioContext);
   const finish = useCallback(() => {
     alive.current = false;
@@ -34,7 +31,7 @@ export default function BubbleEntrance({ enabled = true, home = true }) {
     setPlaying(false); setVisible(false);
   }, []);
   const startSound = useCallback(() => {
-    if (!alive.current || !supported) return;
+    if (!alive.current || !supported || !soundWanted.current) return;
     try {
       if (!sound.current) sound.current = createBubbleSound();
       sound.current?.play().then(ok => { if (alive.current) setPlaying(ok); }).catch(() => {});
@@ -53,16 +50,23 @@ export default function BubbleEntrance({ enabled = true, home = true }) {
     document.addEventListener("keydown", key);
     document.addEventListener("visibilitychange", visibility);
     motion.addEventListener("change", motionChange);
-    // Only the first entrance in this tab may start audio automatically. Mark
-    // the encounter even if autoplay is blocked; Settings replays stay silent.
-    soundEntryEncountered=true;
-    try{sessionStorage.setItem(BUBBLE_SOUND_SESSION_KEY,"1");}catch{/* In-memory guard still works. */}
-    // Defer a frame so React StrictMode's setup/cleanup probe cannot play twice.
-    const audioFrame=requestAnimationFrame(()=>{if(entrySound.current&&introSoundEnabled()&&navigator.userActivation?.hasBeenActive)startSound();});
-    const audioPreference=()=>{if(!introSoundEnabled()){sound.current?.stop();sound.current=null;setPlaying(false);}};
+    // Every visible entrance may play. Browser autoplay rules still apply;
+    // retry inside a genuine gesture while the entrance is alive.
+    const audioFrame=requestAnimationFrame(()=>{if(soundWanted.current)startSound();});
+    const unlock=event=>{
+      if(event.target?.closest?.('.bubble-entrance-controls') || event.key==='Escape')return;
+      if(soundWanted.current)startSound();
+    };
+    document.addEventListener('pointerdown',unlock);
+    document.addEventListener('keydown',unlock);
+    const audioPreference=()=>{
+      soundWanted.current=introSoundEnabled();
+      if(!soundWanted.current){sound.current?.stop();sound.current=null;setPlaying(false);}
+      else startSound();
+    };
     window.addEventListener("settings:changed",audioPreference);window.addEventListener("storage",audioPreference);
     return () => {
-      clearTimeout(timer);cancelAnimationFrame(audioFrame);window.removeEventListener("settings:changed",audioPreference);window.removeEventListener("storage",audioPreference); alive.current = false;
+      clearTimeout(timer);cancelAnimationFrame(audioFrame);document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock);window.removeEventListener("settings:changed",audioPreference);window.removeEventListener("storage",audioPreference); alive.current = false;
       sound.current?.stop(); sound.current = null;
       document.removeEventListener("keydown", key);
       document.removeEventListener("visibilitychange", visibility);
@@ -78,8 +82,8 @@ export default function BubbleEntrance({ enabled = true, home = true }) {
     </div>
     <div className="bubble-entrance-controls" role="group" aria-label="Hiệu ứng chào mừng">
       {supported && <button type="button" onClick={() => {
-        if (playing) { sound.current?.stop(); sound.current = null; setPlaying(false); }
-        else startSound();
+        if (playing) { soundWanted.current=false; sound.current?.stop(); sound.current = null; setPlaying(false); }
+        else { soundWanted.current=true; startSound(); }
       }} aria-label={playing ? "Tắt tiếng bong bóng" : "Bật tiếng bong bóng"} aria-pressed={playing}>{playing ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>{playing ? "Tắt tiếng" : "Bật tiếng bong bóng"}</span></button>}
       <button type="button" onClick={finish} aria-label="Bỏ qua hiệu ứng bong bóng">Bỏ qua <X size={15} /></button>
     </div>

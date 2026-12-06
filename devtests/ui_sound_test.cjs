@@ -27,8 +27,8 @@ const enterWorkspace=require('./enter_workspace.cjs');
  await p.locator('[data-nav-id="settings"]').click();assert.equal(await p.getByRole('switch',{name:'Âm thanh thao tác',exact:true}).count(),0);
  const intro=p.getByRole('switch',{name:'Tiếng bong bóng chào mừng',exact:true});assert.equal(await intro.getAttribute('aria-checked'),'true');await intro.click();await intro.click();
  assert.deepEqual(await p.evaluate(()=>({created:audio.created,osc:audio.osc})),snapshot,'no sidebar, button, toggle, chat, save or participation sounds, even legacy uiSound:true');
- // Explicit visual replay is not another automatic sound entrance.
- await p.getByRole('button',{name:'Gặp lại Buddy ở Tổng quan',exact:false}).click();await p.locator('.bubble-entrance').waitFor();await p.waitForTimeout(180);assert.deepEqual(await p.evaluate(()=>({created:audio.created,osc:audio.osc})),snapshot);
+ // Every replay now starts bubble audio again, by the latest user preference.
+ await p.getByRole('button',{name:'Gặp lại Buddy ở Tổng quan',exact:false}).click();await p.locator('.bubble-entrance').waitFor();await p.waitForFunction(expected=>audio.osc===expected,snapshot.osc+20);assert.equal(await p.evaluate(()=>audio.created),snapshot.created+1);
  await p.getByRole('button',{name:'Bỏ qua hiệu ứng bong bóng',exact:true}).click();await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);assert.equal(await p.locator('.bubble-entrance').count(),0);assert.equal(await p.evaluate(()=>audio.created),0,'no replay on same-tab reload');assert.deepEqual(errors,[]);await p.close();
  for(const options of [{settings:{introSound:false}},{reduced:'reduce'},{unsupported:true}]){
   const {p,errors}=await make(options);await enterWorkspace(p);await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>audio.created),0);
@@ -38,6 +38,6 @@ const enterWorkspace=require('./enter_workspace.cjs');
  }
  // A fresh authenticated document cannot force audible autoplay. The explicit
  // bubble control remains available if the browser has not received a gesture.
- const auth=await make({authenticated:true});await auth.p.locator('.hero-greeting').waitFor();assert.equal(await auth.p.evaluate(()=>audio.created),0);await auth.p.getByRole('button',{name:'Bật tiếng bong bóng',exact:true}).click();await auth.p.waitForFunction(()=>audio.osc===20);await auth.p.getByRole('button',{name:'Bỏ qua hiệu ứng bong bóng',exact:true}).click();assert.ok(await auth.p.evaluate(()=>audio.contexts.every(c=>c.state==='closed')));assert.deepEqual(auth.errors,[]);
- console.log('PASS entrance-only automatic bubbles once/StrictMode/cleanup, all interactions silent despite legacy opt-in, silent replay/reload, intro opt-out, reduced motion, unsupported audio, browser gesture/manual fallback');
+ const auth=await make({authenticated:true});await auth.p.locator('.hero-greeting').waitFor();await auth.p.waitForFunction(()=>audio.created===1);await auth.p.mouse.click(800,220);await auth.p.waitForFunction(()=>audio.osc===20);await auth.p.getByRole('button',{name:'Tắt tiếng bong bóng',exact:true}).click();await auth.p.mouse.click(800,220);await auth.p.waitForTimeout(100);assert.equal(await auth.p.evaluate(()=>audio.osc),20,'explicit mute survives gestures');await auth.p.getByRole('button',{name:'Bật tiếng bong bóng',exact:true}).click();await auth.p.waitForFunction(()=>audio.osc===40);await auth.p.getByRole('button',{name:'Bỏ qua hiệu ứng bong bóng',exact:true}).click();assert.ok(await auth.p.evaluate(()=>audio.contexts.every(c=>c.state==='closed')));assert.deepEqual(auth.errors,[]);
+ console.log('PASS automatic bubbles on every entrance/StrictMode/cleanup, all interactions silent despite legacy opt-in, audible replay/silent reload, intro opt-out, reduced motion, unsupported audio, browser gesture retry/manual mute+unmute');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1);});

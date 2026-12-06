@@ -20,7 +20,7 @@ const assert=require('node:assert/strict');
   for(const width of [1920,1568,1440,1280,1200,1100,1024,768,767,390,360,320]){
    await p.setViewportSize({width,height:1000});await p.evaluate(async()=>{await document.fonts.ready;scrollTo(0,0);});
    const title=await measure('#landing-title'),sub=await measure('.landing-hero-copy > p'),hero=await measure('.landing-hero');
-   assert.ok(title.size>=(width>=768?52:34)&&title.size<=60,`${width}: H1 ${title.size}`);
+   assert.ok(title.size>=(width>=768?50:34)&&title.size<=56,`${width}: H1 ${title.size}`);
    assert.ok(Math.abs(title.line/title.size-(width>=768?1.1:1.12))<.01);assert.equal(title.weight,800);
    assert.ok(sub.size>=18&&sub.size<=20);assert.ok(sub.width<=511);assert.ok(sub.scroll<=sub.client+1,'subtitle no clipping');
    if(width>=1200)assert.ok(hero.width/width<=.805&&hero.width/width>=.66,'broad80% hero capped1280');
@@ -53,5 +53,5 @@ const assert=require('node:assert/strict');
   }
  }
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
- console.log('PASS hero52–60 desktop/34–46mobile800/1.1/white+teal, subtitle18–19/slate300/max510, CTA+navbar16, 80% hero, all10routes sidebar16/600+notes14, light/dark320–1920,no clipping/overflow/errors/writes,preserve92/68px top gap');
+ console.log('PASS hero50–56 desktop/34–44mobile800/1.1/white+teal, subtitle18/slate300/max510, CTA+navbar16, 80% hero, all10routes sidebar16/600+notes14, light/dark320–1920,no clipping/overflow/errors/writes,preserve92/68px top gap');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1);});

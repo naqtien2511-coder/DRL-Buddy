@@ -171,3 +171,23 @@ main.ocean-app:has(.has-activity-detail) { min-height: 100vh; }
 }
 
 @media(max-width:1023px) { .activity-map-links > :is(a,button) { min-height: 44px; } }
+
+/* Useful participation tools replace the always-open free-form note. */
+.activity-tool-buttons {display:flex;gap:6px;flex-wrap:wrap;}
+.activity-brief-card .activity-tool-buttons .btn {font-size:12px;min-height:34px;padding:5px 8px;flex:1;white-space:nowrap;}
+.activity-verification-note summary {font-size:12px;line-height:1.6;color:var(--ui-text);cursor:pointer;}
+.activity-verification-note summary span {color:var(--brief-muted);font-size:12px;}
+.activity-verification-note .fld {margin-top:9px;}
+.activity-verification-note > p,.activity-tool-message {font-size:12px;color:var(--brief-muted);line-height:1.6;margin-top:7px;}
+.activity-quick-tools .activity-copy-fallback {height:100px!important;min-height:100px;margin-top:8px;}
+.brief-insight-more {margin-left:auto;white-space:nowrap;min-height:24px;padding:1px 4px;color:var(--ui-primary);font-size:12px;text-decoration:underline;text-underline-offset:3px;}
+.brief-source-keypoints {padding:16px 22px;border-bottom:1px solid var(--ui-border);background:var(--ui-inset);}
+.brief-source-keypoints > div+div {margin-top:16px;}
+.brief-source-keypoints h4 {font-size:13px;font-weight:700;margin-bottom:7px;}
+.brief-source-keypoints ul {padding-left:18px;list-style:disc;}
+.brief-source-keypoints li {font-size:13px;line-height:1.8;margin-top:6px;}
+.brief-source-keypoints :is(h4,li) {overflow-wrap:anywhere;}
+.activity-verification-note summary:focus-visible,.brief-insight-more:focus-visible {outline:2px solid var(--ui-primary);outline-offset:3px;}
+.brief-source-scroll {min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.brief-source-scroll .brief-source-body {overflow:visible;}
+.brief-source-dialog > header,.brief-source-dialog > footer {flex-shrink:0;}

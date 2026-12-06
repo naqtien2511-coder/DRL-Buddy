@@ -91,3 +91,45 @@ def test_english_abstract_heading_and_no_invented_translation():
         'description':'Privacy protected data\nAbstract:\nThis method estimates nonlinear models.\nRegistration:\n'})
     assert result['highlights'][0] == 'This method estimates nonlinear models.'
     assert result['audience'] == []
+
+
+def test_full_post_not_masked_by_nonempty_short_description():
+    raw = 'Nội dung:\n- Thực hành dựng mô hình dữ liệu từ ví dụ cụ thể.\nĐối tượng:\nSinh viên năm 2 trở lên.\nLưu ý:\nBắt buộc điểm danh và nộp minh chứng cuối buổi.'
+    result = activity_overview({'title':'Workshop dữ liệu','description':'Workshop dữ liệu','raw_text':raw})
+    assert result['source_field'] == 'raw_text'
+    assert result['source_text'] == raw
+    assert result['highlights'] == ['Thực hành dựng mô hình dữ liệu từ ví dụ cụ thể.']
+    assert result['audience'] == ['Sinh viên năm 2 trở lên.']
+    assert result['preparation'] == ['Bắt buộc điểm danh và nộp minh chứng cuối buổi.']
+
+
+def test_inline_headings_html_lists_and_script_are_handled():
+    result = activity_overview({'description':'<script>bad()</script><h3>1. Nội dung:</h3><ul><li>Thực hành xử lý tín hiệu với ví dụ thực tế.</li><li>Thảo luận các bài toán ứng dụng trong y học.</li></ul><p>Đối tượng: sinh viên năm 3</p><p>Hạn đăng ký: 12/12/2026</p>'})
+    assert len(result['highlights']) == 2
+    assert result['audience'] == ['Đối tượng: sinh viên năm 3']
+    assert result['preparation'] == ['Hạn đăng ký: 12/12/2026']
+    assert 'bad()' not in result['source_text']
+
+
+def test_unfamiliar_prose_has_extract_without_topic_whitelist_or_repetition():
+    first = 'Các phương pháp khảo sát địa chất hiện đại giúp mô tả cấu trúc dưới lòng đất.'
+    second = 'Người học phân tích các mẫu địa tầng và đối chiếu kết quả đo tại hiện trường.'
+    result = activity_overview({'description': first + ' ' + second})
+    assert result['intro'] == first
+    assert result['highlights'] == [second]
+    assert result['notes'] == result['preparation'] == []
+
+
+def test_abstract_stops_at_metadata_and_keeps_warnings_separate():
+    result = activity_overview({'description':'Abstract:\nWe compare two estimators on real datasets.\nThời gian: 09:00 ngày 12/12/2026\nBắt buộc đăng ký trước và mang thẻ sinh viên.\nĐịa điểm: Phòng B12'})
+    assert result['highlights'] == ['We compare two estimators on real datasets.']
+    assert result['preparation'] == ['Bắt buộc đăng ký trước và mang thẻ sinh viên.']
+    assert not any('Phòng B12' in text for text in result['highlights'])
+
+
+def test_nan_description_does_not_override_raw_and_no_fabricated_data():
+    result = activity_overview({'description':float('nan'),'raw_text':'Đối tượng: sinh viên năm 2'})
+    assert result['audience'] == ['Đối tượng: sinh viên năm 2']
+    assert result['source_field'] == 'raw_text'
+    assert result['preparation'] == []
+    assert activity_overview({'title':'Empty','description':float('nan')})['has_content'] is False

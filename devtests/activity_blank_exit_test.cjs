@@ -33,7 +33,7 @@ const assert=require('node:assert/strict');
   if(await p.locator('.brief-source-dialog').isVisible()) await p.keyboard.press('Escape');
   await blank();await p.locator('[data-activity-id="999"]').waitFor();await idle();
   // Dirty notes: cancel/Escape preserve edits; explicit discard exits.
-  await open();await p.getByPlaceholder('Thêm ghi chú của bạn…').fill('Giữ ghi chú này');await blank();
+  await open();await p.locator('.activity-verification-note summary').click();await p.getByPlaceholder('Thêm ghi chú của bạn…').fill('Giữ ghi chú này');await blank();
   const dialog=p.getByRole('dialog',{name:'Bỏ thay đổi chưa lưu?'});await dialog.waitFor();
   const box=await dialog.boundingBox();assert.ok(box.y>100 && box.y+box.height<900,'centered confirm');
   await p.getByRole('button',{name:'Tiếp tục chỉnh sửa',exact:true}).click();
@@ -43,7 +43,7 @@ const assert=require('node:assert/strict');
   await blank();await p.getByRole('button',{name:'Bỏ thay đổi và quay lại',exact:true}).click();
   await p.locator('[data-activity-id="999"]').waitFor();await idle();assert.deepEqual(writes,[]);
   // Clicking margins while a save is pending must not unmount its form.
-  await open();await p.getByPlaceholder('Thêm ghi chú của bạn…').fill('Đã lưu');
+  await open();await p.locator('.activity-verification-note summary').click();await p.getByPlaceholder('Thêm ghi chú của bạn…').fill('Đã lưu');
   let release;holdSave=new Promise(resolve=>release=resolve);
   await p.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();await p.waitForTimeout(60);await blank();
   assert.equal(await p.locator('.activity-brief-card').count(),1);assert.equal(await dialog.isVisible(),false);

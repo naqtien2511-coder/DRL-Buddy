@@ -71,7 +71,7 @@ const assert = require('node:assert/strict');
   await p.locator('.detail-address-full summary').click();
   await p.getByLabel('Nhãn ĐRL',{exact:true}).selectOption('VERIFIED_DRL');
   await p.getByLabel('Trạng thái xác minh',{exact:true}).selectOption('VERIFIED');
-  await p.getByPlaceholder('Thêm ghi chú của bạn…').fill('Fixture saved note');
+  await p.locator('.activity-verification-note summary').click();await p.getByPlaceholder('Thêm ghi chú của bạn…').fill('Fixture saved note');
   await p.getByLabel('Đã tham gia').check();
   await p.getByRole('button',{name:'Lưu thay đổi',exact:true}).click(); await p.waitForTimeout(100);
   assert.deepEqual(writes[0],{label:'VERIFIED_DRL',status:'VERIFIED',note:'Fixture saved note',done:true});

@@ -6,7 +6,7 @@ const enterWorkspace=require('./enter_workspace.cjs');
 (async()=>{const browser=await chromium.launch();try{
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'no-preference'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
-  if(!localStorage.getItem('drl_settings'))localStorage.setItem('drl_settings',JSON.stringify({pageAnim:true}));sessionStorage.setItem('drl_bubble_entrance_seen','1');
+  if(!localStorage.getItem('drl_settings'))localStorage.setItem('drl_settings',JSON.stringify({pageAnim:true,uiSound:true}));sessionStorage.setItem('drl_bubble_entrance_seen','1');
   window.audioLog={contexts:[],osc:0,noise:0,durations:[]};const Native=window.AudioContext;
   if(Native)window.AudioContext=class extends Native{constructor(...args){super(...args);window.audioLog.contexts.push(this);}createOscillator(){window.audioLog.osc++;return super.createOscillator();}createBufferSource(){window.audioLog.noise++;const node=super.createBufferSource(),start=node.start.bind(node);node.start=(...args)=>{audioLog.durations.push(node.buffer?.duration);return start(...args);};return node;}};
  });

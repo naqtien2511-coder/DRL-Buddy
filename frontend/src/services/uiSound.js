@@ -1,7 +1,7 @@
 /** Quiet original UI foley, synthesized locally. No media downloads or autoplay. */
 let context=null,master=null,generation=0,lastTap=-Infinity;
 const voices=[];
-export function uiSoundEnabled(){try{return JSON.parse(localStorage.getItem('drl_settings')||'{}').uiSound!==false;}catch{return true;}}
+export function uiSoundEnabled(){try{return JSON.parse(localStorage.getItem('drl_settings')||'{}').uiSound===true;}catch{return false;}}
 
 /** Liquid vocabulary: different gestures, not notification notes.
  * Each droplet is a very short, damped fluid resonance with a rounded attack,
@@ -9,7 +9,7 @@ export function uiSoundEnabled(){try{return JSON.parse(localStorage.getItem('drl
  * [duration, level, flow, drops: [offset, pitch, decay, strength, bend]] */
 export const LIQUID_CUES = Object.freeze({
  tap:       [.105,.105,.05, [[0,380,.025,1,.20]]],
- nav:       [.145,.115,.08, [[0,430,.029,1,.24],[.038,640,.019,.34,.18]]],
+ nav:       [.055,.050,0, [[0,190,.009,1,0]]],
  open:      [.235,.115,.16, [[0,340,.038,.85,.30],[.065,540,.032,.64,.22],[.118,720,.022,.32,.15]]],
  close:     [.185,.100,.12, [[0,580,.027,.65,-.22],[.052,330,.036,.9,-.18]]],
  'toggle-on':[.170,.110,.07, [[0,380,.027,.7,.24],[.045,680,.027,.8,.20]]],

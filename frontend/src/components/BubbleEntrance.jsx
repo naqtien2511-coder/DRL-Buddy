@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX, X } from "lucide-react";
+import { uiSoundEnabled } from "../services/uiSound.js";
 import { createBubbleSound } from "../services/bubbleSound.js";
 import "./BubbleEntrance.css";
 
@@ -50,7 +51,7 @@ export default function BubbleEntrance({ enabled = true, home = true }) {
     document.addEventListener("visibilitychange", visibility);
     motion.addEventListener("change", motionChange);
     // Autoplay only if the browser already has an interaction on this document.
-    if (navigator.userActivation?.hasBeenActive) startSound();
+    if (uiSoundEnabled() && navigator.userActivation?.hasBeenActive) startSound();
     return () => {
       clearTimeout(timer); alive.current = false;
       sound.current?.stop(); sound.current = null;

@@ -4,7 +4,7 @@ Replaces the first electronic tick/downward sine sweep pass after user feedback.
 
 ## Palette and coverage
 
-`uiSound.js` contains fifteen locally synthesized liquid gestures: tap, navigation, open, close, toggle-on, toggle-off, selection, back, next, save, send, refresh, delete, participation water and draining water. There are no downloads, external sound libraries or sustained UI notification notes. Short damped cavity resonances, rounded attacks and low-passed aerated flow replace the original oscillator ticks.
+`uiSound.js` contains fifteen locally synthesized interaction gestures: tap, navigation, open, close, toggle-on, toggle-off, selection, back, next, save, send, refresh, delete, participation water and draining water. There are no downloads, external sound libraries or sustained UI notification notes. Short damped cavity resonances, rounded attacks and low-passed aerated flow replace the original oscillator ticks. After further user feedback, navigation alone uses a single 55 ms low, quiet touch (.050 source gain, zero flow, no rising bubble sequence).
 
 `uiSoundIntent.js` resolves explicit annotations, native switches/disclosures, navigation, accessible labels and icon semantics, then a soft generic fallback. `useUiSounds` delegates across all buttons, button roles, menu buttons, links, tabs, switches, native checkboxes/radios and summaries. Each control has a stable, locally hashed small pitch/turbulence variation, so different sidebar items and same-family controls do not all sound identical. No label or hash leaves the browser. The hash is a timbre seed, not a unique identity or persistent record.
 
@@ -12,13 +12,13 @@ Replaces the first electronic tick/downward sine sweep pass after user feedback.
 - Save is a quiet liquid action cue, not an assertion that persistence succeeded. Send, refresh and delete have their own gestures. Disabled controls remain silent.
 - Activity participation suppresses the generic click cue. The initiating trusted gesture unlocks audio; successful POST triggers the entry/leave water sound alongside the visual wave. Failed POSTs do not play water. Detail-form unsaved checkbox is a switch cue, not a participation-success cue.
 - Trusted pointer/touch/keyboard clicks only. No hover, typing, mount, synthetic-click, timer or unsolicited response sounds. Native checkbox preactivation and disclosure pre-toggle state are handled separately.
-- Existing BubbleEntrance audio stays separate; its controls do not double-play generic audio.
+- Existing BubbleEntrance manual audio controls stay separate; its controls do not double-play generic audio. Its optional gesture-qualified autoplay now also requires the persisted sound opt-in, so default-off remains silent.
 
 ## Lifecycle and preferences
 
-Master gain remains .12, with per-cue levels .095–.150: output peaks approximately .0114–.0180 full scale. Cues last .105–.460 seconds, end at zero, and are rate limited to one initiating sound per 65 ms, at most three active voices. The longer cue is only participation water. Actual perceived loudness depends on hardware/system volume.
+Master gain remains .12, with per-cue levels .050–.150: output peaks approximately .0060–.0180 full scale. Cues last .055–.460 seconds, end at zero, and are rate limited to one initiating sound per 65 ms, at most three active voices. The longer cue is only participation water. Actual perceived loudness depends on hardware/system volume.
 
-Settings → Buddy → “Âm thanh thao tác” is enabled by default and persisted in this browser via `drl_settings.uiSound`. Its switch is silent. Muting stops/disconnects voices and closes the context immediately. Motion preferences preserve audio preferences; reduced motion disables the visual wave but not an independently enabled confirmation cue.
+Settings → Buddy → “Âm thanh thao tác” is **disabled by default** (only literal `uiSound:true` opts in) and persisted in this browser via `drl_settings.uiSound`. Its switch is silent. Muting stops/disconnects voices and closes the context immediately. Motion preferences preserve audio preferences; reduced motion disables the visual wave but not an independently enabled confirmation cue.
 
 Mute, hidden/pagehide or unmount invalidates the original gesture's context ticket, cancelling pending POST audio even after returning. Unsupported/rejected audio never blocks navigation or saving. No asynchronous attempt to create/unlock a context.
 

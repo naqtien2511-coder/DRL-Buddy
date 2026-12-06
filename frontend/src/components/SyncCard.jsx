@@ -4,7 +4,7 @@ import {importSyncJson} from "../services/syncImport.js";
 import useSyncBusy from "./useSyncBusy.js";
 import {carriesFiles} from "./useGlobalFileDrop.js";
 import { useToast } from "../context/ToastContext.jsx";
-import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download } from "lucide-react";
+import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download, Play, X } from "lucide-react";
 
 /** Thẻ đồng bộ: textarea 90px (3-4 dòng) + kéo-thả file JSON + nút chạy. */
 export default function SyncCard({ onSynced, syncStatus }) {
@@ -13,6 +13,7 @@ export default function SyncCard({ onSynced, syncStatus }) {
   const [msg, setMsg] = useState(null); // {type, text}
   const busy=useSyncBusy();
   const fileRef = useRef(null);
+  const [videoOpen,setVideoOpen]=useState(false);
   const [guideOpen,setGuideOpen]=useState(syncStatus?.count == null || syncStatus.count===0);
   const guideTouched=useRef(false);
   const guideId=useId(),guideRef=useRef(null),guideFrame=useRef(null);
@@ -80,10 +81,14 @@ export default function SyncCard({ onSynced, syncStatus }) {
         onChange={e => { onFile(e.target.files?.[0]); e.target.value = ""; }}
       />
       <div className="sync-auto-note"><Check size={14} aria-hidden="true" /> Chọn hoặc thả file là tự động đồng bộ</div>
-      <details ref={guideRef} id={guideId} className="sync-json-guide" open={guideOpen} onToggle={e=>setGuideOpen(e.currentTarget.open)}>
-        <summary onClick={()=>{guideTouched.current=true;}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
+      <details ref={guideRef} id={guideId} className="sync-json-guide" open={guideOpen} onToggle={e=>{setGuideOpen(e.currentTarget.open);if(!e.currentTarget.open)setVideoOpen(false);}}>
+        <summary onClick={()=>{guideTouched.current=true;if(guideOpen)setVideoOpen(false);}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
         <div className="sync-json-guide-content">
           <p>Dùng <strong>Smart DRL Extension</strong> trên Chrome để xuất dữ liệu bạn đang xem thành file Schema 2.</p>
+          <div className="sync-tutorial-video">
+            <div className="sync-video-actions"><button type="button" className="sync-video-toggle" aria-expanded={videoOpen} aria-controls={`${guideId}-video`} onClick={()=>setVideoOpen(value=>!value)}>{videoOpen?<X size={16}/>:<Play size={16}/>}<span>{videoOpen?'Đóng video hướng dẫn':'Xem video hướng dẫn lấy file JSON'}</span></button><a href="https://drive.google.com/file/d/1Dkv6CNLLC1w9XgYQ3ZkHoR48X-Hqql2p/view" target="_blank" rel="noopener noreferrer">Mở riêng<ArrowUpRight size={13}/></a></div>
+            {videoOpen&&<div id={`${guideId}-video`} className="sync-video-player"><iframe src="https://drive.google.com/file/d/1Dkv6CNLLC1w9XgYQ3ZkHoR48X-Hqql2p/preview" title="Video hướng dẫn xuất file JSON từ HCMUS" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="no-referrer"/><p>Video phát từ Google Drive. Nếu không tải được, chọn “Mở riêng”.</p></div>}
+          </div>
           <a className="sync-extension-download" href="/api/extension/download" download="smart-drl-extension.zip"><Download size={14} aria-hidden="true" />Tải Smart DRL Extension (.zip)</a>
           <ol>
             <li>Cài Smart DRL Extension trên Chrome/Edge. Giải nén → mở <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) → bật <strong>Developer mode</strong> → <strong>Load unpacked</strong>.</li>

@@ -20,16 +20,16 @@ const assert=require('node:assert/strict');
   for(const width of [1920,1568,1440,1280,1200,1100,1024,768,767,390,360,320]){
    await p.setViewportSize({width,height:1000});await p.evaluate(async()=>{await document.fonts.ready;scrollTo(0,0);});
    const title=await measure('#landing-title'),sub=await measure('.landing-hero-copy > p'),hero=await measure('.landing-hero');
-   assert.ok(title.size>=(width>=768?46:32)&&title.size<=52,`${width}: H1 ${title.size}`);
+   assert.ok(title.size>=(width>=768?44:30)&&title.size<=48,`${width}: H1 ${title.size}`);
    assert.ok(Math.abs(title.line/title.size-(width>=768?1.1:1.12))<.01);assert.equal(title.weight,800);
-   assert.ok(sub.size>=17&&sub.size<=18);assert.ok(sub.width<=511);assert.ok(sub.scroll<=sub.client+1,'subtitle no clipping');
+   assert.ok(sub.size===16);assert.ok(sub.width<=511);assert.ok(sub.scroll<=sub.client+1,'subtitle no clipping');
    if(width>=1200)assert.ok(hero.width/width<=.805&&hero.width/width>=.66,'broad80% hero capped1280');
    if(theme==='dark'){assert.equal(title.color,'rgb(255, 255, 255)');assert.equal(sub.color,'rgb(203, 213, 225)');assert.equal((await measure('#landing-title > span')).color,'rgb(79, 209, 197)');}
-   for(const sel of ['.landing-primary','.landing-secondary','.landing-guest-entry','.landing-login']){const b=await measure(sel);assert.equal(b.size,16);assert.ok(b.x>=0&&b.right<=width+1,`${sel} in viewport ${width}`);}
+   for(const sel of ['.landing-primary','.landing-secondary','.landing-guest-entry','.landing-login']){const b=await measure(sel);assert.equal(b.size,sel==='.landing-login'?16:15);assert.ok(b.x>=0&&b.right<=width+1,`${sel} in viewport ${width}`);}
    assert.ok(title.scroll<=title.client+1,`H1 no clip ${width}`);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`landing no overflow ${width}`);
    const header=await measure('.landing-header');assert.ok(title.y>=header.bottom,'title clears navbar');
-   if(width>=1200)assert.equal((await measure('.landing-top-nav a')).size,16);
+   if(width>=1200){assert.equal((await measure('.landing-top-nav a')).size,16);assert.equal(await p.locator('.landing-hero-whale').evaluate(e=>parseFloat(getComputedStyle(e).width)),340);}
    if([1440,390].includes(width))await p.screenshot({path:`/home/user/previews/Buddy-hero-readable-${theme}-${width}.png`});
   }
  }
@@ -54,5 +54,5 @@ const assert=require('node:assert/strict');
   }
  }
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
- console.log('PASS hero46–52 desktop/32–42mobile800/1.1/white+teal, subtitle17/slate300/max510, CTA+navbar16, 80% hero, all10routes sidebar16/600+body14/notes12.5, light/dark320–1920,no clipping/overflow/errors/writes,preserve92/68px top gap');
+ console.log('PASS hero44–48 desktop/30–40mobile800/1.1/white+teal, subtitle16/slate300/max510, CTA15/navbar16, 80% hero, all10routes sidebar16/600+body14/notes12.5, light/dark320–1920,no clipping/overflow/errors/writes,preserve92/68px top gap');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1);});

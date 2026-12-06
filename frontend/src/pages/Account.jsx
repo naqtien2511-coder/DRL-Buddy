@@ -6,6 +6,9 @@ import AccountShortcuts from "../components/AccountShortcuts.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ProfileCard from "../components/ProfileCard.jsx";
 import SyncCard from "../components/SyncCard.jsx";
+import CharacterAvatar from "../components/CharacterAvatar.jsx";
+import {DEFAULT_CHARACTER} from "../components/characterCatalog.js";
+import {Palette} from "lucide-react";
 import AccountMission from "../components/AccountMission.jsx";
 import CharacterCreator from "../components/CharacterCreator.jsx";
 import { api } from "../services/api.js";
@@ -42,14 +45,15 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
   };
 
   return <div className="account-page account-redesign account-refresh account-guided ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
-    <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} />
+    <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} art={<button type="button" className="account-mission-avatar" aria-label={user?.character?"Chỉnh sửa nhân vật của bạn":"Tạo nhân vật của bạn"} onClick={()=>characterStudio.current?.open()}><CharacterAvatar animated character={user?.character||DEFAULT_CHARACTER}/><span><Palette size={15}/></span></button>}>
     <AccountMission user={user} data={data} error={error} onOpenLogin={onOpenLogin} onCharacter={()=>characterStudio.current?.open()} onGo={(id,part)=>{navigateSection(null,id);if(part==='goal')requestAnimationFrame(()=>{const node=document.querySelector('#account-profile .profile-goal-input');node?.focus({preventScroll:true});node?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('[data-buddy-motion="off"]')?'instant':'smooth',block:'center'});});}} />
+    </PageHeader>
     <AccountShortcuts signedIn={!!user} />
 
     <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><p>Bước 1: điền hồ sơ. Bước 2: chọn file JSON để đồng bộ.</p></div>
     {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
     <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
-      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <ProfileCard loading profile={{}} />}</div>
+      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} accountUser={user} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <ProfileCard loading profile={{}} accountUser={user} />}</div>
       <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard syncStatus={data?.sync_status} onSynced={synced} /></div>
     </section>
     <section className="account-workspace-intro account-overview-strip" aria-label="Tổng quan hồ sơ và dữ liệu">

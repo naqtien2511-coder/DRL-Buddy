@@ -82,7 +82,7 @@ export default function SyncCard({ onSynced, syncStatus }) {
         </div>
       </header>
 
-      <div className="sync-format-row"><span>hcmus_sync.json</span><div className="sync-format-badges"><span className="workspace-chip">Schema 2</span><button type="button" className="sync-guide-quick" aria-controls={guideId} aria-expanded={guideOpen} onClick={showGuide}><CircleHelp size={14}/>Cách lấy file?</button></div></div>
+      <div className="sync-format-row"><span>hcmus_sync_*.json</span><div className="sync-format-badges"><span className="workspace-chip">Schema 2</span><button type="button" className="sync-guide-quick" aria-controls={guideId} aria-expanded={guideOpen} onClick={showGuide}><CircleHelp size={14}/>Cách lấy file?</button></div></div>
 
       <button
         type="button"

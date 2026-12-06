@@ -44,6 +44,7 @@ const assert = require('node:assert/strict');
   for (const role of roles) {
    if (role === 'account') {await p.locator('.account-chip').click();if(await p.locator('[data-page="login"]').count())await p.locator('.login-guest').click();}
    else await p.locator(`[data-nav-id="${role}"]`).click();
+   if(role==='account'){await p.locator('.section-banner .account-mission-avatar').waitFor();assert.equal(await p.locator('.section-banner .account-mission').count(),1);continue;}
    const whale = p.locator('.section-banner .interactive-buddy');
    await whale.waitFor();
    assert.equal(await whale.getAttribute('data-role'), role);
@@ -54,7 +55,7 @@ const assert = require('node:assert/strict');
    await whale.getByRole('button', { name: 'Chơi với Buddy' }).click();
    assert.equal(await whale.getAttribute('data-taps'), '1');
   }
-  assert.equal(moves.size, 9); assert.equal(outfits.size, 9); assert.equal(colors.size, 9);
+  assert.equal(moves.size, 8); assert.equal(outfits.size, 8); assert.equal(colors.size, 8);
   await p.locator('[data-nav-id="settings"]').click();
   assert.equal(await p.locator('#settings-appearance,#settings-buddy,#settings-connections,#settings-ai').count(), 4);
   assert.ok(!(await p.locator('.settings-redesign').innerText()).includes('Firebase'));

@@ -27,9 +27,9 @@ const assert = require('node:assert/strict');
         const banner = page.locator('.section-banner');
         await banner.waitFor();
         assert.equal(await banner.getAttribute('data-banner'), id);
-        assert.equal(await banner.locator('[data-banner-scene]').getAttribute('data-banner-scene'), id);
+        if(id==='account'){assert.equal(await banner.locator('.account-mission').count(),1);assert.equal(await banner.locator('.character-avatar').count(),1);}else assert.equal(await banner.locator('[data-banner-scene]').getAttribute('data-banner-scene'), id);
         colors.add(await banner.evaluate(e => getComputedStyle(e).backgroundImage));
-        artwork.add(await banner.locator('.banner-scene-props').innerHTML());
+        artwork.add(await banner.locator(id==='account'?'.character-avatar':'.banner-scene-props').innerHTML());
         assert.equal(await page.locator('main h1').count(), 1);
         {
           assert.equal(await banner.locator('.banner-title-row .ui-hero-icon').count(), 1);
@@ -50,6 +50,7 @@ const assert = require('node:assert/strict');
           assert.ok(await banner.locator('.page-subtitle').evaluate(e => e.scrollHeight <= e.clientHeight + 1), `${id} clipped subtitle`);
         }
         await page.setViewportSize({ width: 1440, height: 1000 });
+        if(id==='account'){await banner.locator('.account-mission-avatar').click();await page.locator('.character-editor').waitFor();await page.keyboard.press('Escape');continue;}
         const buddy = banner.getByRole('button', { name: 'Chơi với Buddy' });
         await buddy.click();
         assert.equal(await banner.locator('.interactive-buddy').getAttribute('data-taps'), '1');

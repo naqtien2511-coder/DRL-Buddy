@@ -82,7 +82,7 @@ export default function App() {
   const refreshAuth = useCallback(() => {
     return api
       .get("/auth/me")
-      .then((r) => {setUser(r.user);if(!r.user)setGuestExploring(false);})
+      .then((r) => {setUser(r.user);if(!r.user)setGuestExploring(false);return r.user;})
       .catch(() => {setUser(null);setGuestExploring(false);})
       .finally(()=>setAuthResolved(true));
   }, []);
@@ -222,7 +222,7 @@ export default function App() {
 
   if(!authResolved)return <main className="landing-boot" role="status"><span className="landing-boot-mark" aria-hidden="true">≈</span><p>Đang chuẩn bị ĐRL Buddy…</p></main>;
   if(showLanding)return <div data-buddy-motion={pageAnim ? 'on' : 'off'}><Landing motion={pageAnim} onLogin={()=>openLogin('login')} onStart={()=>openLogin('register')} onExplore={()=>{setGuestExploring(true);nav('dashboard');}}/></div>;
-  if(tab === "login") return <div data-buddy-motion={pageAnim ? "on" : "off"}><Login initialMode={loginMode} motion={pageAnim} user={user} onClose={closeLogin} onOpenAccount={()=>{setGuestExploring(true);nav("account");}} onAuthChange={async()=>{await refreshAuth();nav("account");}} /></div>;
+  if(tab === "login") return <div data-buddy-motion={pageAnim ? "on" : "off"}><Login initialMode={loginMode} motion={pageAnim} user={user} onClose={closeLogin} onOpenAccount={()=>{setGuestExploring(true);nav("account");}} onAuthChange={async()=>{const authenticated=await refreshAuth();if(!authenticated)return;if(loginReturn.current==='landing'||loginReturn.current==='dashboard'){try{sessionStorage.removeItem(BUBBLE_SESSION_KEY);}catch{/* A blocked session store must not prevent navigation. */}setEntranceKey(key=>key+1);nav('dashboard');}else nav('account');}} /></div>;
 
   return (
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>

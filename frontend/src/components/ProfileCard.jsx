@@ -1,5 +1,5 @@
 import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import ScoreCompletion from "./ScoreCompletion.jsx";
@@ -16,8 +16,10 @@ const profileValues=profile=>({
 });
 
 /** Thẻ hồ sơ + THANH TIẾN ĐỘ: Điểm hiện tại / Mục tiêu (90). */
-export default function ProfileCard({ profile, labels, onSaved, loading=false }) {
+export default function ProfileCard({ profile, labels, onSaved, loading=false, accountUser }) {
   const toast = useToast();
+  const hintId=useId();
+  const googleName=(accountUser?.google_linked||accountUser?.google_email)?String(accountUser.display_name||'').trim():'';
   const [f, setF] = useState(()=>profileValues(profile));
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(!!profile&&!loading);
@@ -81,12 +83,14 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false })
             <input className="input" value={f.semester} onChange={set("semester")} placeholder="HK1_2026_2027" />
           </label>
           <label className="fld">
-            Họ và tên
-            <input className="input" value={f.full_name} onChange={set("full_name")} placeholder="Tên của bạn" autoComplete="name" />
+            <span>Họ và tên</span>
+            <span className={`profile-name-row ${googleName&&!f.full_name?'has-suggestion':''}`}><input className="input" aria-label="Họ và tên" value={f.full_name} onChange={set("full_name")} placeholder={googleName||"Tên của bạn"} autoComplete="name" aria-describedby={`${hintId}-name`} />{googleName&&!f.full_name&&<button type="button" className="profile-name-accept" onClick={()=>setF(previous=>({...previous,full_name:googleName}))} aria-label={`Dùng tên Google: ${googleName}`}>Dùng gợi ý</button>}</span>
+            <small id={`${hintId}-name`} className="profile-field-hint">{googleName&&!f.full_name?'Tên Google chỉ là gợi ý; bấm để điền, lưu để xác nhận.':'Họ tên từ JSON HCMUS / hồ sơ đã lưu được ưu tiên.'}</small>
           </label>
           <label className="fld">
-            Khoa
-            <input className="input" value={f.faculty} onChange={set("faculty")} placeholder="Khoa đang theo học" />
+            <span>Khoa</span>
+            <input className="input" aria-label="Khoa" value={f.faculty} onChange={set("faculty")} placeholder="Khoa đang theo học" aria-describedby={`${hintId}-faculty`} />
+            <small id={`${hintId}-faculty`} className="profile-field-hint">Nếu JSON chưa có thông tin khoa, bạn có thể bổ sung.</small>
           </label>
         </div>
         <fieldset className="profile-score-fields min-w-0">

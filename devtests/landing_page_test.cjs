@@ -46,7 +46,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await p.locator('[data-landing-action="footer-guest"]').click();await p.locator('.account-toolbar').waitFor();assert.equal(await p.evaluate(()=>scrollY),0,'footer exploration starts workspace at top');await p.locator('.quick-start-checklist').waitFor();assert.ok(reads.includes('dashboard'));
  // Explicit guest access is not silently persisted; a fresh page load is public.
  await p.reload({waitUntil:'networkidle'});await p.locator('[data-page="landing"]').waitFor();
- await p.locator('.landing-login').click();await p.getByLabel('Tên đăng nhập',{exact:true}).fill('fixture');await p.getByPlaceholder('Mật khẩu',{exact:true}).fill('fixture-password');await p.getByRole('button',{name:'Đăng nhập',exact:true}).click();await p.locator('.account-access-card.is-signed-in').waitFor();
+ await p.locator('.landing-login').click();await p.getByLabel('Tên đăng nhập',{exact:true}).fill('fixture');await p.getByPlaceholder('Mật khẩu',{exact:true}).fill('fixture-password');await p.getByRole('button',{name:'Đăng nhập',exact:true}).click();await p.locator('.dashboard-hero').waitFor();assert.equal(await p.locator('[data-page="dashboard"]').count(),1);
  await p.reload({waitUntil:'networkidle'});await p.locator('.account-menu-trigger').waitFor();assert.equal(await p.locator('[data-page="landing"]').count(),0,'signed-in users bypass marketing');
  await p.locator('.account-menu-trigger').click();await p.getByRole('menuitem',{name:/Đăng xuất/}).click();await p.locator('[data-page="landing"]').waitFor();
  // Existing login guest entry must still enter the account workspace, not loop.

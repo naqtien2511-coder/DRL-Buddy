@@ -35,7 +35,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:20241';
         await page.waitForTimeout(400);
         if (id !== 'dashboard') {
           const motion = await page.locator('.ui-hero-whale').evaluate(e => getComputedStyle(e).animationName);
-          assert.equal(motion, 'buddy-hello');
+          assert.equal(motion, id==='account'?'none':'buddy-hello');
         }
         for (const width of [1440, 768, 390, 320]) {
           await page.setViewportSize({ width, height: 1050 });

@@ -1,16 +1,21 @@
+import {useEffect} from 'react';
+import useCharacterMotion from './useCharacterMotion.js';
 import {characterColor as color,normalizeCharacter} from './characterCatalog.js';
 
 /** Original inline vector art, built only from finite recipe IDs; no remote images. */
-export default function CharacterAvatar({character,label,className=''}){
+export default function CharacterAvatar({character,label,className='',animated=false}){
+ const {root,active}=useCharacterMotion(animated);
+ useEffect(()=>{if(!active)return;const animation=root.current?.querySelector('.character-greeting')?.animate?.([{transform:'translateY(3px) scale(.985)'},{transform:'translateY(-1px) scale(1.012)',offset:.6},{transform:'translateY(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});return()=>animation?.cancel();},[character,active]);
  const c=normalizeCharacter(character),skin=color('skin',c.skin),hair=color('hair_color',c.hair_color),shirt=color('shirt',c.shirt),whale=color('whale_color',c.whale_color);
- const eyes=(x,y,gap=22)=><g fill="#24384b" stroke="#24384b" strokeWidth="4" strokeLinecap="round">{c.eyes==='happy'?<><path d={`M${x-gap-5} ${y}q5-9 10 0M${x+gap-5} ${y}q5-9 10 0`} fill="none"/></>:c.eyes==='calm'?<><path d={`M${x-gap-5} ${y}h10M${x+gap-5} ${y}h10`}/></>:<><ellipse cx={x-gap} cy={y} rx="4" ry="6"/><ellipse cx={x+gap} cy={y} rx="4" ry="6"/><g fill="white" stroke="none"><circle cx={x-gap+1} cy={y-2} r="1.5"/><circle cx={x+gap+1} cy={y-2} r="1.5"/></g></>}</g>;
+ const eyes=(x,y,gap=22)=><g className="character-eyes" fill="#24384b" stroke="#24384b" strokeWidth="4" strokeLinecap="round">{c.eyes==='happy'?<><path d={`M${x-gap-5} ${y}q5-9 10 0M${x+gap-5} ${y}q5-9 10 0`} fill="none"/></>:c.eyes==='calm'?<><path d={`M${x-gap-5} ${y}h10M${x+gap-5} ${y}h10`}/></>:<><ellipse cx={x-gap} cy={y} rx="4" ry="6"/><ellipse cx={x+gap} cy={y} rx="4" ry="6"/><g fill="white" stroke="none"><circle cx={x-gap+1} cy={y-2} r="1.5"/><circle cx={x+gap+1} cy={y-2} r="1.5"/></g></>}</g>;
  const mouth=(x,y)=><g stroke="#6a4240" strokeWidth="3.5" strokeLinecap="round" fill="none">{c.mouth==='grin'?<><path d={`M${x-13} ${y}q13 23 26 0Z`} fill="#fff"/><path d={`M${x-11} ${y+2}h22`} strokeWidth="2"/></>:<path d={c.mouth==='soft'?`M${x-6} ${y}q6 5 12 0`:`M${x-11} ${y}q11 12 22 0`}/>}</g>;
  const glasses=(x,y,gap=22,square=false)=><g fill="#fff" fillOpacity=".14" stroke="#263e55" strokeWidth="4">{[-gap,gap].map(dx=>square?<rect key={dx} x={x+dx-14} y={y-12} width="28" height="24" rx="6"/>:<circle key={dx} cx={x+dx} cy={y} r="15"/>)}<path d={`M${x-gap+15} ${y-1}q${gap-15} -5 ${gap*2-30} 0`} fill="none"/></g>;
- return <svg data-character-kind={c.kind} viewBox="0 0 280 280" className={`character-avatar ${className}`} role={label?'img':undefined} aria-label={label} aria-hidden={label?undefined:true} xmlns="http://www.w3.org/2000/svg">
+ return <svg ref={root} data-character-motion={active?"on":"off"} data-character-kind={c.kind} viewBox="0 0 280 280" className={`character-avatar ${className}`} role={label?'img':undefined} aria-label={label} aria-hidden={label?undefined:true} xmlns="http://www.w3.org/2000/svg">
   <rect width="280" height="280" rx="38" fill={color('background',c.background)}/><circle cx="216" cy="59" r="43" fill="#fff" opacity=".2"/><circle cx="44" cy="218" r="64" fill="#fff" opacity=".14"/><path d="M33 63h12m-6-6v12M235 210h12m-6-6v12" stroke={c.background==='night'?'#abdbe6':'#77bdb6'} strokeWidth="3" strokeLinecap="round"/>
-  {c.kind==='human'?<g>
+  <g className="character-greeting">{c.kind==='human'?<g className="character-figure character-human">
    {c.hair==='bob'&&<path d="M78 130Q65 57 139 48q76 3 65 98l-4 62H80Z" fill={hair}/>}
    {c.hair==='bun'&&<circle cx="148" cy="51" r="31" fill={hair}/>}
+   <g className="character-wave"><path d="M208 248q26-15 34-39l18 9q-9 39-39 48Z" fill={shirt}/><path d="m242 212-4-14q-2-6 3-6l6 13-2-23q0-6 5-4l4 22 2-24q1-5 5-2l1 25 5-15q3-4 5 0l-4 27q-3 14-16 16Z" fill={skin}/></g>
    <path d="M48 280v-24q5-61 61-65h62q56 4 61 65v24Z" fill={shirt}/>
    {c.outfit==='hoodie'&&<><path d="M109 191q-31 10-26 43l34-22m54-21q31 10 26 43l-34-22" fill="#fff" opacity=".18"/><path d="M115 214v28m50-28v28" stroke="#e5f6f2" strokeWidth="4" strokeLinecap="round"/><path d="M110 265h60" stroke="#162f48" opacity=".18" strokeWidth="3"/></>}
    {c.outfit==='jacket'&&<><path d="m114 191 26 24 26-24 14 89H100Z" fill="#e9f4f3"/><path d="m106 192-12 35 27-7 19 60 19-60 27 7-12-35" fill="none" stroke="#fff" strokeOpacity=".4" strokeWidth="4"/></>}
@@ -30,13 +35,13 @@ export default function CharacterAvatar({character,label,className=''}){
    {c.accessory==='headphones'&&<g fill="#3b526d" stroke="#3b526d" strokeWidth="7"><path d="M77 121v-16a63 63 0 0 1 126 0v16" fill="none"/><rect x="73" y="115" width="13" height="35" rx="6"/><rect x="194" y="115" width="13" height="35" rx="6"/></g>}
    {c.accessory==='cap'&&<><path d="M80 92q-2-48 61-48 61 0 61 48Z" fill={shirt}/><path d="M89 91h121q20 10 4 17h-62Z" fill={shirt}/><path d="M138 54v26" stroke="#fff" strokeOpacity=".25" strokeWidth="4"/></>}
    <g transform="translate(185 246)"><circle r="12" fill="#fff" opacity=".85"/><path d="m-5 1 4 4 7-9" stroke={shirt} strokeWidth="3" fill="none" strokeLinecap="round"/></g>
-  </g>:<g>
+  </g>:<g className="character-figure character-whale">
    <ellipse cx="141" cy="238" rx="88" ry="12" fill="#17344b" opacity=".1"/>
-   <path d="M83 174q-43 1-48-43 26 2 38 19-4-35 24-51 13 42-1 65" fill={whale}/>
+   <path className="character-tail" d="M83 174q-43 1-48-43 26 2 38 19-4-35 24-51 13 42-1 65" fill={whale}/>
    <path d="M76 162q1-64 74-70 76-8 83 65 10 73-77 77-81 4-80-72" fill={whale}/>
    <path d="M115 202q48 19 101-14-11 40-61 41-24 2-40-27" fill="#effcfa" opacity=".83"/>
-   <path d="M101 181q-24 17-13 37 29 0 38-25" fill={whale} stroke="#17394f" strokeOpacity=".13" strokeWidth="3"/>
-   <path d="M156 91q-7-18-5-27" stroke={whale} strokeWidth="7" strokeLinecap="round"/><path d="M151 65q-18-16-25-5m28 3q11-20 24-13" stroke={whale} strokeWidth="7" strokeLinecap="round" fill="none"/>
+   <path className="character-fin" d="M101 181q-24 17-13 37 29 0 38-25" fill={whale} stroke="#17394f" strokeOpacity=".13" strokeWidth="3"/>
+   <path className="character-spout" d="M156 91q-7-18-5-27" stroke={whale} strokeWidth="7" strokeLinecap="round"/><path d="M151 65q-18-16-25-5m28 3q11-20 24-13" stroke={whale} strokeWidth="7" strokeLinecap="round" fill="none"/>
    {eyes(173,149,20)}{mouth(173,177)}<ellipse cx="138" cy="171" rx="10" ry="5" fill="#f5a8bd" opacity=".65"/><ellipse cx="213" cy="171" rx="9" ry="5" fill="#f5a8bd" opacity=".65"/>
    {c.whale_pattern==='stars'&&<g fill="#effcf8"><path d="m112 124 3 7 8 1-6 5 2 8-7-4-6 4 1-8-6-5 8-1Z"/><path d="m108 162 2 4 5 1-4 3 1 5-4-2-4 2 1-5-4-3 5-1Z"/></g>}
    {c.whale_pattern==='freckles'&&<g fill="#fff" opacity=".65"><circle cx="110" cy="129" r="4"/><circle cx="102" cy="142" r="3"/><circle cx="121" cy="144" r="3"/></g>}
@@ -44,6 +49,6 @@ export default function CharacterAvatar({character,label,className=''}){
    {c.whale_accessory==='scarf'&&<><path d="M100 198q64 31 122-3l-5 17q-59 30-113 0Z" fill="#df8791"/><path d="m111 212 25 4-4 35-24-7Z" fill="#df8791"/><path d="m113 237 16 5" stroke="#f8d4c7" strokeWidth="4"/></>}
    {c.whale_accessory==='headphones'&&<g fill="#36506b" stroke="#36506b" strokeWidth="7"><path d="M119 140v-10a54 44 0 0 1 108 0v10" fill="none"/><rect x="115" y="135" width="12" height="30" rx="6"/><rect x="220" y="135" width="12" height="30" rx="6"/></g>}
    {c.whale_accessory==='sailor'&&<><path d="m133 101-5-26 64-9 5 28Z" fill="#f4fbff"/><path d="m130 99 68-8 3 12-70 8Z" fill="#456787"/><path d="M155 75v15m-6-8h12" stroke="#456787" strokeWidth="3"/></>}
-  </g>}
+  </g>}</g>
  </svg>;
 }

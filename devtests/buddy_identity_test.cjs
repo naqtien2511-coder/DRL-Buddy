@@ -78,7 +78,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
  user=null;await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);await p.locator('.account-chip').click();
  await p.getByRole('button',{name:'Đăng ký',exact:true}).click();
  await p.getByLabel('Tên đăng nhập',{exact:true}).fill('fixture');await p.getByPlaceholder('Họ tên',{exact:true}).fill('Bạn sinh viên');await p.getByPlaceholder('Email',{exact:true}).fill('fixture@example.test');await p.getByPlaceholder('Mật khẩu',{exact:true}).fill('fixture-password');
- await p.getByRole('button',{name:'Đăng ký',exact:true}).click();await p.locator('.account-access-card.is-signed-in').waitFor();
+ await p.getByRole('button',{name:'Đăng ký',exact:true}).click();await p.locator('.dashboard-hero').waitFor();
  assert.deepEqual(writes.filter(([k])=>k==='auth/register'),[['auth/register',{username:'fixture',password:'fixture-password',display_name:'Bạn sinh viên',email:'fixture@example.test'}]]);
  assert.ok(writes.every(([k])=>['auth/login','auth/register','crawler/bootstrap'].includes(k)));assert.deepEqual(errors,[]);
  console.log('PASS Buddy login/register validation,Google availability,no fake providers,Enter+busy+error+success,return focus,shared-data notice,account profile+JSON first,checklist 320–1568 one-line/action separation,light/dark/mobile,no unexpected writes');

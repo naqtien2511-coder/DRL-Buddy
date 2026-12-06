@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
    p.on('pageerror',e=>errors.push(e.message));
    await p.clock.setFixedTime(new Date('2026-11-30T02:00:00Z'));
    await p.addInitScript(theme=>{
-    localStorage.setItem('drl_settings',JSON.stringify({theme,pageAnim:true}));
+    localStorage.setItem('drl_settings',JSON.stringify({theme,pageAnim:true,uiSound:false}));
     const Native=window.AudioContext||window.webkitAudioContext;
     window.__bubbleAudio={created:0,oscillators:0,closed:0,contexts:[]};
     if(Native)window.AudioContext=class extends Native{

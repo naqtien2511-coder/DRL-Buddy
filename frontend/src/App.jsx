@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Moon, Sun, UserRound, ArrowUpRight } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
+import useUiSounds from "./components/useUiSounds.js";
 import useAutoCollection from "./components/useAutoCollection.js";
 import CollectionNotice from "./components/CollectionNotice.jsx";
 import BuddyChat from "./components/BuddyChat.jsx";
@@ -34,6 +35,7 @@ const TAB_ORDER = [
 ];
 
 export default function App() {
+  useUiSounds();
   const { resolvedTheme, setTheme } = useTheme();
   const [tab, setTab] = useState("dashboard");
   const [dir, setDir] = useState("fwd");

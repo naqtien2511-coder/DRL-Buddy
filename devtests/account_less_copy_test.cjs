@@ -19,7 +19,8 @@ const assert=require('node:assert/strict');
  for(const theme of ['light','dark'])for(const width of [1440,1100,768,390,320]){
   await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);await p.setViewportSize({width,height:1000});
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${theme}/${width} no overflow`);
-  for(const sel of ['.profile-card .fld','.sync-file-action','.sync-guide-quick','.account-mission-owner','.account-security-jump'])assert.ok(await p.locator(sel).first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=14),sel);
+  for(const sel of ['.profile-card .fld','.sync-file-action','.sync-guide-quick','.account-mission-owner','.account-security-jump']){const size=await p.locator(sel).first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize));assert.ok(size>=(sel==='.account-mission-owner'?13:14),sel);}
+  for(const sel of ['.account-mission-owner','.sync-storage-note','.sync-auto-note'])assert.equal(await p.locator(sel).first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),13,`${sel} secondary scale`);
   if(width===390||width===1440){await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`/home/user/previews/Buddy-account-simplified-${theme}-${width}.png`,fullPage:true});}
  }
  await p.setViewportSize({width:1440,height:1000});
@@ -28,5 +29,5 @@ const assert=require('node:assert/strict');
  await p.locator('.sync-guide-quick').click();await p.getByRole('button',{name:'Xem video hướng dẫn lấy file JSON',exact:true}).waitFor();
  await p.locator('.profile-save').click();await p.waitForFunction(()=>document.querySelector('.buddy-toast'));
  assert.equal(writes.length,1);assert.equal(writes[0].k,'profile');assert.equal(writes[0].body.full_name,'Bạn kiểm thử');assert.equal(writes[0].body.student_id,'00000002');assert.deepEqual(errors,[]);
- console.log('PASS less duplicate copy, closed manualJSON/help, readable14–16px labels+notes, Google suggestion+synthetic profile save, help video, manual text retained, light/dark320–1440 no overflow/errors/live writes');
+ console.log('PASS less duplicate copy, closed manualJSON/help, notes13px with unchanged controls, Google suggestion+synthetic profile save, help video, manual text retained, light/dark320–1440 no overflow/errors/live writes');
  }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});

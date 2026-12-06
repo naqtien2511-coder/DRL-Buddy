@@ -2,7 +2,7 @@
    Keep Plus Jakarta Sans (including Vietnamese) and semantic status colors.
    This layer intentionally supersedes the old 10–12.5px workspace copy. */
 :root {
- --type-body:16px; --type-label:15px; --type-caption:13.5px;
+ --type-body:16px; --type-label:15px; --type-caption:13px;
  --type-card-label:13.5px; --type-caption-ink:#475569; --type-description-ink:#334155;
 }
 :root[data-theme="dark"] { --type-caption-ink:#cbd5e1; --type-description-ink:#cbd5e1; }
@@ -56,7 +56,7 @@
 :root[data-theme] .ocean-app .workspace-page .section-banner .page-subtitle { font-size:16px; line-height:1.6; white-space:normal; overflow:visible; text-overflow:clip; max-width:620px; }
 :root[data-theme] .ocean-app .workspace-page .section-banner .banner-eyebrow { font-size:13px; font-weight:600; letter-spacing:.06em; }
 :root[data-theme] .ocean-app .workspace-page :is(.workspace-heading p,.feature-section-heading p,.studio-section-heading p,.settings-room-heading p,.studio-steps p,.studio-empty p,.feature-empty p,.criteria-details p,.ml-method > p,.activity-overview-intro,.activity-overview-block p,.activity-overview-block li) { font-size:16px; line-height:1.65; color:var(--type-description-ink); }
-:root[data-theme] .ocean-app .workspace-page :is(.studio-footnote,.studio-editor-footer,.workspace-note,.settings-device-note,.warehouse-disclaimer,.profile-field-hint,.account-data-heading p,.account-security-jump,.account-overview-label,.account-session-summary p,.account-guide p,.account-login-invite small,.sync-storage-note,.sync-guide-privacy,.sync-json-guide-content,.settings-rail-account p,.settings-role-picker > p,.settings-owner-config small,.extension-description,.extension-privacy,.forecast-disclaimer,.activity-score-footnote,.activity-preview,.activity-score-caption,.source-posts,.crawler-source p,.crawler-result p,.crawler-scope-hint,.crawl-stage-summary,.crawler-quick-hint,.studio-route-tags,.studio-timeline article > p,.studio-facts,.ml-awaiting,.ml-score-pair dt,.schedule-legend,.agenda-row p,.calendar-day-detail,.calendar-week-agenda p,.schedule-empty-guidance p,.context-sync-note p) { font-size:13.5px; line-height:1.65; color:var(--type-caption-ink); }
+:root[data-theme] .ocean-app .workspace-page :is(.studio-footnote,.studio-editor-footer,.workspace-note,.settings-device-note,.warehouse-disclaimer,.profile-field-hint,.account-data-heading p,.account-security-jump,.account-overview-label,.account-session-summary p,.account-guide p,.account-login-invite small,.sync-storage-note,.sync-guide-privacy,.sync-json-guide-content,.settings-rail-account p,.settings-role-picker > p,.settings-owner-config small,.extension-description,.extension-privacy,.forecast-disclaimer,.activity-score-footnote,.activity-preview,.activity-score-caption,.source-posts,.crawler-source p,.crawler-result p,.crawler-scope-hint,.crawl-stage-summary,.crawler-quick-hint,.studio-route-tags,.studio-timeline article > p,.studio-facts,.ml-awaiting,.ml-score-pair dt,.schedule-legend,.agenda-row p,.calendar-day-detail,.calendar-week-agenda p,.schedule-empty-guidance p,.context-sync-note p) { font-size:13px; line-height:1.65; color:var(--type-caption-ink); }
 :root[data-theme] .ocean-app .workspace-page :is(.fld,.profile-card .fld) { font-size:14px; line-height:1.5; font-weight:600; }
 :root[data-theme] .ocean-app .workspace-page :is(.input,.warehouse-search input):not(.font-mono) { font-size:16px; line-height:1.5; }
 :root[data-theme] .ocean-app .workspace-page .btn { font-size:16px; line-height:1.5; }
@@ -68,13 +68,13 @@
 :root[data-theme] .ocean-app .workspace-page :is(.activity-entry .activity-title,.agenda-row h3,.studio-route-heading h3) { font-size:18px; line-height:1.5; }
 :root[data-theme] .ocean-app .workspace-page .activity-entry .activity-open { font-size:13.5px; line-height:1.5; }
 :root[data-theme] .ocean-app .workspace-page .activity-brief-card .activity-overview-intro { font-size:16px; line-height:1.75; }
-:root[data-theme] .ocean-app .workspace-page .activity-brief-card :is(.brief-header-copy > p,.detail-verification,.brief-no-registration,.brief-excerpt-label,.detail-source-link,.brief-footer p,.detail-done small) { font-size:13.5px; line-height:1.65; }
-:root[data-theme] .ocean-app .dashboard-bento :is(.forecast-heading-copy > p,.forecast-legend,.forecast-row-caption,.forecast-detail-hint,.forecast-row-detail p,.forecast-disclaimer,.forecast-disclaimer p,.forecast-participation-note,.forecast-profile-prompt,.dashboard-footer p,.dashboard-footer-help,.dashboard-guest-note,.forecast-sync-warning) { font-size:13.5px; line-height:1.65; color:var(--type-caption-ink); }
-:root[data-theme] .ocean-app .dashboard-flow .dashboard-summary .mockup-kpi .kpi-note { font-size:13.5px; line-height:1.6; color:var(--type-caption-ink); }
+:root[data-theme] .ocean-app .workspace-page .activity-brief-card :is(.brief-header-copy > p,.detail-verification,.brief-no-registration,.brief-excerpt-label,.detail-source-link,.brief-footer p,.detail-done small) { font-size:13px; line-height:1.65; }
+:root[data-theme] .ocean-app .dashboard-bento :is(.forecast-heading-copy > p,.forecast-legend,.forecast-row-caption,.forecast-detail-hint,.forecast-row-detail p,.forecast-disclaimer,.forecast-disclaimer p,.forecast-participation-note,.forecast-profile-prompt,.dashboard-footer p,.dashboard-footer-help,.dashboard-guest-note,.forecast-sync-warning) { font-size:13px; line-height:1.65; color:var(--type-caption-ink); }
+:root[data-theme] .ocean-app .dashboard-flow .dashboard-summary .mockup-kpi .kpi-note { font-size:13px; line-height:1.6; color:var(--type-caption-ink); }
 :root[data-theme] .ocean-app .quick-start-checklist .quick-start-description { font-size:15px; line-height:1.6; color:var(--type-description-ink); }
-:root[data-theme] .ocean-app .quick-start-checklist .quick-start-scope { font-size:13.5px; line-height:1.6; }
-:root[data-theme] .ocean-app .account-guided :is(.workspace-note,.workspace-heading p,.profile-field-hint,.sync-json-guide-content,.sync-guide-privacy,.account-data-heading > p,.account-security-jump,.account-overview-label,.account-session-summary p,.account-guide p,.account-login-invite small,.score-caption,.account-mission-owner,.account-mission-steps small,.account-mission-action > span,.sync-drop-hint,.sync-auto-note,.sync-file-action) { font-size:13.5px; line-height:1.6; }
-:root[data-theme] .ocean-app .account-guided .workspace-heading p { font-size:13.5px; }
+:root[data-theme] .ocean-app .quick-start-checklist .quick-start-scope { font-size:13px; line-height:1.6; }
+:root[data-theme] .ocean-app .account-guided :is(.workspace-note,.workspace-heading p,.profile-field-hint,.sync-json-guide-content,.sync-guide-privacy,.account-data-heading > p,.account-security-jump,.account-overview-label,.account-session-summary p,.account-guide p,.account-login-invite small,.score-caption,.account-mission-owner,.account-mission-steps small,.account-mission-action > span,.sync-drop-hint,.sync-auto-note,.sync-file-action) { font-size:13px; line-height:1.6; }
+:root[data-theme] .ocean-app .account-guided .workspace-heading p { font-size:13px; }
 :root[data-theme] .ocean-app .account-guided .sync-json-guide-content { overflow-wrap:anywhere; }
 
 @media(min-width:768px) and (max-width:1199px) {
@@ -179,3 +179,6 @@
  :root[data-theme] .ocean-app .account-guided .profile-card .score-completion { padding:12px; margin-top:12px; }
  :root[data-theme] .ocean-app .account-guided .sync-dropzone strong { font-size:17px; }
 }
+
+/* Secondary copy only: keep form controls and action labels at their own scale. */
+:root[data-theme] .ocean-app .workspace-page .account-guided :is(.profile-field-hint,.sync-storage-note,.sync-auto-note,.sync-format-row > span,.account-mission-owner,.account-mission-action > span,.score-caption,.score-numbers > span,.account-guide-kicker,.account-overview-label,.account-session-summary p,.account-guide p) { font-size:13px; line-height:1.6; }

@@ -47,11 +47,11 @@ const assert=require('node:assert/strict');
     if(width>=1024){const s=await measure('.sidebar-nav-item .nav-label');assert.equal(s.size,16);assert.equal(s.weight,600);assert.ok(s.scroll<=s.client+1,'sidebar no truncation');}
     const banner=await measure(id==='dashboard'?'.dashboard-hero':'.section-banner');assert.ok(Math.abs(banner.y-(width>=1024?92:68))<1,'preserve outer top inset');
     const notes=await p.locator(`[data-page="${id}"] .workspace-note, [data-page="${id}"] .studio-footnote, [data-page="${id}"] .profile-field-hint, [data-page="${id}"] .sync-storage-note`).all();
-    for(const el of notes)if(await el.isVisible())assert.ok(await el.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=13.5),`${id}: readable note`);
+    for(const el of notes)if(await el.isVisible())assert.ok(await el.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=13),`${id}: readable note`);
     if(theme==='dark'&&width===1440&&['crawler','ingest','warehouse','account'].includes(id))await p.screenshot({path:`/home/user/previews/Buddy-type-${id}.png`});
    }
   }
  }
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
- console.log('PASS hero46–52 desktop/32–42mobile800/1.1/white+teal, subtitle17/slate300/max510, CTA+navbar16, 80% hero, all10routes sidebar16/600+notes13.5, light/dark320–1920,no clipping/overflow/errors/writes,preserve92/68px top gap');
+ console.log('PASS hero46–52 desktop/32–42mobile800/1.1/white+teal, subtitle17/slate300/max510, CTA+navbar16, 80% hero, all10routes sidebar16/600+notes13, light/dark320–1920,no clipping/overflow/errors/writes,preserve92/68px top gap');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1);});

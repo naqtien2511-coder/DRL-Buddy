@@ -29,7 +29,7 @@ const assert=require('node:assert/strict');
    assert.ok(title.scroll<=title.client+1,`H1 no clip ${width}`);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`landing no overflow ${width}`);
    const header=await measure('.landing-header');assert.ok(title.y>=header.bottom,'title clears navbar');
-   if(width>=1200){assert.equal((await measure('.landing-top-nav a')).size,16);assert.equal(await p.locator('.landing-hero-whale').evaluate(e=>parseFloat(getComputedStyle(e).width)),340);}
+   if(width>=1200){assert.ok(await p.locator('.landing-hero-copy').evaluate(e=>parseFloat(getComputedStyle(e).left)>=68),'desktop copy right offset');assert.equal((await measure('.landing-top-nav a')).size,16);assert.equal(await p.locator('.landing-hero-whale').evaluate(e=>parseFloat(getComputedStyle(e).width)),340);}
    if([1440,390].includes(width))await p.screenshot({path:`/home/user/previews/Buddy-hero-readable-${theme}-${width}.png`});
   }
  }

@@ -146,7 +146,7 @@
 
 /* Give the desktop copy/CTA group more breathing room from Buddy's artwork. */
 @media(min-width:1200px) {
- :root .buddy-landing .landing-hero-copy { position:relative; left:clamp(44px,3.5vw,56px); }
+ :root .buddy-landing .landing-hero-copy { position:relative; left:clamp(68px,5.2vw,80px); }
 }
 
 /* A slightly quieter desktop Account scale; retain mobile input legibility. */

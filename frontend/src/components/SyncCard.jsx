@@ -1,5 +1,5 @@
 import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useId } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download } from "lucide-react";
@@ -14,6 +14,9 @@ export default function SyncCard({ onSynced, syncStatus }) {
   const fileRef = useRef(null);
   const [guideOpen,setGuideOpen]=useState(syncStatus?.count == null || syncStatus.count===0);
   const guideTouched=useRef(false);
+  const guideId=useId(),guideRef=useRef(null),guideFrame=useRef(null);
+  useEffect(()=>()=>cancelAnimationFrame(guideFrame.current),[]);
+  const showGuide=()=>{guideTouched.current=true;setGuideOpen(true);cancelAnimationFrame(guideFrame.current);guideFrame.current=requestAnimationFrame(()=>{const node=guideRef.current;node?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('[data-buddy-motion="off"]')?'instant':'smooth',block:'center'});node?.querySelector('summary')?.focus({preventScroll:true});});};
   useEffect(()=>{if(!guideTouched.current)setGuideOpen(syncStatus?.count == null || syncStatus.count===0);},[syncStatus?.count]);
 
   const run = async (payload) => {
@@ -79,7 +82,7 @@ export default function SyncCard({ onSynced, syncStatus }) {
         </div>
       </header>
 
-      <div className="sync-format-row"><span>hcmus_sync.json</span><span className="workspace-chip">Schema 2</span></div>
+      <div className="sync-format-row"><span>hcmus_sync.json</span><div className="sync-format-badges"><span className="workspace-chip">Schema 2</span><button type="button" className="sync-guide-quick" aria-controls={guideId} aria-expanded={guideOpen} onClick={showGuide}><CircleHelp size={14}/>Cách lấy file?</button></div></div>
 
       <button
         type="button"
@@ -105,7 +108,7 @@ export default function SyncCard({ onSynced, syncStatus }) {
         onChange={e => { onFile(e.target.files?.[0]); e.target.value = ""; }}
       />
       <div className="sync-auto-note"><Check size={14} aria-hidden="true" /> Chọn hoặc thả file là tự động đồng bộ</div>
-      <details className="sync-json-guide" open={guideOpen} onToggle={e=>setGuideOpen(e.currentTarget.open)}>
+      <details ref={guideRef} id={guideId} className="sync-json-guide" open={guideOpen} onToggle={e=>setGuideOpen(e.currentTarget.open)}>
         <summary onClick={()=>{guideTouched.current=true;}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
         <div className="sync-json-guide-content">
           <p>Dùng <strong>Smart DRL Extension</strong> trên Chrome để xuất dữ liệu bạn đang xem thành file Schema 2.</p>

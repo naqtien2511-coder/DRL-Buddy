@@ -139,7 +139,7 @@ export default function Crawler({ initialJobId = "" }) {
         {busy === 'run' && <div className="crawler-live-progress" aria-label="Tiến độ thu thập">
           <p className="crawler-live-summary" role="status">{job ? `${job.completed}/${job.total} nguồn đã xử lý · ${elapsed}s · ${job.n_records} bài qua bộ lọc` : 'Đang tạo lượt quét nhanh…'}</p>
           <p className="crawler-quick-hint">Quét nhanh trang mới nhất, tối đa 10 bài mỗi nguồn; chạy tối đa 2 nguồn cùng lúc. Bài đã lưu được bỏ qua. Không phải lượt quét toàn bộ lịch sử.</p>
-          {job && <progress max={job.total} value={job.completed} aria-label="Số nguồn đã xử lý" />}
+          {job && <div className="crawler-source-meter" role="progressbar" aria-label="Số nguồn đã xử lý" aria-valuemin={0} aria-valuemax={Math.max(1,Number(job.total)||0)} aria-valuenow={Math.max(0,Math.min(Number(job.completed)||0,Number(job.total)||0))} aria-valuetext={`${job.completed||0}/${job.total||0} nguồn đã xử lý`}><span style={{transform:`scaleX(${job.total>0?Math.max(0,Math.min(1,(Number(job.completed)||0)/job.total)):0})`}}/></div>}
           <ul>{job?.sources.map(s => <li key={s.key} className={`crawl-stage stage-${s.state}`}><span className="crawl-stage-dot" aria-hidden="true" /><div><strong>{s.name}</strong><p className="crawl-stage-summary">{sourceProgressText(s)}</p>{s.state === 'error' && s.message && <details className="crawl-log-details"><summary>Chi tiết lỗi</summary><p>{cleanCrawlMessage(s.message)}</p></details>}</div></li>)}</ul>
           {pollError && <p role="status" className="crawler-quick-hint">{pollError}</p>}
         </div>}

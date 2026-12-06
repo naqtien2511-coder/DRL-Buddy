@@ -39,7 +39,7 @@ const css=fs.readFileSync(path.join(front,'dist/assets',fs.readdirSync(path.join
      const box=await toast.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width&&box.y>=76);
      assert.ok(await toast.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
      const style=await toast.evaluate(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,border:s.borderLeftWidth,font:getComputedStyle(e.querySelector('p')).fontSize,blur:s.backdropFilter,outline:s.borderTopColor,enter:s.animationDuration,ease:s.animationTimingFunction};});
-     assert.equal(style.bg,theme==='dark'?'rgba(15, 23, 42, 0.8)':'rgba(255, 255, 255, 0.85)');assert.equal(style.border,'1px');assert.equal(style.font,'14px');assert.equal(style.blur,'blur(24px)');assert.equal(style.outline,theme==='dark'?'rgba(255, 255, 255, 0.1)':'rgba(15, 23, 42, 0.1)');assert.equal(style.enter,'0.22s');assert.equal(style.ease,'cubic-bezier(0.16, 1, 0.3, 1)');
+     assert.equal(style.bg,theme==='dark'?'rgba(15, 23, 42, 0.8)':'rgba(255, 255, 255, 0.85)');assert.equal(style.border,'1px');assert.equal(style.font,'14px');assert.equal(style.blur,'blur(24px) saturate(1.6)');assert.equal(style.outline,theme==='dark'?'rgba(255, 255, 255, 0.1)':'rgba(15, 23, 42, 0.1)');assert.equal(style.enter,'0.22s');assert.equal(style.ease,'cubic-bezier(0.16, 1, 0.3, 1)');
      const button=await toast.locator('.buddy-toast-close').boundingBox();assert.ok(button.width>=44&&button.height>=44,'usable close target');
     }
     if([1440,390].includes(width))await p.screenshot({path:`${scratch}/toast-notifications-${theme}-${width}.png`});

@@ -94,7 +94,18 @@ export default function App() {
   // keeps its own focus and list-scroll restoration unchanged.
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    if(restoreLoginFocus.current){restoreLoginFocus.current=false;const trigger=loginTrigger.current;requestAnimationFrame(()=>{const node=trigger?.node?.isConnected?trigger.node:document.querySelector(trigger?.selector||".account-chip");node?.focus({preventScroll:true});});}
+    if(!restoreLoginFocus.current)return;
+    restoreLoginFocus.current=false;
+    const trigger=loginTrigger.current;let frame,observer,timer,stopped=false;
+    const cleanup=()=>{stopped=true;cancelAnimationFrame(frame);clearTimeout(timer);observer?.disconnect();window.removeEventListener('pointerdown',cleanup,true);window.removeEventListener('keydown',cleanup,true);};
+    const focus=()=>{if(stopped)return;const node=trigger?.node?.isConnected?trigger.node:document.querySelector(trigger?.selector||".account-chip");if(node&&!node.closest('[hidden],[inert]')&&node.getClientRects().length){node.focus({preventScroll:true});cleanup();}};
+    // The returning dashboard may still be loading its checklist. Wait for its
+    // real trigger rather than losing focus to body; never steal a new action.
+    observer=new MutationObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(focus);});
+    observer.observe(document.getElementById('root'),{childList:true,subtree:true});
+    window.addEventListener('pointerdown',cleanup,true);window.addEventListener('keydown',cleanup,true);
+    frame=requestAnimationFrame(focus);timer=setTimeout(cleanup,2500);
+    return cleanup;
   }, [tab,showLanding]);
 
   /* Điều hướng có chiều: tiến → trượt từ phải, lùi → trượt từ trái */

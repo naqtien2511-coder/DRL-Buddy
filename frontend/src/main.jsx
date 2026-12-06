@@ -33,6 +33,7 @@ import "./experience-refinements.css";
 import "./buddy-identity.css";
 import "./login-finishing.css";
 import "./landing.css";
+import "./liquid-finishing.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

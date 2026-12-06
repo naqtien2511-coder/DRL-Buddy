@@ -1,0 +1,72 @@
+/* Focused floating materials, not translucent document/reading cards.
+   Web approximation of a regular glass material; no SVG text distortion. */
+:root { --liquid-solid:#fff; --liquid-tint:rgba(255,255,255,.78); --liquid-edge:rgba(255,255,255,.80); --liquid-shadow:0 16px 42px -12px #233d5140; --liquid-sheen:linear-gradient(135deg,#ffffff70,transparent 44%,#99f6e40a); }
+:root[data-theme="dark"] { --liquid-solid:#102033; --liquid-tint:rgba(15,28,46,.76); --liquid-edge:rgba(226,244,255,.20); --liquid-shadow:0 18px 46px -12px #0009; --liquid-sheen:linear-gradient(135deg,#d8f8ff16,transparent 44%,#5eead409); }
+:root :is(.buddy-toast,.buddy-chat-panel,.buddy-chat-launcher),
+:root .account-toolbar :is(.account-chip,.theme-toggle,.account-dropdown-menu) {
+ background-color:var(--liquid-solid); background-image:var(--liquid-sheen);
+ border-color:var(--liquid-edge); border-top-color:color-mix(in srgb,var(--liquid-edge) 85%,white);
+ box-shadow:inset 0 1px 0 #ffffff26,inset 0 -1px 0 #ffffff08,var(--liquid-shadow);
+}
+@supports ((backdrop-filter:blur(24px)) or (-webkit-backdrop-filter:blur(24px))) {
+ :root :is(.buddy-chat-panel,.buddy-chat-launcher),
+ :root .account-toolbar :is(.account-chip,.theme-toggle) { background-color:var(--liquid-tint); -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%); }
+ :root .account-toolbar .account-dropdown-menu { background-color:var(--account-glass); -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%); }
+ :root .buddy-toast { background-color:rgba(255,255,255,.85); -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%); }
+ :root[data-theme="dark"] .buddy-toast { background-color:rgba(15,23,42,.80); }
+}
+:root .account-toolbar :is(.account-chip,.theme-toggle):is(:hover,:focus-visible) { background-color:var(--liquid-tint); border-color:var(--dock-accent); }
+:root .buddy-chat-panel .buddy-chat-header { background:linear-gradient(115deg,#ccfbf166,#e0f2fe55 65%,#ede9fe66); }
+:root[data-theme="dark"] .buddy-chat-panel .buddy-chat-header { background:linear-gradient(115deg,#12505a66,#18365055 65%,#51447155); }
+:root .buddy-chat-panel .chat-messages { background:rgba(243,247,251,.68); }
+:root[data-theme="dark"] .buddy-chat-panel .chat-messages { background:rgba(11,21,36,.64); }
+/* Interactive content keeps a stable, legible tint over the glass shell. */
+:root .buddy-chat-panel .chat-privacy { border:1px solid var(--chat-line); }
+@media(prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+ :root :is(.buddy-toast,.buddy-chat-panel,.buddy-chat-launcher),
+ :root .account-toolbar :is(.account-chip,.theme-toggle,.account-dropdown-menu) { background:var(--liquid-solid) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; border-color:var(--ui-muted,#64748b); }
+}
+@media(forced-colors:active) {
+ :root :is(.buddy-toast,.buddy-chat-panel,.buddy-chat-launcher),
+ :root .account-toolbar :is(.account-chip,.theme-toggle,.account-dropdown-menu) { background:Canvas !important; border-color:CanvasText !important; box-shadow:none; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+}
+
+/* Accessible help beside the actual file-format badge. */
+.sync-format-row { flex-wrap:wrap; gap:8px; }
+.sync-format-badges { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.sync-guide-quick { display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:5px 9px; border:1px solid #0d948855; background:#0d94880d; color:#0f766e; border-radius:9px; font-size:12px; line-height:1.5; font-weight:700; }
+[data-theme="dark"] .sync-guide-quick { color:#99f6e4; border-color:#5eead455; }
+.sync-guide-quick:hover { background:#14b8a625; }
+.sync-guide-quick:focus-visible { outline:2px solid var(--ui-primary); outline-offset:3px; }
+.account-overview-strip .account-overview-label { font-size:12px; line-height:1.6; letter-spacing:normal; text-transform:none; color:#475569; }
+.account-overview-strip .account-session-summary p { font-size:12px; line-height:1.65; color:#475569; }
+[data-theme="dark"] .account-overview-strip :is(.account-overview-label,.account-session-summary p) { color:#b8c8d8; }
+
+/* True source progress, not a browser-native green progress control. */
+.crawler-source-meter { height:8px; width:100%; margin-top:14px; border-radius:99px; background:#d3e9e4; overflow:hidden; }
+.crawler-source-meter > span { display:block; width:100%; height:100%; border-radius:inherit; transform-origin:left; background:linear-gradient(90deg,#0d9488,#14b8a6); }
+[data-theme="dark"] .crawler-source-meter { background:#28464d; }
+[data-theme="dark"] .crawler-source-meter > span { background:linear-gradient(90deg,#14b8a6,#5eead4); }
+@media(prefers-reduced-motion:no-preference) {
+ [data-buddy-motion="on"] .crawler-source-meter > span { transition:transform 420ms cubic-bezier(.16,1,.3,1); }
+}
+.setup-collapse-slot { display:flow-root; min-height:0; overflow:clip; overflow-anchor:none; }
+.setup-collapse-slot[hidden] { display:none !important; }
+.setup-collapse-slot[inert] { pointer-events:none; }
+/* Use the crawler's shared 206px desktop template for every workspace banner.
+   Mobile remains content-sized so enlarged text and useful controls never clip. */
+@media(min-width:1024px) {
+ :root .ocean-app .ui-page-hero.section-banner,
+ :root .ocean-app .account-refresh .ui-page-hero.section-banner { min-height:206px; padding-block:25px; box-sizing:border-box; }
+}
+@media(min-width:1024px) {
+ :root .ocean-app .workspace-page .ui-page-hero.section-banner { min-height:206px; padding-block:25px; }
+}
+/* Retain the proven above-fold overview after the animated fold settles. */
+@media(min-width:1024px) {
+ :root .ocean-app .dashboard-bento[data-setup="collapsed"],
+ :root .ocean-app .dashboard-bento[data-setup="complete"] { gap:15px; }
+}
+/* Keep the toast's requested quiet 10% edge; the inset sheen supplies depth. */
+:root .buddy-toast { border-top-color:rgba(15,23,42,.10); }
+:root[data-theme="dark"] .buddy-toast { border-top-color:rgba(255,255,255,.10); }

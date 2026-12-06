@@ -1,44 +1,28 @@
-/* Selected-card shared-element trial. Browser snapshots interpolate real bounds,
-   including a previously scrolled list; only one card ever owns these names. */
-html[data-activity-morph] { --activity-morph-time: 520ms; }
-html[data-activity-morph="back"] { --activity-morph-time: 450ms; }
-html[data-activity-morph] .activity-tile { transform: none !important; }
-html[data-activity-morph]::view-transition-group(activity-morph-surface),
-html[data-activity-morph]::view-transition-group(activity-morph-title),
-html[data-activity-morph]::view-transition-group(activity-morph-score) {
-  animation-duration: var(--activity-morph-time);
-  animation-timing-function: cubic-bezier(.22,.8,.25,1);
+/* A single clipped surface changes bounds; readable text crossfades at its
+   intrinsic raster size instead of flying/scaling as independently named parts. */
+html[data-activity-morph] { --activity-morph-time:340ms; }
+html[data-activity-morph="back"] { --activity-morph-time:280ms; }
+html[data-activity-morph] .activity-tile { transform:none !important; }
+html[data-activity-morph]::view-transition-group(activity-morph-surface) {
+ animation-duration:var(--activity-morph-time); animation-timing-function:cubic-bezier(.16,1,.3,1);
+ overflow:clip; border-radius:22px; background:var(--ui-surface);
 }
-html[data-activity-morph]::view-transition-group(activity-morph-surface) { overflow: clip; border-radius: 18px; background: var(--ui-surface); }
-html[data-activity-morph]::view-transition-image-pair(activity-morph-surface),
-html[data-activity-morph]::view-transition-image-pair(activity-morph-title),
-html[data-activity-morph]::view-transition-image-pair(activity-morph-score) { isolation: auto; }
+html[data-activity-morph]::view-transition-image-pair(activity-morph-surface) { isolation:auto; }
 html[data-activity-morph]::view-transition-old(activity-morph-surface),
-html[data-activity-morph]::view-transition-new(activity-morph-surface) {
-  height: 100%; object-fit: cover; object-position: top left;
-  mix-blend-mode: normal;
-}
-html[data-activity-morph]::view-transition-old(activity-morph-surface) { animation: activity-morph-out 110ms ease-out both; }
-html[data-activity-morph]::view-transition-new(activity-morph-surface) { animation: activity-morph-in 220ms 60ms ease both; }
-@keyframes activity-morph-out { to { opacity: 0; } }
-@keyframes activity-morph-in { from { opacity: 0; } to { opacity: 1; } }
-html[data-activity-morph]::view-transition-old(activity-morph-title),
-html[data-activity-morph]::view-transition-new(activity-morph-title),
-html[data-activity-morph]::view-transition-old(activity-morph-score),
-html[data-activity-morph]::view-transition-new(activity-morph-score) {
-  height: auto; object-fit: contain; object-position: top left;
-  animation-duration: 220ms; mix-blend-mode: normal;
-}
+html[data-activity-morph]::view-transition-new(activity-morph-surface) { width:100%; height:100%; object-fit:none; object-position:top left; mix-blend-mode:normal; }
+html[data-activity-morph]::view-transition-old(activity-morph-surface) { animation:activity-morph-out 100ms ease-out both; }
+html[data-activity-morph]::view-transition-new(activity-morph-surface) { animation:activity-morph-in 180ms 40ms cubic-bezier(.16,1,.3,1) both; }
 html[data-activity-morph]::view-transition-old(root),
-html[data-activity-morph]::view-transition-new(root) { animation-duration: 150ms; }
-html[data-activity-morph]::view-transition { pointer-events: none; }
-/* Noninteractive fallback shell retains the real card styling, not a screenshot
-   of unrelated content. It is always removed on completion/cancellation. */
-.activity-morph-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 110; }
-.activity-morph-fallback { box-sizing: border-box; pointer-events: none; }
-html:has([data-buddy-motion="off"])::view-transition-group(*),
-html:has([data-buddy-motion="off"])::view-transition-old(*),
-html:has([data-buddy-motion="off"])::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+html[data-activity-morph]::view-transition-new(root) { animation-duration:120ms; }
+html[data-activity-morph]::view-transition { pointer-events:none; }
+@keyframes activity-morph-out { to { opacity:0; } }
+@keyframes activity-morph-in { from { opacity:0; } to { opacity:1; } }
+/* Fallback is an EMPTY decorative shell, never a stretched clone of text. */
+.activity-morph-overlay { position:fixed; inset:0; pointer-events:none; z-index:110; }
+.activity-morph-fallback { box-sizing:border-box; pointer-events:none; }
+html[data-activity-morph]:has([data-buddy-motion="off"])::view-transition-group(*),
+html[data-activity-morph]:has([data-buddy-motion="off"])::view-transition-old(*),
+html[data-activity-morph]:has([data-buddy-motion="off"])::view-transition-new(*) { animation:none !important; }
 @media(prefers-reduced-motion:reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+ html[data-activity-morph]::view-transition-group(*),html[data-activity-morph]::view-transition-old(*),html[data-activity-morph]::view-transition-new(*) { animation:none !important; }
 }

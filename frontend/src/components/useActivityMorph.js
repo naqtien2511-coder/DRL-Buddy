@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 
-const NAMES = [['surface', null], ['title', '[data-morph-part="title"]'], ['score', '[data-morph-part="score"]']];
+const NAMES = [['surface', null]];
 const motionAllowed = () => {
   let preference = true;
   try { preference = JSON.parse(localStorage.getItem('drl_settings') || '{}').pageAnim !== false; } catch { /* default on */ }
@@ -18,7 +18,7 @@ function nameParts(root, cleanups) {
   }
 }
 
-/** One selected card shares its surface, title and score with the detail view.
+/** One selected card shares a clipped surface with the detail view; text crossfades.
  * No data fetching/writes here. Commit runs once, with layout/focus/scroll
  * restoration inside React's layout effect before the destination is captured. */
 export default function useActivityMorph() {
@@ -91,13 +91,11 @@ export default function useActivityMorph() {
       return true;
     }
     // Geometry fallback for browsers without native shared-element snapshots.
-    // A noninteractive visual clone expands/contracts, then reveals the real UI.
+    // An empty, noninteractive surface moves; no reading content is cloned.
     try {
       const start = from.getBoundingClientRect();
-      const clone = from.cloneNode(true);
+      const clone = document.createElement('div');
       clone.setAttribute('aria-hidden', 'true'); clone.inert = true;
-      clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-      clone.querySelectorAll('dialog').forEach(node => node.remove());
       const computed = getComputedStyle(from);
       clone.classList.add('activity-morph-fallback');
       Object.assign(clone.style, {
@@ -105,7 +103,7 @@ export default function useActivityMorph() {
         width: `${start.width}px`, height: `${start.height}px`, margin: '0',
         background: computed.backgroundColor, color: computed.color,
         border: computed.border, borderRadius: computed.borderRadius,
-        pointerEvents: 'none', overflow: 'hidden', zIndex: '110',
+        pointerEvents: 'none', overflow: 'hidden', zIndex: '110', transformOrigin:'top left',
       });
       const overlay = document.createElement('div');
       overlay.className = 'ocean-app warehouse-page activity-morph-overlay';
@@ -117,9 +115,9 @@ export default function useActivityMorph() {
       if (!destination || active.current !== task) { task.finish(); return true; }
       const end = destination.getBoundingClientRect();
       task.animation = clone.animate([
-        { top: `${start.top}px`, left: `${start.left}px`, width: `${start.width}px`, height: `${start.height}px`, opacity: 1 },
-        { top: `${end.top}px`, left: `${end.left}px`, width: `${end.width}px`, height: `${end.height}px`, opacity: 0 },
-      ], { duration: 420, easing: 'cubic-bezier(.22,.8,.25,1)', fill: 'both' });
+        { transform:`translate(0,0) scale(1,1)`, opacity:.8 },
+        { transform:`translate(${end.left-start.left}px,${end.top-start.top}px) scale(${end.width/Math.max(1,start.width)},${end.height/Math.max(1,start.height)})`, opacity:0 },
+      ], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' });
       task.animation.finished.catch(() => {}).finally(task.finish);
     } catch { update(); task.finish(); }
     return true;

@@ -44,8 +44,8 @@ const assert = require('node:assert/strict');
   await page.waitForFunction(()=>window.__morphs[0]?.ready || window.__morphs[0]?.error);
   let record=await page.evaluate(()=>window.__morphs[0]);
   assert.ok(record.ready,record.error);
-  assert.equal(record.duration,'0.52s');
-  assert.deepEqual(record.before.map(p=>p.name).sort(),['activity-morph-score','activity-morph-surface','activity-morph-title']);
+  assert.equal(record.duration,'0.34s');
+  assert.deepEqual(record.before.map(p=>p.name).sort(),['activity-morph-surface']);
   assert.deepEqual(record.after.map(p=>p.name).sort(),record.before.map(p=>p.name).sort());
   assert.ok(record.after.find(p=>p.name.endsWith('surface')).rect.height > record.before.find(p=>p.name.endsWith('surface')).rect.height+100);
   await page.waitForTimeout(130);
@@ -100,6 +100,6 @@ const assert = require('node:assert/strict');
   await page.getByRole('button',{name:'Tổng quan',exact:true}).click(); await idle();
   assert.equal(await page.locator('[style*="view-transition-name: activity-morph"]').count(),0);
   assert.deepEqual(writes,[]); assert.deepEqual(errors,[]);
-  console.log('PASS native surface/title/score morph+reverse,scroll/focus restoration,keyboard+single-flight,motion-off+OS-reduce,fallback+Escape,mobile,unmount cleanup,no writes/errors');
+  console.log('PASS native clipped surface morph/crossfaded text+reverse,scroll/focus restoration,keyboard+single-flight,motion-off+OS-reduce,fallback+Escape,mobile,unmount cleanup,no writes/errors');
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

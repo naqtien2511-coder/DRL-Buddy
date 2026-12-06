@@ -21,7 +21,7 @@ const assert=require('node:assert/strict');
    for(const width of [1568,1024,768,390,320]){
     await p.setViewportSize({width,height:900});await trigger.click();const menu=p.getByRole('menu',{name:'Tài khoản',exact:true});
     const s=await menu.evaluate(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,filter:s.backdropFilter,webkit:s.webkitBackdropFilter,border:s.borderTopColor};});
-    assert.equal(s.bg,theme==='dark'?'rgba(15, 23, 42, 0.62)':'rgba(255, 255, 255, 0.72)');
+    assert.equal(s.bg,theme==='dark'?'rgba(15, 23, 42, 0.62)':'rgba(248, 253, 255, 0.62)');
     assert.equal(s.filter,'blur(24px) saturate(1.6)');if(s.webkit)assert.equal(s.webkit,s.filter);
     assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname,'../frontend/src/liquid-finishing.css'),'utf8'),/-webkit-backdrop-filter:blur\(24px\) saturate\(160%\)/);
     for(const sel of ['.account-menu-identity','.account-identity','.account-identity-copy','.account-identity-status','.account-menu-action-copy','.account-menu-action-icon']){
@@ -65,6 +65,6 @@ const assert=require('node:assert/strict');
    assert.equal(await menu.evaluate(e=>getComputedStyle(e).backgroundColor),theme==='dark'?'rgb(16, 32, 51)':'rgb(255, 255, 255)');
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);await p.close();
   }
-  console.log('PASS actual outside-toolbar backdrop pixels,62% dark/72% light,24px+160%+webkit,transparent identity/focus tint,unblocked ancestors,z-order,bounds+keyboard320–1568,single-line forecast note+retained disclaimer,reduced-transparency,no writes');
+  console.log('PASS actual outside-toolbar backdrop pixels,62% dark/62% light icy tint,24px+160%+webkit,transparent identity/focus tint,unblocked ancestors,z-order,bounds+keyboard320–1568,single-line forecast note+retained disclaimer,reduced-transparency,no writes');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

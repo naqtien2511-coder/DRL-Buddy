@@ -7,8 +7,8 @@ const enterWorkspace=require('./enter_workspace.cjs');
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'no-preference'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
   if(!localStorage.getItem('drl_settings'))localStorage.setItem('drl_settings',JSON.stringify({pageAnim:true}));sessionStorage.setItem('drl_bubble_entrance_seen','1');
-  window.audioLog={contexts:[],osc:0,noise:0};const Native=window.AudioContext;
-  if(Native)window.AudioContext=class extends Native{constructor(...args){super(...args);window.audioLog.contexts.push(this);}createOscillator(){window.audioLog.osc++;return super.createOscillator();}createBufferSource(){window.audioLog.noise++;return super.createBufferSource();}};
+  window.audioLog={contexts:[],osc:0,noise:0,durations:[]};const Native=window.AudioContext;
+  if(Native)window.AudioContext=class extends Native{constructor(...args){super(...args);window.audioLog.contexts.push(this);}createOscillator(){window.audioLog.osc++;return super.createOscillator();}createBufferSource(){window.audioLog.noise++;const node=super.createBufferSource(),start=node.start.bind(node);node.start=(...args)=>{audioLog.durations.push(node.buffer?.duration);return start(...args);};return node;}};
  });
  let pending=null,fail=false;const activity={id:999,title:'Hoạt động thử âm thanh',label:'POTENTIAL_DRL',status:'NONE',done:false};
  await page.route('https://accounts.google.com/**',r=>r.fulfill({body:''}));
@@ -26,19 +26,19 @@ const enterWorkspace=require('./enter_workspace.cjs');
  assert.equal((await counts()).contexts,0,'no autoplay');
  // Skip intro without touching its independent audio switch.
  if(await page.getByRole('button',{name:'Bỏ qua hiệu ứng bong bóng',exact:true}).count())await page.getByRole('button',{name:'Bỏ qua hiệu ứng bong bóng',exact:true}).click();
- await page.locator('[data-nav-id="warehouse"]').click();await settle();let before=await counts();assert.equal(before.osc,2,'navigation cue is a single two-tone gesture');
+ await page.locator('[data-nav-id="warehouse"]').click();await settle();let before=await counts();assert.equal(before.noise,1,'one soft rendered navigation cue');assert.equal(before.osc,0,'no electronic oscillator ticks');
  const button=page.locator('.activity-mark-done');await button.waitFor();
  await button.click();await page.waitForFunction(()=>document.querySelector('.activity-mark-done')?.disabled);assert.deepEqual(await counts(),before,'pending save has no click or water sound');assert.ok(pending);await pending();
- await page.waitForFunction(()=>document.querySelector('.activity-mark-done')?.getAttribute('aria-pressed')==='true');await settle();let after=await counts();assert.equal(after.noise-before.noise,1);assert.equal(after.osc-before.osc,3,'one successful entry water cue');
+ await page.waitForFunction(()=>document.querySelector('.activity-mark-done')?.getAttribute('aria-pressed')==='true');await settle();let after=await counts();assert.equal(after.noise-before.noise,1);assert.equal(after.osc-before.osc,0);assert.equal(await page.evaluate(()=>audioLog.durations.at(-1)),.46,'entry water cue');
  assert.equal(await page.locator('.activity-participation-wave').count(),1,'cue accompanies wave');
- await page.waitForTimeout(400);before=await counts();await button.click();await settle();await pending();await settle();after=await counts();assert.equal(after.noise-before.noise,1);assert.equal(after.osc-before.osc,2,'gentler leaving cue');
+ await page.waitForTimeout(400);before=await counts();await button.click();await settle();await pending();await settle();after=await counts();assert.equal(after.noise-before.noise,1);assert.equal(after.osc-before.osc,0);assert.equal(await page.evaluate(()=>audioLog.durations.at(-1)),.38,'gentler leaving cue');
  await page.waitForTimeout(400);fail=true;before=await counts();await button.click();await settle();await pending();await settle();assert.deepEqual(await counts(),before,'failed save remains silent');fail=false;
  // Synthetic click must neither unlock audio nor play a cue.
  before=await counts();await page.locator('[data-nav-id="settings"]').evaluate(e=>e.click());await settle();assert.deepEqual(await counts(),before);
  const sound=page.getByRole('switch',{name:'Âm thanh thao tác',exact:true});await sound.click();await settle();assert.equal(await sound.getAttribute('aria-checked'),'false');assert.ok(await page.evaluate(()=>audioLog.contexts.every(c=>c.state==='closed')));
  await page.getByRole('switch',{name:'Chuyển động mượt',exact:true}).click();assert.equal(await sound.getAttribute('aria-checked'),'false','motion toggle preserves sound preference');
  before=await counts();await page.locator('[data-nav-id="warehouse"]').click();await settle();assert.deepEqual(await counts(),before,'muted navigation');
- await page.locator('[data-nav-id="settings"]').click();await sound.click();await page.waitForTimeout(100);await page.locator('[data-nav-id="warehouse"]').focus();await page.keyboard.press('Enter');await settle();assert.equal((await counts()).osc-before.osc,2,'keyboard nav cue');
+ await page.locator('[data-nav-id="settings"]').click();await sound.click();await page.waitForTimeout(100);await page.locator('[data-nav-id="warehouse"]').focus();await page.keyboard.press('Enter');await settle();assert.equal((await counts()).noise-before.noise,1,'keyboard nav cue');
  // Reduced motion disables only movement, not the independently enabled sound.
  await page.emulateMedia({reducedMotion:'reduce'});before=await counts();await button.click();await settle();await pending();await settle();assert.equal((await counts()).noise-before.noise,1);assert.equal(await page.locator('.activity-participation-wave').count(),0);
  // A hidden tab closes audio and cancels an in-flight water cue, even after return.
@@ -49,7 +49,7 @@ const enterWorkspace=require('./enter_workspace.cjs');
  await page.reload({waitUntil:'networkidle'});await enterWorkspace(page);await page.locator('[data-nav-id="settings"]').click();assert.equal(await sound.getAttribute('aria-checked'),'false','mute survives reload');assert.equal((await counts()).contexts,0);
  // Render real waveforms offline: bounded, quiet, nonempty and finite tails.
  const source=fs.readFileSync(require('node:path').join(__dirname,'../frontend/src/services/uiSound.js'),'utf8');
- const levels=await page.evaluate(async source=>{const module=await import(URL.createObjectURL(new Blob([source],{type:'text/javascript'})));const results={};for(const kind of ['tap','nav','water','water-out']){const c=new OfflineAudioContext(1,24000,48000),m=c.createGain();m.gain.value=.12;m.connect(c.destination);module.synthesizeUiSound(c,m,kind);const data=(await c.startRendering()).getChannelData(0);results[kind]={peak:Math.max(...data.map(Math.abs)),tail:Math.max(...data.slice(18000).map(Math.abs))};}return results;},source);
+ const levels=await page.evaluate(async source=>{const module=await import(URL.createObjectURL(new Blob([source],{type:'text/javascript'})));const results={};for(const kind of Object.keys(module.LIQUID_CUES)){const c=new OfflineAudioContext(1,24000,48000),m=c.createGain();m.gain.value=.12;m.connect(c.destination);module.synthesizeUiSound(c,m,kind);const data=(await c.startRendering()).getChannelData(0);results[kind]={peak:Math.max(...data.map(Math.abs)),tail:Math.max(...data.slice(-480).map(Math.abs))};}return results;},source);
  for(const [kind,level] of Object.entries(levels)){assert.ok(level.peak>.001&&level.peak<.06,`${kind}: ${JSON.stringify(level)}`);assert.equal(level.tail,0);}
  // Engines without Web Audio (or with audio setup rejected) still navigate.
  for(const broken of ['missing','rejected']){

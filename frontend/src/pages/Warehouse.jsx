@@ -176,7 +176,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
     doneLocks.current.add(it.id);
     setPendingDone(new Set(doneLocks.current));
     const done = !it.done;
-    const playWater = event?.isTrusted ? captureUiSound(done ? "water" : "water-out") : () => {};
+    const playWater = event?.isTrusted ? captureUiSound(done ? "water" : "water-out", Number(it.id)||0) : () => {};
     try {
       const response = await api.post(`/activities/${it.id}`, { done });
       if (response?.ok === false) throw new Error("Chưa lưu được trạng thái tham gia");

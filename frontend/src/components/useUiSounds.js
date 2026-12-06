@@ -1,4 +1,5 @@
 import {useEffect} from 'react';
+import {controlVariant,uiSoundIntent} from '../services/uiSoundIntent.js';
 import {playUiSound,primeUiAudio,stopUiAudio,uiSoundEnabled} from '../services/uiSound.js';
 
 /** Single delegated listener, including native keyboard-activated clicks.
@@ -7,11 +8,10 @@ export default function useUiSounds(){
  useEffect(()=>{
   const click=event=>{
    if(!event.isTrusted||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||!(event.target instanceof Element))return;
-   const target=event.target.closest('button,a[href],summary,[role="button"],[role="tab"],[role="switch"]');
+   const target=event.target.closest('button,a[href],summary,[role="button"],[role="tab"],[role="switch"],[role="checkbox"],input[type="checkbox"],input[type="radio"]');
    if(!target||target.closest('[inert],[data-ui-sound="off"],.bubble-entrance')||target.matches(':disabled,[aria-disabled="true"]')||!uiSoundEnabled())return;
    if(target.dataset.uiSound==='participation'){void primeUiAudio();return;}
-   const nav=target.closest('.sidebar-shell,.mobile-navigation,.mobile-more-panel')||target.hasAttribute('data-mobile-menu');
-   void playUiSound(nav?'nav':'tap',{gesture:true});
+   void playUiSound(uiSoundIntent(target),{gesture:true,variant:controlVariant(target)});
   };
   const settings=()=>{if(!uiSoundEnabled())stopUiAudio();};
   const visibility=()=>{if(document.hidden)stopUiAudio();};

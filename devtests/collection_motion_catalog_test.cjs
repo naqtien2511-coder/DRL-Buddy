@@ -35,8 +35,8 @@ const assert=require('node:assert/strict');
    await page.screenshot({path:`/home/user/pwtest/collection-motion-${theme}-${active?'on':'off'}.png`});
    await notice.getByRole('button',{name:'Đóng thông báo thu thập',exact:true}).click();
    if(active){
-    const state=await notice.evaluate(e=>({animations:e.getAnimations().length,overflow:e.style.overflow}));
-    assert.equal(state.animations,1);assert.equal(state.overflow,'hidden');
+    const state=await notice.evaluate(e=>({animations:e.getAnimations().length,slotAnimations:e.parentElement.getAnimations().length,overflow:getComputedStyle(e.parentElement).overflow,minHeight:getComputedStyle(e.parentElement).minHeight}));
+    assert.equal(state.animations,1);assert.equal(state.slotAnimations,1);assert.equal(state.overflow,'clip');assert.equal(state.minHeight,'0px');
    }
    await notice.waitFor({state:'detached'});
    completed=5;await page.evaluate(()=>sessionStorage.setItem('drl_crawl_job','motion'));

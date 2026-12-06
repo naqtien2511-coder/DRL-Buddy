@@ -1,5 +1,5 @@
 import QuickStartChecklist from "../components/QuickStartChecklist.jsx";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useId } from "react";
 import { ArrowRight } from "lucide-react";
 import { api } from "../services/api.js";
 import Skeleton from "../components/Skeleton.jsx";
@@ -10,7 +10,7 @@ import WeeklyCartoonIcon from "../components/WeeklyCartoonIcon.jsx";
 import HeroForecast from "../components/HeroForecast.jsx";
 import DashboardSummary from "../components/DashboardSummary.jsx";
 import { withCommittedInventory } from "../components/dashboardInventory.mjs";
-import { activityStreak, weeklyClasses } from "../components/dashboardPulse.mjs";
+import { activityStreak, weeklyClasses, semesterGoal } from "../components/dashboardPulse.mjs";
 import { dashboardGreeting } from "../components/dashboardGreeting.mjs";
 
 export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAccount, onOpenCriteria, onOpenPathway, isGuest = true, greetingName = '' }) {
@@ -18,6 +18,10 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
   const [err, setErr] = useState("");
   const [schedule, setSchedule] = useState(null);
   const statsHeading=useRef(null);
+  const setupId=useId(),setupToggle=useRef(null);
+  const [setupCollapsed,setSetupCollapsed]=useState(()=>{try{return sessionStorage.getItem('drl_quick_start_collapsed_v1')==='1';}catch{return false;}});
+  const toggleSetup=()=>{const next=!setupCollapsed;setSetupCollapsed(next);try{sessionStorage.setItem('drl_quick_start_collapsed_v1',next?'1':'0');}catch{/* Folding still works without storage. */}requestAnimationFrame(()=>{if(next)setupToggle.current?.focus({preventScroll:true});else document.getElementById(setupId)?.querySelector('.quick-start-toggle')?.focus({preventScroll:true});});};
+
   const [guestNoteDismissed,setGuestNoteDismissed] = useState(()=>{try{return sessionStorage.getItem('drl_guest_note_dismissed_v1')==='1';}catch{return false;}});
   const dismissGuestNote=()=>{statsHeading.current?.focus({preventScroll:true});setGuestNoteDismissed(true);try{sessionStorage.setItem('drl_guest_note_dismissed_v1','1');}catch{/* Dismiss still works with storage disabled. */}};
   const scheduleRequest = useRef(0);
@@ -69,6 +73,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
     );
 
   const stats = d.stats || {};
+  const setupIncomplete=isGuest||!(Number(d.sync_status?.count)>0)||semesterGoal(d.profile).target===null;
   const streak = activityStreak(d.completed);
   const classes = weeklyClasses(schedule);
   const scrollToProgress = event => {
@@ -81,7 +86,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
   };
 
   return (
-    <div className="dashboard-flow dashboard-editorial dashboard-proportions dashboard-bento">
+    <div className="dashboard-flow dashboard-editorial dashboard-proportions dashboard-bento" data-setup={setupIncomplete?(setupCollapsed?'collapsed':'expanded'):'complete'}>
       {/* Hero Banner + Cá voi góc phải trên */}
       <section
         className="dashboard-hero relative px-2 py-4 sm:px-4"
@@ -113,10 +118,10 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
         <button type="button" className="weekly-pulse-route" onClick={onOpenPathway}>Lộ trình tối ưu <ArrowRight size={14} aria-hidden="true"/></button>
       </section>
 
-      <QuickStartChecklist profile={d.profile} syncStatus={d.sync_status} isGuest={isGuest} onOpenAccount={onOpenAccount}/>
+      <QuickStartChecklist sectionId={setupId} collapsed={setupCollapsed} onToggle={toggleSetup} profile={d.profile} syncStatus={d.sync_status} isGuest={isGuest} onOpenAccount={onOpenAccount}/>
       {isGuest && !guestNoteDismissed && <aside className="dashboard-guest-note"><span><strong>Chế độ khách</strong> · Dữ liệu bản chạy thử được lưu trên máy chủ dùng chung, không chỉ trong trình duyệt.</span><button type="button" onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={14} aria-hidden="true" /></button><button type="button" className="guest-note-close" aria-label="Ẩn thông báo chế độ khách" onClick={dismissGuestNote}>×</button></aside>}
       <div className="dashboard-stat-section">
-        <div className="dashboard-section-heading dashboard-stat-heading"><h2 ref={statsHeading} tabIndex={-1}>Tổng quan học kỳ</h2><span>Dữ liệu hiện có của bạn</span></div>
+        <div className="dashboard-section-heading dashboard-stat-heading"><h2 ref={statsHeading} tabIndex={-1}>Tổng quan học kỳ</h2><div className="dashboard-stat-tools"><span>Dữ liệu hiện có của bạn</span>{setupCollapsed&&setupIncomplete&&<button ref={setupToggle} type="button" className="quick-start-restore" aria-expanded="false" aria-controls={setupId} onClick={toggleSetup}>Mở Bắt đầu nhanh</button>}</div></div>
         {err && <p className="dashboard-refresh-error" role="alert">Chưa cập nhật được số liệu mới nhất: {err}</p>}
         <div className="dashboard-overview-grid">
           <div className="forecast-with-context"><HeroForecast totals={d.totals || {}} onViewDetails={scrollToProgress} />{(d.profile?.current_total_score == null || Number(d.profile.current_total_score)===0) && <p className="forecast-profile-prompt">{d.profile?.current_total_score == null ? 'Chưa có dữ liệu điểm nền tảng' : 'Điểm nền tảng đang là 0'} · <button type="button" onClick={()=>onOpenAccount('account-profile')}>Đăng nhập & nhập hồ sơ →</button></p>}</div>

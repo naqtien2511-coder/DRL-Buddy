@@ -160,3 +160,8 @@
  .collection-notice.is-ready.is-compact .collection-ready-close { position:static; }
  .collection-notice.is-ready.is-compact .collection-ready-details { font-size:0; min-width:44px; }
 }
+
+/* A fixed-width receipt inside a zero-minimum slot: collapse without reflow. */
+.collection-notice-slot { display:flow-root; min-height:0; overflow:clip; overflow-anchor:none; }
+.collection-notice-slot[data-closing="true"] { pointer-events:none; }
+.collection-dismiss-track > span { width:100%; transform-origin:left center; }

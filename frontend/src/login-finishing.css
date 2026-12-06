@@ -104,3 +104,28 @@
 /* Only the actual focused control needs a ring, not an extra rectangle around
    the whole transparent auth wrapper. */
 .buddy-login .account-access-card:focus-within { outline:none; }
+
+/* A reversible, session-scoped fold; completion still follows server evidence. */
+.quick-start-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; }
+.quick-start-toggle { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:7px 10px; border-radius:10px; border:1px solid #0d948833; font-size:12px; font-weight:650; color:#0f766e; }
+[data-theme="dark"] .quick-start-toggle { color:#99f6e4; border-color:#3b9b8d66; }
+.quick-start-toggle:hover { background:#14b8a615; }
+.quick-start-toggle:focus-visible { outline:2px solid var(--ui-primary); outline-offset:3px; }
+
+:root .ocean-app .quick-start-checklist[hidden] { display:none; }
+.quick-start-body[hidden] { display:none; }
+.dashboard-stat-tools { display:flex; align-items:center; gap:12px; }
+.dashboard-stat-tools > span { color:var(--type-caption-ink); font-size:12px; }
+.quick-start-restore { min-height:36px; padding:5px 9px; border:1px solid #14b8a640; border-radius:9px; font-size:12px; font-weight:650; color:#0f766e; }
+[data-theme="dark"] .quick-start-restore { color:#99f6e4; }
+.quick-start-restore:hover { background:#14b8a615; }
+.quick-start-restore:focus-visible { outline:2px solid var(--ui-primary); outline-offset:3px; }
+@media(min-width:1280px) {
+ :root .ocean-app .dashboard-bento[data-setup="collapsed"] { gap:16px; }
+ :root .ocean-app .dashboard-bento[data-setup="collapsed"] .dashboard-hero { padding-block:22px; }
+}
+@media(max-width:767px) {
+ .quick-start-header-actions { width:100%; justify-content:space-between; gap:8px; }
+ .dashboard-stat-tools { flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+ .dashboard-stat-tools > span { display:none; }
+}

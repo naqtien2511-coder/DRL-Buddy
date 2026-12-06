@@ -209,7 +209,7 @@ export default function App() {
     : "Hồ sơ & đồng bộ";
 
   if(!authResolved)return <main className="landing-boot" role="status"><span className="landing-boot-mark" aria-hidden="true">≈</span><p>Đang chuẩn bị ĐRL Buddy…</p></main>;
-  if(showLanding)return <div data-buddy-motion={pageAnim ? 'on' : 'off'}><Landing onLogin={()=>openLogin('login')} onStart={()=>openLogin('register')} onExplore={()=>{setGuestExploring(true);nav('dashboard');}}/></div>;
+  if(showLanding)return <div data-buddy-motion={pageAnim ? 'on' : 'off'}><Landing motion={pageAnim} onLogin={()=>openLogin('login')} onStart={()=>openLogin('register')} onExplore={()=>{setGuestExploring(true);nav('dashboard');}}/></div>;
   if(tab === "login") return <div data-buddy-motion={pageAnim ? "on" : "off"}><Login initialMode={loginMode} motion={pageAnim} user={user} onClose={closeLogin} onOpenAccount={()=>{setGuestExploring(true);nav("account");}} onAuthChange={async()=>{await refreshAuth();nav("account");}} /></div>;
 
   return (

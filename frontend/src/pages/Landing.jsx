@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { ArrowRight, ArrowUpRight, Waves, Moon, Sun, Compass, CalendarDays, Target, FileJson, Check, ShieldCheck, Sparkles, BookOpen, MapPin, Clock3 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Waves, Moon, Sun, Compass, CalendarDays, Target, FileJson, Check, ShieldCheck, Sparkles, BookOpen, MapPin, Clock3, Pause, Play } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext.jsx';
 import Whale from '../components/Whale.jsx';
 
@@ -8,15 +8,30 @@ function CalendarPicture(){const days=['T2','T3','T4','T5','T6'];return <div cla
 function GoalPicture(){return <div className="landing-product-picture picture-goal" aria-label="Minh họa các bước theo dõi mục tiêu"><span className="landing-picture-label">MỤC TIÊU DO BẠN CHỌN · MINH HỌA</span><div className="landing-demo-goal"><span className="demo-goal-target"><Target size={51} strokeWidth={1.6}/></span><div><small>KHÔNG CẦN VỘI</small><strong>Từng bước tiến lên.</strong><span>Chủ động với học kỳ của mình.</span></div></div><ol className="demo-goal-steps"><li><Check size={13}/>Cập nhật hồ sơ</li><li><Compass size={13}/>Khám phá hoạt động</li><li><Target size={13}/>Theo dõi mục tiêu</li></ol></div>;}
 
 /** Public entry only: no dashboard/student reads, imports or collection effects. */
-export default function Landing({onLogin,onStart,onExplore}){
+export default function Landing({onLogin,onStart,onExplore,motion=true}){
+ const root=useRef(null);
+ const [paused,setPaused]=useState(false);
+ const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
+ useEffect(()=>{const sync=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',sync);return()=>document.removeEventListener('visibilitychange',sync);},[]);
+ useEffect(()=>{
+  const node=root.current;
+  if(!node||!('IntersectionObserver' in window))return;
+  const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+   target.dataset.inView=String(isIntersecting);
+   if(isIntersecting)target.dataset.revealed='true';
+  }),{threshold:0.12});
+  const targets=node.querySelectorAll('.landing-hero-art,.landing-section-intro,.landing-feature-row,.landing-how-grid > li,.landing-data-note,.landing-final-cta');
+  targets.forEach(el=>observer.observe(el));
+  return()=>observer.disconnect();
+ },[]);
  const {resolvedTheme,setTheme}=useTheme();
  useEffect(()=>{const title=document.title;document.title='ĐRL Buddy · Học kỳ nhẹ hơn, có Buddy đồng hành';return()=>{document.title=title;};},[]);
- return <div className="buddy-landing" data-page="landing">
+ return <div ref={root} className="buddy-landing" data-page="landing" data-animated={motion&&!paused&&pageVisible ? 'true' : 'false'}>
   <a className="landing-skip" href="#landing-main">Đến nội dung chính</a>
   <header className="landing-header">
    <a className="landing-brand" href="#landing-top" aria-label="ĐRL Buddy — trang chủ"><span><Whale className="landing-logo-whale"/></span><strong>ĐRL Buddy<span>NGƯỜI BẠN NHỎ CỦA HỌC KỲ</span></strong></a>
    <nav className="landing-top-nav" aria-label="Điều hướng trang giới thiệu"><a href="#landing-features">Khám phá Buddy</a><a href="#landing-how">Bắt đầu thế nào?</a></nav>
-   <div className="landing-header-actions"><button className="landing-theme" aria-label={resolvedTheme==='dark'?'Bật giao diện sáng':'Bật giao diện tối'} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();setTheme(resolvedTheme==='dark'?'light':'dark',{x:r.x+r.width/2,y:r.y+r.height/2});}}>{resolvedTheme==='dark'?<Sun size={19}/>:<Moon size={19}/>}</button><button className="landing-login" data-landing-action="header-login" onClick={onLogin}>Đăng nhập<ArrowRight size={15}/></button></div>
+   <div className="landing-header-actions"><button className="landing-motion" aria-label={paused?'Bật chuyển động trang chủ':'Tạm dừng chuyển động trang chủ'} aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={17}/>:<Pause size={17}/>}</button><button className="landing-theme" aria-label={resolvedTheme==='dark'?'Bật giao diện sáng':'Bật giao diện tối'} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();setTheme(resolvedTheme==='dark'?'light':'dark',{x:r.x+r.width/2,y:r.y+r.height/2});}}>{resolvedTheme==='dark'?<Sun size={19}/>:<Moon size={19}/>}</button><button className="landing-login" data-landing-action="header-login" onClick={onLogin}>Đăng nhập<ArrowRight size={15}/></button></div>
   </header>
   <main id="landing-main" tabIndex={-1}>
    <section className="landing-hero landing-width" id="landing-top" aria-labelledby="landing-title">

@@ -1,11 +1,15 @@
 /* Focused follow-up: readable activity briefs, usable calendar and honest setup.
    Reading cards remain opaque; only the sticky filter dock uses glass. */
 :root .ocean-app .workspace-page .warehouse-filters {
- position:sticky; top:16px; z-index:20; isolation:isolate;
- background:rgba(255,255,255,.88) !important; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
- border:1px solid #cbd5e1 !important; box-shadow:inset 0 1px 0 #fff9,0 8px 24px #0f172a0d;
+ position:sticky; top:16px; z-index:20; isolation:auto;
+ background:var(--ui-surface) !important;
+ border:1px solid #cbd5e199 !important; box-shadow:inset 0 1px 0 #ffffff40;
 }
-:root[data-theme="dark"] .ocean-app .workspace-page .warehouse-filters { background:rgba(15,23,42,.8) !important; border-color:#ffffff24 !important; box-shadow:inset 0 1px 0 #ffffff08,0 8px 24px #02061740; }
+:root[data-theme="dark"] .ocean-app .workspace-page .warehouse-filters { border-color:#ffffff24 !important; box-shadow:inset 0 1px 0 #ffffff14; }
+@supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))) {
+ :root .ocean-app .workspace-page .warehouse-filters { background:rgba(248,253,255,.44) !important; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+ :root[data-theme="dark"] .ocean-app .workspace-page .warehouse-filters { background:rgba(15,23,42,.40) !important; }
+}
 :root .ocean-app .workspace-page .warehouse-list { overflow:visible; }
 /* A score is a self-contained capsule, never a tall blank column. */
 :root .ocean-app .workspace-page .activity-entry .activity-tile { grid-template-columns:52px minmax(0,1fr) 140px; align-items:start; }
@@ -163,8 +167,9 @@
  :root .ocean-app .quick-start-checklist { padding:14px; }
  .quick-start-checklist progress { width:60px; }
 }
-@media(prefers-reduced-transparency:reduce) {
- :root .ocean-app .workspace-page .warehouse-filters { background:var(--ui-surface) !important; backdrop-filter:none; -webkit-backdrop-filter:none; }
+@media(prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+ :root .ocean-app .workspace-page .warehouse-filters,
+ :root[data-theme] .ocean-app .workspace-page .warehouse-filters { background:var(--ui-surface) !important; backdrop-filter:none; -webkit-backdrop-filter:none; }
 }
 /* On phones, show the actual grid before the longer first-use explanation. */
 :root .ocean-app .workspace-page .schedule-calendar { display:flex; flex-direction:column; }
@@ -217,4 +222,9 @@
  :root .ocean-app .workspace-page .has-activity-detail .warehouse-detail { gap:8px; }
  :root .ocean-app .workspace-page .activity-brief-card .brief-insight h4 { margin-bottom:3px; }
  :root .ocean-app .workspace-page .activity-brief-card .brief-footer p { line-height:1.5; }
+}
+
+@media(forced-colors:active) {
+ :root .ocean-app .workspace-page .warehouse-filters,
+ :root[data-theme] .ocean-app .workspace-page .warehouse-filters { background:Canvas !important; border-color:CanvasText !important; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 }

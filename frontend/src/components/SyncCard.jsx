@@ -17,12 +17,10 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
   const [videoOpen,setVideoOpen]=useState(false),[videoError,setVideoError]=useState(false);
   const videoRef=useRef(null);
   useEffect(()=>{const player=videoRef.current;return()=>{if(player){player.pause();player.removeAttribute('src');player.load();}};},[videoOpen]);
-  const [guideOpen,setGuideOpen]=useState(syncStatus?.count == null || syncStatus.count===0);
-  const guideTouched=useRef(false);
+  const [guideOpen,setGuideOpen]=useState(false);
   const guideId=useId(),guideRef=useRef(null),guideFrame=useRef(null);
   useEffect(()=>()=>cancelAnimationFrame(guideFrame.current),[]);
-  const showGuide=()=>{guideTouched.current=true;setGuideOpen(true);cancelAnimationFrame(guideFrame.current);guideFrame.current=requestAnimationFrame(()=>{const node=guideRef.current;node?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('[data-buddy-motion="off"]')?'instant':'smooth',block:'center'});node?.querySelector('summary')?.focus({preventScroll:true});});};
-  useEffect(()=>{if(!guideTouched.current)setGuideOpen(syncStatus?.count == null || syncStatus.count===0);},[syncStatus?.count]);
+  const showGuide=()=>{setGuideOpen(true);cancelAnimationFrame(guideFrame.current);guideFrame.current=requestAnimationFrame(()=>{const node=guideRef.current;node?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('[data-buddy-motion="off"]')?'instant':'smooth',block:'center'});node?.querySelector('summary')?.focus({preventScroll:true});});};
 
   // Share a synchronous import lock with the page-wide drop handler, including
   // file reading. A second drop/picker/submit cannot start a duplicate POST.
@@ -36,7 +34,7 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
         const res=r.result||{};
         setMsg({type:"ok",text:`OK, SV ${res.student_id||"—"} · ${res.semester||"—"} · ${res.n_progress??0} tiến độ · ${res.n_timetable??0} tiết TKB`});
         toast("Đồng bộ dữ liệu thành công","ok");
-        setGuideOpen(false);guideTouched.current=true;onSynced?.();
+        setGuideOpen(false);onSynced?.();
       }else{
         const message=friendlyError("Thiếu trường dữ liệu: "+(r.errors||[]).join(" · "));
         setMsg({type:"err",text:message});
@@ -86,10 +84,10 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
       />
       <div className="sync-auto-note"><Check size={14} aria-hidden="true" /> Chọn hoặc thả file là tự động đồng bộ</div>
       <p className="sync-storage-note" role="status">{Number(syncStatus?.count)>0
-        ? (accountUser?'Dữ liệu HCMUS đã được lưu cho tài khoản này. Không cần nhập lại JSON khi đăng nhập lại; chỉ nhập khi muốn cập nhật.':'Dữ liệu đã được lưu cho phiên khách trên trình duyệt này. Đăng nhập rồi nhập lại JSON để lưu riêng theo tài khoản.')
-        : (accountUser?'Nhập JSON khi đang đăng nhập để lưu riêng hồ sơ, tiến độ và lịch học. Nếu đã đồng bộ trước bản cập nhật tài khoản, bạn nhập lại file một lần nhé.':'Bạn đang ở chế độ khách. Đăng nhập trước khi nhập JSON nếu muốn khôi phục dữ liệu bằng tài khoản ở lần sau.')}</p>
+        ? (accountUser?'Đã lưu riêng theo tài khoản. Không cần nhập lại JSON khi đăng nhập lại.':'Đã lưu cho phiên khách. Đăng nhập rồi nhập lại JSON để lưu theo tài khoản.')
+        : (accountUser?'JSON lưu riêng theo tài khoản. Dữ liệu từ bản cũ cần nhập lại một lần.':'Đăng nhập trước khi nhập JSON để lưu và khôi phục theo tài khoản.')}</p>
       <details ref={guideRef} id={guideId} className="sync-json-guide" open={guideOpen} onToggle={e=>{setGuideOpen(e.currentTarget.open);if(!e.currentTarget.open)setVideoOpen(false);}}>
-        <summary onClick={()=>{guideTouched.current=true;if(guideOpen)setVideoOpen(false);}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
+        <summary onClick={()=>{if(guideOpen)setVideoOpen(false);}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
         <div className="sync-json-guide-content">
           <p>Dùng <strong>Smart DRL Extension</strong> trên Chrome để xuất dữ liệu bạn đang xem thành file Schema 2.</p>
           <div className="sync-tutorial-video">
@@ -102,7 +100,7 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
             <li>Tự đăng nhập <strong>HCMUS Portal</strong>, mở trang TKB hoặc điểm ĐRL. Bấm biểu tượng Extension → <strong>Quét trang</strong> → kiểm tra MSSV/học kỳ → <strong>Xuất hcmus_sync.json</strong>.</li>
             <li>Quay lại đây, kéo thả file vừa tải vào khung bên trên để tự động đồng bộ. Hoặc chọn <strong>Copy JSON</strong> rồi dán bên dưới.</li>
           </ol>
-          <p className="sync-guide-privacy">Bạn tự đăng nhập trên cổng trường; không nhập mật khẩu HCMUS vào ĐRL Buddy. File có dữ liệu cá nhân, chỉ dùng trên thiết bị tin cậy. Khi đăng nhập, dữ liệu nhập được lưu riêng theo tài khoản. Ô dán JSON trống không có nghĩa là dữ liệu đã mất.</p>
+          <p className="sync-guide-privacy">Không nhập mật khẩu HCMUS tại đây. Giữ file JSON riêng tư; ô dán trống sau đồng bộ không có nghĩa là mất dữ liệu.</p>
         </div>
       </details>
 

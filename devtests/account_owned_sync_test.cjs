@@ -15,7 +15,7 @@ assert.ok(/^http:\/\/127\.0\.0\.1:20243$/.test(base),'Only the dedicated isolate
  await account(page);assert.equal(await page.locator('.profile-card input[placeholder="00000002"]').inputValue(),'');
  await page.locator('input[type=file]').setInputFiles({name:'synthetic-sync.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload('Sinh viên kiểm thử A',50)))});
  await page.waitForFunction(()=>document.querySelector('.profile-card input[placeholder="00000002"]')?.value==='00000002');
- await page.locator('.sync-storage-note').filter({hasText:'đã được lưu cho tài khoản này'}).waitFor();
+ await page.locator('.sync-storage-note').filter({hasText:'Đã lưu riêng theo tài khoản'}).waitFor();
  assert.ok((await b.request.get(base+'/api/v1/profile')).ok());assert.deepEqual((await (await b.request.get(base+'/api/v1/profile')).json()).profile,{});
  assert.equal((await b.request.post(base+'/api/v1/sync',{data:{payload:payload('Sinh viên kiểm thử B',20)}})).status(),200);
  // Reload and a completely new browser context/login both restore account A, not latest B.

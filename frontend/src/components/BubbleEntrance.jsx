@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX, X } from "lucide-react";
-import { uiSoundEnabled } from "../services/uiSound.js";
 import { createBubbleSound } from "../services/bubbleSound.js";
 import "./BubbleEntrance.css";
 
 export const BUBBLE_SESSION_KEY = "drl_buddy_bubble_entrance_v2";
+export const BUBBLE_SOUND_SESSION_KEY = "drl_buddy_intro_sound_entry_v1";
+let soundEntryEncountered=false;
+function introSoundEnabled(){try{return JSON.parse(localStorage.getItem('drl_settings')||'{}').introSound!==false;}catch{return true;}}
+function firstSoundEntry(){try{return !soundEntryEncountered&&!sessionStorage.getItem(BUBBLE_SOUND_SESSION_KEY);}catch{return !soundEntryEncountered;}}
 const DURATION = 3200;
 const BUBBLES = Array.from({ length: 42 }, (_, i) => ({
   left: (i * 37 + 3) % 104 - 2,
@@ -23,7 +26,7 @@ function canEnter() {
 export default function BubbleEntrance({ enabled = true, home = true }) {
   const [visible, setVisible] = useState(canEnter);
   const [playing, setPlaying] = useState(false);
-  const sound = useRef(null), alive = useRef(false);
+  const sound = useRef(null), alive = useRef(false), entrySound = useRef(firstSoundEntry());
   const supported = !!(window.AudioContext || window.webkitAudioContext);
   const finish = useCallback(() => {
     alive.current = false;
@@ -50,10 +53,16 @@ export default function BubbleEntrance({ enabled = true, home = true }) {
     document.addEventListener("keydown", key);
     document.addEventListener("visibilitychange", visibility);
     motion.addEventListener("change", motionChange);
-    // Autoplay only if the browser already has an interaction on this document.
-    if (uiSoundEnabled() && navigator.userActivation?.hasBeenActive) startSound();
+    // Only the first entrance in this tab may start audio automatically. Mark
+    // the encounter even if autoplay is blocked; Settings replays stay silent.
+    soundEntryEncountered=true;
+    try{sessionStorage.setItem(BUBBLE_SOUND_SESSION_KEY,"1");}catch{/* In-memory guard still works. */}
+    // Defer a frame so React StrictMode's setup/cleanup probe cannot play twice.
+    const audioFrame=requestAnimationFrame(()=>{if(entrySound.current&&introSoundEnabled()&&navigator.userActivation?.hasBeenActive)startSound();});
+    const audioPreference=()=>{if(!introSoundEnabled()){sound.current?.stop();sound.current=null;setPlaying(false);}};
+    window.addEventListener("settings:changed",audioPreference);window.addEventListener("storage",audioPreference);
     return () => {
-      clearTimeout(timer); alive.current = false;
+      clearTimeout(timer);cancelAnimationFrame(audioFrame);window.removeEventListener("settings:changed",audioPreference);window.removeEventListener("storage",audioPreference); alive.current = false;
       sound.current?.stop(); sound.current = null;
       document.removeEventListener("keydown", key);
       document.removeEventListener("visibilitychange", visibility);

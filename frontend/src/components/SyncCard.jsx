@@ -13,7 +13,9 @@ export default function SyncCard({ onSynced, syncStatus }) {
   const [msg, setMsg] = useState(null); // {type, text}
   const busy=useSyncBusy();
   const fileRef = useRef(null);
-  const [videoOpen,setVideoOpen]=useState(false);
+  const [videoOpen,setVideoOpen]=useState(false),[videoError,setVideoError]=useState(false);
+  const videoRef=useRef(null);
+  useEffect(()=>{const player=videoRef.current;return()=>{if(player){player.pause();player.removeAttribute('src');player.load();}};},[videoOpen]);
   const [guideOpen,setGuideOpen]=useState(syncStatus?.count == null || syncStatus.count===0);
   const guideTouched=useRef(false);
   const guideId=useId(),guideRef=useRef(null),guideFrame=useRef(null);
@@ -86,8 +88,8 @@ export default function SyncCard({ onSynced, syncStatus }) {
         <div className="sync-json-guide-content">
           <p>Dùng <strong>Smart DRL Extension</strong> trên Chrome để xuất dữ liệu bạn đang xem thành file Schema 2.</p>
           <div className="sync-tutorial-video">
-            <div className="sync-video-actions"><button type="button" className="sync-video-toggle" aria-expanded={videoOpen} aria-controls={`${guideId}-video`} onClick={()=>setVideoOpen(value=>!value)}>{videoOpen?<X size={16}/>:<Play size={16}/>}<span>{videoOpen?'Đóng video hướng dẫn':'Xem video hướng dẫn lấy file JSON'}</span></button><a href="https://drive.google.com/file/d/1Dkv6CNLLC1w9XgYQ3ZkHoR48X-Hqql2p/view" target="_blank" rel="noopener noreferrer">Mở riêng<ArrowUpRight size={13}/></a></div>
-            {videoOpen&&<div id={`${guideId}-video`} className="sync-video-player"><iframe src="https://drive.google.com/file/d/1Dkv6CNLLC1w9XgYQ3ZkHoR48X-Hqql2p/preview" title="Video hướng dẫn xuất file JSON từ HCMUS" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="no-referrer"/><p>Video phát từ Google Drive. Nếu không tải được, chọn “Mở riêng”.</p></div>}
+            <div className="sync-video-actions"><button type="button" className="sync-video-toggle" aria-expanded={videoOpen} aria-controls={`${guideId}-video`} onClick={()=>{setVideoError(false);setVideoOpen(value=>!value);}}>{videoOpen?<X size={16}/>:<Play size={16}/>}<span>{videoOpen?'Đóng video hướng dẫn':'Xem video hướng dẫn lấy file JSON'}</span></button><a className="sync-video-download" href="/tutorials/hcmus-json-guide.mp4" download="huong-dan-lay-file-json-hcmus.mp4"><Download size={14}/>Tải video</a></div>
+            {videoOpen&&<div id={`${guideId}-video`} className="sync-video-player"><video ref={videoRef} src="/tutorials/hcmus-json-guide.mp4" poster="/tutorials/hcmus-json-guide.jpg" controls playsInline preload="metadata" aria-label="Video hướng dẫn xuất file JSON từ HCMUS" aria-describedby={`${guideId}-video-help`} onError={()=>setVideoError(true)}>Trình duyệt chưa hỗ trợ phát video. Hãy dùng nút Tải video.</video><p id={`${guideId}-video-help`}>{videoError?'Chưa phát được video. Bạn có thể tải file hoặc mở bản gốc.':'Bấm phát để xem. Menu ⋮ có tốc độ phát, tải xuống và hình trong hình nếu trình duyệt hỗ trợ.'}</p><a className="sync-video-original" href="https://drive.google.com/file/d/1Dkv6CNLLC1w9XgYQ3ZkHoR48X-Hqql2p/view" target="_blank" rel="noopener noreferrer">Bản gốc Google Drive<ArrowUpRight size={13}/></a></div>}
           </div>
           <a className="sync-extension-download" href="/api/extension/download" download="smart-drl-extension.zip"><Download size={14} aria-hidden="true" />Tải Smart DRL Extension (.zip)</a>
           <ol>

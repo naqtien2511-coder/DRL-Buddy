@@ -159,13 +159,17 @@
   .settings-rail nav a:is(:hover,:active), .settings-rail nav a:hover > svg:first-child { transform: none !important; }
 }
 
-/* User-provided tutorial: explicit click-to-load, never an auto-playing embed. */
+/* Local tutorial media: native controls + same-origin download, click-to-load. */
 .sync-tutorial-video {margin:14px 0;padding:12px;border:1px solid var(--ui-border);border-radius:13px;background:var(--ui-surface);}
 .sync-video-actions {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 .sync-video-toggle {display:inline-flex;align-items:center;gap:7px;text-align:left;color:var(--ui-primary);font-size:13px;line-height:1.5;min-height:36px;font-weight:650;}
 .sync-video-toggle svg {flex-shrink:0;}
 .sync-video-actions > a {display:inline-flex;align-items:center;gap:3px;font-size:12px;min-height:32px;color:var(--ui-muted);}
 .sync-video-player {margin-top:10px;min-width:0;}
-.sync-video-player iframe {display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:9px;background:#0f172a;}
+.sync-video-player video {display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:9px;background:#0f172a;}
 .sync-video-player p {font-size:12px!important;line-height:1.6;color:var(--ui-muted);margin-top:8px;}
 .sync-video-toggle:focus-visible {outline:2px solid var(--ui-primary);outline-offset:3px;border-radius:5px;}
+
+.sync-video-player video {object-fit:contain;max-height:60dvh;}
+.sync-video-original {display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-size:12px;color:var(--ui-muted);}
+.sync-video-actions > .sync-video-download {color:var(--ui-primary);font-weight:650;}

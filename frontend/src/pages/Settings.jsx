@@ -17,7 +17,7 @@ const SETTINGS_SECTIONS = ['appearance', 'buddy', 'connections', 'ai'];
 export default function Settings({ onOpenAccount, onMeetBuddy }) {
   const toast = useToast();
   const { theme, setTheme } = useTheme();
-  const [ui, setUi] = useState(() => ({ pageAnim: loadSettings().pageAnim !== false, uiSound: loadSettings().uiSound === true }));
+  const [ui, setUi] = useState(() => ({ pageAnim: loadSettings().pageAnim !== false, introSound: loadSettings().introSound !== false }));
   const [aiStatus, setAiStatus] = useState(null);
   useEffect(()=>{let active=true;api.get('/chat/config').then(v=>{if(active)setAiStatus(v);}).catch(()=>{if(active)setAiStatus({unavailable:true});});return()=>{active=false;};},[]);
   const [gid, setGid] = useState('');
@@ -150,8 +150,8 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
     saveSettings({ pageAnim: value }); setUi(current => ({ ...current, pageAnim: value }));
     window.dispatchEvent(new Event('settings:changed'));
   };
-  const persistSound = value => {
-    saveSettings({ uiSound: value }); setUi(current => ({ ...current, uiSound: value }));
+  const persistIntroSound = value => {
+    saveSettings({ introSound: value }); setUi(current => ({ ...current, introSound: value }));
     window.dispatchEvent(new Event('settings:changed'));
   };
   return <div className="settings-page settings-redesign ocean-feature space-y-5">
@@ -180,7 +180,7 @@ export default function Settings({ onOpenAccount, onMeetBuddy }) {
             <div className="settings-role-picker" role="group" aria-label="Xem thử ngoại hình Buddy">{ROLES.map(([id, label]) => <button key={id} aria-pressed={role === id} onClick={() => setRole(id)}>{label}{role === id && <Check size={13} />}</button>)}<p>Chọn để xem thử, không thay nhân vật của các trang. Chạm Buddy để xem phản hồi.</p></div>
           </div>
           <div className="settings-motion-control"><div><strong>Chuyển động mượt</strong><p>Buddy cử động, chuyển trang và phản hồi khi thao tác. Tôn trọng chế độ giảm chuyển động của thiết bị.</p></div><button type="button" role="switch" aria-checked={ui.pageAnim} aria-label="Chuyển động mượt" onClick={() => persistMotion(!ui.pageAnim)} className="settings-switch"><i /></button></div>
-          <div className="settings-motion-control"><div><strong>Âm thanh thao tác</strong><p>Mặc định tắt. Bật nếu bạn muốn tiếng chạm nhẹ và phản hồi âm thanh khi thao tác.</p></div><button type="button" role="switch" aria-checked={ui.uiSound} aria-label="Âm thanh thao tác" data-ui-sound="off" onClick={() => persistSound(!ui.uiSound)} className="settings-switch"><i /></button></div>
+          <div className="settings-motion-control"><div><strong>Tiếng bong bóng chào mừng</strong><p>Chỉ đi cùng animation chào đầu phiên, khi trình duyệt cho phép. Sidebar và các nút luôn im lặng.</p></div><button type="button" role="switch" aria-checked={ui.introSound} aria-label="Tiếng bong bóng chào mừng" onClick={() => persistIntroSound(!ui.introSound)} className="settings-switch"><i /></button></div>
           <button className="settings-text-action" onClick={onMeetBuddy}><RotateCcw size={14} />Gặp lại Buddy ở Tổng quan<ArrowUpRight size={14} /></button>
         </section>
         <section tabIndex={-1} id="settings-connections" className="card settings-room">

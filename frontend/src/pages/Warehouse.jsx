@@ -1,4 +1,3 @@
-import { captureUiSound } from "../services/uiSound.js";
 import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "../services/api.js";
@@ -171,12 +170,11 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
     }, { from: selectedTile()?.closest('.activity-entry'), to: () => sceneRef.current?.querySelector('.activity-brief-card') });
   };
 
-  const toggleDone = async (it, event) => {
+  const toggleDone = async (it) => {
     if (doneLocks.current.has(it.id)) return;
     doneLocks.current.add(it.id);
     setPendingDone(new Set(doneLocks.current));
     const done = !it.done;
-    const playWater = event?.isTrusted ? captureUiSound(done ? "water" : "water-out", Number(it.id)||0) : () => {};
     try {
       const response = await api.post(`/activities/${it.id}`, { done });
       if (response?.ok === false) throw new Error("Chưa lưu được trạng thái tham gia");
@@ -188,7 +186,6 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
         else delete next[it.id];
         return next;
       });
-      if (!document.hidden) playWater();
       window.dispatchEvent(new Event("activities:changed"));
       if (!done && doneOnly) toast("Đã bỏ đánh dấu tham gia", "info", {
         label: "Hoàn tác",
@@ -321,7 +318,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                       </span>
                   <div className="activity-entry-actions">
                   {/^https?:\/\//i.test(it.registration_url || "") && <a className="activity-register-link" href={it.registration_url} target="_blank" rel="noopener noreferrer" aria-label={`Đăng ký tham gia: ${it.title}`}>Đăng ký tham gia <ArrowUpRight size={14} aria-hidden="true" /></a>}
-                  <button type="button" className="activity-mark-done" data-ui-sound="participation" aria-label={`${it.done ? "Bỏ đánh dấu tham gia" : "Đánh dấu đã tham gia"}: ${it.title}`} aria-pressed={!!it.done} disabled={pendingDone.has(it.id)} onClick={event => toggleDone(it, event)}>
+                  <button type="button" className="activity-mark-done" aria-label={`${it.done ? "Bỏ đánh dấu tham gia" : "Đánh dấu đã tham gia"}: ${it.title}`} aria-pressed={!!it.done} disabled={pendingDone.has(it.id)} onClick={() => toggleDone(it)}>
                     <CheckCircle2 size={15} aria-hidden="true" />{pendingDone.has(it.id) ? "Đang lưu…" : it.done ? "Đã tham gia" : "Đánh dấu tham gia"}
                   </button>
                   </div>

@@ -1,6 +1,5 @@
 import { activityLocation } from "./activityLocation.mjs";
 import ActivityMap from "./ActivityMap.jsx";
-import ActivityQuickTools from "./ActivityQuickTools.jsx";
 import ActivityOverview from "./ActivityOverview.jsx";
 import { Award, CalendarDays, Clock3, MapPin, Building2, ArrowUpRight, Save, SlidersHorizontal, Check, CircleHelp } from "lucide-react";
 
@@ -43,7 +42,6 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
           <div className="feature-form brief-update-form">
             <label className="fld">Nhãn ĐRL<select aria-label="Nhãn ĐRL" className="input" value={form.label} onChange={e => setForm(f => ({ ...f, label: e.target.value }))}>{labels.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
             <label className="fld">Trạng thái xác minh<select aria-label="Trạng thái xác minh" className="input" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>{[...new Set([...statuses, form.status])].map(s => <option key={s} value={s}>{statusText[s] || s}</option>)}</select></label>
-            <ActivityQuickTools key={a.id} activity={a}/>
             <details className="brief-note-field activity-verification-note"><summary>Ghi chú xác minh <span>(tùy chọn)</span></summary><label className="fld">Nội dung bổ sung<textarea className="input detail-note" rows={2} placeholder="Thêm ghi chú của bạn…" value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))}/></label><p>Lưu cùng trạng thái xác minh trên máy chủ, không phải ghi chú riêng.</p></details>
             <label className={`detail-done brief-note-field ${form.done ? "is-done" : ""}`}><input type="checkbox" checked={form.done} onChange={e => setForm(f => ({ ...f, done: e.target.checked }))} /><span className="detail-checkbox-visual" aria-hidden="true"><Check size={14} /></span><span>Đã tham gia <small>(cộng điểm)</small></span></label>
             <button className="btn btn-primary detail-save brief-note-field" onClick={onSave} disabled={saving}><Save size={16} />{saving ? "Đang lưu…" : "Lưu thay đổi"}</button>

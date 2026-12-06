@@ -63,7 +63,7 @@ const enterWorkspace=require('./enter_workspace.cjs');
  // reject another drop, and keep actual navigation usable during the request.
  mode='hold';await begin();await drop();await count(7);await page.locator('.sync-transfer-notice').waitFor();assert.equal(await page.locator('.sync-dropzone').isDisabled(),true);
  await begin([valid],'.account-page');assert.match(await page.locator('.drop-box').innerText(),/Buddy đang đồng bộ/);await drop('.account-page');assert.equal(writes.length,7);
- await page.locator('[data-nav-id="settings"]').click();await page.getByRole('switch',{name:'Âm thanh thao tác',exact:true}).waitFor();assert.ok(release);mode='success';await release();await idle();await page.locator('.account-chip').click();await page.locator('.sync-dropzone').waitFor();
+ await page.locator('[data-nav-id="settings"]').click();await page.getByRole('switch',{name:'Chuyển động mượt',exact:true}).waitFor();assert.ok(release);mode='success';await release();await idle();await page.locator('.account-chip').click();await page.locator('.sync-dropzone').waitFor();
  // Selecting the same file twice on separate completed turns still works.
  for(let n=8;n<=9;n++){await page.locator('input[type=file]').setInputFiles({name:valid.name,mimeType:'application/json',buffer:Buffer.from(valid.text)});await count(n);await idle();}
  // Pasted JSON uses the same lock and keeps validation feedback inline.

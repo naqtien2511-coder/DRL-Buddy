@@ -1,11 +1,8 @@
-# Reliable saved-text overview, useful participation tools, tutorial and silent default
+# Reliable saved-text overview, native tutorial and entrance-only sound
 
-## Sound
+## Sound — entrance only (current correction)
 
-- `uiSoundEnabled` and Settings now require **explicit** `uiSound:true`. Missing, corrupt or inaccessible preferences default to OFF. Existing explicit opt-in/out is preserved.
-- Sidebar/link navigation no longer uses the rising two-bubble sequence: one 55ms low soft touch, lower source level .050, no turbulent water layer or pitch bend. Other opt-in interaction cues remain available.
-- Intro bubble audio cannot auto-start merely because a browser gesture happened: its optional autoplay also requires sound opt-in. The explicit intro “Bật tiếng bong bóng” button still works on request.
-- Native Web Audio tests verify silence before opt-in and navigation waveforms. No physical-speaker/subjective-listening claim.
+All operation/sidebar sounds and their hook/services have been removed, including when legacy settings contain `uiSound:true`. Only the initial bubble entrance may play sound, once per tab session, controlled independently by `introSound` (enabled unless explicitly false). Browser autoplay restrictions, reduced motion and unsupported audio remain respected. If autoplay is blocked, the bubble control provides an explicit gesture fallback. Replaying the visual entrance from Settings does not automatically replay sound.
 
 ## Why summaries disappeared or missed useful information
 
@@ -19,46 +16,20 @@ Extraction is literal and local, not remote AI paraphrasing. No inferred eligibi
 
 `preparation` contains only important source lines (deadlines, attendance, evidence, costs/requirements/registration where stated). The compact “Cần chuẩn bị” tile replaces generic warning copy. “+N ý” is now a real accessible button opening all extracted highlights/audience/registration/preparation above the full source. Full-source markers apply per line; quoted source-title terms can be highlighted with regex escaping, alongside literal dates, quantities and evidence/attendance terms.
 
-## Notes and useful tools
+## Optional verification notes; rejected tools removed
 
-The always-open freeform textarea is now an optional disclosure, accurately named **Ghi chú xác minh**. Its existing server behavior is unchanged: it appends to verification history; it is NOT represented as private personal storage. No schema migration, backfilled personal notes or new persistence claims.
+**Ghi chú xác minh** remains collapsed and optional. Existing server behavior appends to shared verification history; these are not private notes.
 
-Two non-saving participation utilities are visible in its place:
+The **Sao chép thông tin** and **Tải lịch .ics** buttons and their implementation have been deleted at the user's request. They must not be restored by tests or later refactoring.
 
-- **Sao chép thông tin**: title, known times/deadline/location, safe registration and source links. If clipboard permission is unavailable, a focused, selected read-only textarea allows manual copy.
-- **Tải lịch .ics**: local standards-oriented calendar file, enabled only with a validated ISO event date. Explicit UTC/offset timestamps are normalized; naive local times use Asia/Ho_Chi_Minh with ICT timezone definition. Date-only events use VALUE=DATE. Unknown duration stays unknown; no invented timed end, alarm, attendees or score. Text is escaped and folded at 75 UTF8 octets. A download does not automatically write to any calendar or register attendance.
+## Native tutorial playback and download
 
-The brief stays compact at rest; additional notes and long source details expand only on request. Text remains >=12px as checked by the existing readability suite.
+Account → JSON instructions now uses a native HTML video player, not a Drive iframe. The bundled same-origin MP4 is Full HD (1920×1080), approximately 1:48, 6,849,166 bytes, with faststart metadata. A small extracted poster avoids a blank player before playback. Native controls support playback, seeking, volume and fullscreen; speed/download/picture-in-picture menus depend on the browser. The separate **Tải video** link reliably downloads the complete MP4 as `huong-dan-lay-file-json-hcmus.mp4`.
 
-## User-provided tutorial
+No autoplay. Metadata is requested only when the player is opened. Closing the player or instructions pauses and unloads it. The original Drive link remains a fallback, with error guidance. Existing backend file serving supports byte ranges (verified HTTP 206); no API/database changes or student-data writes are needed.
 
-Account → Cách lấy file? → **Xem video hướng dẫn lấy file JSON** embeds:
+## Validation
 
-`https://drive.google.com/file/d/1Dkv6CNLLC1w9XgYQ3ZkHoR48X-Hqql2p/preview`
+Production build; entrance-only audio browser suite; native-video/overview browser suite with actual Full HD playback, byte-range seeking and exact-size download; silent interactions with legacy sound opt-in; both themes and 320–1440px layouts. Regression results are recorded with the delivery commit. No hosted deployment, Safari, physical-speaker or live database-write test is claimed.
 
-Click-to-load only; no iframe/third-party request before the click, no autoplay URL parameter. Closing the video or guide unmounts the player. Responsive 16:9, fullscreen permission and an always-available “Mở riêng” fallback to the original view page. A public metadata check returned HTTP 200 with title `json tutorial.mp4 - Google Drive`, not a permissions screen. Browser playback tests use a mocked player and are not a claim of verified actual video playback on every browser/network.
-
-## Workspace maintenance
-
-Removed 235 generated PNG test captures (64.6 MiB) only from `/home/user/pwtest`, excluding node_modules. Code, Git, databases, uploads, videos/tutorials and delivered previews retained. Fresh regression captures can be regenerated. No user attachments or database rows removed.
-
-## Verification
-
-Production frontend build PASS (existing large-chunk advisory remains). Python: **53 PASS** across activity overview, buddy chat and registration-link tests. Node: **12 PASS** for overview model/tools and literal markers. Playwright **12 suites PASS**:
-
-- overview_tools_video
-- ui_sound
-- liquid_context_refinement
-- welcome_refinements
-- character_settings
-- mobile_navigation
-- account_onboarding
-- sync_drop_recovery
-- activity_morph
-- activity_readability_map
-- activity_brief
-- activity_blank_exit
-
-One concurrent activity_morph run failed its existing fallback scroll-restoration assertion; two subsequent unchanged isolated runs passed. No assertion was relaxed. The note disclosure tests explicitly open the new disclosure before editing; all original save/unsaved-edit assertions remain.
-
-All API/browser fixtures intercept real writes; Python database tests use temporary DBs. No real student/crawler/AI mutations or paid services. Local preview backend restarted to load the revised extractor. No claim of hosted deployment, manual OS drag, Safari, physical-speaker or actual cross-browser Drive playback verification.
+Final local checks for this correction: production build PASS; 7 targeted Node cases PASS; 32 targeted Python cases PASS; 8 Playwright suites PASS (overview/native-video, entrance-only audio, light-glass/silent actions, drop recovery, activity brief, activity morph, hero geometry, immediate-hero readability). Activity morph's concurrent scroll assertion failed once and passed in isolation without code changes; this known timing-sensitive result is not hidden. Browser fixtures block real student-data writes.

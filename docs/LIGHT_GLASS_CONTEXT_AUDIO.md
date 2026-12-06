@@ -1,3 +1,5 @@
+> **Current policy:** contextual operation sounds described below are historical and have been removed. Only initial entrance bubbles may sound. See `SUBTLE_UI_AUDIO.md`. Light-glass refinements remain.
+
 # Light floating glass + contextual liquid audio
 
 ## User-selected direction

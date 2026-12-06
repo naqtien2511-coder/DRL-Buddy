@@ -7,7 +7,6 @@ import useGlobalFileDrop from "./components/useGlobalFileDrop.js";
 import useSyncBusy from "./components/useSyncBusy.js";
 import SyncDropOverlay, {SyncTransferNotice} from "./components/SyncDropOverlay.jsx";
 import {importSyncJson} from "./services/syncImport.js";
-import useUiSounds from "./components/useUiSounds.js";
 import useAutoCollection from "./components/useAutoCollection.js";
 import CollectionNotice from "./components/CollectionNotice.jsx";
 import BuddyChat from "./components/BuddyChat.jsx";
@@ -39,7 +38,6 @@ const TAB_ORDER = [
 ];
 
 export default function App() {
-  useUiSounds();
   const { resolvedTheme, setTheme } = useTheme();
   const [tab, setTab] = useState("dashboard");
   const [dir, setDir] = useState("fwd");

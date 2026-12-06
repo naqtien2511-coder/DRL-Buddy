@@ -14,7 +14,9 @@ router = APIRouter(prefix="/crawler", tags=["crawler"])
 def sources():
     from drl import crawler
     from drl.math_crawler import ensure_sources
+    from drl.rss_crawler import ensure_sources as ensure_rss_sources
     ensure_sources()
+    ensure_rss_sources()
     df = database.get_sources()
     rows = df.to_dict("records") if df is not None and not df.empty else []
     return {

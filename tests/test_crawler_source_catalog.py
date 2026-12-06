@@ -5,9 +5,11 @@ from drl import crawler, database
 from backend.v1.crawler import sources
 
 
-def test_catalog_has_six_distinct_urls_without_invented_saved_rows(monkeypatch):
+def test_catalog_has_seven_distinct_urls_without_invented_saved_rows(monkeypatch):
     import drl.math_crawler
+    import drl.rss_crawler
     monkeypatch.setattr(drl.math_crawler, 'ensure_sources', lambda: None)
+    monkeypatch.setattr(drl.rss_crawler, 'ensure_sources', lambda: None)
     monkeypatch.setattr(database, 'get_sources', lambda: pd.DataFrame([
         {'id': 1, 'name': 'FIT', 'source_type': 'fit_news', 'url': ''}]))
     monkeypatch.setattr(database, 'count_duplicates', lambda: 0)
@@ -15,7 +17,7 @@ def test_catalog_has_six_distinct_urls_without_invented_saved_rows(monkeypatch):
     result = sources()
     assert len(result['sources']) == 1
     catalog = result['supported_sources']
-    assert len(catalog) == len({r['url'] for r in catalog}) == 6
+    assert len(catalog) == len({r['url'] for r in catalog}) == 7
     assert all(r['url'].startswith('https://') for r in catalog)
     assert next(r for r in catalog if r['key'] == 'fit_news')['url'] == crawler.FitNewsSource.listing
 

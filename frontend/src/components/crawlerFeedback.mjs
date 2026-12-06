@@ -3,7 +3,7 @@ const count = n => typeof n === 'number' && Number.isFinite(n) && n >= 0;
 export function healthFeedback(response) {
   const items = Array.isArray(response?.items) ? response.items : [];
   if (!items.length) return { type: 'warning', text: 'Chưa có kết quả kiểm tra nguồn từ máy chủ.' };
-  let connected = 0, failed = 0, unreadable = 0, readable = 0, unvalidated = 0, unknown = 0;
+  let connected = 0, failed = 0, unreadable = 0, readable = 0, unvalidated = 0, unknown = 0, rssReadable = 0, rssUnreadable = 0;
   for (const item of items) {
     const raw = item.http_status ?? item.HTTP;
     const code = raw === null || raw === undefined || raw === '' ? NaN : Number(raw);
@@ -11,7 +11,9 @@ export function healthFeedback(response) {
     if (item.error || code === 0 || code >= 400) failed++;
     else if (code === 200) {
       connected++;
-      if (item.json_readable === false || /JSON không đọc được/i.test(note)) unreadable++;
+      if (item.rss_readable === true) rssReadable++;
+      else if (item.rss_readable === false) rssUnreadable++;
+      else if (item.json_readable === false || /JSON không đọc được/i.test(note)) unreadable++;
       else if (item.json_readable === true) readable++;
       else unvalidated++;
     }
@@ -20,10 +22,12 @@ export function healthFeedback(response) {
   const parts = [`Đã kiểm tra: ${connected}/${items.length} nguồn phản hồi HTTP 200`];
   if (failed) parts.push(`${failed} nguồn lỗi kết nối/HTTP`);
   if (readable) parts.push(`${readable} nguồn đọc được JSON`);
+  if (rssReadable) parts.push(`${rssReadable} nguồn đọc được RSS`);
+  if (rssUnreadable) parts.push(`${rssUnreadable} nguồn chưa đọc được RSS`);
   if (unvalidated) parts.push(`${unvalidated} nguồn chưa xác minh nội dung`);
   if (unreadable) parts.push(`${unreadable} nguồn chưa đọc được JSON`);
   if (unknown) parts.push(`${unknown} nguồn chưa xác nhận kết nối`);
-  return { type: failed || unreadable || unvalidated || unknown ? 'warning' : 'ok', text: parts.join(' · ') + '. Kết quả kết nối chưa đảm bảo quét được bài.' };
+  return { type: failed || unreadable || rssUnreadable || unvalidated || unknown ? 'warning' : 'ok', text: parts.join(' · ') + '. Kết quả kết nối chưa đảm bảo quét được bài.' };
 }
 export function maintenanceFeedback(action, response) {
   if (response?.ok === false) throw new Error(response.error || response.message || 'Máy chủ chưa hoàn tất thao tác.');

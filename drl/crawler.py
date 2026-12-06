@@ -49,6 +49,7 @@ MAX_PAGES_HARD_LIMIT = 30 # chặn vòng lặp vô hạn
 
 # Nhãn nguồn hiển thị trong UI
 from .math_crawler import MathNewsSource, MATH_SOURCES
+from .rss_crawler import RssFeedSource, RSS_SOURCES, parse_feed
 
 SOURCE_TYPE_LABELS = {
     "ctsv_api": "Phòng Công tác Sinh viên (API JSON)",
@@ -68,6 +69,8 @@ SOURCE_CHOICES = [
 
 SOURCE_TYPE_LABELS.update({key: name for key, name, _ in MATH_SOURCES})
 SOURCE_CHOICES.extend((key, name) for key, name, _ in MATH_SOURCES)
+SOURCE_TYPE_LABELS.update({key: name for key, name, _ in RSS_SOURCES})
+SOURCE_CHOICES.extend((key, name) for key, name, _ in RSS_SOURCES)
 
 # Từ khoá nhận diện nội dung là HOẠT ĐỘNG (not tin học vụ thuần tuý)
 ACTIVITY_KEYWORDS = [
@@ -640,6 +643,7 @@ ALL_SOURCES = {
 }
 
 ALL_SOURCES.update({key: MathNewsSource(key, name, url) for key, name, url in MATH_SOURCES})
+ALL_SOURCES.update({key: RssFeedSource(key, name, url) for key, name, url in RSS_SOURCES})
 
 
 def source_listing_url(adapter) -> str:
@@ -671,7 +675,7 @@ def crawl_all(source_keys: Optional[Iterable[str]] = None,
             continue
         if progress:
             progress(f"▶ Bắt đầu: {SOURCE_TYPE_LABELS.get(key, key)}")
-        if isinstance(adapter, MathNewsSource):
+        if isinstance(adapter, (MathNewsSource, RssFeedSource)):
             res = adapter.fetch(max_pages=max_pages, per_page=per_page, progress=progress,
                                 session=sess, known_urls=known_urls)
         elif isinstance(adapter, FitNewsSource):
@@ -755,6 +759,7 @@ def health_check() -> list[dict]:
         FitNewsSource.key: (FitNewsSource.listing, "html"),
     }
     probes.update({key: (url, "html") for key, _, url in MATH_SOURCES})
+    probes.update({key: (url, "rss") for key, _, url in RSS_SOURCES})
     for key, (url, kind) in probes.items():
         t0 = time.time()
         try:
@@ -762,6 +767,7 @@ def health_check() -> list[dict]:
             ok = r.status_code == 200
             detail = ""
             json_readable = None
+            rss_readable = None
             if ok and kind == "json":
                 try:
                     data = r.json()
@@ -777,6 +783,14 @@ def health_check() -> list[dict]:
                 except Exception: # noqa: BLE001
                     json_readable = False
                     detail = "JSON không đọc được"
+            elif ok and kind == "rss":
+                try:
+                    entries = parse_feed(r.content)
+                    rss_readable = True
+                    detail = f"RSS hợp lệ: {len(entries)} bài trong feed"
+                except Exception:
+                    rss_readable = False
+                    detail = "RSS không đọc được; kiểm tra định dạng hoặc hạn mức RSS.app"
             elif ok:
                 # A returned HTML page (including anti-bot/login pages) does
                 # not establish that this source can yield activity records.
@@ -787,6 +801,7 @@ def health_check() -> list[dict]:
                 "HTTP": r.status_code,
                 "connection_ok": ok,
                 "json_readable": json_readable,
+                "rss_readable": rss_readable,
                 "probe_kind": kind,
                 "Sống": ""if ok else "",
                 "Chi tiết": detail,
@@ -860,8 +875,8 @@ def save_crawled_posts(records: list[dict],
             if progress and idx % 5 == 1:
                 progress(f"Đang lưu & phân tích {idx}/{total}: {str(rec.get('title'))[:46]}…")
 
-            # Keep legacy source behavior unchanged; only the new math adapters dedup.
-            if rec.get("source_key") in {key for key, _, _ in MATH_SOURCES}:
+            # Keep legacy source behavior; bounded math/RSS readers skip saved posts.
+            if rec.get("source_key") in {key for key, _, _ in (*MATH_SOURCES, *RSS_SOURCES)}:
                 conn = database.get_connection(db_path)
                 try:
                     exists = conn.execute("SELECT id FROM SourcePosts WHERE url = ? OR external_post_id = ? LIMIT 1",

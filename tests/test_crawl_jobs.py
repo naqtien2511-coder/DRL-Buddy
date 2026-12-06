@@ -111,8 +111,8 @@ def test_sources_api_distinguishes_saved_and_supported(tmp_path, monkeypatch):
     monkeypatch.setattr(config, 'DB_PATH', tmp_path / 'sources.db')
     database.init_db()
     data = TestClient(app).get('/api/v1/crawler/sources').json()
-    assert len(data['supported_sources']) == len(crawler.ALL_SOURCES) == 6
-    assert len(data['sources']) == 2
+    assert len(data['supported_sources']) == len(crawler.ALL_SOURCES) == 7
+    assert len(data['sources']) == 3
     assert all(s['source_type'].startswith('math_') for s in data['sources'])
 
 

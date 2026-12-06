@@ -40,3 +40,11 @@ test('short venue labels use only explicit NVC or DHQG address/campus evidence',
  assert.equal(activityListLocation('Hội trường B, Trường ĐH KHTN, ĐHQG-HCM',''),'Hội trường B, Trường ĐH KHTN, ĐHQG-HCM','affiliation is not a campus');
  assert.equal(activityLocation(dhqg,'Linh Trung').full,dhqg);
 });
+
+
+test('RSS health distinguishes valid feed and provider HTML errors', () => {
+  const good=healthFeedback({items:[{HTTP:200,rss_readable:true,probe_kind:'rss'}]});
+  assert.equal(good.type,'ok'); assert.match(good.text,/1 nguồn đọc được RSS/);
+  const invalid=healthFeedback({items:[{HTTP:200,rss_readable:false,probe_kind:'rss'}]});
+  assert.equal(invalid.type,'warning'); assert.match(invalid.text,/1 nguồn chưa đọc được RSS/);
+});

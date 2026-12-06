@@ -41,7 +41,9 @@ const screenshots=process.env.SCREENSHOT_DIR||'/home/user/pwtest';
    const style=selector=>page.locator(selector).first().evaluate(el=>{const s=getComputedStyle(el);return {family:s.fontFamily,weight:s.fontWeight,size:s.fontSize,line:s.lineHeight,spacing:s.letterSpacing,color:s.color,numbers:s.fontVariantNumeric};});
    assert.match((await style('body')).family,/^"Plus Jakarta Sans"/);
    for(const selector of ['.account-chip','.theme-toggle','.nav-label'])assert.match((await style(selector)).family,/Plus Jakarta Sans/);
-   assert.equal((await style('.nav-label')).weight,'500');assert.equal((await style('.nav-label')).size,'14px');
+   assert.equal((await style('.nav-label')).weight,'500');assert.equal((await style('.nav-label')).size,'15px');assert.equal((await style('.nav-label')).line,'21px');
+   for(const width of [1440,1280,1024]){await page.setViewportSize({width,height:1050});for(const label of await page.locator('.sidebar-shell .nav-label').all())assert.ok(await label.evaluate(e=>e.getBoundingClientRect().height<=22&&e.scrollWidth<=e.clientWidth),'larger sidebar labels stay on one unclipped line');}
+   await page.setViewportSize({width:1440,height:1050});
    assert.equal((await style('.kpi-label')).weight,'700');assert.equal((await style('.kpi-label')).size,'14px');
    assert.equal((await style('.summary-value')).weight,'700');assert.match((await style('.summary-value')).numbers,/tabular-nums/);
    const title=await style('.hero-greeting');assert.equal(title.weight,'700');assert.ok(title.spacing==='normal'||parseFloat(title.spacing)===0,'dashboard greeting uses relaxed zero tracking');

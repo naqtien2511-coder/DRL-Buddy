@@ -18,7 +18,9 @@ button, input, textarea, select { font-family: var(--font-sans); }
 :root .sidebar-brand .brand-name,
 :root .ocean-app :is(h1,.hero-greeting),
 :root .ocean-app .section-banner .banner-title-row h1 { font-weight: 700; letter-spacing: -.02em; }
-:root .sidebar-shell .nav-label { font-family: var(--font-sans); font-size: var(--type-label); font-weight: 500; line-height: 1.5; }
+/* Sidebar labels: a gentle 14→15px increase; retain the 21px line box
+   so icons, row spacing and the active pill do not move. */
+:root .sidebar-shell .nav-label { font-family: var(--font-sans); font-size: 15px; font-weight: 500; line-height: 1.4; }
 /* Only the top classification eyebrow stays uppercase; stat labels read naturally. */
 :root .ocean-app .dashboard-summary .mockup-kpi .kpi-label,
 :root .ocean-app .ui-stat-label { font-size: var(--type-card-label); font-weight: 500; line-height: 1.5; text-transform: none; letter-spacing: normal; }

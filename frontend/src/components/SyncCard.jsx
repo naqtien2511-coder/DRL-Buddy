@@ -5,7 +5,7 @@ import {importSyncJson} from "../services/syncImport.js";
 import useSyncBusy from "./useSyncBusy.js";
 import {carriesFiles} from "./useGlobalFileDrop.js";
 import { useToast } from "../context/ToastContext.jsx";
-import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download, Play, X } from "lucide-react";
+import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download, Play, X, LoaderCircle, AlertCircle } from "lucide-react";
 
 /** Thẻ đồng bộ: textarea 90px (3-4 dòng) + kéo-thả file JSON + nút chạy. */
 export default function SyncCard({ onSynced, syncStatus, accountUser }) {
@@ -13,6 +13,10 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState(null); // {type, text}
   const busy=useSyncBusy();
+  const [dragging,setDragging]=useState(false);
+  useEffect(()=>{const reset=()=>setDragging(false);const key=e=>{if(e.key==='Escape')reset();};window.addEventListener('keydown',key);window.addEventListener('drop',reset);window.addEventListener('dragend',reset);window.addEventListener('blur',reset);return()=>{window.removeEventListener('keydown',key);window.removeEventListener('drop',reset);window.removeEventListener('dragend',reset);window.removeEventListener('blur',reset);};},[]);
+  useEffect(()=>{if(busy)setDragging(false);},[busy]);
+  const syncState=busy?'busy':dragging?'dragging':msg?.type==='ok'?'success':msg?.type==='err'?'error':'idle';
   const fileRef = useRef(null);
   const [videoOpen,setVideoOpen]=useState(false),[videoError,setVideoError]=useState(false);
   const videoRef=useRef(null);
@@ -46,7 +50,7 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
   const submitText=()=>void run({text});
 
   return (
-    <section className="card sync-card workspace-card overflow-hidden p-5 sm:p-6" aria-labelledby="sync-title">
+    <section className="card sync-card workspace-card overflow-hidden p-5 sm:p-6" aria-labelledby="sync-title" aria-busy={busy} data-sync-state={syncState}>
       <header className="workspace-heading">
         <span className="workspace-icon sync-icon"><WorkspaceStickerIcon kind="papers"/></span>
         <div>
@@ -59,21 +63,23 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
 
       <button
         type="button"
-        className="sync-dropzone w-full"
+        className={`sync-dropzone w-full ${dragging?"is-dragging":""}`}
         disabled={busy}
         onClick={() => fileRef.current?.click()}
-        onDragOver={e => { if (!carriesFiles(e)) return; e.preventDefault(); e.stopPropagation(); }}
+        onDragOver={e => { if (!carriesFiles(e)) return; e.preventDefault(); e.stopPropagation(); setDragging(true); }}
+        onDragLeave={e=>{if(!(e.relatedTarget instanceof Node)||!e.currentTarget.contains(e.relatedTarget))setDragging(false);}}
         onDrop={e => {
           if (!carriesFiles(e)) return;
           e.preventDefault(); e.stopPropagation();
+          setDragging(false);
           const files=Array.from(e.dataTransfer.files||[]);
           if(files.length>1){toast("Mỗi lần chỉ thả một file JSON nhé.","err");return;}
           if (!busy) onFile(files[0]);
         }}
       >
         <svg className="sync-dashed-outline" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" rx="17" /></svg>
-        <span className="sync-upload-icon"><UploadCloud size={30} strokeWidth={1.6} aria-hidden="true" /></span>
-        <strong>{busy ? "Đang đồng bộ dữ liệu…" : "Thả file JSON tại đây"}</strong>
+        <span className="sync-upload-icon">{busy?<LoaderCircle size={30} strokeWidth={1.6} aria-hidden="true"/>:syncState==='success'?<Check size={30} aria-hidden="true"/>:syncState==='error'?<AlertCircle size={30} aria-hidden="true"/>:<UploadCloud size={30} strokeWidth={1.6} aria-hidden="true"/>}</span>
+        <strong>{busy ? "Đang đồng bộ dữ liệu…" : dragging ? "Thả file để đồng bộ" : syncState==='success'?"Đã đồng bộ dữ liệu":"Thả file JSON tại đây"}</strong>
 
         <span className="sync-file-action">Chọn file JSON <ArrowUpRight size={14} aria-hidden="true" /></span>
       </button>

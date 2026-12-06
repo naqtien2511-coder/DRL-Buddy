@@ -46,12 +46,12 @@ const enterWorkspace=require('./enter_workspace.cjs');
  // Read failures are not misreported as server failures and do not trap the UI.
  await page.evaluate(()=>{window.originalFileText=File.prototype.text;File.prototype.text=function(){return this.name==='unreadable.json'?Promise.reject(Error('fixture read failed')):originalFileText.call(this);};});
  await begin([{name:'unreadable.json',text:'{}'}]);await drop();await page.waitForTimeout(50);await idle();assert.equal(writes.length,3);
- assert.match(await page.locator('.sync-card [role="status"]').innerText(),/Không đọc được file/);
+ assert.match(await page.locator('.sync-card [role="status"][aria-live="polite"]').innerText(),/Không đọc được file/);
  // Multiple files are rejected explicitly instead of silently taking just one.
  await begin([valid,{name:'second.json',text:'{}'}]);await drop();await idle();assert.equal(writes.length,3);
  // Schema rejection and network error both allow a subsequent new import.
- mode='schema';await begin();await drop();await count(4);await idle();assert.match(await page.locator('.sync-card [role="status"]').innerText(),/thiếu hồ sơ sinh viên/);
- mode='network';await begin();await drop();await count(5);await idle();assert.match(await page.locator('.sync-card [role="status"]').innerText(),/chưa kết nối được máy chủ/);mode='success';
+ mode='schema';await begin();await drop();await count(4);await idle();assert.match(await page.locator('.sync-card [role="status"][aria-live="polite"]').innerText(),/thiếu hồ sơ sinh viên/);
+ mode='network';await begin();await drop();await count(5);await idle();assert.match(await page.locator('.sync-card [role="status"][aria-live="polite"]').innerText(),/chưa kết nối được máy chủ/);mode='success';
  // Acquire the shared lock BEFORE file.text() resolves; repeated local/global
  // drops and the picker cannot create an additional POST during the read.
  await page.evaluate(()=>{File.prototype.text=function(){if(this.name==='slow.json')return new Promise(resolve=>{window.releaseRead=()=>resolve('{"schema_version":2}');});return originalFileText.call(this);};});
@@ -67,7 +67,7 @@ const enterWorkspace=require('./enter_workspace.cjs');
  // Selecting the same file twice on separate completed turns still works.
  for(let n=8;n<=9;n++){await page.locator('input[type=file]').setInputFiles({name:valid.name,mimeType:'application/json',buffer:Buffer.from(valid.text)});await count(n);await idle();}
  // Pasted JSON uses the same lock and keeps validation feedback inline.
- await page.locator('#sync-json').fill('{');await page.locator('.sync-submit').click();await idle();assert.equal(writes.length,9);
+ await page.locator('.sync-manual-entry').evaluate(e=>e.open=true);await page.locator('#sync-json').fill('{');await page.locator('.sync-submit').click();await idle();assert.equal(writes.length,9);
  await page.locator('#sync-json').fill(valid.text);await page.locator('.sync-submit').click();await count(10);await idle();
  // Escape used elsewhere must NOT suppress the next unrelated file drag.
  await page.keyboard.press('Escape');await begin();await page.evaluate(()=>window.dispatchEvent(new Event('dragend')));

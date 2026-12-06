@@ -10,7 +10,8 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
   const [googleStatus, setGoogleStatus] = useState('loading');
   const [rect, setRect] = useState(null);
   const [placement, setPlacement] = useState(null);
-  const descriptor = accountTutorialSteps({ signedIn, googleStatus })[step];
+  const steps = accountTutorialSteps({ signedIn, googleStatus });
+  const descriptor = steps[step];
   const close = () => { dialog.current?.close(); onClose(); };
   useEffect(() => {
     const modal = dialog.current;
@@ -54,7 +55,7 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
     // Auth config and tab content can arrive after Account mounts. Observe only
     // child changes and the explicit ready attribute, not ring/style mutations.
     const observer = new MutationObserver(schedule);
-    observer.observe(document.querySelector('[data-page="account"]') || document.querySelector('main'), { subtree: true, childList: true, attributes: true, attributeFilter: ['data-google-ready'] });
+    observer.observe(document.querySelector('main'), { subtree: true, childList: true, attributes: true, attributeFilter: ['data-google-ready'] });
     const resize = new ResizeObserver(schedule);
     if (panel.current) resize.observe(panel.current);
     window.addEventListener('resize', schedule);
@@ -62,7 +63,7 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
     schedule();
     return () => { cancelAnimationFrame(frame); observer.disconnect(); resize.disconnect(); window.removeEventListener('resize', schedule); window.removeEventListener('scroll', schedule); };
   }, [step, descriptor.target]);
-  const move = direction => { const next = step + direction; if (next >= 0 && next < 4) onStep(next); else if (next === 4) close(); };
+  const move = direction => { const next = step + direction; if (next >= 0 && next < steps.length) onStep(next); else if (next === steps.length) close(); };
   return <dialog ref={dialog} className="account-tutorial" aria-labelledby="account-tutorial-title" aria-describedby="account-tutorial-description" onCancel={event => { event.preventDefault(); close(); }} onKeyDown={event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
     if (event.key === 'Tab') {
@@ -77,8 +78,8 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
     {rect && <div className="tutorial-spotlight" style={rect} aria-hidden="true" />}
     {placement?.arrow && <div className="tutorial-arrow" style={placement.arrow} aria-hidden="true" />}
     <section className="tutorial-caption" ref={panel} data-placement={placement?.side} style={placement ? {...placement.panel,right:'auto',bottom:'auto'} : {visibility:'hidden'}}>
-      <div className="tutorial-copy" aria-live="polite" aria-atomic="true">
-        <div className="tutorial-label">BẮT ĐẦU VỚI ĐRL BUDDY · BƯỚC {step + 1}/4</div>
+      <div key={step} className="tutorial-copy" aria-live="polite" aria-atomic="true">
+        <div className="tutorial-label">BẮT ĐẦU VỚI ĐRL BUDDY · BƯỚC {step + 1}/{steps.length}</div>
         <h2 id="account-tutorial-title">{descriptor.title}</h2>
         <p id="account-tutorial-description">{descriptor.body}</p>
       </div>
@@ -88,9 +89,9 @@ export default function AccountTutorial({ step, onStep, onClose, signedIn }) {
           <div className="tutorial-controls">
             <button type="button" className="tutorial-skip" onClick={close}>Bỏ qua</button>
             <button type="button" className="tutorial-prev" disabled={step === 0} onClick={() => move(-1)}><ChevronLeft size={16} aria-hidden="true" />Trước</button>
-            <button type="button" className="tutorial-next" onClick={() => move(1)}>{step === 3 ? <>Hoàn tất<Check size={16} aria-hidden="true" /></> : <>Tiếp theo<ChevronRight size={16} aria-hidden="true" /></>}</button>
+            <button type="button" className="tutorial-next" onClick={() => move(1)}>{step === steps.length - 1 ? <>Hoàn tất<Check size={16} aria-hidden="true" /></> : <>Tiếp theo<ChevronRight size={16} aria-hidden="true" /></>}</button>
           </div>
-          <ol className="tutorial-progress" aria-label="Tiến độ hướng dẫn">{[0,1,2,3].map(index => <li key={index} aria-label={`Bước ${index+1}`} aria-current={index === step ? 'step' : undefined} className={index <= step ? 'is-reached' : ''} />)}</ol>
+          <ol className="tutorial-progress" aria-label="Tiến độ hướng dẫn">{steps.map((_,index) => <li key={index} aria-label={`Bước ${index+1}`} aria-current={index === step ? 'step' : undefined} className={index <= step ? 'is-reached' : ''} />)}</ol>
         </div>
       </div>
     </section>

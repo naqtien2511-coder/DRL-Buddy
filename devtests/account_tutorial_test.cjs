@@ -20,7 +20,7 @@ const assert=require('node:assert/strict');
   const guide=p.locator('.account-tutorial');
   const next=()=>p.getByRole('button',{name:'Tiếp theo',exact:true}).click();
   const prev=()=>p.getByRole('button',{name:'Trước',exact:true}).click();
-  const step=async n=>{await p.waitForFunction(n=>document.querySelector('.tutorial-label')?.textContent.includes(`BƯỚC ${n}/4`),n);await p.locator('.tutorial-spotlight').waitFor();await p.waitForTimeout(80);};
+  const step=async n=>{await p.waitForFunction(({n,total})=>document.querySelector('.tutorial-label')?.textContent.includes(`BƯỚC ${n}/${total}`),{n,total:user?7:4});await p.locator('.tutorial-spotlight').waitFor();await p.waitForTimeout(80);};
   const fit=async()=>{
    const panel=await p.locator('.tutorial-caption').boundingBox();const ring=await p.locator('.tutorial-spotlight').boundingBox();
    const {w,h,scrollWidth}=await p.evaluate(()=>({w:innerWidth,h:innerHeight,scrollWidth:document.documentElement.scrollWidth}));

@@ -39,6 +39,7 @@ import "./account-hero-motion.css";
 import "./readability-dashboard-account.css";
 import "./sync-drop-overlay.css";
 import "./readable-product-type.css";
+import "./interaction-polish.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

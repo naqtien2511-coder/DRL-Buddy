@@ -15,6 +15,7 @@ import { shortGreetingName } from "./components/dashboardGreeting.mjs";
 import MobileNavigation from "./components/MobileNavigation.jsx";
 import AccountDropdown from "./components/AccountDropdown.jsx";
 import AccountTutorial from "./components/AccountTutorial.jsx";
+import {accountTutorialSteps} from "./components/accountTutorialSteps.mjs";
 import DashboardBackdrop from "./components/DashboardBackdrop.jsx";
 import { BANNER_SESSION_KEY } from "./components/BannerOcean.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -186,7 +187,7 @@ export default function App() {
     <div className="relative min-h-screen" data-buddy-motion={pageAnim ? "on" : "off"}>
       <Sidebar tab={tab} onNav={nav} motion={pageAnim} onHelp={startTutorial} />
       <MobileNavigation tab={tab} onNav={nav} onHelp={startTutorial} />
-      {tutorialStep !== null && <AccountTutorial step={tutorialStep} signedIn={!!user} onStep={next => { if (next > 0) nav("account"); setTutorialStep(next); }} onClose={() => setTutorialStep(null)} />}
+      {tutorialStep !== null && <AccountTutorial step={tutorialStep} signedIn={!!user} onStep={next => { const page=accountTutorialSteps({signedIn:!!user})[next]?.page; if(page)nav(page); setTutorialStep(next); }} onClose={() => setTutorialStep(null)} />}
 
       {/* Account dock: real profile navigation + separate keyboard-accessible menu. */}
       <div className="account-toolbar absolute right-4 top-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2.5" role="group" aria-label="Tài khoản và giao diện">

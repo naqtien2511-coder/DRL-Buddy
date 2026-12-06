@@ -130,3 +130,6 @@
  .dashboard-stat-tools { flex-wrap:wrap; justify-content:flex-end; gap:6px; }
  .dashboard-stat-tools > span { display:none; }
 }
+
+/* Separate the direct registration form from the provider button above it. */
+.account-access-card > .auth-provider-group + .auth-local-form { margin-top:18px; }

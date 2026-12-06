@@ -1,3 +1,5 @@
+> Material follow-up: toast now uses shadow-free, 54%-alpha glass with 20px blur in both themes. See `TOAST_GLASS_REGISTRATION_SPACING.md`. Position/timing/error behavior below is unchanged.
+
 # Top-center toast and friendly, actionable errors
 
 ## Current policy

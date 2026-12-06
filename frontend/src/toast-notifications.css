@@ -1,10 +1,10 @@
 /* Shared glass notifications; opaque fallback when backdrop blur is unsupported. */
 .buddy-toast-region { position:fixed; top:calc(12px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); width:min(440px,calc(100vw - 24px)); max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px)); overflow-x:hidden; overflow-y:auto; z-index:120; pointer-events:none; padding:4px 4px 0; scrollbar-width:thin; scrollbar-color:#64748b55 transparent; }
 .buddy-toast-slot { padding-bottom:10px; overflow:visible; pointer-events:none; }
-.buddy-toast { --toast-accent:#0f766e; --toast-wash:#e5f7f1; --toast-outline:#bfddd4; position:relative; display:grid; grid-template-columns:36px minmax(0,1fr) 44px; align-items:start; gap:10px; width:100%; padding:14px 10px 16px 14px; border:1px solid var(--toast-outline); border-radius:18px; background:#fff; color:#1e293b; box-shadow:0 6px 20px #0f172a14,inset 0 1px 0 #fff; pointer-events:auto; isolation:isolate; overflow:hidden; text-align:left; font-family:inherit; }
+.buddy-toast { --toast-accent:#0f766e; --toast-wash:#e5f7f1; --toast-outline:#bfddd4; position:relative; display:grid; grid-template-columns:36px minmax(0,1fr) 44px; align-items:start; gap:10px; width:100%; padding:14px 10px 16px 14px; border:1px solid var(--toast-outline); border-radius:18px; background:#fff; color:#1e293b; box-shadow:inset 0 1px 0 #ffffffb3,inset 0 -1px 0 #88c9d329; pointer-events:auto; isolation:auto; overflow:hidden; text-align:left; font-family:inherit; }
 .buddy-toast.toast-err { --toast-accent:#be123c; --toast-wash:#fff1f2; --toast-outline:#edcbd4; }
 .buddy-toast.toast-info { --toast-accent:#0369a1; --toast-wash:#eaf5fc; --toast-outline:#c4dfea; }
-[data-theme="dark"] .buddy-toast { --toast-accent:#5eead4; --toast-wash:#173f40; --toast-outline:#36565c; background:#142536; color:#e2e8f0; box-shadow:0 8px 24px #02061755,inset 0 1px 0 #ffffff06; }
+[data-theme="dark"] .buddy-toast { --toast-accent:#5eead4; --toast-wash:#173f40; --toast-outline:#36565c; background:#142536; color:#e2e8f0; box-shadow:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #b0edff0a; }
 [data-theme="dark"] .buddy-toast.toast-err { --toast-accent:#fda4af; --toast-wash:#442a3b; --toast-outline:#624153; }
 [data-theme="dark"] .buddy-toast.toast-info { --toast-accent:#7dd3fc; --toast-wash:#193e56; --toast-outline:#36566c; }
 .buddy-toast-icon { display:grid; place-items:center; width:36px; height:36px; border:1px solid color-mix(in srgb,var(--toast-accent) 20%,transparent); border-radius:11px; color:var(--toast-accent); background:var(--toast-wash); }
@@ -38,11 +38,13 @@
  .buddy-toast-close { width:44px; height:44px; }
 }
 
-/* Match the account dock glass without sacrificing light-theme contrast. */
+/* A separate, shadow-free floating material: no shared dark drop-shadow.
+   The low-alpha tint lets the actual page show through; sheen is restrained. */
 .buddy-toast-slot { transform-origin:top center; }
-.buddy-toast { border-color:rgb(15 23 42 / .10); }
-[data-theme="dark"] .buddy-toast { background:#0f172a; border-color:rgb(255 255 255 / .10); }
-@supports ((backdrop-filter:blur(24px)) or (-webkit-backdrop-filter:blur(24px))) {
- .buddy-toast { background:rgb(255 255 255 / .85); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); }
- [data-theme="dark"] .buddy-toast { background:rgb(15 23 42 / .80); }
+.buddy-toast { border-color:rgb(170 208 217 / .56); background-image:linear-gradient(120deg,#ffffff3d,transparent 46%,#a5f3fc0a); }
+[data-theme="dark"] .buddy-toast { background-color:#102033; border-color:rgb(192 229 246 / .24); background-image:linear-gradient(120deg,#e0f7ff12,transparent 46%,#5eead406); }
+@supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))) {
+ .buddy-toast { background-color:rgb(246 253 255 / .54); -webkit-backdrop-filter:blur(20px) saturate(155%); backdrop-filter:blur(20px) saturate(155%); }
+ [data-theme="dark"] .buddy-toast { background-color:rgb(15 27 44 / .54); }
+ .buddy-toast-icon { background:color-mix(in srgb,var(--toast-accent) 9%,transparent); }
 }

@@ -27,6 +27,7 @@ const enterWorkspace=require('./enter_workspace.cjs');
   await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);await p.setViewportSize({width,height:1000});
   if(!await p.locator('.buddy-toast').count())await save.click();await p.locator('.buddy-toast').hover();
   const region=await p.locator('.buddy-toast-region').boundingBox();assert.ok(Math.abs(region.x+region.width/2-width/2)<1);assert.ok(region.y>=8&&region.y<=16);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(width===1440)await p.screenshot({path:`/home/user/previews/Buddy-toast-glass-${theme}.png`});
  }
  await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>document.documentElement.dataset.theme='dark');if(await p.locator('.buddy-toast-close').count())await p.locator('.buddy-toast-close').click();await save.click();await p.locator('.buddy-toast').hover();
  await p.screenshot({path:'/home/user/previews/Buddy-toast-top-center.png'});

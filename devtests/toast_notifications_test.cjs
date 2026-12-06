@@ -40,12 +40,29 @@ const css=fs.readFileSync(path.join(front,'dist/assets',fs.readdirSync(path.join
      const box=await toast.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width&&box.y>=8);
      assert.ok(await toast.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
      const style=await toast.evaluate(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,border:s.borderLeftWidth,font:getComputedStyle(e.querySelector('p')).fontSize,blur:s.backdropFilter,outline:s.borderTopColor,enter:s.animationDuration,ease:s.animationTimingFunction};});
-     assert.equal(style.bg,theme==='dark'?'rgba(15, 23, 42, 0.8)':'rgba(255, 255, 255, 0.85)');assert.equal(style.border,'1px');assert.equal(style.font,'14px');assert.equal(style.blur,'blur(24px) saturate(1.6)');assert.equal(style.outline,theme==='dark'?'rgba(255, 255, 255, 0.1)':'rgba(15, 23, 42, 0.1)');assert.equal(style.enter,'0.32s');assert.equal(style.ease,'cubic-bezier(0.22, 1, 0.36, 1)');
+     assert.equal(style.bg,theme==='dark'?'rgba(15, 27, 44, 0.54)':'rgba(246, 253, 255, 0.54)');assert.equal(style.border,'1px');assert.equal(style.font,'14px');assert.equal(style.blur,'blur(20px) saturate(1.55)');assert.equal(style.outline,theme==='dark'?'rgba(192, 229, 246, 0.24)':'rgba(170, 208, 217, 0.56)');assert.equal(style.enter,'0.32s');assert.equal(style.ease,'cubic-bezier(0.22, 1, 0.36, 1)');
      const button=await toast.locator('.buddy-toast-close').boundingBox();assert.ok(button.width>=43&&button.height>=43,'close target remains usable during entrance scale');assert.ok(await toast.locator('.buddy-toast-close').evaluate(e=>parseFloat(getComputedStyle(e).width)>=44&&parseFloat(getComputedStyle(e).height)>=44),'44px untransformed close target');
     }
     if([1440,390].includes(width))await p.screenshot({path:`${scratch}/toast-notifications-${theme}-${width}.png`});
    }
    await p.setViewportSize({width:1440,height:1000});
+   // Real backdrop pixels must pass through, not just a CSS blur declaration.
+   const material=p.locator('.buddy-toast').first();
+   assert.ok(await material.evaluate(e=>getComputedStyle(e).boxShadow.split(/,(?![^()]*\))/).every(layer=>layer.includes('inset'))),'no exterior black/drop shadow');
+   await material.evaluate(e=>e.style.animation='none');
+   const glassBox=await material.boundingBox(),clip={x:Math.ceil(glassBox.x)+7,y:Math.ceil(glassBox.y)+20,width:4,height:40};
+   await p.evaluate(()=>{const e=document.createElement('div');e.id='glass-probe';e.style.cssText='position:fixed;inset:0;z-index:119;pointer-events:none;background:#102a38';document.body.append(e);});
+   const darkProbe=`${scratch}/toast-${theme}-backdrop-dark.png`,lightProbe=`${scratch}/toast-${theme}-backdrop-light.png`,blurProbe=`${scratch}/toast-${theme}-backdrop-blur.png`,sharpProbe=`${scratch}/toast-${theme}-backdrop-sharp.png`;
+   await p.screenshot({path:darkProbe,clip});await p.locator('#glass-probe').evaluate(e=>e.style.background='#f0cf9e');await p.screenshot({path:lightProbe,clip});
+   await p.locator('#glass-probe').evaluate(e=>e.style.background='repeating-linear-gradient(to bottom,#000 0px,#000 4px,#fff 4px,#fff 8px)');await p.screenshot({path:blurProbe,clip});
+   await material.evaluate(e=>{e.style.backdropFilter='none';e.style.webkitBackdropFilter='none';});await p.screenshot({path:sharpProbe,clip});
+   const pixels=JSON.parse(execFileSync('python',['-c',`from PIL import Image,ImageStat,ImageChops\nimport json,sys\ndef im(p):return Image.open(p).convert('RGB')\ndef edges(p):\n a=im(p);w,h=a.size\n return sum(ImageStat.Stat(ImageChops.difference(a.crop((0,1,w,h)),a.crop((0,0,w,h-1)))).mean)/3\nprint(json.dumps({'through':sum(ImageStat.Stat(ImageChops.difference(im(sys.argv[1]),im(sys.argv[2]))).mean)/3,'blur':edges(sys.argv[3]),'sharp':edges(sys.argv[4])}))`,darkProbe,lightProbe,blurProbe,sharpProbe],{encoding:'utf8'}));
+   assert.ok(pixels.through>45,`${theme} real see-through: ${JSON.stringify(pixels)}`);assert.ok(pixels.sharp>15&&pixels.sharp>pixels.blur*3,`${theme} real blur: ${JSON.stringify(pixels)}`);
+   console.log(theme,'glass pixels',pixels);
+   await material.evaluate(e=>{e.style.removeProperty('backdrop-filter');e.style.removeProperty('-webkit-backdrop-filter');});await p.locator('#glass-probe').evaluate(e=>e.remove());
+   const cdp=await p.context().newCDPSession(p);
+   for(const [name,value]of [['prefers-reduced-transparency','reduce'],['prefers-contrast','more']]){await cdp.send('Emulation.setEmulatedMedia',{features:[{name,value}]});assert.equal(await material.evaluate(e=>getComputedStyle(e).backdropFilter),'none');assert.equal(await material.evaluate(e=>getComputedStyle(e).backgroundColor),theme==='light'?'rgb(255, 255, 255)':'rgb(16, 32, 51)');}
+   await cdp.send('Emulation.setEmulatedMedia',{features:[]});
    // Hover and keyboard affordance have one underline, never an arrow underline.
    const forecast=p.locator('.hero-forecast');await forecast.hover();await p.clock.runFor(250);
    assert.equal(await forecast.locator('.hero-forecast-hint').evaluate(e=>getComputedStyle(e).textDecorationLine),'none');
@@ -105,6 +122,6 @@ const css=fs.readFileSync(path.join(front,'dist/assets',fs.readdirSync(path.join
    await p.setViewportSize({width:390,height:1000});await p.locator('.buddy-toast').hover();await p.screenshot({path:`${scratch}/toast-google-app-dark-390.png`});
    const toast=await p.locator('.buddy-toast').boundingBox();assert.ok(toast.x>=0&&toast.x+toast.width<=390);assert.deepEqual(writes,['auth/google']);assert.deepEqual(errors,[]);await p.close();
   }
-  console.log('PASS shared toast ok/err/info,glass theme surfaces/24px blur+10% border,top-center320ms enter/220ms soft exit/2500ms timer,44px close,mobile320,long text/XSS,one forecast underline,real animated exit,off/reduce,queue3,timer+hover/focus pause,dedup reset,action pending/fail/retry/single-flight,unmount cleanup,no real APIs');
+  console.log('PASS shared toast ok/err/info,translucent54% glass surfaces/20px blur+lit border,top-center320ms enter/220ms soft exit/2500ms timer,44px close,mobile320,long text/XSS,one forecast underline,real animated exit,off/reduce,queue3,timer+hover/focus pause,dedup reset,action pending/fail/retry/single-flight,unmount cleanup,no real APIs');
  }finally{await b.close();fs.rmSync(entry,{force:true});fs.rmSync(bundle,{force:true});}
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -42,6 +42,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   }
   if(out){await p.setViewportSize({width:1568,height:900});await p.locator('#login-welcome').focus();await p.screenshot({path:`${out}/google-first-${theme}.png`});if(theme==='dark'){await p.setViewportSize({width:390,height:844});await p.screenshot({path:`${out}/google-first-mobile.png`,fullPage:true});}}
  }
+ // Registration should breathe below Google, including remembered long names.
+ await p.getByRole('button',{name:'Đăng ký',exact:true}).click();
+ for(const theme of ['light','dark']){
+  await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+  for(const width of [1440,768,390,320]){
+   await p.setViewportSize({width,height:900});
+   const gap=await p.locator('.auth-local-form').evaluate(e=>e.getBoundingClientRect().top-document.querySelector('.auth-provider-group').getBoundingClientRect().bottom);
+   assert.ok(gap>=17.9&&gap<=20,`${theme}/${width} registration provider gap ${gap}`);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await p.setViewportSize({width:1440,height:1000});await p.screenshot({path:`/home/user/previews/Buddy-register-spacing-${theme}.png`});
+ }
+ await p.getByRole('button',{name:'Đăng nhập',exact:true}).first().click();
  await local.locator('summary').focus();await p.keyboard.press('Enter');assert.ok(await p.getByPlaceholder('Mật khẩu',{exact:true}).isVisible());
  await p.getByRole('button',{name:'Đăng nhập',exact:true}).click();await p.getByRole('alert').waitFor();assert.match(await p.getByRole('alert').innerText(),/tên đăng nhập/);
  await p.locator('.login-back').click();assert.equal(await login.getAttribute('data-phase'),'leaving');assert.notEqual(await login.getAttribute('inert'),null);assert.equal(await login.evaluate(e=>getComputedStyle(e).animationName),'buddy-login-out');

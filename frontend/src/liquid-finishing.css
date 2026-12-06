@@ -2,7 +2,7 @@
    Web approximation of a regular glass material; no SVG text distortion. */
 :root { --liquid-solid:#fff; --liquid-tint:rgba(255,255,255,.78); --liquid-edge:rgba(255,255,255,.80); --liquid-shadow:0 16px 42px -12px #233d5140; --liquid-sheen:linear-gradient(135deg,#ffffff70,transparent 44%,#99f6e40a); }
 :root[data-theme="dark"] { --liquid-solid:#102033; --liquid-tint:rgba(15,28,46,.76); --liquid-edge:rgba(226,244,255,.20); --liquid-shadow:0 18px 46px -12px #0009; --liquid-sheen:linear-gradient(135deg,#d8f8ff16,transparent 44%,#5eead409); }
-:root :is(.buddy-toast,.buddy-chat-panel,.buddy-chat-launcher),
+:root :is(.buddy-chat-panel,.buddy-chat-launcher),
 :root .account-toolbar :is(.account-chip,.theme-toggle,.account-dropdown-menu) {
  background-color:var(--liquid-solid); background-image:var(--liquid-sheen);
  border-color:var(--liquid-edge); border-top-color:color-mix(in srgb,var(--liquid-edge) 85%,white);
@@ -12,8 +12,6 @@
  :root :is(.buddy-chat-panel,.buddy-chat-launcher),
  :root .account-toolbar :is(.account-chip,.theme-toggle) { background-color:var(--liquid-tint); -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%); }
  :root .account-toolbar .account-dropdown-menu { background-color:var(--account-glass); -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%); }
- :root .buddy-toast { background-color:rgba(255,255,255,.85); -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%); }
- :root[data-theme="dark"] .buddy-toast { background-color:rgba(15,23,42,.80); }
 }
 :root .account-toolbar :is(.account-chip,.theme-toggle):is(:hover,:focus-visible) { background-color:var(--liquid-tint); border-color:var(--dock-accent); }
 :root .buddy-chat-panel .buddy-chat-header { background:linear-gradient(115deg,#ccfbf166,#e0f2fe55 65%,#ede9fe66); }
@@ -88,6 +86,4 @@
  :root .ocean-app .dashboard-bento[data-setup="collapsed"],
  :root .ocean-app .dashboard-bento[data-setup="complete"] { gap:15px; }
 }
-/* Keep the toast's requested quiet 10% edge; the inset sheen supplies depth. */
-:root .buddy-toast { border-top-color:rgba(15,23,42,.10); }
-:root[data-theme="dark"] .buddy-toast { border-top-color:rgba(255,255,255,.10); }
+/* Toast owns its lighter material in toast-notifications.css, not --liquid-shadow. */

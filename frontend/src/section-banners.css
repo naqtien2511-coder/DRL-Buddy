@@ -212,9 +212,3 @@
 [data-theme="dark"] .ocean-app .dashboard-hero .dashboard-kicker {
   border-color: #5eead44d; background: #2dd4bf1f; color: #99f6e4;
 }
-
-/* Crawler has a shorter subtitle than OSA. Anchor its copy to the same top
-   inset rather than vertically centering the one-line block lower in the frame. */
-@media(min-width:1024px) {
- :root .ocean-app .workspace-page .section-banner.banner-crawler > .ui-hero-copy { align-self:flex-start; }
-}

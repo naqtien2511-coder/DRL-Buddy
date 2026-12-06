@@ -235,8 +235,8 @@ export default function App() {
 
       <main className={`ocean-app product-editorial ${tab === "account" ? "account-editorial" : ""} relative isolate lg:ml-[264px]`}>
         {["dashboard", "warehouse", "schedule", "crawler", "ingest", "pathway", "criteria", "ml", "settings", "account"].includes(tab) && <DashboardBackdrop />}
-        {/* Chừa chỗ cho tài khoản; trang tổng quan có khoảng đầu gọn hơn. */}
-        <div className={`${tab === "dashboard" ? "dashboard-content-width" : ""} mx-auto flex min-h-[80vh] max-w-[1040px] flex-col px-5 pb-32 sm:px-6 ${(tab === "dashboard" || tab === "crawler" || tab === "account") ? "pt-[84px] lg:pt-[92px]" : "pt-[104px] lg:pt-28"}`}>
+        {/* One shared top inset for every workspace, matching Home and Crawler. */}
+        <div data-workspace-content className={`${tab === "dashboard" ? "dashboard-content-width" : ""} mx-auto flex min-h-[80vh] max-w-[1040px] flex-col px-5 pb-32 pt-[68px] sm:px-6 lg:pt-[92px]`}>
           {["dashboard", "warehouse"].includes(tab) && <CollectionNotice compact={tab === "warehouse"} collection={collection} onOpenWarehouse={() => { collection.dismiss(); nav("warehouse"); }} onOpenCrawler={() => nav("crawler")} onOpenIngest={() => nav("ingest")} />}
           <div
             key={tab}

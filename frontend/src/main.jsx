@@ -34,6 +34,7 @@ import "./buddy-identity.css";
 import "./login-finishing.css";
 import "./landing.css";
 import "./liquid-finishing.css";
+import "./account-guided.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

@@ -1,3 +1,4 @@
+import CharacterAvatar from './components/CharacterAvatar.jsx';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Moon, Sun, UserRound, ArrowUpRight } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
@@ -205,7 +206,7 @@ export default function App() {
       case "ml":
         return <ML />;
       case "account":
-        return <Account entry={accountEntry} tutorialStage={tutorialStep} user={user} onAuthChange={refreshAuth} onOpenLogin={openLogin} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
+        return <Account onCharacterSaved={next=>setUser(current=>current?.id===next.id?next:current)} entry={accountEntry} tutorialStage={tutorialStep} user={user} onAuthChange={refreshAuth} onOpenLogin={openLogin} refreshToken={dashKey} onDataChanged={() => setDashKey(k => k + 1)} onOpenSettings={() => { nav("settings"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       case "settings":
         return <Settings onOpenAccount={() => { nav("account"); window.scrollTo({ top: 0, behavior: "instant" }); }} onMeetBuddy={() => { try { sessionStorage.removeItem(BANNER_SESSION_KEY); sessionStorage.removeItem(BUBBLE_SESSION_KEY); } catch {} setEntranceKey(key => key + 1); nav("dashboard"); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
       default:
@@ -254,7 +255,7 @@ export default function App() {
           className="account-chip-avatar grid shrink-0 place-items-center overflow-hidden text-base font-bold text-white"
           style={{ background: user?.avatar_color || "#0284C7" }}
         >
-          {user?.google_picture && !avatarFailed ? (
+          {user?.character ? <CharacterAvatar character={user.character}/> : user?.google_picture && !avatarFailed ? (
             <img src={user.google_picture} alt="" className="h-full w-full object-cover" onError={() => setAvatarFailed(true)} />
           ) : (
             user ? initial : <UserRound size={17} aria-hidden="true" />

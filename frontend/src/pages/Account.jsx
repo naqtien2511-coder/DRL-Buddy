@@ -6,11 +6,13 @@ import AccountShortcuts from "../components/AccountShortcuts.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ProfileCard from "../components/ProfileCard.jsx";
 import SyncCard from "../components/SyncCard.jsx";
-import Skeleton from "../components/Skeleton.jsx";
+import AccountMission from "../components/AccountMission.jsx";
+import CharacterCreator from "../components/CharacterCreator.jsx";
 import { api } from "../services/api.js";
 
-export default function Account({ entry, tutorialStage = null, user, onAuthChange, onDataChanged, refreshToken, onOpenSettings, onOpenLogin }) {
+export default function Account({ entry, tutorialStage = null, user, onAuthChange, onDataChanged, refreshToken, onOpenSettings, onOpenLogin, onCharacterSaved }) {
   const [data, setData] = useState(null);
+  const characterStudio=useRef(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [syncVersion, setSyncVersion] = useState(0);
@@ -39,21 +41,23 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
     onDataChanged();
   };
 
-  return <div className="account-page account-redesign account-refresh ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
+  return <div className="account-page account-redesign account-refresh account-guided ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
     <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} />
+    <AccountMission user={user} data={data} error={error} onOpenLogin={onOpenLogin} onCharacter={()=>characterStudio.current?.open()} onGo={(id,part)=>{navigateSection(null,id);if(part==='goal')requestAnimationFrame(()=>{const node=document.querySelector('#account-profile .profile-goal-input');node?.focus({preventScroll:true});node?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('[data-buddy-motion="off"]')?'instant':'smooth',block:'center'});});}} />
+    <AccountShortcuts signedIn={!!user} />
+
+    <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><p>Bước 1: điền hồ sơ. Bước 2: chọn file JSON để đồng bộ.</p></div>
+    {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
+    <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
+      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <ProfileCard loading profile={{}} />}</div>
+      <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard syncStatus={data?.sync_status} onSynced={synced} /></div>
+    </section>
     <section className="account-workspace-intro account-overview-strip" aria-label="Tổng quan hồ sơ và dữ liệu">
       <div className="account-session-summary"><span className="account-session-symbol"><UserRound size={21}/></span><div><span className="account-overview-label">Tài khoản ĐRL Buddy</span><strong>{user ? user.display_name || user.username || 'Đã đăng nhập' : 'Bạn đang ở chế độ khách'}</strong><p>{user ? 'Quản lý thông tin đăng nhập ở mục bảo mật.' : 'Vẫn có thể cập nhật hồ sơ & nhập JSON.'}</p></div>{!user&&<button onClick={onOpenLogin}>Đăng nhập<ArrowRight size={14}/></button>}</div>
       <div className="account-data-summary"><CalendarDays size={18}/><div><span className="account-overview-label">Học kỳ trong hồ sơ</span><strong>{data ? data.profile?.semester || 'Chưa cập nhật' : error ? 'Chưa tải được' : 'Đang tải…'}</strong></div></div>
       <div className="account-data-summary"><FileJson size={18}/><div><span className="account-overview-label">Dữ liệu HCMUS</span><strong>{!data ? error ? 'Chưa tải được' : 'Đang tải…' : data.sync_status?.count == null ? 'Chưa có xác nhận đồng bộ' : Number(data.sync_status.count)>0 ? `${data.sync_status.count} lần nhập thành công` : 'Chưa nhập JSON thành công'}</strong></div></div>
     </section>
-    <AccountShortcuts signedIn={!!user} />
-
-    <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><p>Chỉnh hồ sơ bên trái, mang dữ liệu HCMUS về bên phải.</p></div>
-    {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
-    <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
-      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <div className="card p-6" aria-label="Đang tải hồ sơ"><Skeleton className="h-5 w-44" /><Skeleton className="mt-5 h-80 w-full" /></div>}</div>
-      <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard syncStatus={data?.sync_status} onSynced={synced} /></div>
-    </section>
+    <CharacterCreator ref={characterStudio} key={user?.id||'guest'} user={user} onSaved={onCharacterSaved} onOpenLogin={onOpenLogin}/>
     <section tabIndex={-1} id="account-login" className="account-login-grid" aria-labelledby="account-access-title">
       <div className="account-auth-panel">
         <div className="product-section-label"><span>02</span><h2 id="account-access-title">Tài khoản & bảo mật</h2></div>

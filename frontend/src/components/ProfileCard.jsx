@@ -2,38 +2,29 @@ import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
 import { useEffect, useState } from "react";
 import { api } from "../services/api.js";
 import { useToast } from "../context/ToastContext.jsx";
-import Skeleton from "./Skeleton.jsx";
 import ScoreCompletion from "./ScoreCompletion.jsx";
 import { Save, ContactRound, SlidersHorizontal } from "lucide-react";
 
-const DEFAULTS = {
-  student_id: "",
-  semester: "",
-  full_name: "",
-  faculty: "",
-  current_total_score: "",
-  score_type: "SELF_DECLARED",
-  target_score: "90",
-};
+const profileValues=profile=>({
+  student_id: profile?.student_id || "",
+  semester: profile?.semester || "",
+  full_name: profile?.full_name || "",
+  faculty: profile?.faculty || "",
+  current_total_score: profile?.current_total_score ?? "",
+  score_type: profile?.score_type || "SELF_DECLARED",
+  target_score: profile?.target_score ?? 90,
+});
 
 /** Thẻ hồ sơ + THANH TIẾN ĐỘ: Điểm hiện tại / Mục tiêu (90). */
-export default function ProfileCard({ profile, labels, onSaved }) {
+export default function ProfileCard({ profile, labels, onSaved, loading=false }) {
   const toast = useToast();
-  const [f, setF] = useState(DEFAULTS);
+  const [f, setF] = useState(()=>profileValues(profile));
   const [saving, setSaving] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(!!profile&&!loading);
 
   useEffect(() => {
     if (profile && !loaded) {
-      setF({
-        student_id: profile.student_id || "",
-        semester: profile.semester || "",
-        full_name: profile.full_name || "",
-        faculty: profile.faculty || "",
-        current_total_score: profile.current_total_score ?? "",
-        score_type: profile.score_type || "SELF_DECLARED",
-        target_score: profile.target_score ?? 90,
-      });
+      setF(profileValues(profile));
       setLoaded(true);
     }
   }, [profile, loaded]);
@@ -44,6 +35,7 @@ export default function ProfileCard({ profile, labels, onSaved }) {
   const target = Number(f.target_score) || 90;
 
   const save = async () => {
+    if(loading||saving)return;
     setSaving(true);
     try {
       await api.put("/profile", {
@@ -64,25 +56,15 @@ export default function ProfileCard({ profile, labels, onSaved }) {
     }
   };
 
-  if (!loaded)
-    return (
-      <div className="card p-5">
-        <Skeleton className="h-4 w-40" />
-        <div className="mt-4 space-y-3">
-          <Skeleton className="h-9" />
-          <Skeleton className="h-9" />
-          <Skeleton className="h-9" />
-        </div>
-      </div>
-    );
+  const isLoading=loading||!loaded;
 
   return (
-    <section className="card profile-card workspace-card overflow-hidden p-5 sm:p-6" aria-labelledby="profile-title">
+    <section className={`card profile-card workspace-card overflow-hidden p-5 sm:p-6 ${isLoading?"profile-is-loading":""}`} aria-labelledby="profile-title" aria-label={isLoading?"Đang tải hồ sơ":undefined} aria-busy={isLoading} inert={isLoading?"":undefined}>
       <header className="workspace-heading">
         <span className="workspace-icon profile-icon"><WorkspaceStickerIcon kind="account"/></span>
         <div>
           <h2 id="profile-title">HỒ SƠ SINH VIÊN</h2>
-          <p>(Sinh viên tự điền)</p>
+          <p>Điền thông tin, chọn mục tiêu rồi lưu hồ sơ.</p>
         </div>
       </header>
 
@@ -116,7 +98,7 @@ export default function ProfileCard({ profile, labels, onSaved }) {
             </label>
             <label className="fld">
               Mục tiêu ĐRL
-              <input className="input" type="number" min="0" max="100" value={f.target_score} onChange={set("target_score")} />
+              <input className="input profile-goal-input" type="number" min="0" max="100" value={f.target_score} onChange={set("target_score")} />
             </label>
             <label className="fld col-span-2">
               Loại điểm

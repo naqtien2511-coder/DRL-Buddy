@@ -7,6 +7,7 @@ Bảng (tạo idempotent, cùng file DB với dữ liệu app):
 """
 from __future__ import annotations
 
+import json
 import hashlib
 import re
 import secrets
@@ -15,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from drl import config, database
+from drl.characters import validate_character
 
 SESSION_DAYS = 30
 _PBKDF2_ITERS = 260_000
@@ -59,6 +61,11 @@ def init_auth() -> None:
             """
         )
 
+        # Additive migration: preserve existing users, passwords and sessions.
+        columns = {row['name'] for row in conn.execute('PRAGMA table_info(users)')}
+        if 'avatar_config' not in columns:
+            conn.execute("ALTER TABLE users ADD COLUMN avatar_config TEXT NOT NULL DEFAULT ''")
+
 
 # ---------------------------------------------------------------- helpers
 def _now() -> datetime:
@@ -92,6 +99,11 @@ def _public(row: sqlite3.Row | dict | None) -> Optional[dict]:
     if row is None:
         return None
     d = dict(row)
+    recipe = d.pop('avatar_config', '')
+    try:
+        d['character'] = validate_character(json.loads(recipe)) if recipe else None
+    except (ValueError, TypeError):
+        d['character'] = None
     d.pop("password_hash", None)
     d.pop("google_sub", None)
     d["has_password"] = bool(row["password_hash"]) if "password_hash" in row.keys() else False
@@ -149,6 +161,15 @@ def authenticate(username: str, password: str) -> dict:
 def _touch_login(user_id: int) -> None:
     with _conn() as conn:
         conn.execute("UPDATE users SET last_login=? WHERE id=?", (_iso(_now()), user_id))
+
+
+def update_character(user_id: int, character: dict) -> dict:
+    recipe = json.dumps(validate_character(character), ensure_ascii=True, separators=(',', ':'))
+    with _conn() as conn:
+        cursor = conn.execute('UPDATE users SET avatar_config=? WHERE id=?', (recipe, user_id))
+        if cursor.rowcount != 1:
+            raise ValueError('Không tìm thấy tài khoản.')
+    return user_by_id(user_id)
 
 
 def update_profile(user_id: int, display_name: Optional[str] = None,

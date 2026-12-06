@@ -1,0 +1,176 @@
+/* Account: an explicit next action, two work surfaces, then optional personality
+   and security. Original ocean/stationery art, never borrowed brand assets. */
+.account-guided { --account-paper:#fff; --account-soft:#f0f8f7; --account-ink:#20384a; --account-note:#4c6377; --account-line:#d3e4e6; --account-action:#0f766e; --account-wash:#dff5ef; }
+[data-theme="dark"] .account-guided { --account-paper:#142332; --account-soft:#102331; --account-ink:#edf5fa; --account-note:#b2c6d5; --account-line:#304b5a; --account-action:#7de6d2; --account-wash:#193f43; }
+:root .ocean-app .account-guided > * + * { margin-top:20px; }
+.account-room-eyebrow { color:var(--account-action); font-size:10px; font-weight:750; letter-spacing:.1em; line-height:1.6; }
+.account-mission { border:1px solid var(--account-line); border-radius:24px; background:var(--account-paper); overflow:hidden; box-shadow:0 8px 30px #0f766e05; }
+.account-mission-top { display:flex; align-items:center; gap:20px; padding:24px; }
+.account-mission-avatar { flex:none; position:relative; width:94px; height:94px; border:3px solid var(--account-wash); border-radius:25px; }
+.character-avatar { display:block; width:100%; height:100%; border-radius:inherit; }
+.account-mission-avatar > span { position:absolute; right:-7px; bottom:-5px; display:grid; place-items:center; width:30px; height:30px; border:3px solid var(--account-paper); border-radius:10px; background:var(--account-wash); color:var(--account-action); }
+.account-mission-copy { flex:1; min-width:0; }
+.account-mission-copy h2 { margin:4px 0 7px; font-size:23px; letter-spacing:-.035em; line-height:1.3; font-weight:750; color:var(--account-ink); }
+.account-mission-copy > p { max-width:470px; font-size:13px; line-height:1.7; color:var(--account-note); overflow-wrap:anywhere; }
+.account-mission-owner { display:flex; align-items:center; gap:5px; margin-top:9px; color:var(--account-note); font-size:11px; line-height:1.6; }
+.account-mission-action { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:9px; max-width:240px; }
+.account-mission-action > span { color:var(--account-note); font-size:12px; font-weight:650; }
+.account-mission-action > .btn { font-size:13px; min-height:46px; padding:11px 16px; border-radius:13px; }
+.account-mission-login { font-size:11px; color:var(--account-action); min-height:32px; }
+.account-mission-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--account-line); background:var(--account-soft); list-style:none; margin:0; padding:0; }
+.account-mission-steps li+li { border-left:1px solid var(--account-line); }
+.account-mission-steps button { display:flex; align-items:center; text-align:left; gap:10px; width:100%; height:100%; min-height:78px; padding:15px 20px; position:relative; }
+.account-mission-steps button:hover { background:var(--account-wash); }
+.account-step-icon { flex:none; display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--account-line); border-radius:11px; color:var(--account-note); background:var(--account-paper); }
+.account-mission-steps strong { display:block; color:var(--account-ink); font-size:12px; font-weight:700; line-height:1.6; }
+.account-mission-steps small { display:block; color:var(--account-note); font-size:11px; line-height:1.6; }
+.account-step-number { margin-left:auto; font-size:11px; color:var(--account-note); opacity:.65; }
+.account-mission-steps [data-complete="true"] .account-step-icon { color:var(--account-action); background:var(--account-wash); }
+.account-mission-steps [data-next="true"] { box-shadow:inset 0 -3px 0 var(--account-action); }
+:root .ocean-app .account-guided .account-data-heading { display:flex; align-items:center; }
+:root .ocean-app .account-guided .account-data-heading > p { font-size:12px; color:var(--account-note); }
+:root .ocean-app .account-guided .account-workspace { grid-template-columns:minmax(0,1fr); align-items:start; gap:20px; }
+:root .ocean-app .account-guided .account-workspace > div { width:100%; min-width:0; display:block; }
+:root .ocean-app .account-guided .account-workspace .workspace-card { width:100%; box-sizing:border-box; border:1px solid var(--account-line); border-radius:22px; background:var(--account-paper); padding:22px; }
+:root .ocean-app .account-guided .workspace-heading h2 { text-transform:none; font-size:16px; }
+:root .ocean-app .account-guided .account-overview-strip { background:var(--account-soft); border-color:var(--account-line); padding:15px 18px; border-radius:16px; }
+:root .ocean-app .account-guided .account-login-grid { border-top:1px solid var(--account-line); padding-top:24px; }
+.account-guided :is(button,a):focus-visible { outline:2px solid var(--account-action); outline-offset:4px; }
+@media(min-width:1100px) {
+ :root .ocean-app .account-guided .account-workspace { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
+/* The loading state IS the real form layout. No narrow unrelated placeholder.
+   Labels, field rows, score panel and button keep the exact final dimensions. */
+.profile-is-loading { pointer-events:none; user-select:none; position:relative; }
+:root .ocean-app .profile-is-loading :is(.workspace-heading,.score-completion,.profile-fields) { color:transparent !important; }
+.profile-is-loading :is(h2,h3,p,legend,.fld,.score-numbers,.workspace-note) { color:transparent !important; }
+.profile-is-loading :is(svg,.score-track,.score-numbers,.score-caption,.workspace-icon) { visibility:hidden; }
+.profile-is-loading :is(.workspace-heading > div,.fld,.profile-score-fields legend) { position:relative; }
+.profile-is-loading .workspace-heading > div::after,.profile-is-loading .fld::after,.profile-is-loading .profile-score-fields legend::after { content:""; position:absolute; top:2px; left:0; width:70%; height:14px; border-radius:5px; background:var(--account-line); }
+.profile-is-loading .workspace-heading > div::after { height:34px; width:100%; }
+:root .ocean-app .profile-is-loading :is(input,select,.profile-save) { color:transparent !important; background:var(--account-line) !important; border-color:transparent !important; box-shadow:none; }
+.profile-is-loading input::placeholder { color:transparent !important; }
+.profile-is-loading .score-completion { background:var(--account-soft) !important; border-color:var(--account-line) !important; }
+.profile-is-loading .score-completion::after { content:""; display:block; position:absolute; inset:22px; border-radius:8px; background:var(--account-line); }
+.profile-is-loading .score-completion { position:relative; }
+@media(prefers-reduced-motion:no-preference) {
+ [data-buddy-motion="on"] .profile-is-loading { animation:account-skeleton-breathe 1.6s ease-in-out infinite alternate; }
+ @keyframes account-skeleton-breathe { from { opacity:.65; } to { opacity:1; } }
+}
+/* Optional identity studio. */
+.account-character-room { display:flex; align-items:center; gap:30px; padding:26px; border-radius:24px; border:1px solid var(--account-line); background:linear-gradient(110deg,var(--account-soft),var(--account-paper)); scroll-margin-top:30px; }
+.character-room-preview { position:relative; width:176px; height:176px; flex:none; border-radius:32px; transform:rotate(-2deg); border:5px solid var(--account-paper); box-shadow:0 12px 24px #0f766e12; }
+.character-room-mark { position:absolute; right:-12px; bottom:10px; display:grid; place-items:center; height:37px; width:37px; border:4px solid var(--account-paper); border-radius:13px; background:var(--account-wash); color:var(--account-action); }
+.character-room-copy { min-width:0; }
+.character-room-copy h2 { font-size:25px; line-height:1.3; font-weight:750; letter-spacing:-.035em; color:var(--account-ink); margin:6px 0 9px; }
+.character-room-copy p { font-size:14px; line-height:1.7; color:var(--account-note); max-width:500px; }
+.character-room-copy small { display:block; font-size:12px; line-height:1.7; color:var(--account-note); margin-top:7px; }
+.character-launch { margin-top:17px; min-height:44px; }
+.account-chip-avatar > .character-avatar,.account-identity-avatar > .character-avatar { width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+/* Native modal supplies background inertness, focus containment and Escape.
+   The editor is a finite vector recipe, never a photo/upload or external asset. */
+.character-editor { width:min(920px,calc(100vw - 40px)); max-width:none; max-height:calc(100dvh - 48px); padding:0; border:1px solid var(--account-line); border-radius:27px; background:var(--account-paper); color:var(--account-ink); margin:auto; box-shadow:0 32px 100px #0005; overflow:auto; overscroll-behavior:contain; }
+.character-editor::backdrop { background:#081522b3; backdrop-filter:blur(5px); }
+.character-editor-header { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:22px 26px; border-bottom:1px solid var(--account-line); }
+.character-editor-header h2 { font-size:22px; font-weight:750; line-height:1.4; letter-spacing:-.03em; margin:3px 0 0; }
+.character-icon-button { flex:none; display:grid; place-items:center; min-width:44px; min-height:44px; border:1px solid var(--account-line); border-radius:13px; background:var(--account-soft); }
+.character-editor-body { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); min-height:440px; }
+.character-stage { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px; background:var(--account-soft); border-right:1px solid var(--account-line); min-width:0; }
+.character-stage > .character-avatar { width:min(100%,310px); height:auto; aspect-ratio:1; border:5px solid var(--account-paper); border-radius:31px; box-shadow:0 16px 30px #15394312; }
+.character-stage-name { margin-top:18px; text-align:center; max-width:100%; }
+.character-stage-name strong { display:block; font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+.character-stage-name span { display:block; color:var(--account-note); font-size:11px; line-height:1.6; }
+.character-stage-tools { display:flex; gap:10px; justify-content:center; margin-top:13px; }
+.character-stage-tools button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:6px 9px; font-size:11px; border:1px solid var(--account-line); border-radius:10px; color:var(--account-note); background:var(--account-paper); }
+.character-controls { min-width:0; display:flex; flex-direction:column; padding:22px; }
+.character-kind-switch { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:5px; border:1px solid var(--account-line); background:var(--account-soft); border-radius:13px; }
+.character-kind-switch button { display:flex; justify-content:center; align-items:center; gap:5px; min-height:40px; padding:7px; font-size:12px; border-radius:9px; color:var(--account-note); font-weight:650; }
+.character-kind-switch [aria-pressed="true"] { background:var(--account-paper); color:var(--account-action); box-shadow:0 2px 8px #12334b0d; }
+.character-groups { display:flex; flex-wrap:wrap; gap:6px; margin-top:17px; padding-bottom:16px; border-bottom:1px solid var(--account-line); }
+.character-groups button { min-height:36px; padding:6px 9px; border:1px solid transparent; border-radius:9px; color:var(--account-note); font-size:11px; line-height:1.5; }
+.character-groups [aria-pressed="true"] { background:var(--account-wash); border-color:var(--account-action); color:var(--account-action); font-weight:700; }
+.character-option-panel { padding-top:17px; flex:1; }
+.character-options-title { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:13px; }
+.character-options-title h3 { font-size:15px; font-weight:700; }
+.character-options-title > span { color:var(--account-note); font-size:11px; }
+.character-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.character-option { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:8px; min-width:0; min-height:75px; border:1px solid var(--account-line); border-radius:13px; color:var(--account-note); background:var(--account-paper); font-size:10px; line-height:1.5; }
+.character-option[aria-pressed="true"] { border-color:var(--account-action); background:var(--account-soft); box-shadow:0 0 0 1px var(--account-action); color:var(--account-ink); }
+.character-option > i { position:absolute; right:4px; top:4px; display:grid; place-items:center; border-radius:99px; width:18px; height:18px; color:var(--account-paper); background:var(--account-action); }
+.character-swatch { width:37px; height:37px; border-radius:11px; box-shadow:inset 0 0 0 1px #0001; }
+.character-option > .character-avatar { width:64px; height:64px; border-radius:11px; }
+.character-stepper { display:flex; justify-content:space-between; align-items:center; margin-top:17px; gap:10px; font-size:11px; color:var(--account-note); }
+.character-stepper button { display:flex; align-items:center; gap:3px; min-height:36px; padding:5px; }
+.character-editor button:disabled { opacity:.5; cursor:not-allowed; }
+.character-editor-footer { position:sticky; bottom:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:14px; border-top:1px solid var(--account-line); padding:17px 25px; background:var(--account-paper); }
+.character-editor-footer > p { font-size:11px; line-height:1.6; color:var(--account-note); }
+.character-editor-footer > div { display:flex; gap:9px; flex:none; }
+.character-editor-footer .btn { min-height:44px; font-size:12px; }
+.character-save-error { padding:13px 24px; color:#b42340; background:#fff0f2; border-top:1px solid #f4b2bd; font-size:12px; line-height:1.6; }
+[data-theme="dark"] .character-save-error { color:#fecdd3; background:#3d2031; border-color:#78404c; }
+@media(prefers-reduced-motion:no-preference) {
+ [data-buddy-motion="on"] .character-editor[open] { animation:character-studio-in 220ms cubic-bezier(.16,1,.3,1); }
+ [data-buddy-motion="on"] .character-option { transition:border-color 140ms ease,background-color 140ms ease; }
+ @keyframes character-studio-in { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:none; } }
+}
+@media(max-width:767px) {
+ :root .ocean-app .account-guided > *+* { margin-top:14px; }
+ .account-mission { border-radius:18px; }
+ .account-mission-top { display:grid; grid-template-columns:60px minmax(0,1fr); gap:13px; padding:17px; align-items:start; }
+ .account-mission-avatar { width:60px; height:60px; border-radius:18px; }
+ .account-mission-avatar > span { width:26px; height:26px; }
+ .account-mission-copy h2 { font-size:20px; }
+ .account-mission-copy > p { font-size:12px; }
+ .account-mission-owner { font-size:10px; align-items:flex-start; }
+ .account-mission-action { grid-column:1/-1; align-items:stretch; max-width:none; gap:7px; }
+ .account-mission-action > span { text-align:left; font-size:11px; }
+ .account-mission-action > .btn { justify-content:center; }
+ .account-mission-steps { grid-template-columns:1fr; }
+ .account-mission-steps li+li { border-left:0; border-top:1px solid var(--account-line); }
+ .account-mission-steps button { min-height:61px; padding:10px 16px; }
+ .account-mission-steps small { font-size:11px; }
+ .account-mission-steps [data-next="true"] { box-shadow:inset 3px 0 0 var(--account-action); }
+ :root .ocean-app .account-guided .account-data-heading { display:block; }
+ :root .ocean-app .account-guided .account-data-heading > p { margin-top:5px; font-size:11px; line-height:1.7; }
+ .account-character-room { gap:18px; padding:20px; flex-direction:column; align-items:flex-start; }
+ .character-room-preview { width:130px; height:130px; }
+ .character-room-copy h2 { font-size:22px; }
+ .character-room-copy p { font-size:13px; }
+ .character-editor { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:20px; }
+ .character-editor-header { padding:15px; gap:8px; }
+ .character-editor-header h2 { font-size:18px; }
+ .character-editor-header .account-room-eyebrow { font-size:9px; }
+ .character-editor-body { grid-template-columns:1fr; }
+ .character-stage { padding:15px; border-right:0; border-bottom:1px solid var(--account-line); }
+ .character-stage > .character-avatar { width:156px; border-radius:25px; border-width:3px; }
+ .character-stage-name { margin-top:8px; }
+ .character-stage-name strong { font-size:13px; }
+ .character-stage-tools { margin-top:8px; }
+ .character-controls { padding:15px; }
+ .character-groups { margin-top:12px; padding-bottom:11px; gap:4px; }
+ .character-groups button { font-size:11px; min-height:38px; }
+ .character-options { gap:8px; }
+ .character-option { min-height:80px; }
+ .character-editor-footer { padding:12px; gap:8px; flex-wrap:wrap; }
+ .character-editor-footer > p { width:100%; }
+ .character-editor-footer > div { width:100%; }
+ .character-editor-footer .btn-primary { flex:1; justify-content:center; }
+}
+@media(forced-colors:active) {
+ .account-mission,.account-character-room,.character-editor,.character-option { border:1px solid CanvasText; }
+ .character-option[aria-pressed="true"],.character-groups [aria-pressed="true"] { outline:2px solid Highlight; }
+ .character-swatch { forced-color-adjust:none; }
+}
+/* Small screens get one next action, not a second full hero above the form. */
+@media(max-width:767px) {
+ .account-mission-top { display:block; padding:12px 15px; }
+ .account-mission-avatar,.account-mission-copy,.account-mission-steps { display:none; }
+ .account-mission-action { gap:6px; }
+ .account-mission-login { display:none; }
+ :root .ocean-app .account-guided .account-data-heading { display:none; }
+}
+.account-mission-mobile-scope { display:none; }
+.character-save-error { overflow-wrap:anywhere; }
+@media(max-width:767px) {
+ .account-mission-mobile-scope { display:block; font-size:10px; line-height:1.6; color:var(--account-note); }
+}

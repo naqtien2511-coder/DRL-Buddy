@@ -6,6 +6,7 @@ from typing import Optional
 
 import requests as _requests
 from fastapi import APIRouter, HTTPException, Request, Response
+from pydantic import BaseModel, ConfigDict, Field
 
 from drl import auth as auth_mod
 
@@ -138,6 +139,21 @@ def update_account_profile(request: Request, body: AccountProfileIn) -> UserEnve
             email=body.email,
             avatar_color=body.avatar_color,
         ))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+class CharacterIn(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    character: dict = Field(max_length=14)
+
+
+@router.put('/character', response_model=UserEnvelope)
+def update_character(request: Request, body: CharacterIn) -> UserEnvelope:
+    # Ownership comes ONLY from the authenticated cookie, never a client ID.
+    user = _require_user(request)
+    try:
+        return UserEnvelope(user=auth_mod.update_character(user['id'], body.character))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 

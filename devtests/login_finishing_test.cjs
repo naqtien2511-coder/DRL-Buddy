@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  });
  await p.goto(process.env.BASE_URL||'http://127.0.0.1:20241',{waitUntil:'networkidle'});await enterWorkspace(p);
  await p.evaluate(()=>document.documentElement.dataset.theme='dark');
- for(const selector of ['.quick-start-description','.quick-start-scope'])assert.equal(await p.locator(selector).first().evaluate(e=>getComputedStyle(e).color),'rgb(148, 163, 184)');
+ for(const selector of ['.quick-start-description','.quick-start-scope'])assert.equal(await p.locator(selector).first().evaluate(e=>getComputedStyle(e).color),selector==='.quick-start-description'?'rgb(203, 213, 225)':'rgb(148, 163, 184)');
  const login=p.locator('.buddy-login'),local=p.locator('.account-local-login'),g=p.locator('.google-btn');
  await p.locator('.account-chip').click();await login.waitFor();
  assert.equal(await login.getAttribute('data-phase'),'entering');

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useId } from "react";
 import { ArrowRight } from "lucide-react";
 import { api } from "../services/api.js";
 import Skeleton from "../components/Skeleton.jsx";
-import BannerOcean from "../components/BannerOcean.jsx";
+import DashboardHero from "../components/DashboardHero.jsx";
 import ProjectedProgress from "../components/ProjectedProgress.jsx";
 import QuickSemesterGoal from "../components/QuickSemesterGoal.jsx";
 import WeeklyCartoonIcon from "../components/WeeklyCartoonIcon.jsx";
@@ -11,7 +11,6 @@ import HeroForecast from "../components/HeroForecast.jsx";
 import DashboardSummary from "../components/DashboardSummary.jsx";
 import { withCommittedInventory } from "../components/dashboardInventory.mjs";
 import { activityStreak, weeklyClasses, semesterGoal } from "../components/dashboardPulse.mjs";
-import { dashboardGreeting } from "../components/dashboardGreeting.mjs";
 
 export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAccount, onOpenCriteria, onOpenPathway, isGuest = true, greetingName = '' }) {
   const [d, setD] = useState(null);
@@ -52,29 +51,9 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
     };
   }, []);
 
-  if (err && !d)
-    return (
-      <div className="card border-red-200 p-6 text-sm text-red-600">{err}</div>
-    );
-  if (!d)
-    return (
-      <div className="space-y-5">
-        <Skeleton className="h-28 w-full rounded-xl" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
-          ))}
-        </div>
-        <div className="grid gap-5 xl:grid-cols-5">
-          <Skeleton className="h-72 rounded-xl" />
-          <Skeleton className="h-72 rounded-xl" />
-        </div>
-      </div>
-    );
-
-  const stats = d.stats || {};
-  const setupIncomplete=isGuest||!(Number(d.sync_status?.count)>0)||semesterGoal(d.profile).target===null;
-  const streak = activityStreak(d.completed);
+  const stats = d?.stats || {};
+  const setupIncomplete=!d||isGuest||!(Number(d.sync_status?.count)>0)||semesterGoal(d.profile).target===null;
+  const streak = activityStreak(d?.completed);
   const classes = weeklyClasses(schedule);
   const scrollToProgress = event => {
     const target = document.getElementById("dashboard-progress");
@@ -86,29 +65,15 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
   };
 
   return (
-    <div className="dashboard-flow dashboard-editorial dashboard-proportions dashboard-bento" data-setup={setupIncomplete?(setupCollapsed?'collapsed':'expanded'):'complete'}>
-      {/* Hero Banner + Cá voi góc phải trên */}
-      <section
-        className="dashboard-hero relative px-2 py-4 sm:px-4"
-      >
-        <div className="hero-copy relative z-10">
-          <span className="dashboard-kicker">GÓC RÈN LUYỆN CỦA BẠN</span>
-          <h1 className="hero-greeting font-extrabold tracking-tight">
-            <span className="greeting-ink">{dashboardGreeting(greetingName)}</span>
-          </h1>
-          <p className="hero-message mt-3 text-sky-100">
-            {Number(stats.n_completed) > 0
-              ? `Bạn đã tham gia ${stats.n_completed} hoạt động. Xem lại tiến độ hoặc chọn hoạt động tiếp theo.`
-              : "Bắt đầu với một hoạt động phù hợp lịch học của bạn."}
-          </p>
-          <div className="dashboard-next-step">
-            <button className="btn btn-primary dashboard-explore-cta" onClick={() => onOpenWarehouse()}>Khám phá hoạt động <ArrowRight size={16} aria-hidden="true" /></button>
-            <a href="#dashboard-progress" onClick={scrollToProgress} className="dashboard-progress-link"><span className="buddy-action-label">Xem tiến độ của tôi</span><ArrowRight size={14} className="buddy-action-arrow" aria-hidden="true"/></a>
-          </div>
-        </div>
-        <BannerOcean />
-      </section>
-
+    <div className="dashboard-flow dashboard-editorial dashboard-proportions dashboard-bento" data-dashboard-state={!d?(err?'error':'loading'):'ready'} data-setup={setupIncomplete?(setupCollapsed?'collapsed':'expanded'):'complete'}>
+      <DashboardHero greetingName={greetingName} completedCount={stats.n_completed} onOpenWarehouse={onOpenWarehouse} onViewProgress={scrollToProgress}/>
+      {!d ? <section id="dashboard-progress" className="dashboard-loading space-y-5" aria-label={err?'Không tải được số liệu':'Đang tải số liệu Tổng quan'} aria-busy={!err}>
+        {err ? <div className="dashboard-load-error card p-6" role="alert"><p>Chưa tải được số liệu: {err}</p><button type="button" className="btn btn-ghost" onClick={()=>{setErr('');load();}}>Thử tải lại số liệu</button></div> : <>
+          <span className="sr-only">Banner đã sẵn sàng. Đang tải số liệu học kỳ.</span>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({length:6}).map((_,i)=><Skeleton key={i} className="h-24 rounded-xl"/>)}</div>
+          <div className="grid gap-5 sm:grid-cols-2"><Skeleton className="h-72 rounded-xl"/><Skeleton className="h-72 rounded-xl"/></div>
+        </>}
+      </section> : <>
       <section className="weekly-pulse" aria-label="Nhịp độ tuần này">
         <h2>Nhịp độ tuần này</h2>
         <span className="weekly-pulse-divider divider-after-heading" aria-hidden="true"/>
@@ -148,6 +113,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
         <div className="dashboard-footer-top"><div><strong>ĐRL Buddy</strong><p>Hồ sơ sinh viên & dữ liệu HCMUS</p></div><nav aria-label="Liên kết cuối trang"><button onClick={onOpenAccount}>Mở Tài khoản <ArrowRight size={15} aria-hidden="true" /></button><button onClick={onOpenCriteria}>Quy chế ĐRL</button></nav></div>
         <details className="dashboard-footer-help"><summary>Hướng dẫn nhanh</summary><ol><li>Mở Tài khoản để cập nhật hồ sơ và đồng bộ dữ liệu.</li><li>Tìm hoạt động theo tiêu chí trong Kho hoạt động, xem chi tiết trước khi chọn tham gia.</li><li>Đánh dấu “Đã tham gia” để cập nhật phân bổ điểm dự kiến. Đây không phải điểm chính thức.</li></ol></details>
       </footer>
+      </>}
 
 
     </div>

@@ -2,10 +2,10 @@ import { useEffect, useId, useState } from "react";
 import InteractiveWhale from "./InteractiveWhale.jsx";
 
 export const BANNER_SESSION_KEY = "drl_buddy_banner_session_v1";
-export default function BannerOcean() {
+export default function BannerOcean({managed=false}) {
   const id = useId().replace(/:/g, "");
   const [arriving] = useState(() => {
-    try { return !sessionStorage.getItem(BANNER_SESSION_KEY); } catch { return true; }
+    try { return !managed&&!sessionStorage.getItem(BANNER_SESSION_KEY); } catch { return !managed; }
   });
   useEffect(() => {
     try { sessionStorage.setItem(BANNER_SESSION_KEY, "1"); } catch { /* Storage may be unavailable in private browsing. */ }

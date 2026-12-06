@@ -1,0 +1,56 @@
+/* Dark-mode reading roles, intentionally scoped to Overview / Account.
+   Keep semantic action/status colors and the existing light theme intact. */
+:root[data-theme="dark"] .ocean-app .dashboard-bento .dashboard-kicker,
+:root[data-theme="dark"] .ocean-app .quick-start-checklist .quick-start-kicker {
+ font-family:var(--font-sans); font-size:12px; font-weight:600; letter-spacing:.06em; line-height:1.6;
+}
+:root[data-theme="dark"] .ocean-app .quick-start-checklist .quick-start-scope {
+ font-size:13px; line-height:1.65; color:#94a3b8; opacity:1;
+}
+:root[data-theme="dark"] .ocean-app .quick-start-checklist .quick-start-description {
+ font-size:14px; line-height:1.5; color:#cbd5e1; opacity:1;
+}
+:root[data-theme="dark"] .ocean-app .quick-start-checklist li.is-complete > span:nth-child(2) { color:#e2e8f0; }
+:root[data-theme="dark"] .ocean-app .quick-start-checklist li.is-complete > small { color:#cbd5e1; }
+:root[data-theme="dark"] .sidebar-brand .brand-tagline {
+ font-family:var(--font-sans); font-size:13px; line-height:1.55; color:#94a3b8;
+}
+:root[data-theme="dark"] .account-toolbar .account-chip-subtitle {
+ font-family:var(--font-sans); font-size:12.5px; line-height:1.5; color:#cbd5e1;
+}
+:root[data-theme="dark"] .ocean-app .dashboard-bento :is(.forecast-disclaimer,.forecast-profile-prompt,.dashboard-stat-tools > span,.dashboard-footer p,.dashboard-footer-help,.dashboard-guest-note,.forecast-sync-warning) {
+ font-family:var(--font-sans); font-size:13px; line-height:1.65; color:#cbd5e1;
+}
+:root[data-theme="dark"] .ocean-app .dashboard-bento .dashboard-summary .mockup-kpi .kpi-note { font-size:13px; color:#cbd5e1; line-height:1.6; }
+:root[data-theme="dark"] .ocean-app .dashboard-bento :is(.forecast-heading-copy > p,.forecast-legend,.forecast-row-caption,.forecast-detail-hint,.forecast-row-detail p,.forecast-empty .text-muted,.forecast-disclaimer p,.forecast-participation-note) {
+ font-family:var(--font-sans); font-size:13px; line-height:1.6; color:#cbd5e1;
+}
+:root[data-theme="dark"] .ocean-app .account-guided .banner-content .account-mission-owner {
+ font-size:13px; line-height:1.65; color:#94a3b8;
+}
+:root[data-theme="dark"] .ocean-app .account-guided .banner-content .account-mission-steps small {
+ font-size:13px; line-height:1.5; color:#cbd5e1;
+}
+:root[data-theme="dark"] .ocean-app .account-guided .profile-card .score-caption {
+ font-family:var(--font-sans); font-size:13px; line-height:1.6; font-style:normal; color:#cbd5e1;
+}
+:root[data-theme="dark"] .ocean-app .account-guided .score-caption span { font-style:normal; }
+:root[data-theme="dark"] .ocean-app .account-guided :is(.sync-format-row > span:first-child,.sync-drop-hint,.sync-auto-note) {
+ font-family:var(--font-sans); font-size:13px; line-height:1.65; color:#cbd5e1;
+}
+:root[data-theme="dark"] .ocean-app .account-guided .sync-file-action { font-family:var(--font-sans); font-size:13px; line-height:1.65; }
+:root[data-theme="dark"] .ocean-app .account-guided .score-completion.is-complete .score-caption { color:#bef264; }
+:root[data-theme="dark"] .ocean-app .account-guided .sync-auto-note svg { color:#5eead4; }
+:root[data-theme="dark"] .ocean-app .account-guided :is(.workspace-note,.workspace-heading p,.profile-field-hint,.sync-json-guide-content,.sync-guide-privacy,.account-data-heading > p,.account-security-jump,.account-overview-label,.account-session-summary p,.account-guide p,.account-login-invite small) {
+ font-family:var(--font-sans); font-size:13px; line-height:1.65; color:#cbd5e1; font-style:normal;
+}
+:root[data-theme="dark"] .ocean-app .account-guided .account-mission-action > span { font-size:13px; color:#94a3b8; }
+@media(max-width:359px) {
+ :root[data-theme="dark"] .account-toolbar .account-chip-subtitle { font-size:12px; }
+}
+/* CSS greeting duplicates are disabled only on the managed, data-independent
+   hero. The hook cancels finite WAAPI work and pauses idle art offscreen. */
+:root .ocean-app .dashboard-hero[data-hero-managed] .greeting-ink { animation:none; }
+.dashboard-hero[data-hero-motion="off"] :is(.banner-wave,.mascot-alive *) { animation-play-state:paused; }
+.dashboard-load-error { color:#9f1239; }
+[data-theme="dark"] .dashboard-load-error { color:#fda4af; }

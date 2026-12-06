@@ -36,6 +36,7 @@ import "./landing.css";
 import "./liquid-finishing.css";
 import "./account-guided.css";
 import "./account-hero-motion.css";
+import "./readability-dashboard-account.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

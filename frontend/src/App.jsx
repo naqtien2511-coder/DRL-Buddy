@@ -3,6 +3,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Moon, Sun, UserRound, ArrowUpRight } from "lucide-react";
 import { useTheme } from "./context/ThemeContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
+import useGlobalFileDrop from "./components/useGlobalFileDrop.js";
+import useSyncBusy from "./components/useSyncBusy.js";
+import SyncDropOverlay, {SyncTransferNotice} from "./components/SyncDropOverlay.jsx";
+import {importSyncJson} from "./services/syncImport.js";
 import useUiSounds from "./components/useUiSounds.js";
 import useAutoCollection from "./components/useAutoCollection.js";
 import CollectionNotice from "./components/CollectionNotice.jsx";
@@ -42,7 +46,6 @@ export default function App() {
   const [dashKey, setDashKey] = useState(0);
   const [warehouseEntry, setWarehouseEntry] = useState({});
   const [accountEntry,setAccountEntry]=useState({});
-  const [drag, setDrag] = useState(false);
   const [user, setUser] = useState(null);
   const [authResolved,setAuthResolved]=useState(false);
   const [guestExploring,setGuestExploring]=useState(false);
@@ -59,7 +62,6 @@ export default function App() {
   const loginReturn=useRef("dashboard"),loginTrigger=useRef(null),restoreLoginFocus=useRef(false);
   const openLogin=(mode="login")=>{setLoginMode(mode==="register"?"register":"login");loginReturn.current=showLanding?"landing":tab;loginTrigger.current={node:document.activeElement,selector:document.activeElement?.closest(".buddy-landing") ? (document.activeElement?.dataset.landingAction ? `[data-landing-action="${document.activeElement.dataset.landingAction}"]` : ".landing-login") : document.activeElement?.dataset.quickStartAction ? `[data-quick-start-action="${document.activeElement.dataset.quickStartAction}"]` : document.activeElement?.closest(".account-workspace-intro") ? ".account-workspace-intro button" : document.activeElement?.closest(".account-login-invite") ? ".account-login-invite button" : ".account-chip"};setTab("login");};
   const closeLogin=()=>{restoreLoginFocus.current=true;setTab(loginReturn.current==="landing"?"dashboard":loginReturn.current);};
-  const dragDepth = useRef(0);
   const toast = useToast();
 
   /* Đồng bộ tùy chọn chuyển động. */
@@ -125,64 +127,20 @@ export default function App() {
     []
   );
 
-  /* Kéo-thả hcmus_sync.json vào BẤT KỲ đâu trên trang → tự động đồng bộ */
-  useEffect(() => {
-    if(!workspaceActive)return;
-    const hasFile = (e) =>
-      Array.from(e.dataTransfer?.types || []).includes("Files");
-    const onDragEnter = (e) => {
-      if (!hasFile(e)) return;
-      e.preventDefault();
-      dragDepth.current += 1;
-      setDrag(true);
-    };
-    const onDragOver = (e) => {
-      if (hasFile(e)) e.preventDefault();
-    };
-    const onDragLeave = (e) => {
-      e.preventDefault();
-      dragDepth.current = Math.max(0, dragDepth.current - 1);
-      if (dragDepth.current === 0) setDrag(false);
-    };
-    const onDrop = async (e) => {
-      if (!hasFile(e)) return;
-      e.preventDefault();
-      dragDepth.current = 0;
-      setDrag(false);
-      const f = e.dataTransfer.files?.[0];
-      if (!f) return;
-      if (!f.name.toLowerCase().endsWith(".json")) {
-        toast("Chỉ nhận file .json (hcmus_sync.json)", "err");
-        return;
-      }
-      try {
-        const payload = JSON.parse(await f.text());
-        setTab("account");
-        const r = await api.post("/sync", { payload });
-        if (r.ok) {
-          toast(
-            `Đồng bộ OK, sinh viên ${r.result?.student_id || "?"}, ${r.result?.n_progress ?? 0} tiến độ, ${r.result?.n_timetable ?? 0} tiết TKB`,
-            "ok"
-          );
-          setDashKey((k) => k + 1);
-        } else {
-          toast("Thiếu trường dữ liệu: " + (r.errors || []).join(", "), "err");
-        }
-      } catch (err) {
-        toast("Không đọc được JSON: " + err.message, "err");
-      }
-    };
-    window.addEventListener("dragenter", onDragEnter);
-    window.addEventListener("dragover", onDragOver);
-    window.addEventListener("dragleave", onDragLeave);
-    window.addEventListener("drop", onDrop);
-    return () => {
-      window.removeEventListener("dragenter", onDragEnter);
-      window.removeEventListener("dragover", onDragOver);
-      window.removeEventListener("dragleave", onDragLeave);
-      window.removeEventListener("drop", onDrop);
-    };
-  }, [toast,workspaceActive]);
+  const syncBusy=useSyncBusy();
+  const acceptDroppedFiles=useCallback(async files=>{
+    if(files.length!==1){toast("Mỗi lần chỉ thả một file JSON nhé.","err");return;}
+    try{
+      const result=await importSyncJson({file:files[0]});
+      if(!result){toast("Đang đồng bộ dữ liệu, đợi một chút rồi thử lại nhé.","info");return;}
+      if(result.ok){
+        toast("Đồng bộ dữ liệu thành công","ok");
+        setAccountEntry({section:"account-sync",token:performance.now()});
+        setTab("account");setDashKey(key=>key+1);
+      }else toast("Thiếu trường dữ liệu: "+(result.errors||[]).join(" · "),"err");
+    }catch(error){toast(error.message,"err");}
+  },[toast]);
+  const drag=useGlobalFileDrop({enabled:workspaceActive,onFiles:acceptDroppedFiles});
 
   const page = (() => {
     switch (tab) {
@@ -294,16 +252,8 @@ export default function App() {
 
       <BubbleEntrance key={entranceKey} enabled={pageAnim} home={tab === "dashboard"} />
       <BuddyChat />
-      {/* Overlay kéo-thả JSON */}
-      <div className={`drop-overlay ${drag ? "on" : ""}`}>
-        <div className="drop-box">
-          Thả file <b>hcmus_sync.json</b> vào đây
-          <br />
-          <span style={{ color: "#64748B", fontSize: 13 }}>
-            Hệ thống sẽ đồng bộ và cập nhật dữ liệu ngay
-          </span>
-        </div>
-      </div>
+      <SyncDropOverlay active={drag} busy={syncBusy} />
+      <SyncTransferNotice busy={syncBusy} />
     </div>
   );
 }

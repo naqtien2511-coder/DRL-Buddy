@@ -187,14 +187,6 @@ tr.selected { background: var(--pale) !important; }
 .hero-whale { @apply absolute right-6 bottom-0 w-40 opacity-95 pointer-events-none select-none; }
 @media (max-width: 900px) { .hero-whale { display: none; } }
 
-/* ---------- Overlay kéo-thả ---------- */
-.drop-overlay { position: fixed; inset: 0; z-index: 90; display: none; place-items: center;
-  background: rgba(7, 89, 133, .30); backdrop-filter: blur(2px); pointer-events: none; }
-.drop-overlay.on { display: grid; }
-.drop-box { background: #fff; border: 2px dashed #0EA5E9; border-radius: 18px;
-  padding: 30px 44px; text-align: center; font-size: 15px; color: #0F172A;
-  box-shadow: 0 18px 44px -18px rgba(7,89,133,.4); line-height: 1.6; }
-
 /* Page entrance is static. Motion is reserved for score feedback. */
 /* ---------- Header trang: tĩnh (không animation) ---------- */
 

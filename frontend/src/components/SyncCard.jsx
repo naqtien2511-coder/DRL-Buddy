@@ -1,6 +1,8 @@
 import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
 import { useEffect, useRef, useState, useId } from "react";
-import { api } from "../services/api.js";
+import {importSyncJson} from "../services/syncImport.js";
+import useSyncBusy from "./useSyncBusy.js";
+import {carriesFiles} from "./useGlobalFileDrop.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { FileJson, UploadCloud, Zap, Check, ArrowUpRight, CircleHelp, ChevronDown, Download } from "lucide-react";
 
@@ -9,8 +11,7 @@ export default function SyncCard({ onSynced, syncStatus }) {
   const toast = useToast();
   const [text, setText] = useState("");
   const [msg, setMsg] = useState(null); // {type, text}
-  const [busy, setBusy] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  const busy=useSyncBusy();
   const fileRef = useRef(null);
   const [guideOpen,setGuideOpen]=useState(syncStatus?.count == null || syncStatus.count===0);
   const guideTouched=useRef(false);
@@ -19,58 +20,27 @@ export default function SyncCard({ onSynced, syncStatus }) {
   const showGuide=()=>{guideTouched.current=true;setGuideOpen(true);cancelAnimationFrame(guideFrame.current);guideFrame.current=requestAnimationFrame(()=>{const node=guideRef.current;node?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('[data-buddy-motion="off"]')?'instant':'smooth',block:'center'});node?.querySelector('summary')?.focus({preventScroll:true});});};
   useEffect(()=>{if(!guideTouched.current)setGuideOpen(syncStatus?.count == null || syncStatus.count===0);},[syncStatus?.count]);
 
-  const run = async (payload) => {
-    setBusy(true);
-    setMsg({ type: "info", text: "Đang kiểm tra và đồng bộ…" });
-    try {
-      const r = await api.post("/sync", { payload });
-      if (r.ok) {
-        const res = r.result || {};
-        setMsg({
-          type: "ok",
-          text: `OK, SV ${res.student_id} · ${res.semester} · ${res.n_progress ?? 0} tiến độ · ${res.n_timetable ?? 0} tiết TKB`,
-        });
-        toast("Đồng bộ dữ liệu thành công", "ok");
-        setGuideOpen(false); guideTouched.current=true;
-        onSynced?.();
-      } else {
-        setMsg({
-          type: "err",
-          text: "Thiếu trường dữ liệu: " + (r.errors || []).join(" · "),
-        });
-        toast("Thiếu trường dữ liệu trong JSON", "err");
+  // Share a synchronous import lock with the page-wide drop handler, including
+  // file reading. A second drop/picker/submit cannot start a duplicate POST.
+  const run = async input => {
+    if(busy)return;
+    setMsg({type:"info",text:"Đang kiểm tra và đồng bộ…"});
+    try{
+      const r=await importSyncJson({...input,onRead:setText});
+      if(!r)return;
+      if(r.ok){
+        const res=r.result||{};
+        setMsg({type:"ok",text:`OK, SV ${res.student_id||"—"} · ${res.semester||"—"} · ${res.n_progress??0} tiến độ · ${res.n_timetable??0} tiết TKB`});
+        toast("Đồng bộ dữ liệu thành công","ok");
+        setGuideOpen(false);guideTouched.current=true;onSynced?.();
+      }else{
+        setMsg({type:"err",text:"Thiếu trường dữ liệu: "+(r.errors||[]).join(" · ")});
+        toast("Thiếu trường dữ liệu trong JSON","err");
       }
-    } catch (e) {
-      setMsg({ type: "err", text: e.message });
-      toast(e.message, "err");
-    } finally {
-      setBusy(false);
-    }
+    }catch(error){setMsg({type:"err",text:error.message});toast(error.message,"err");}
   };
-
-  const onFile = async (file) => {
-    if (!file) return;
-    if (!file.name.toLowerCase().endsWith(".json")) {
-      toast("Chỉ nhận file .json (hcmus_sync.json)", "err");
-      return;
-    }
-    try {
-      const t = await file.text();
-      setText(t);
-      run(JSON.parse(t)); // tự chạy NGAY, không cần bấm nút
-    } catch (e) {
-      toast("JSON lỗi: " + e.message, "err");
-    }
-  };
-
-  const submitText = () => {
-    try {
-      run(JSON.parse(text));
-    } catch (e) {
-      setMsg({ type: "err", text: "JSON lỗi: " + e.message });
-      toast("JSON không hợp lệ: " + e.message, "err");
-    }
-  };
+  const onFile=file=>{if(file)void run({file});};
+  const submitText=()=>void run({text});
 
   return (
     <section className="card sync-card workspace-card overflow-hidden p-5 sm:p-6" aria-labelledby="sync-title">
@@ -86,14 +56,16 @@ export default function SyncCard({ onSynced, syncStatus }) {
 
       <button
         type="button"
-        className={`sync-dropzone w-full ${dragging ? "is-dragging" : ""}`}
+        className="sync-dropzone w-full"
         disabled={busy}
         onClick={() => fileRef.current?.click()}
-        onDragOver={e => { e.preventDefault(); e.stopPropagation(); if (!busy) setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
+        onDragOver={e => { if (!carriesFiles(e)) return; e.preventDefault(); e.stopPropagation(); }}
         onDrop={e => {
-          e.preventDefault(); e.stopPropagation(); setDragging(false);
-          if (!busy) onFile(e.dataTransfer.files?.[0]);
+          if (!carriesFiles(e)) return;
+          e.preventDefault(); e.stopPropagation();
+          const files=Array.from(e.dataTransfer.files||[]);
+          if(files.length>1){toast("Mỗi lần chỉ thả một file JSON nhé.","err");return;}
+          if (!busy) onFile(files[0]);
         }}
       >
         <svg className="sync-dashed-outline" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" rx="17" /></svg>

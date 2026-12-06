@@ -35,30 +35,29 @@ const assert = require('node:assert/strict');
    assert.equal(await row.locator('.account-security-chevron').evaluate(e => getComputedStyle(e).transform), 'matrix(-1, 0, 0, -1, 0, 0)');
    await row.locator('summary').click();
   }
-  const nav = p.getByRole('navigation', { name: 'Mục trong tài khoản' });
+  assert.equal(await p.locator('.account-shortcuts').count(),0);
+  const nav=p.locator('.account-page');
   for (const theme of ['light', 'dark']) {
    await p.evaluate(t => document.documentElement.dataset.theme = t, theme);
    for (const width of [1440,1024,768,390,320]) {
     await p.setViewportSize({ width, height: 1000 });
-    for (const id of ['account-login', 'account-profile', 'account-sync']) {
-     await nav.locator(`a[href="#${id}"]`).click();
+    for (const id of ['account-login', 'account-profile', 'account-sync','account-goal']) {
+     await nav.locator(`a[href="#${id}"]`).first().click();
      assert.equal(await nav.locator('[aria-current="location"]').getAttribute('href'), `#${id}`);
-     assert.equal(await p.evaluate(() => document.activeElement.id), id);
-     const link = await nav.locator(`[href="#${id}"]`).boundingBox();
-     const pill = await nav.locator('.account-shortcut-indicator').boundingBox();
-     assert.ok(Math.abs(link.x - pill.x) < 2 && Math.abs(link.y - pill.y) < 2 && Math.abs(link.width - pill.width) < 2);
+     if(id==='account-goal')assert.ok(await p.locator('#account-goal input').evaluateAll(a=>a.includes(document.activeElement)));else assert.equal(await p.evaluate(() => document.activeElement.id), id);
+
     }
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
    }
   }
   await p.setViewportSize({ width: 1440, height: 1000 });
   await p.emulateMedia({ reducedMotion: 'no-preference' });
-  await nav.locator('a[href="#account-login"]').click(); await p.waitForTimeout(900);
-  await nav.locator('a[href="#account-profile"]').click(); await p.waitForTimeout(80);
+  await nav.locator('a[href="#account-login"]').first().click(); await p.waitForTimeout(900);
+  await nav.locator('a[href="#account-profile"]').first().click(); await p.waitForTimeout(80);
   const during = await p.evaluate(() => scrollY); await p.waitForTimeout(1000);
   assert.ok(await p.evaluate(() => scrollY) > during);
   await p.evaluate(() => { localStorage.setItem('drl_settings', JSON.stringify({pageAnim: false})); window.dispatchEvent(new Event('settings:changed')); });
-  assert.equal(await nav.locator('.account-shortcut-indicator').evaluate(e => getComputedStyle(e).transitionDuration), '0s');
+  await nav.locator('.account-mission-steps a[href="#account-sync"]').click();assert.equal(await p.evaluate(()=>document.activeElement.id),'account-sync');
   user = { ...user, google_linked: false };
   await p.reload({ waitUntil: 'networkidle' });await enterWorkspace(p); await p.locator('.account-chip').click();
   await email.waitFor(); assert.equal(await email.evaluate(e => e.readOnly), false);
@@ -66,6 +65,6 @@ const assert = require('node:assert/strict');
   await basics.getByRole('button', { name: 'Lưu thông tin tài khoản' }).click();
   await p.waitForTimeout(100); assert.equal(saves.at(-1).email, 'local-edit@example.test');
   assert.deepEqual(errors, []);
-  console.log('PASS three real rotating chevrons+keyboard,Google email readonly/name editable,local email editable,shortcut sliding pill+smooth anchors+focus+wrapped mobile,themes320–1440,motion off,no errors; all writes mocked');
+  console.log('PASS three real rotating chevrons+keyboard,Google email readonly/name editable,local email editable,hero anchors+goal input focus+compact security link+smooth anchors+mobile,themes320–1440,motion off,no errors; all writes mocked');
  } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -20,6 +20,7 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
   const toast = useToast();
   const hintId=useId();
   const googleName=(accountUser?.google_linked||accountUser?.google_email)?String(accountUser.display_name||'').trim():'';
+  const googlePreview=googleName.replace(/\s*\([^)]*\)\s*$/u,'').trim()||googleName;
   const [f, setF] = useState(()=>profileValues(profile));
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(!!profile&&!loading);
@@ -84,7 +85,7 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
           </label>
           <label className="fld">
             <span>Họ và tên</span>
-            <span className={`profile-name-row ${googleName&&!f.full_name?'has-suggestion':''}`}><input className="input" aria-label="Họ và tên" value={f.full_name} onChange={set("full_name")} placeholder={googleName||"Tên của bạn"} autoComplete="name" aria-describedby={`${hintId}-name`} />{googleName&&!f.full_name&&<button type="button" className="profile-name-accept" onClick={()=>setF(previous=>({...previous,full_name:googleName}))} aria-label={`Dùng tên Google: ${googleName}`}>Dùng gợi ý</button>}</span>
+            <span className={`profile-name-row ${googleName&&!f.full_name?'has-suggestion':''}`}><input className="input" aria-label="Họ và tên" value={f.full_name} onChange={set("full_name")} placeholder={googlePreview||"Tên của bạn"} title={!f.full_name&&googleName?googleName:undefined} autoComplete="name" aria-describedby={`${hintId}-name`} />{googleName&&!f.full_name&&<button type="button" className="profile-name-accept" onClick={()=>setF(previous=>({...previous,full_name:googleName}))} aria-label={`Dùng tên Google: ${googleName}`}>Gợi ý</button>}</span>
             <small id={`${hintId}-name`} className="profile-field-hint">{googleName&&!f.full_name?'Tên Google chỉ là gợi ý; bấm để điền, lưu để xác nhận.':'Họ tên từ JSON HCMUS / hồ sơ đã lưu được ưu tiên.'}</small>
           </label>
           <label className="fld">
@@ -93,7 +94,7 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
             <small id={`${hintId}-faculty`} className="profile-field-hint">Nếu JSON chưa có thông tin khoa, bạn có thể bổ sung.</small>
           </label>
         </div>
-        <fieldset className="profile-score-fields min-w-0">
+        <fieldset id="account-goal" tabIndex={-1} className="profile-score-fields min-w-0">
           <legend><SlidersHorizontal size={13} aria-hidden="true" /> Điểm &amp; mục tiêu</legend>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <label className="fld">

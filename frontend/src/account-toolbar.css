@@ -33,7 +33,7 @@
 :root .account-toolbar .theme-toggle { width: 48px; flex-shrink: 0; }
 :root .account-toolbar .theme-toggle > svg { width: 20px; height: 20px; color: var(--dock-accent); }
 :root .account-toolbar .account-chip > .account-chip-avatar {
-  width: 36px; height: 36px; border-radius: 12px; font-weight: 700; font-size: 15px;
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; font-weight: 700; font-size: 15px;
   outline: 1px solid #ffffff20; outline-offset: -1px;
 }
 :root .account-toolbar .account-chip-copy { gap: 2px; letter-spacing: 0; }
@@ -79,4 +79,8 @@
 [data-buddy-motion="off"] .account-toolbar :is(.account-chip,.theme-toggle) { transition: none; }
 @media(prefers-reduced-motion:reduce) {
   .account-toolbar :is(.account-chip,.theme-toggle) { transition: none; }
+}
+@media(max-width:359px) {
+  :root .account-toolbar .account-chip-shell .account-chip { gap:8px; }
+  :root .account-toolbar .account-chip-subtitle { font-size:12px; }
 }

@@ -2,13 +2,14 @@ import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ContactRound, FileJson, Settings2, ShieldCheck, UserRound, LockKeyhole, CircleHelp, CalendarDays } from "lucide-react";
 import AuthCard from "../components/AuthCard.jsx";
-import AccountShortcuts from "../components/AccountShortcuts.jsx";
+import useAccountNavigation from "../components/useAccountNavigation.js";
+import InteractiveWhale from "../components/InteractiveWhale.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ProfileCard from "../components/ProfileCard.jsx";
 import SyncCard from "../components/SyncCard.jsx";
 import CharacterAvatar from "../components/CharacterAvatar.jsx";
 import {DEFAULT_CHARACTER} from "../components/characterCatalog.js";
-import {Palette} from "lucide-react";
+import {Pencil,ChevronDown} from "lucide-react";
 import AccountMission from "../components/AccountMission.jsx";
 import CharacterCreator from "../components/CharacterCreator.jsx";
 import { api } from "../services/api.js";
@@ -22,14 +23,15 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
   const [highlightSync,setHighlightSync]=useState(false);
   const highlightTimer=useRef(null),highlightFrame=useRef(null),handledEntry=useRef(null);
   const highlight=()=>{setHighlightSync(false);cancelAnimationFrame(highlightFrame.current);highlightFrame.current=requestAnimationFrame(()=>setHighlightSync(true));clearTimeout(highlightTimer.current);highlightTimer.current=setTimeout(()=>setHighlightSync(false),1500);};
-  const navigateSection=(event,id)=>{if(event&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;event?.preventDefault();document.querySelector(`.account-shortcuts a[href="#${id}"]`)?.click();};
+  const {active:activeSection,navigate}=useAccountNavigation();
+  const navigateSection=(event,id)=>navigate(id,event);
   useEffect(()=>()=>{clearTimeout(highlightTimer.current);cancelAnimationFrame(highlightFrame.current);},[]);
   useEffect(()=>{
     if(!entry?.section||handledEntry.current===entry.token||(!data&&entry.section!=='account-login'))return;
-    if(!['account-login','account-profile','account-sync'].includes(entry.section))return;
+    if(!['account-login','account-profile','account-sync','account-goal'].includes(entry.section))return;
     const frame=requestAnimationFrame(()=>{handledEntry.current=entry.token;navigateSection(null,entry.section);});
     return()=>cancelAnimationFrame(frame);
-  },[entry,data]);
+  },[entry,data,navigate]);
   useEffect(() => {
     let active = true;
     setError("");
@@ -45,12 +47,11 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
   };
 
   return <div className="account-page account-redesign account-refresh account-guided ocean-feature space-y-5" onClickCapture={e=>{if(e.target.closest('a[href="#account-sync"]'))highlight();}}>
-    <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} art={<button type="button" className="account-mission-avatar" aria-label={user?.character?"Chỉnh sửa nhân vật của bạn":"Tạo nhân vật của bạn"} onClick={()=>characterStudio.current?.open()}><CharacterAvatar animated character={user?.character||DEFAULT_CHARACTER}/><span><Palette size={15}/></span></button>}>
-    <AccountMission user={user} data={data} error={error} onOpenLogin={onOpenLogin} onCharacter={()=>characterStudio.current?.open()} onGo={(id,part)=>{navigateSection(null,id);if(part==='goal')requestAnimationFrame(()=>{const node=document.querySelector('#account-profile .profile-goal-input');node?.focus({preventScroll:true});node?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('[data-buddy-motion="off"]')?'instant':'smooth',block:'center'});});}} />
+    <PageHeader variant="account" quiet title="Tài khoản của bạn" subtitle="Hồ sơ gọn gàng. Dữ liệu sẵn sàng cho học kỳ của bạn." icon={UserRound} art={<div className="account-hero-companions"><button type="button" className="account-mission-avatar" aria-label={user?.character?"Chỉnh sửa nhân vật của bạn":"Tạo nhân vật của bạn"} onClick={()=>characterStudio.current?.open()}><CharacterAvatar animated character={user?.character||DEFAULT_CHARACTER}/><span><Pencil size={14}/></span></button><InteractiveWhale compact role="account"/></div>}>
+    <AccountMission user={user} data={data} error={error} activeSection={activeSection} onOpenLogin={onOpenLogin} onGo={(id,event)=>{navigate(id,event);if(id==='account-sync'&&!event)highlight();}} />
     </PageHeader>
-    <AccountShortcuts signedIn={!!user} />
 
-    <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><p>Bước 1: điền hồ sơ. Bước 2: chọn file JSON để đồng bộ.</p></div>
+    <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><a className="account-security-jump" href="#account-login" aria-current={activeSection==='account-login'?'location':undefined} onClick={e=>navigateSection(e,"account-login")}>Tài khoản & bảo mật<ChevronDown size={14}/></a><p>Bước 1: điền hồ sơ. Bước 2: chọn file JSON để đồng bộ.</p></div>
     {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
     <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
       <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} accountUser={user} labels={data.score_type_labels} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <ProfileCard loading profile={{}} accountUser={user} />}</div>

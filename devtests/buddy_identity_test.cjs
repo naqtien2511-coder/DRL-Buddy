@@ -60,7 +60,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');
  await p.locator('.account-chip').click();await p.locator('.login-guest').click();await p.locator('.profile-fields').waitFor();
  assert.ok((await p.locator('#account-profile').boundingBox()).y<(await p.locator('#account-login').boundingBox()).y);
  assert.ok((await p.locator('#account-sync').boundingBox()).y<(await p.locator('#account-login').boundingBox()).y);
- assert.equal(await p.locator('.account-shortcuts a').first().getAttribute('href'),'#account-profile');
+ assert.equal(await p.locator('.account-shortcuts').count(),0);assert.equal(await p.locator('.account-mission-steps a').first().getAttribute('href'),'#account-profile');
  for(const theme of ['light','dark']){
   await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
   for(const width of [1440,1280,1024,768,390,320]){await p.setViewportSize({width,height:1000});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`account ${width}`);}

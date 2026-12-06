@@ -9,7 +9,7 @@
   :root .account-toolbar .theme-toggle { width: 44px; height: 44px; }
   :root .account-toolbar .account-chip { height: 44px; width: 190px; padding-top: 4px; padding-bottom: 4px; }
   :root .account-toolbar .account-chip-shell { max-width: calc(100vw - 100px); }
-  :root .account-toolbar .account-chip > span:first-child { width: 30px; height: 30px; }
+  :root .account-toolbar .account-chip > span:first-child { width: 36px; height: 36px; }
   :root .account-toolbar .account-chip-name { font-size: 12px; }
   :root .account-toolbar .account-chip-subtitle { font-size: 10px; }
   :root main.ocean-app > div:has(> [data-page]) { padding-top: 68px; }

@@ -217,7 +217,7 @@ export default function App() {
   const displayName = user ? user.display_name || user.student_id || user.username || user.email : "Đăng nhập";
   const initial = (displayName || "?").trim().charAt(0).toUpperCase();
   const subtitle = user
-    ? user.google_email || user.email || "Tài khoản của bạn"
+    ? "Tài khoản ĐRL Buddy"
     : "Hồ sơ & đồng bộ";
 
   if(!authResolved)return <main className="landing-boot" role="status"><span className="landing-boot-mark" aria-hidden="true">≈</span><p>Đang chuẩn bị ĐRL Buddy…</p></main>;

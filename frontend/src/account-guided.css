@@ -19,8 +19,8 @@
 .account-mission-login { font-size:11px; color:var(--account-action); min-height:32px; }
 .account-mission-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--account-line); background:var(--account-soft); list-style:none; margin:0; padding:0; }
 .account-mission-steps li+li { border-left:1px solid var(--account-line); }
-.account-mission-steps button { display:flex; align-items:center; text-align:left; gap:10px; width:100%; height:100%; min-height:78px; padding:15px 20px; position:relative; }
-.account-mission-steps button:hover { background:var(--account-wash); }
+.account-mission-steps :is(button,a) { display:flex; align-items:center; text-align:left; gap:10px; width:100%; height:100%; min-height:78px; padding:15px 20px; position:relative; }
+.account-mission-steps :is(button,a):hover { background:var(--account-wash); }
 .account-step-icon { flex:none; display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--account-line); border-radius:11px; color:var(--account-note); background:var(--account-paper); }
 .account-mission-steps strong { display:block; color:var(--account-ink); font-size:12px; font-weight:700; line-height:1.6; }
 .account-mission-steps small { display:block; color:var(--account-note); font-size:11px; line-height:1.6; }
@@ -79,7 +79,7 @@
 .character-stage > .character-avatar { width:min(100%,310px); height:auto; aspect-ratio:1; border:5px solid var(--account-paper); border-radius:31px; box-shadow:0 16px 30px #15394312; }
 .character-stage-name { margin-top:18px; text-align:center; max-width:100%; }
 .character-stage-name strong { display:block; font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
-.character-stage-name span { display:block; color:var(--account-note); font-size:11px; line-height:1.6; }
+.character-stage-name span { display:block; color:var(--account-note); font-size:12px; line-height:1.6; }
 .character-stage-tools { display:flex; gap:10px; justify-content:center; margin-top:13px; }
 .character-stage-tools button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:6px 9px; font-size:11px; border:1px solid var(--account-line); border-radius:10px; color:var(--account-note); background:var(--account-paper); }
 .character-controls { min-width:0; display:flex; flex-direction:column; padding:22px; }
@@ -94,7 +94,7 @@
 .character-options-title h3 { font-size:15px; font-weight:700; }
 .character-options-title > span { color:var(--account-note); font-size:11px; }
 .character-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.character-option { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:8px; min-width:0; min-height:75px; border:1px solid var(--account-line); border-radius:13px; color:var(--account-note); background:var(--account-paper); font-size:10px; line-height:1.5; }
+.character-option { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:8px; min-width:0; min-height:75px; border:1px solid var(--account-line); border-radius:13px; color:var(--account-note); background:var(--account-paper); font-size:12px; line-height:1.5; }
 .character-option[aria-pressed="true"] { border-color:var(--account-action); background:var(--account-soft); box-shadow:0 0 0 1px var(--account-action); color:var(--account-ink); }
 .character-option > i { position:absolute; right:4px; top:4px; display:grid; place-items:center; border-radius:99px; width:18px; height:18px; color:var(--account-paper); background:var(--account-action); }
 .character-swatch { width:37px; height:37px; border-radius:11px; box-shadow:inset 0 0 0 1px #0001; }
@@ -127,7 +127,7 @@
  .account-mission-action > .btn { justify-content:center; }
  .account-mission-steps { grid-template-columns:1fr; }
  .account-mission-steps li+li { border-left:0; border-top:1px solid var(--account-line); }
- .account-mission-steps button { min-height:61px; padding:10px 16px; }
+ .account-mission-steps :is(button,a) { min-height:61px; padding:10px 16px; }
  .account-mission-steps small { font-size:11px; }
  .account-mission-steps [data-next="true"] { box-shadow:inset 3px 0 0 var(--account-action); }
  :root .ocean-app .account-guided .account-data-heading { display:block; }
@@ -174,3 +174,6 @@
 @media(max-width:767px) {
  .account-mission-mobile-scope { display:block; font-size:10px; line-height:1.6; color:var(--account-note); }
 }
+
+[data-theme="dark"] .character-option { color:#cbd5e1; }
+[data-theme="dark"] .character-stage-name span { color:#94a3b8; }

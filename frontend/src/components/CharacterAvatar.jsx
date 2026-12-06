@@ -15,8 +15,18 @@ export default function CharacterAvatar({character,label,className='',animated=f
   <g className="character-greeting">{c.kind==='human'?<g className="character-figure character-human">
    {c.hair==='bob'&&<path d="M78 130Q65 57 139 48q76 3 65 98l-4 62H80Z" fill={hair}/>}
    {c.hair==='bun'&&<circle cx="148" cy="51" r="31" fill={hair}/>}
-   <g className="character-wave"><path d="M208 248q26-15 34-39l18 9q-9 39-39 48Z" fill={shirt}/><path d="m242 212-4-14q-2-6 3-6l6 13-2-23q0-6 5-4l4 22 2-24q1-5 5-2l1 25 5-15q3-4 5 0l-4 27q-3 14-16 16Z" fill={skin}/></g>
-   <path d="M48 280v-24q5-61 61-65h62q56 4 61 65v24Z" fill={shirt}/>
+   {/* A fixed shoulder/upper arm overlaps the torso. Only the forearm turns
+       about the elbow; the shared round elbow cap cannot pull apart. */}
+   <g className="character-arm-rig">
+    <path className="character-upper-arm" d="M188 203Q199 197 210 209L240 230Q248 237 241 247Q233 254 225 247L192 226Q183 218 188 203Z" fill={c.outfit==='tee'?skin:shirt}/>
+    {c.outfit==='tee'&&<path d="M187 204Q202 196 214 211L221 221L205 234L190 224Z" fill={shirt}/>}
+    <g className="character-wave">
+     <path className="character-forearm" d="M234 238Q248 229 252 210" fill="none" stroke={c.outfit==='tee'?skin:shirt} strokeWidth="22" strokeLinecap="round"/>
+     <circle cx="234" cy="238" r="11" fill={c.outfit==='tee'?skin:shirt}/>
+     <path className="character-hand" d="M246 211L240 196Q238 191 242 190Q245 189 247 195L250 201L247 179Q247 174 251 175L256 197L257 176Q258 172 261 176L262 198L267 182Q270 179 272 183L268 205Q267 218 255 221Z" fill={skin}/>
+    </g>
+   </g>
+   <path className="character-torso" d="M55 292V250C55 215 80 196 110 191H170C200 196 216 215 216 250V292Z" fill={shirt}/>
    {c.outfit==='hoodie'&&<><path d="M109 191q-31 10-26 43l34-22m54-21q31 10 26 43l-34-22" fill="#fff" opacity=".18"/><path d="M115 214v28m50-28v28" stroke="#e5f6f2" strokeWidth="4" strokeLinecap="round"/><path d="M110 265h60" stroke="#162f48" opacity=".18" strokeWidth="3"/></>}
    {c.outfit==='jacket'&&<><path d="m114 191 26 24 26-24 14 89H100Z" fill="#e9f4f3"/><path d="m106 192-12 35 27-7 19 60 19-60 27 7-12-35" fill="none" stroke="#fff" strokeOpacity=".4" strokeWidth="4"/></>}
    {c.outfit==='tee'&&<path d="M110 194q30 36 60 0" stroke="#fff" strokeOpacity=".45" strokeWidth="8" fill="none"/>}

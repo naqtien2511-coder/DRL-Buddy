@@ -33,7 +33,7 @@ const assert=require('node:assert/strict');
    const name=p.locator('.account-chip-name');assert.equal(await name.innerText(),'Harry Cooper (Quang Tiến)');
    assert.ok(await name.evaluate(e=>e.scrollWidth<=e.clientWidth),'the requested display name fits desktop');
    assert.equal(await p.locator('.account-chip-shell').evaluate(e=>getComputedStyle(e).width),'312px');
-   assert.ok(await p.locator('.account-chip-subtitle').evaluate(e=>getComputedStyle(e).textOverflow==='ellipsis'),'long email still truncates');
+   assert.equal(await p.locator('.account-chip-subtitle').innerText(),'Tài khoản ĐRL Buddy');assert.ok(await p.locator('.account-chip-subtitle').evaluate(e=>e.scrollWidth<=e.clientWidth),'short subtitle fits without truncation');
    const description=await p.locator('.hero-message').evaluate(e=>{const s=getComputedStyle(e);return {size:s.fontSize,color:s.color,top:s.marginTop};});
    assert.equal(description.size,'15px');assert.equal(description.top,'12px');if(theme==='dark')assert.equal(description.color,'rgb(203, 213, 225)');
    assert.equal(await p.locator('.dashboard-next-step').evaluate(e=>getComputedStyle(e).marginTop),'18px');
@@ -79,6 +79,6 @@ const assert=require('node:assert/strict');
    user=null;await p.reload({waitUntil:'networkidle'});await enterWorkspace(p);assert.equal(await p.locator('.hero-greeting').innerText(),'Chào buổi tối!','guest never greeted using shared student data');
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);await context.close();
   }
-  console.log('PASS 312px account/full requested name/email truncation, local-time account greeting,15px brighter hero+spacing,42 nonblocking bubbles,gesture audio20 tones+mute+cleanup,once/session+replay+Skip/Escape,320px bounds,UI off+OS reduce,no tutorial autostart/no real writes');
+  console.log('PASS 312px account/full requested name/short account subtitle, local-time account greeting,15px brighter hero+spacing,42 nonblocking bubbles,gesture audio20 tones+mute+cleanup,once/session+replay+Skip/Escape,320px bounds,UI off+OS reduce,no tutorial autostart/no real writes');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

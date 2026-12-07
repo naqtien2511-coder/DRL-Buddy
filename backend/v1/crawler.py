@@ -15,6 +15,8 @@ def sources():
     from drl import crawler
     from drl.math_crawler import ensure_sources
     from drl.rss_crawler import ensure_sources as ensure_rss_sources
+    from drl.library_crawler import ensure_sources as ensure_library_sources
+    ensure_library_sources()
     ensure_sources()
     ensure_rss_sources()
     df = database.get_sources()

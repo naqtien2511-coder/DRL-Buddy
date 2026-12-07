@@ -47,7 +47,11 @@ const assert = require('node:assert/strict');
   assert.equal(record.duration,'0.34s');
   assert.deepEqual(record.before.map(p=>p.name).sort(),['activity-morph-surface']);
   assert.deepEqual(record.after.map(p=>p.name).sort(),record.before.map(p=>p.name).sort());
-  assert.ok(record.after.find(p=>p.name.endsWith('surface')).rect.height > record.before.find(p=>p.name.endsWith('surface')).rect.height+100);
+  // Editorial cards may be taller than details; the transition must connect
+  // two real, non-empty surfaces, not assume a particular height direction.
+  const before=record.before.find(p=>p.name.endsWith('surface')).rect,after=record.after.find(p=>p.name.endsWith('surface')).rect;
+  assert.ok(before.height>100&&after.height>100&&before.width>100&&after.width>100);
+  assert.ok(Math.abs(after.width-before.width)>50||Math.abs(after.height-before.height)>50);
   await page.waitForTimeout(130);
   await page.screenshot({path:'/home/user/pwtest/activity-morph-mid.png'});
   await idle();

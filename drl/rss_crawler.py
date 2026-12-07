@@ -7,6 +7,7 @@ from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
 from bs4 import BeautifulSoup
+from .article_media import safe_image_url,article_image
 
 RSS_SOURCES = (
     ('math_youth_rss', 'Đoàn Khoa – Liên Chi Hội Toán - Tin học (RSS)',
@@ -67,7 +68,14 @@ class RssFeedSource:
                     continue
                 seen.add(url)
                 title = clean_html(item.findtext('title'), url)
-                content = clean_html(item.findtext(CONTENT_NS) or item.findtext('description'), url)
+                content_html=item.findtext(CONTENT_NS) or item.findtext('description') or ''
+                content = clean_html(content_html, url)
+                image=article_image(content_html,url,'body')
+                for node in item.iter():
+                    if node.tag.endswith(('}content','}thumbnail')) or node.tag=='enclosure':
+                        candidate=safe_image_url(node.get('url'),url)
+                        if candidate and (node.tag!='enclosure' or (node.get('type') or '').startswith('image/')):
+                            image=candidate;break
                 if not title or not content:
                     continue
                 published = ''
@@ -82,7 +90,7 @@ class RssFeedSource:
                 external_id = self.key + ':' + hashlib.sha256(identity.encode()).hexdigest()
                 posts.append(CrawledPost(source_key=self.key, source_name=self.name,
                     source_url=self.listing, external_id=external_id, title=title,
-                    content=content, url=url, published_at=published,
+                    content=content, url=url, published_at=published, image_url=image,
                     organizer='Đoàn Khoa – Liên Chi Hội Khoa Toán - Tin học, HCMUS'))
                 if len(posts) >= limit:
                     break

@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from drl import config, database, score_estimate
 from drl import progress_predict as pp
 from drl.verification import is_verified
+from drl.article_media import safe_image_url
 
 from ..registration_links import registration_links
 from ..activity_overview import activity_overview
@@ -46,6 +47,10 @@ def list_activities(label: str = "", q: str = "", limit: int = 400):
             "id": aid,
             "title": d.get("title"),
             "organizer": d.get("organizer"),
+            "image_url": safe_image_url(d.get("image_url"),d.get("post_url") or "") or safe_image_url(d.get("post_image_url"),d.get("post_url") or ""),
+            "source_name": d.get("source_name"),
+            "source_url": d.get("source_url"),
+            "published_at": d.get("published_at"),
             "preview": preview[:200] + ("…" if len(preview) > 200 else ""),
             "location": d.get("location"),
             "campus": d.get("campus"),

@@ -1,4 +1,6 @@
 import { activityLocation } from "./activityLocation.mjs";
+import ActivityCover from "./ActivityCover.jsx";
+import {articleOrigin,publishedDate} from "./articleMedia.mjs";
 import AnimatedDisclosure from "./AnimatedDisclosure.jsx";
 import ActivityMap from "./ActivityMap.jsx";
 import ActivityOverview from "./ActivityOverview.jsx";
@@ -47,6 +49,7 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
           <a href={sc.source_url} target="_blank" rel="noopener noreferrer">Đọc quy chế gốc ↗</a>
         </AnimatedDisclosure>
       </section>}
+      {a.image_url&&<figure className="activity-article-figure"><ActivityCover url={a.image_url} detail/><figcaption>Ảnh từ {articleOrigin(a)}{publishedDate(a.published_at)?` · Đăng ${publishedDate(a.published_at)}`:''}{source&&<a href={source} target="_blank" rel="noopener noreferrer">Xem bài gốc ↗</a>}</figcaption></figure>}
       <div className="activity-detail-layout">
         <section className="detail-facts" aria-label="Thông tin hoạt động">
           <ActivityOverview key={a.id} activityId={a.id} source={source} activity={a} />

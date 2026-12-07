@@ -49,6 +49,8 @@ MAX_PAGES_HARD_LIMIT = 30 # chặn vòng lặp vô hạn
 
 # Nhãn nguồn hiển thị trong UI
 from .math_crawler import MathNewsSource, MATH_SOURCES
+from .library_crawler import LibraryNewsSource, LIBRARY_SOURCES
+from .article_media import safe_image_url, article_image
 from .rss_crawler import RssFeedSource, RSS_SOURCES, parse_feed
 
 SOURCE_TYPE_LABELS = {
@@ -69,12 +71,14 @@ SOURCE_CHOICES = [
 
 SOURCE_TYPE_LABELS.update({key: name for key, name, _ in MATH_SOURCES})
 SOURCE_CHOICES.extend((key, name) for key, name, _ in MATH_SOURCES)
+SOURCE_TYPE_LABELS.update({key: name for key, name, _ in LIBRARY_SOURCES})
+SOURCE_CHOICES.extend((key, name) for key, name, _ in LIBRARY_SOURCES)
 SOURCE_TYPE_LABELS.update({key: name for key, name, _ in RSS_SOURCES})
 SOURCE_CHOICES.extend((key, name) for key, name, _ in RSS_SOURCES)
 
 # Từ khoá nhận diện nội dung là HOẠT ĐỘNG (not tin học vụ thuần tuý)
 ACTIVITY_KEYWORDS = [
-    "hội thảo", "hội nghị", "seminar", "workshop", "tập huấn", "khóa tập huấn",
+    "hội thảo", "hội nghị", "seminar", "workshop", "tập huấn", "khóa tập huấn", "chuyên đề",
     "cuộc thi", "hội thi", "olympic", "ngày hội", "giao lưu", "talkshow", "talk show",
     "tọa đàm", "toạ đàm", "chương trình", "chiến dịch", "tình nguyện", "hiến máu",
     "câu lạc bộ", "clb", "sự kiện", "event", "cuộc đua", "giải chạy", "liên hoan",
@@ -174,6 +178,7 @@ class CrawledPost:
             "location": self.location,
             "organizer": self.organizer,
             "category": self.category,
+            "image_url": safe_image_url(self.image_url,self.url),
             "content_len": len(self.content),
             "is_invitation": self.is_invitation,
             "content": self.content,
@@ -481,7 +486,7 @@ class HcmusPostsSource:
             for page in range(1, max_pages + 1):
                 if progress:
                     progress(f"Tin tức HCMUS: trang {page}/{max_pages}…")
-                r = sess.get(self.api, params={"per_page": per_page, "page": page},
+                r = sess.get(self.api, params={"per_page": per_page, "page": page, "_embed": "wp:featuredmedia"},
                              timeout=REQUEST_TIMEOUT)
                 calls += 1
                 if r.status_code == 400:
@@ -514,6 +519,7 @@ class HcmusPostsSource:
             url=_clean(row.get("link")) or self.base,
             published_at=_iso_to_local(row.get("date")),
             organizer=self.name,
+            image_url=safe_image_url(next(iter((row.get("_embedded") or {}).get("wp:featuredmedia") or [{}])).get("source_url"),self.base) or article_image(content_html,self.base,"body"),
             raw_extra={"modified": row.get("modified"), "slug": row.get("slug")},
         )
 
@@ -590,8 +596,9 @@ class FitNewsSource:
             # Trang danh sách chỉ có tiêu đề (excerpt rỗng) trong khi ngày/giờ/
             # địa điểm/diễn giả nằm ở TRANG CHI TIẾT. Phải tải trang đó thì mới
             # bóc được — nếu không sẽ lưu hoạt động trống nội dung.
+            media={"image_url":article_image("<article>"+chunk+"</article>",self.base)}
             if len(excerpt) < 120 and sess is not None:
-                full = self._fetch_detail(sess, urljoin(self.base, href))
+                full = self._fetch_detail(sess, urljoin(self.base, href), media=media)
                 if full:
                     excerpt = full
             out.append(CrawledPost(
@@ -603,13 +610,14 @@ class FitNewsSource:
                 content=excerpt,
                 url=urljoin(self.base, href),
                 published_at=published,
+                image_url=media.get("image_url", ""),
                 organizer="Khoa Công nghệ Thông tin – HCMUS",
             ))
             if len(out) >= limit:
                 break
         return out
 
-    def _fetch_detail(self, sess: requests.Session, url: str) -> str:
+    def _fetch_detail(self, sess: requests.Session, url: str, media=None) -> str:
         """Tải nội dung trang chi tiết của một thông báo FIT."""
         try:
             r = sess.get(url, timeout=REQUEST_TIMEOUT)
@@ -617,6 +625,8 @@ class FitNewsSource:
         except Exception: # noqa: BLE001 – không tải được thì để rỗng, không bịa
             return ""
         html = r.text
+        if media is not None:
+            media["image_url"]=article_image(html,url) or media.get("image_url", "")
         # Ưu tiên khối nội dung chính; nếu không thấy thì lấy cả trang
         for pattern in (
             r'<div[^>]+class="[^"]*(?:post-content|entry-content|content-detail|detail-content)[^"]*"[^>]*>([\s\S]{80,20000}?)</div>',
@@ -643,6 +653,7 @@ ALL_SOURCES = {
 }
 
 ALL_SOURCES.update({key: MathNewsSource(key, name, url) for key, name, url in MATH_SOURCES})
+ALL_SOURCES[LibraryNewsSource.key] = LibraryNewsSource()
 ALL_SOURCES.update({key: RssFeedSource(key, name, url) for key, name, url in RSS_SOURCES})
 
 
@@ -675,7 +686,7 @@ def crawl_all(source_keys: Optional[Iterable[str]] = None,
             continue
         if progress:
             progress(f"▶ Bắt đầu: {SOURCE_TYPE_LABELS.get(key, key)}")
-        if isinstance(adapter, (MathNewsSource, RssFeedSource)):
+        if isinstance(adapter, (MathNewsSource, RssFeedSource, LibraryNewsSource)):
             res = adapter.fetch(max_pages=max_pages, per_page=per_page, progress=progress,
                                 session=sess, known_urls=known_urls)
         elif isinstance(adapter, FitNewsSource):
@@ -759,6 +770,7 @@ def health_check() -> list[dict]:
         FitNewsSource.key: (FitNewsSource.listing, "html"),
     }
     probes.update({key: (url, "html") for key, _, url in MATH_SOURCES})
+    probes.update({key: (url, "html") for key, _, url in LIBRARY_SOURCES})
     probes.update({key: (url, "rss") for key, _, url in RSS_SOURCES})
     for key, (url, kind) in probes.items():
         t0 = time.time()
@@ -861,6 +873,7 @@ def save_crawled_posts(records: list[dict],
 
     n_posts = 0
     duplicates = 0
+    media_updated = 0
     n_activities = 0
     skipped_past = 0
     expired_skipped: list[str] = []
@@ -876,7 +889,7 @@ def save_crawled_posts(records: list[dict],
                 progress(f"Đang lưu & phân tích {idx}/{total}: {str(rec.get('title'))[:46]}…")
 
             # Keep legacy source behavior; bounded math/RSS readers skip saved posts.
-            if rec.get("source_key") in {key for key, _, _ in (*MATH_SOURCES, *RSS_SOURCES)}:
+            if rec.get("source_key") in {key for key, _, _ in (*MATH_SOURCES, *RSS_SOURCES, *LIBRARY_SOURCES)}:
                 conn = database.get_connection(db_path)
                 try:
                     exists = conn.execute("SELECT id FROM SourcePosts WHERE url = ? OR external_post_id = ? LIMIT 1",
@@ -884,6 +897,14 @@ def save_crawled_posts(records: list[dict],
                 finally:
                     conn.close()
                 if exists:
+                    # A full rescan may enrich old metadata, never duplicate the
+                    # activity or touch its score, content or attendance.
+                    image=safe_image_url(rec.get('image_url'),rec.get('url') or '')
+                    if image:
+                        with database.transaction(db_path) as conn:
+                            cur=conn.execute("UPDATE SourcePosts SET image_url=? WHERE id=? AND COALESCE(image_url,'')=''",(image,exists[0]))
+                            media_updated+=cur.rowcount
+                            conn.execute("UPDATE Activities SET image_url=? WHERE source_post_id=? AND COALESCE(image_url,'')=''",(image,exists[0]))
                     duplicates += 1
                     continue
             source_id = _get_or_create_source(rec, cache, db_path)
@@ -902,6 +923,7 @@ def save_crawled_posts(records: list[dict],
                 external_post_id=rec.get("external_id") or None,
                 published_at=rec.get("published_at") or None,
                 is_demo=False,
+                image_url=safe_image_url(rec.get("image_url"),rec.get("url") or ""),
                 db_path=db_path,
             )
             n_posts += 1
@@ -978,6 +1000,7 @@ def save_crawled_posts(records: list[dict],
                 "parent_activity_id": None,
                 "title": (title or act.get("title") or "(không tiêu đề)")[:400],
                 "description": content[:4000],
+                "image_url": safe_image_url(rec.get("image_url"),rec.get("url") or ""),
                 "organizer": organizer[:300],
                 "location": location[:300],
                 "campus": nlp_engine.guess_campus(location) if location else "",
@@ -1015,6 +1038,7 @@ def save_crawled_posts(records: list[dict],
         "n_activities": n_activities,
         "skipped_past": skipped_past,
         "duplicates": duplicates,
+        "media_updated": media_updated,
         "incomplete": incomplete,
         "by_label": label_counts,
         "by_source": by_source,

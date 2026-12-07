@@ -18,7 +18,7 @@ Nguồn được thêm:
 ## Hành vi
 
 - Chỉ đọc feed phía backend; không đăng nhập Facebook và không tải lần lượt các URL bài, ảnh hoặc biểu mẫu.
-- Đọc tiêu đề, nội dung HTML chuyển thành văn bản, liên kết đăng ký, URL bài gốc, GUID và ngày xuất bản nếu hợp lệ. Ngày xuất bản không được gán thành ngày diễn ra sự kiện.
+- Đọc ảnh media/enclosure/nội dung khi có (URL được giữ riêng, không tải ảnh ở backend), tiêu đề, nội dung HTML chuyển thành văn bản, liên kết đăng ký, URL bài gốc, GUID và ngày xuất bản nếu hợp lệ. Ngày xuất bản không được gán thành ngày diễn ra sự kiện.
 - Có giới hạn số bài mỗi lượt; quick-scan giữ giới hạn 10 bài mới của hệ thống, quét đầy đủ dùng giới hạn truyền vào (tối đa 100).
 - Bỏ URL đã biết khi quét nhanh và kiểm tra URL/external ID trước khi lưu để tránh ghi trùng bài RSS trong các lượt tuần tự. Đây không phải ràng buộc UNIQUE toàn cục cho mọi nguồn hay bảo đảm chống race giữa nhiều tiến trình.
 - Nguồn RSS được tạo theo URL một cách idempotent khi tải danh sách nguồn. Không thay đổi hồ sơ, tài khoản hay cấu trúc database cá nhân.
@@ -29,5 +29,5 @@ Nguồn được thêm:
 ## Kiểm thử
 
 - `tests/test_rss_crawler.py`: XML giả, HTML/đăng ký, ngày xuất bản, giới hạn, URL đã biết, feed lỗi/rỗng, sức khỏe RSS, lưu và chống trùng bằng DB tạm.
-- Các test catalog/health/job đã cập nhật từ 6 lên 7 nguồn.
+- Sau đợt thêm Thư viện HCMUS, catalog/health/job có8nguồn; xem `LIBRARY_EDITORIAL_WAREHOUSE.md`.
 - `devtests/rss_source_test.cjs`: API giả, danh sách RSS, kết nối đọc được/không đọc được RSS, light/dark và 320–1440px.

@@ -1,0 +1,65 @@
+/* A small campus newsroom: real source photos, restrained typography, honest fallbacks. */
+:root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+:root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry{display:flex;flex-direction:column;margin:0;border-radius:17px;background:var(--ui-surface);box-shadow:0 3px 16px #0c4a6e04}
+:root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry::before,:root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry::after{display:none}
+:root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid .activity-tile{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:start;gap:0;padding:0;width:100%;height:100%;text-align:left;border-radius:0}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-cover{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;isolation:isolate;width:100%;aspect-ratio:16/8.5;background:var(--ui-inset);border-bottom:1px solid var(--ui-border);color:var(--entry-accent,#0284c7)}
+.activity-cover.is-poster img{object-fit:contain}
+.activity-cover img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-cover.is-placeholder{background:linear-gradient(135deg,color-mix(in srgb,var(--entry-accent) 8%,var(--ui-surface)),var(--ui-inset));color:var(--type-caption-ink)}
+.activity-cover-lines{position:absolute;inset:16px;border:1px solid var(--ui-border);border-radius:8px;z-index:-1}
+.activity-cover-lines::after{content:'';position:absolute;left:20%;right:20%;top:25%;bottom:25%;border-top:1px solid var(--ui-border);border-bottom:1px solid var(--ui-border);opacity:.4}
+.activity-cover-label{font-size:11px;letter-spacing:.04em;font-weight:600;line-height:1.6}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-body{display:block;padding:18px 20px 0;min-width:0}
+.activity-news-origin{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;line-height:1.7;margin-bottom:8px;color:var(--type-caption-ink)}
+.activity-news-origin>span{font-weight:700;color:var(--type-description-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.activity-news-origin time{font-size:10px;font-weight:400}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-type{font-size:10.5px;line-height:1.6;letter-spacing:.025em;font-weight:700;margin-bottom:6px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-type>span{display:none}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-title{font-size:17px;line-height:1.55;letter-spacing:-.25px;font-weight:750;color:var(--type-body-ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-preview{font-size:12px;line-height:1.8;color:var(--type-description-ink);margin:8px 0 12px;-webkit-line-clamp:2}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-meta{font-size:11px;line-height:1.7;margin-bottom:5px;color:var(--type-caption-ink)}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-date{color:var(--type-description-ink);font-weight:600}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-body>.activity-meta:has(>svg.lucide-building2){display:none}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside{grid-column:auto;display:flex;flex-direction:row;justify-content:flex-start;align-self:stretch;width:auto;border:0;margin:0;align-items:center;flex-wrap:wrap;gap:5px 9px;border-radius:0;background:none;padding:14px 20px;min-width:0}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score{display:flex;align-items:center;gap:6px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score strong{font-size:18px;line-height:1.5}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score-caption{font-size:10px;line-height:1.6;max-width:170px;color:var(--type-caption-ink)}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-open{font-size:11px;margin:0 0 0 auto;white-space:nowrap}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry-footer{display:flex;flex-wrap:wrap;gap:12px;margin:0 20px;padding:12px 0 15px;border-top:1px solid var(--ui-border);align-items:center;justify-content:space-between}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-tags{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-tags>span{font-size:9.5px;padding:3px 6px;line-height:1.5;border-radius:5px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry-actions :is(button,a){font-size:10.5px;min-height:34px;padding:7px 9px;line-height:1.6;white-space:normal}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry.is-participated{border-color:color-mix(in srgb,#14b8a6 45%,var(--ui-border))}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry.is-participated .activity-cover{box-shadow:inset 0 0 0 2px #14b8a633}
+/* Lead story remains the first actual filtered record; never a separate duplicated activity. */
+@media(min-width:1100px){
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child{grid-column:1/-1}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-tile{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:1fr auto}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-cover{grid-row:1/3;align-self:stretch;aspect-ratio:auto;min-height:300px;height:100%;border-bottom:0;border-right:1px solid var(--ui-border)}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-body{padding:24px 24px 0}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-title{font-size:23px;line-height:1.5;-webkit-line-clamp:4}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-preview{-webkit-line-clamp:3;font-size:13px}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-aside{padding:15px 24px 20px;grid-column:2}
+}
+@media(max-width:699px){
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-cover{aspect-ratio:16/9}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-body{padding:15px 16px 0}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-title{font-size:17px;line-height:1.6}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside{padding:12px 16px}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry-footer{margin:0 16px;padding:11px 0 14px}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score-caption{max-width:155px}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-open{margin-left:auto}
+}
+.activity-article-figure{margin:0 22px 20px;border:1px solid var(--ui-border);border-radius:12px;overflow:hidden;background:var(--ui-inset)}
+.activity-article-figure:has(.activity-cover.is-detail){display:block}
+.activity-article-figure:not(:has(.activity-cover.is-detail)){display:none}
+.activity-article-figure .activity-cover.is-detail{display:block;aspect-ratio:auto;height:auto;max-height:480px;border:0;background:var(--ui-inset)}
+.activity-article-figure img{position:static;max-height:480px;object-fit:contain;width:100%;height:auto;display:block}
+.activity-article-figure figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;color:var(--type-caption-ink);font-size:11px;line-height:1.8}
+.activity-article-figure figcaption a{color:var(--ui-accent,#0891b2);font-weight:650}
+@media(prefers-reduced-motion:no-preference){[data-buddy-motion="on"] :root .ocean-app .workspace-page .warehouse-editorial .activity-tile:hover .activity-cover img{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.activity-cover img{transition:none}}
+@media(max-width:639px){.activity-article-figure{margin:0 14px 16px}}

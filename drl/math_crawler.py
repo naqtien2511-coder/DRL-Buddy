@@ -4,6 +4,7 @@ import time
 from datetime import datetime
 from urllib.parse import urljoin, urlsplit, parse_qs
 from bs4 import BeautifulSoup
+from .article_media import article_image
 
 MATH_SOURCES = (
     ('math_faculty_html', 'Khoa Toán - Tin học: Hoạt động Khoa', 'https://www.math.hcmus.edu.vn/tin-tuc/thong-tin-hoat-dong-khoa'),
@@ -102,7 +103,7 @@ class MathNewsSource:
                             continue
                         posts.append(CrawledPost(source_key=self.key, source_name=self.name, source_url=self.listing,
                             external_id='math-' + urlsplit(url).path.rsplit('/', 1)[-1].split('-')[0], title=title,
-                            content=content, url=url, published_at=published, organizer='Khoa Toán - Tin học, HCMUS'))
+                            content=content, url=url, published_at=published, image_url=article_image(response.content,url), organizer='Khoa Toán - Tin học, HCMUS'))
                     except Exception as exc:
                         errors.append(type(exc).__name__)
                 if len(posts) >= max(1, min(int(per_page), 100)):

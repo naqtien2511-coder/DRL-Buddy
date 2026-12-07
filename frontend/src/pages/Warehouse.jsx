@@ -7,6 +7,8 @@ import PageHeader from "../components/PageHeader.jsx";
 import SummaryStats from "../components/SummaryStats.jsx";
 import {activityListLocation} from "../components/activityLocation.mjs";
 import {activityKind,activityWhen} from "../components/activityCard.mjs";
+import ActivityCover from "../components/ActivityCover.jsx";
+import {articleOrigin,publishedDate} from "../components/articleMedia.mjs";
 import ActivityDetail from "../components/ActivityDetail.jsx";
 import useStickyTools from "../components/useStickyTools.js";
 import useActivityMorph from "../components/useActivityMorph.js";
@@ -219,10 +221,10 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
   };
 
   return (
-    <div className={`warehouse-page space-y-5 ${sel ? "has-activity-detail" : ""}`}>
+    <div className={`warehouse-page warehouse-editorial space-y-5 ${sel ? "has-activity-detail" : ""}`}>
       {!sel && <PageHeader variant="warehouse"
         title="Kho hoạt động"
-        subtitle="Tìm hoạt động, khám phá chi tiết và lưu tiến độ tham gia của bạn."
+        subtitle="Một góc tin mới, nhiều cơ hội trải nghiệm. Tìm hoạt động phù hợp và đọc kỹ điều kiện trước khi tham gia."
         icon={Archive}
       />}
 
@@ -284,7 +286,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
               {(q || label || doneOnly || criterion) && <button className="btn btn-ghost mt-4" onClick={() => { setQ(""); setLabel(""); setDoneOnly(false); setCriterion(""); }}>Xóa bộ lọc</button>}
             </div>
           ) : (
-            <div className="warehouse-activity-list space-y-3">
+            <div className="warehouse-activity-list news-activity-grid">
               {visibleItems.map(it => {
                 const kind=activityKind(it.title);
                 const Icon = ({academic:GraduationCap,career:BriefcaseBusiness,community:HeartHandshake,skills:Wrench})[kind.id] || CalendarDays;
@@ -294,8 +296,9 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                   <button type="button" data-activity-id={it.id}
                     className={`activity-tile tone-${it.label || "EVENT_CANDIDATE"}`}
                     aria-label={`Xem chi tiết ${it.title}`} onClick={() => pick(it)}>
-                    <span className="activity-art" aria-hidden="true"><Icon size={25} strokeWidth={1.8} /></span>
+                    <ActivityCover url={it.image_url} Icon={Icon} label={kind.format}/>
                     <span className="activity-body">
+                      <span className="activity-news-origin"><span>{articleOrigin(it)}</span>{publishedDate(it.published_at)&&<time>Đăng {publishedDate(it.published_at)}</time>}</span>
                       <span className="activity-type">{kind.label}<span>{kind.format}</span></span>
                       <span className="activity-title" data-morph-part="title" title={it.title}>{it.title}</span>
                       <span className="activity-preview">{it.preview || "Mở chi tiết để đọc nội dung và điều kiện từ bài đăng gốc."}</span>
@@ -306,7 +309,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                     </span>
                     <span className="activity-aside">
                       <span className="activity-score"><Award size={16} aria-hidden="true" /><strong data-morph-part="score">{it.score_range || "Chưa rõ"}</strong></span>
-                      <span className="activity-score-caption">{it.scoring?.known ? (it.scoring.rule_code?`Mục ${it.scoring.rule_code} · có điều kiện`:it.scoring.label) : it.scoring?"Cần đối chiếu PDF":"điểm dự kiến"}</span>
+                      <span className="activity-score-caption">{it.scoring?.known ? (it.scoring.rule_code?`Mục ${it.scoring.rule_code} · ${it.scoring.level_pending?"chờ xác nhận cấp":"có điều kiện"}`:it.scoring.label) : it.scoring?"Cần đối chiếu PDF":"điểm dự kiến"}</span>
                       <span className="activity-open">Chi tiết <ArrowUpRight size={14} aria-hidden="true" /></span>
                     </span>
                   </button>

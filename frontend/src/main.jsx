@@ -44,6 +44,7 @@ import "./regulation-adjustments.css";
 import "./score-policy.css";
 import "./reading-plan-refresh.css";
 import "./route-explanation-refresh.css";
+import "./warehouse-editorial.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

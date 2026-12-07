@@ -21,8 +21,8 @@ Có thể nhập dữ liệu của bạn qua luồng đồng bộ trong ứng d�
 ## Chức năng
 
 - Tổng quan và dự báo điểm ĐRL.
-- Thu thập bài đăng công khai và nhập nội dung hoạt động.
-- Kho hoạt động: điểm có điều kiện theo mục PDF, nguồn gốc/minh chứng; chưa đủ căn cứ thì chưa gán điểm.
+- Thu thập bài đăng công khai từ8nguồn, gồm [Thư viện HCMUS](https://glib.hcmus.edu.vn/vi/news), và nhập nội dung hoạt động.
+- Kho hoạt động dạng bản tin: ảnh gốc khi có, nguồn/ngày đăng và thông tin tham gia dễ đọc; điểm vẫn có điều kiện theo PDF. Xem [nguồn Thư viện và thiết kế kho mới](docs/LIBRARY_EDITORIAL_WAREHOUSE.md).
 - Thanh mục tiêu hồ sơ: lưu khai báo → cuộn tới thanh → animation cộng/trừ; không sửa điểm đồng bộ. Xem [chính sách tính điểm](docs/PROFILE_GOAL_PDF_SCORING.md).
 - Lịch học, quy chế và lộ trình theo thời gian/công sức; giải thích kết luận trước, công thức thu gọn, cảnh báo thời lượng nhiều ngày. Xem [đợt chỉnh sửa chi phí/DXC/giải cờ](docs/ROUTE_CAREER_TOURNAMENT_REFRESH.md).
 - Benchmark TF-IDF + LinearSVC so với từ khóa.

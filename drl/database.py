@@ -254,6 +254,12 @@ def _migrate(conn) -> list[str]:
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {coltype}")
                 added.append(f"{table}.{col}")
 
+    # Media metadata belongs only to posts/activities, not schedules.
+    for table in ('Activities','SourcePosts'):
+        if 'image_url' not in {row[1] for row in conn.execute(f'PRAGMA table_info({table})')}:
+            conn.execute(f'ALTER TABLE {table} ADD COLUMN image_url TEXT')
+            added.append(f'{table}.image_url')
+
     # SQLite không ALTER được ràng buộc NOT NULL → dựng lại bảng nếu DB cũ
     # còn NOT NULL trên current_total_score. Không cho NULL thì không phân biệt
     # được "chưa đồng bộ điểm"với "0 điểm thật" — đúng lỗi người dùng báo.
@@ -509,6 +515,7 @@ def insert_source_post(
     rejection_reason: str | None = None,
     is_demo: bool = False,
     db_path: Optional[Path | str] = None,
+    image_url: str | None = None,
 ) -> int:
     """Lưu 1 bài đăng thô. LUÔN ghi mới (cho phép trùng – đúng chủ trương MVP)."""
     now = utcnow_iso()
@@ -516,8 +523,8 @@ def insert_source_post(
         cur = conn.execute(
             """INSERT INTO SourcePosts(source_id, external_post_id, url, published_at,
                    collected_at, raw_text, content_hash, fetch_method, relevance_label,
-                   rejection_reason, is_demo, created_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   rejection_reason, is_demo, created_at, image_url)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 source_id,
                 external_post_id,
@@ -531,6 +538,7 @@ def insert_source_post(
                 rejection_reason,
                 1 if is_demo else 0,
                 now,
+                image_url,
             ),
         )
         return int(cur.lastrowid)
@@ -561,7 +569,7 @@ def get_post(post_id: int, db_path: Optional[Path | str] = None) -> dict:
 # Activities
 # ---------------------------------------------------------------------------
 ACTIVITY_INSERT_COLUMNS = [
-    "source_post_id", "parent_activity_id", "title", "description", "organizer",
+    "source_post_id", "parent_activity_id", "title", "description", "organizer", "image_url",
     "location", "campus", "start_time", "end_time", "duration_minutes",
     "speaker", "start_raw", "end_raw", "registration_deadline",
     "expected_score", "expected_score_min", "expected_score_max", "score_estimate_source",
@@ -748,9 +756,10 @@ def get_activities(include_demo: bool = True,
                    db_path: Optional[Path | str] = None) -> pd.DataFrame:
     sql = """
         SELECT a.*, p.url AS post_url, p.fetch_method, p.collected_at AS post_collected_at,
-               p.raw_text
+               p.raw_text, p.published_at AS published_at, p.image_url AS post_image_url, s.name AS source_name, s.url AS source_url
         FROM Activities a
         LEFT JOIN SourcePosts p ON p.id = a.source_post_id
+        LEFT JOIN Sources s ON s.id = p.source_id
     """
     if not include_demo:
         sql += "WHERE a.is_demo = 0 "

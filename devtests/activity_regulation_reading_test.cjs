@@ -56,7 +56,7 @@ const items=Array.from({length:12},(_,i)=>({id:880+i,title:[title,'BÁO CÁO CHU
  await p.getByPlaceholder('Tên hoạt động, chủ đề bạn quan tâm…').fill('EDS');await p.waitForTimeout(650);assert.equal(await p.locator('.activity-entry').count(),6);
 
  await p.setViewportSize({width:1440,height:1050});
- const help=p.getByRole('button',{name:'Mở hướng dẫn bắt đầu',exact:true});assert.ok((await help.boundingBox()).y<220,'help under logo');
+ const help=p.getByRole('button',{name:'Mở hướng dẫn bắt đầu',exact:true});assert.ok(await help.evaluate(e=>e.previousElementSibling.tagName==='NAV'),'help restored below navigation');
  await p.locator('[data-nav-id="criteria"]').click();await p.locator('.regulation-reference').waitFor();await p.locator('.regulation-group>summary').first().click();
  assert.equal(await p.locator('[data-rule-code="1.2"] .regulation-point-tiers>div').count(),4);
  assert.equal(await p.locator('[data-rule-code="1.4"] .regulation-point-tiers>div').count(),5);
@@ -67,5 +67,5 @@ const items=Array.from({length:12},(_,i)=>({id:880+i,title:[title,'BÁO CÁO CHU
  const search=p.getByPlaceholder('Tìm mã, tên tiêu chí hoặc minh chứng…');await search.fill('6.4');await p.waitForTimeout(200);assert.match(await p.locator('[data-rule-code="6.4"]').innerText(),/−20đ/);assert.match(await p.locator('[data-rule-code="6.4"]').innerText(),/−10đ/);
  await search.fill('4.7');await p.waitForTimeout(200);assert.match(await p.locator('[data-rule-code="4.7"]').innerText(),/\+10đ/);assert.match(await p.locator('[data-rule-code="4.7"]').innerText(),/tại học kỳ đánh giá/);
  assert.equal(images.some(x=>x.referer),false,'source image receives no app referrer');assert.deepEqual(errors,[]);
- console.log('PASS prominent conditional points, all-card quick toggles, poster/content split+draft action, help under brand, regulation split rates/GPA tiers/notes/search, editorial lead+grid, real-source image rendering, attribution/publication vs event date, lazy/error/no-image/security fallback, detail+back, save participation, pagination/search,320–1440 light/dark; intercepted APIs/media only');
+ console.log('PASS prominent conditional points, all-card quick toggles, poster/content split+draft action, help below navigation, regulation split rates/GPA tiers/notes/search, editorial lead+grid, real-source image rendering, attribution/publication vs event date, lazy/error/no-image/security fallback, detail+back, save participation, pagination/search,320–1440 light/dark; intercepted APIs/media only');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});

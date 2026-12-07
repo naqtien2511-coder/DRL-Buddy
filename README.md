@@ -47,3 +47,7 @@ python -m pytest tests/test_activity_overview.py tests/test_verification_consist
 ```
 
 Đây là nhóm hồi quy chọn lọc, không phải tuyên bố toàn bộ test của dự án đều đạt.
+
+## Cập nhật nguồn RSS
+
+Nguồn RSS Toán – Tin theo yêu cầu đã được gỡ; bài và trạng thái tham gia đã lưu được giữ nguyên. [Phạm vi sửa API và kết quả điều tra lỗi server](docs/RSS_RECOVERY.md) phân biệt rõ các lỗi đã tái hiện và sự cố triển khai còn cần log.

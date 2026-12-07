@@ -10,6 +10,7 @@ Chạy:
 from __future__ import annotations
 
 from pathlib import Path
+from contextlib import asynccontextmanager
 import re
 import secrets
 
@@ -29,7 +30,16 @@ from backend.v1.extension import extension_zip
 BASE_DIR = Path(__file__).resolve().parent.parent
 DIST_DIR = BASE_DIR / "frontend" / "dist"
 
+@asynccontextmanager
+async def lifespan(app):
+    # Also migrate when launched directly with uvicorn backend.main:app.
+    from drl.storage import initialize_storage
+    await run_in_threadpool(initialize_storage)
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Smart DRL API",
     description="REST API cho Smart DRL Assistant – HCMUS (bản web React).",
     version="1.0.0",

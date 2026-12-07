@@ -75,7 +75,8 @@ def save_posts(records: list[dict], db_path=None) -> dict:
         # A user-triggered extension/feed import is not an unattended crawler.
         # Only new adapter-owned source types are relabeled; existing school/OSA sources stay as-is.
         with database.transaction(db_path) as conn:
-            for source_url in {r['source_url'] for r in unique}:
+            from drl.rss_crawler import is_retired_source
+            for source_url in {r['source_url'] for r in unique if not is_retired_source(r)}:
                 conn.execute("UPDATE Sources SET connection_status = 'MANUAL_ONLY (Chrome Extension / Feed)' WHERE url = ? AND source_type IN ('facebook-worker', 'rss-extension')", (source_url,))
         errors = result.get('errors', [])
         return {'ok': not (errors and not result.get('n_posts')), 'inserted': result.get('n_posts', 0),
@@ -102,8 +103,11 @@ def _public_target(url: str):
 def fetch_feed(url: str) -> list[dict]:
     """Bounded XML-only fetch with redirect validation and DNS-pinned connections."""
     import urllib3
+    from drl.rss_crawler import is_retired_source
     started = time.monotonic()
     for attempt in range(4):
+        if is_retired_source({'url': url}):
+            raise HTTPException(410, 'Nguồn RSS này đã được gỡ khỏi ứng dụng theo yêu cầu. Các bài đã lưu vẫn được giữ nguyên.')
         u, ip, port = _public_target(url)
         options = {'port': port, 'timeout': urllib3.Timeout(connect=4, read=8), 'maxsize': 1}
         if u.scheme == 'https':

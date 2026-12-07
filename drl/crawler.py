@@ -51,7 +51,7 @@ MAX_PAGES_HARD_LIMIT = 30 # chặn vòng lặp vô hạn
 from .math_crawler import MathNewsSource, MATH_SOURCES
 from .library_crawler import LibraryNewsSource, LIBRARY_SOURCES
 from .article_media import safe_image_url, article_image
-from .rss_crawler import RssFeedSource, RSS_SOURCES, parse_feed
+from .rss_crawler import RssFeedSource, RSS_SOURCES, parse_feed, is_retired_source
 
 SOURCE_TYPE_LABELS = {
     "ctsv_api": "Phòng Công tác Sinh viên (API JSON)",
@@ -874,6 +874,7 @@ def save_crawled_posts(records: list[dict],
     n_posts = 0
     duplicates = 0
     media_updated = 0
+    skipped_disabled = 0
     n_activities = 0
     skipped_past = 0
     expired_skipped: list[str] = []
@@ -885,6 +886,9 @@ def save_crawled_posts(records: list[dict],
     total = len(records)
     for idx, rec in enumerate(records, start=1):
         try:
+            if is_retired_source(rec):
+                skipped_disabled += 1
+                continue
             if progress and idx % 5 == 1:
                 progress(f"Đang lưu & phân tích {idx}/{total}: {str(rec.get('title'))[:46]}…")
 
@@ -1039,6 +1043,7 @@ def save_crawled_posts(records: list[dict],
         "skipped_past": skipped_past,
         "duplicates": duplicates,
         "media_updated": media_updated,
+        "skipped_disabled": skipped_disabled,
         "incomplete": incomplete,
         "by_label": label_counts,
         "by_source": by_source,

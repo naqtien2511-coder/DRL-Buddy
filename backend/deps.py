@@ -17,23 +17,26 @@ def _clean(o: Any) -> Any:
     import numpy as np
     import pandas as pd
 
+    if o is pd.NA or o is pd.NaT:
+        return None
     if isinstance(o, pd.DataFrame):
-        return o.to_dict("records")
+        return _clean(o.to_dict("records"))
     if isinstance(o, pd.Series):
-        return o.tolist()
+        return _clean(o.tolist())
     if isinstance(o, dict):
         return {str(k): _clean(v) for k, v in o.items() if k != "owner_key"}
     if isinstance(o, (list, tuple, set)):
         return [_clean(v) for v in o]
-    if isinstance(o, np.integer):
-        return int(o)
-    if isinstance(o, np.floating):
-        return float(o)
     if isinstance(o, np.ndarray):
-        return o.tolist()
+        return _clean(o.tolist())
+    if isinstance(o, np.generic):
+        return _clean(o.item())
+    if isinstance(o, float):
+        import math
+        return o if math.isfinite(o) else None
     if isinstance(o, (datetime, date)):
         return o.isoformat()
-    if o is None or isinstance(o, (str, int, float, bool)):
+    if o is None or isinstance(o, (str, int, bool)):
         return o
     return str(o)
 

@@ -73,7 +73,6 @@ export default function Sidebar({ tab, onNav, motion = true, onHelp }) {
         </span>
       </button>
 
-      <button type="button" className="account-tutorial-launcher tutorial-launcher-desktop" onClick={onHelp} aria-label="Mở hướng dẫn bắt đầu"><CircleHelp size={18} aria-hidden="true" />Hướng dẫn bắt đầu</button>
 
       <nav className="sidebar-nav-scroll flex-1 overflow-y-auto px-3 py-4" aria-label="Điều hướng chính">
         <div ref={listRef} className="sidebar-nav-list relative isolate flex flex-col gap-1" data-motion={motion}>
@@ -104,6 +103,7 @@ export default function Sidebar({ tab, onNav, motion = true, onHelp }) {
         })}
         </div>
       </nav>
+      <button type="button" className="account-tutorial-launcher tutorial-launcher-desktop" onClick={onHelp} aria-label="Mở hướng dẫn bắt đầu"><CircleHelp size={18} aria-hidden="true" />Hướng dẫn bắt đầu</button>
 
     </aside>
   );

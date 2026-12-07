@@ -20,7 +20,8 @@ def sources():
     ensure_sources()
     ensure_rss_sources()
     df = database.get_sources()
-    rows = df.to_dict("records") if df is not None and not df.empty else []
+    from drl.rss_crawler import is_retired_source
+    rows = [r for r in (df.to_dict("records") if df is not None and not df.empty else []) if not is_retired_source(r)]
     return {
         "sources": _clean(rows),
         "supported_sources": [{"key": k, "name": v.name,

@@ -20,6 +20,8 @@ def initialize_storage(db_path: Path | str | None = None) -> Path:
     database.init_db(path)
     database.ensure_rule_framework(path)
     auth.init_auth(path)
+    from .rss_crawler import retire_removed_sources
+    retire_removed_sources(path)
     return path
 
 

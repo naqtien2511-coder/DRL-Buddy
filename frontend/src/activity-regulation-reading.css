@@ -50,8 +50,8 @@
 :root .ocean-app .workspace-page .activity-brief-card .participation-score.is-pending strong{font-size:14px;color:var(--type-caption-ink)}
 :root .ocean-app .workspace-page .activity-brief-card .brief-fact-score [data-morph-part="score"]{color:var(--reading-credit);font-size:30px;font-weight:850}
 :root .ocean-app .workspace-page .activity-brief-card .title-adjustment-note{font-size:11px;line-height:1.7;margin-bottom:5px;color:var(--type-caption-ink)}
-/* Sidebar help is now under the brand, in the normal keyboard reading order. */
-:root .sidebar-shell .tutorial-launcher-desktop{margin:0 16px 9px;min-height:42px;font-size:13px}
+/* Help restored to the bottom of the sidebar at user request. */
+:root .sidebar-shell .tutorial-launcher-desktop{margin:8px 16px 18px;min-height:42px;font-size:13px}
 :root .sidebar-shell .sidebar-brand{padding-bottom:15px}
 :root .sidebar-shell .brand-tagline{font-size:14px;line-height:1.7;color:#475569}
 :root[data-theme="dark"] .sidebar-shell .brand-tagline{color:#cbd5e1}

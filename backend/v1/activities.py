@@ -1,7 +1,7 @@
 """Kho hoạt động: GET list · POST cập nhật/gộp/dọn."""
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from drl import config, database, score_estimate
 from drl import progress_predict as pp
@@ -17,8 +17,16 @@ from ..schemas import ActivityUpdateIn, OkResponse
 router = APIRouter(tags=["activities"])
 
 
+def _flag(value):
+    if isinstance(value, str):
+        return int(value.strip().lower() in ('1', 'true', 'yes'))
+    return int(bool(value))
+
+
 @router.get("/activities")
-def list_activities(label: str = "", q: str = "", limit: int = 400):
+def list_activities(label: str = "", q: str = "", limit: int = Query(default=400, ge=1, le=400)):
+    # Direct internal callers do not receive FastAPI Query dependency defaults.
+    limit = limit if isinstance(limit, int) else 400
     df = database.get_activities()
     if df is None or df.empty:
         return {"items": [], "total": 0}
@@ -30,7 +38,8 @@ def list_activities(label: str = "", q: str = "", limit: int = 400):
     q_l = (q or "").strip().lower()
     rows = []
     for _, r in df.iterrows():
-        d = r.to_dict()
+        # Normalize pandas nulls BEFORE scoring/flag coercion, not after.
+        d = _clean(r.to_dict())
         verified = is_verified(d)
         if label_l == "VERIFIED_DRL":
             if not verified:
@@ -39,6 +48,8 @@ def list_activities(label: str = "", q: str = "", limit: int = 400):
             continue
         if q_l and q_l not in str(d.get("title") or "").lower():
             continue
+        if len(rows) >= limit:
+            break
         est = score_estimate.estimate_for_activity(d)
         aid = int(d.get("id") or 0)
         links = registration_links(d.get("raw_text") or d.get("description") or "")
@@ -64,9 +75,9 @@ def list_activities(label: str = "", q: str = "", limit: int = 400):
             "label": d.get("relevance_label"),
             "status": d.get("verification_status"),
             "is_verified": verified,
-            "missing_time": int(d.get("is_missing_time") or 0),
-            "missing_location": int(d.get("is_missing_location") or 0),
-            "missing_content": int(d.get("is_missing_content") or 0),
+            "missing_time": _flag(d.get("is_missing_time")),
+            "missing_location": _flag(d.get("is_missing_location")),
+            "missing_content": _flag(d.get("is_missing_content")),
             "url": d.get("post_url"),
             "registration_url": links[0] if links else None,
             "registration_links": links,

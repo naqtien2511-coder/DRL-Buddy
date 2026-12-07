@@ -1,9 +1,20 @@
 from types import SimpleNamespace
 import pytest
 from drl import crawler, database
-from drl.rss_crawler import RSS_SOURCES, RssFeedSource, parse_feed, ensure_sources
+from drl.rss_crawler import RssFeedSource, parse_feed, ensure_sources
 
-KEY, NAME, URL = RSS_SOURCES[0]
+# Exercise the reusable reader without re-enabling the removed live feed.
+KEY, NAME, URL = 'fixture_rss', 'Synthetic RSS', 'https://feed.example.test/rss.xml'
+
+
+@pytest.fixture(autouse=True)
+def isolated_adapter(monkeypatch):
+    import drl.rss_crawler as rss
+    catalog = ((KEY, NAME, URL),)
+    monkeypatch.setattr(rss, 'RSS_SOURCES', catalog)
+    monkeypatch.setattr(crawler, 'RSS_SOURCES', catalog)
+    monkeypatch.setitem(crawler.ALL_SOURCES, KEY, RssFeedSource(KEY, NAME, URL))
+    monkeypatch.setattr(crawler, 'SOURCE_CHOICES', [*crawler.SOURCE_CHOICES, (KEY, NAME)])
 XML = '''<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Test</title>
 <item><title>Workshop kiểm thử</title><link>https://www.facebook.com/test/posts/123</link><guid>test123</guid><pubDate>Mon, 30 Nov 2026 10:00:00 GMT</pubDate><description>Short</description><content:encoded><![CDATA[<p>Mời sinh viên tham gia workshop lúc 08h00 ngày 25/12/2026.</p><p>Đăng ký: <a href="https://forms.gle/synthetic">Tại đây</a></p><img src="https://example.test/image"><script>bad()</script>]]></content:encoded></item>
 <item><title>Duplicate</title><link>https://www.facebook.com/test/posts/123</link><description>Duplicate</description></item>

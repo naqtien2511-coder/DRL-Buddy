@@ -9,10 +9,42 @@ from xml.etree import ElementTree as ET
 from bs4 import BeautifulSoup
 from .article_media import safe_image_url,article_image
 
-RSS_SOURCES = (
+# The user removed this feed. Keep its identity only to retire saved rows
+# without deleting their posts, activities, attendance or source attribution.
+RETIRED_RSS_SOURCES = (
     ('math_youth_rss', 'Đoàn Khoa – Liên Chi Hội Toán - Tin học (RSS)',
      'https://rss.app/feeds/T7gM0hv4pxdmRErl.xml'),
 )
+RSS_SOURCES = ()
+
+
+def is_retired_source(row):
+    """Recognize saved/queued identities, including older source-type aliases."""
+    retired_keys = {s[0] for s in RETIRED_RSS_SOURCES}
+    if row.get('source_key') in retired_keys or row.get('source_type') in retired_keys:
+        return True
+    retired_urls = {(urlsplit(s[2]).hostname, urlsplit(s[2]).path.rstrip('/'))
+                    for s in RETIRED_RSS_SOURCES}
+    for field in ('source_url', 'url'):
+        try:
+            parsed = urlsplit(str(row.get(field) or ''))
+            if (parsed.hostname, parsed.path.rstrip('/')) in retired_urls:
+                return True
+        except ValueError:
+            pass
+    return False
+
+
+def retire_removed_sources(db_path=None):
+    """Idempotent soft retirement; never cascade-delete the user's history."""
+    from . import database
+    with database.transaction(db_path) as conn:
+        rows = conn.execute('SELECT id, source_type, url, connection_status FROM Sources').fetchall()
+        for row in rows:
+            if is_retired_source(dict(row)) and row['connection_status'] != 'REMOVED_BY_USER':
+                conn.execute("UPDATE Sources SET connection_status='REMOVED_BY_USER' WHERE id=?",
+                             (row['id'],))
+
 MAX_FEED_BYTES = 4 * 1024 * 1024
 CONTENT_NS = '{http://purl.org/rss/1.0/modules/content/}encoded'
 
@@ -105,5 +137,6 @@ class RssFeedSource:
 
 def ensure_sources(db_path=None):
     from . import database
+    retire_removed_sources(db_path)
     for key, name, url in RSS_SOURCES:
         database.create_source(name, url, source_type=key, connection_status='AUTO_CRAWL', db_path=db_path)

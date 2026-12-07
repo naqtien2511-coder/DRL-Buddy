@@ -5,7 +5,7 @@ import {articleOrigin,publishedDate} from "./articleMedia.mjs";
 import AnimatedDisclosure from "./AnimatedDisclosure.jsx";
 import ActivityMap from "./ActivityMap.jsx";
 import ActivityOverview from "./ActivityOverview.jsx";
-import { Award, CalendarDays, Clock3, MapPin, Building2, ArrowUpRight, Save, SlidersHorizontal, Check, CircleHelp } from "lucide-react";
+import { Award, CalendarDays, Clock3, MapPin, Building2, ArrowUpRight, Save, SlidersHorizontal, Check, CircleHelp, Search } from "lucide-react";
 
 function dateText(value) {
   if (!value) return "Chưa cập nhật";
@@ -13,7 +13,7 @@ function dateText(value) {
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleDateString("vi-VN") + (String(value).length > 10 ? ` · ${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}` : "");
 }
-export default function ActivityDetail({ activity: a, form, setForm, saving, onSave, titleRef, labels, statuses, statusText }) {
+export default function ActivityDetail({ activity: a, form, setForm, saving, onSave, onFindImage, imageStatus={}, titleRef, labels, statuses, statusText }) {
   const location = activityLocation(a.location, a.campus);
   const sc=a.scoring||{};
   const criterion=sc.criterion_number?`Tiêu chí ${sc.criterion_number}`:a.criterion_code?.replace("TC_", "Phần ")||"Chưa phân loại";
@@ -50,8 +50,12 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
           <a href={sc.source_url} target="_blank" rel="noopener noreferrer">Đọc quy chế gốc ↗</a>
         </AnimatedDisclosure>
       </section>}
+      {onFindImage&&<section className="activity-image-recovery" aria-label="Bổ sung ảnh hoạt động">
+        <button className="btn btn-ghost" type="button" onClick={onFindImage} disabled={imageStatus.busy}><Search size={15} aria-hidden="true"/>{imageStatus.busy?'Đang tìm ảnh…':a.image_url?'Cập nhật ảnh từ nguồn':'Tìm ảnh theo tiêu đề gốc'}</button>
+        <p role="status">{imageStatus.message||'Ưu tiên ảnh trong RSS; nếu thiếu, đối chiếu bài chính thức. Không dùng ảnh ngẫu nhiên.'}</p>
+      </section>}
       <div className="activity-content-split">
-      {a.image_url&&<figure className="activity-article-figure"><ActivityCover url={a.image_url} detail/><figcaption>Ảnh từ {articleOrigin(a)}{publishedDate(a.published_at)?` · Đăng ${publishedDate(a.published_at)}`:''}{source&&<a href={source} target="_blank" rel="noopener noreferrer">Xem bài gốc ↗</a>}</figcaption></figure>}
+      {a.image_url&&<figure className="activity-article-figure"><ActivityCover key={`${a.id}:${a.image_revision||0}`} url={a.image_url} detail/><figcaption>{a.image_method==='title_match'?'Ảnh đối chiếu theo tiêu đề gốc':`Ảnh từ ${articleOrigin(a)}`}{publishedDate(a.published_at)?` · Đăng ${publishedDate(a.published_at)}`:''}{(a.image_page_url||source)&&<a href={a.image_page_url||source} target="_blank" rel="noopener noreferrer">{a.image_method==='title_match'?'Xem nguồn ảnh':'Xem bài gốc'} ↗</a>}</figcaption></figure>}
       <div className="activity-detail-layout">
         <section className="detail-facts" aria-label="Thông tin hoạt động">
           <ActivityOverview key={a.id} activityId={a.id} source={source} activity={a} />

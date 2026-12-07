@@ -20,6 +20,9 @@ RSS_SOURCES = ()
 
 def is_retired_source(row):
     """Recognize saved/queued identities, including older source-type aliases."""
+    # Explicit manual imports are not an unattended catalog source.
+    if row.get('source_key') == 'rss-extension' or row.get('source_type') == 'rss-extension':
+        return False
     retired_keys = {s[0] for s in RETIRED_RSS_SOURCES}
     if row.get('source_key') in retired_keys or row.get('source_type') in retired_keys:
         return True

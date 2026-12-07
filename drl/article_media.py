@@ -40,3 +40,20 @@ def article_image(html,base,selectors='article,.field--name-body,[itemprop="arti
             url=safe_image_url(node.get(attr),base)
             if url:return url
     return ''
+
+
+def feed_item_image(item, content_html, base):
+    """RSS media/enclosure, Atom image enclosure, then embedded article markup."""
+    for node in item.iter():
+        local = node.tag.rsplit('}', 1)[-1].lower()
+        is_media = node.tag.startswith('{http://search.yahoo.com/mrss/}') and local in ('content', 'thumbnail')
+        kind = (node.get('type') or '').lower()
+        if is_media and (node.get('medium') == 'video' or kind.startswith(('video/', 'audio/'))):
+            continue
+        if is_media or local == 'enclosure' and kind.startswith('image/'):
+            candidate = safe_image_url(node.get('url'), base)
+            if candidate: return candidate
+        if local == 'link' and node.get('rel') == 'enclosure' and kind.startswith('image/'):
+            candidate = safe_image_url(node.get('href'), base)
+            if candidate: return candidate
+    return article_image(content_html, base, 'body')

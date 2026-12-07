@@ -114,3 +114,5 @@
 :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside.is-unresolved{background:var(--ui-inset);border-color:var(--ui-border)}
 :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside.is-unresolved .activity-score strong{font-size:16px;line-height:1.6;color:var(--type-description-ink)}
 :root .ocean-app .workspace-page .activity-brief-card .brief-fact-score[data-score-known="false"] [data-morph-part="score"]{font-size:16px;line-height:1.6;color:var(--type-description-ink)}
+
+.activity-image-recovery{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;padding:12px 0;margin-bottom:8px}.activity-image-recovery .btn{font-size:12px;flex-shrink:0}.activity-image-recovery p{font-size:12px;line-height:1.7;color:var(--type-description-ink);flex:1;min-width:min(250px,100%);margin:0}

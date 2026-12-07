@@ -136,16 +136,19 @@ def test_synthetic_feed_save_then_all_read_apis_remain_healthy(storage):
         json.dumps(response.json(), allow_nan=False)
 
 
-def test_removed_feed_input_rejected_before_network_or_writes(storage, monkeypatch):
+def test_manual_import_of_removed_catalog_feed_is_allowed(storage, monkeypatch):
     from backend import extension_service as service
-    def no_network(url):
-        pytest.fail('Retired URL must not perform DNS or network I/O')
-    monkeypatch.setattr(service, '_public_target', no_network)
-    client = TestClient(app)
-    for url in (URL, URL+'?ignored=1', URL+'#fragment'):
-        r = client.post('/api/v1/extension/feed', json={'url': url})
-        assert r.status_code == 410 and 'đã được gỡ' in r.json()['detail']
-    assert database.get_activities().empty
+    records=[dict(source_key='rss-extension', source_name=NAME, source_url=URL,
+                  url='https://school.test/manual-item',title='Workshop thử nghiệm',content='Mời tham gia workshop',image_url='https://school.test/poster.jpg')]
+    monkeypatch.setattr(service,'fetch_feed',lambda url:records)
+    client=TestClient(app)
+    r=client.post('/api/v1/extension/feed',json={'url':URL})
+    assert r.status_code==200 and r.json()['activities']==1
+    sources=client.get('/api/v1/crawler/sources').json()
+    assert KEY not in {s['key'] for s in sources['supported_sources']}
+    assert next(s for s in sources['sources'] if s['url']==URL)['connection_status'].startswith('MANUAL_ONLY')
+    ensure_sources()
+    assert database.get_sources().query('url == @URL').iloc[0].source_type=='rss-extension'
 
 
 def test_actual_feed_input_and_bad_feed_leave_other_apis_healthy(storage, monkeypatch):
@@ -189,7 +192,7 @@ def test_direct_app_lifespan_initializes_empty_database(tmp_path, monkeypatch):
         assert client.get('/api/v1/auth/me').status_code == 200
 
 
-def test_redirect_to_retired_feed_rejected_before_second_dns(storage, monkeypatch):
+def test_feed_redirect_still_has_bounded_limit(storage, monkeypatch):
     from backend import extension_service as service
     from urllib.parse import urlsplit
     import urllib3
@@ -202,5 +205,4 @@ def test_redirect_to_retired_feed_rejected_before_second_dns(storage, monkeypatc
     monkeypatch.setattr(urllib3, 'HTTPSConnectionPool', lambda *a, **k:
         SimpleNamespace(request=lambda *a, **k: response, close=lambda: None))
     r = TestClient(app).post('/api/v1/extension/feed', json={'url': 'https://feed.example.test/redirect'})
-    assert r.status_code == 410
-    assert calls == ['https://feed.example.test/redirect']
+    assert r.status_code == 422 and len(calls)==4

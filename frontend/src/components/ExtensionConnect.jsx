@@ -32,7 +32,9 @@ export default function ExtensionConnect({ compact = false }) {
     try {
       const url = new URL(feedUrl.trim());
       if (!["http:", "https:"].includes(url.protocol)) throw new Error("Dùng đường dẫn RSS / Atom HTTP(S) công khai.");
-      setResult(await api.post("/extension/feed", { url: url.href }));
+      const response = await api.post("/extension/feed", { url: url.href });
+      setResult(response);
+      window.dispatchEvent(new Event("activities:changed"));
     } catch (e) { setFeedError(e.message || "Không tải được feed."); }
     finally { setLoadingFeed(false); }
   };
@@ -41,10 +43,10 @@ export default function ExtensionConnect({ compact = false }) {
     <p className="extension-privacy">Mở popup extension và cấp quyền kết nối tới Web này khi được hỏi. Gói tải tại đây đã điền sẵn URL hiện tại; nếu đổi link Web, cập nhật lại URL trong popup. Chỉ quét sau khi bạn yêu cầu, không đọc mật khẩu hoặc cookie.</p>
     <form className="extension-feed" onSubmit={readFeed}>
       <label htmlFor="extension-feed-url"><Link2 size={16} aria-hidden="true" />Hoặc nhập link RSS / Atom trực tiếp</label>
-      <p>Dành cho nguồn có feed .xml hoặc /feed, không dùng link Facebook ở ô này.</p>
+      <p>Nhập feed .xml hoặc /feed. Ảnh trong RSS sẽ được giữ; nhập lại để bổ sung ảnh cho bài cũ, không nhân đôi hoạt động.</p>
       <div className="extension-feed-row"><input id="extension-feed-url" className="input" type="url" required value={feedUrl} onChange={e => setFeedUrl(e.target.value)} placeholder="https://example.edu.vn/feed.xml" disabled={loadingFeed} /><button className="btn btn-ghost" type="submit" disabled={loadingFeed || !feedUrl.trim()}>{loadingFeed ? "Đang đọc…" : "Đọc & lưu feed"}<ArrowRight size={15} /></button></div>
       {feedError && <p className="extension-error" role="alert">{feedError}</p>}
-      {result && <p className={result.errors?.length ? "extension-error" : "extension-success"} role="status">Đã thêm {result.inserted} bài · {result.duplicates} trùng · {result.activities} hoạt động.{result.errors?.length ? " Một số bài chưa phân tích được, hãy kiểm tra trong kho." : ""}</p>}
+      {result && <p className={result.errors?.length ? "extension-error" : "extension-success"} role="status">Đã thêm {result.inserted} bài · {result.duplicates} trùng · {result.activities} hoạt động · bổ sung ảnh cho {result.media_updated || 0} bài đã có.{result.errors?.length ? " Một số bài chưa phân tích được, hãy kiểm tra trong kho." : ""}</p>}
     </form>
   </>;
   return <section className={`card extension-connect ${compact ? "is-compact" : ""}`} aria-label="Smart DRL Extension 3-trong-1">

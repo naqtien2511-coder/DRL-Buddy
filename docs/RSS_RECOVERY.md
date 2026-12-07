@@ -1,3 +1,5 @@
+> **Lịch sử bản ab7738e.** Chính sách chặn nhập feed HTTP 410 dưới đây đã được bỏ theo yêu cầu tiếp theo: feed được gỡ khỏi tự quét nhưng vẫn nhập thủ công được. Xem [RSS và ảnh bài gốc](RSS_MEDIA_IMPORT.md) cho hành vi hiện tại.
+
 # Gỡ nguồn RSS và gia cố API Kho hoạt động
 
 ## Thay đổi

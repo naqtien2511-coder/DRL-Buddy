@@ -60,6 +60,8 @@ def list_activities(label: str = "", q: str = "", limit: int = Query(default=400
             **title_presentation(d.get("title")),
             "organizer": d.get("organizer"),
             "image_url": safe_image_url(d.get("image_url"),d.get("post_url") or "") or safe_image_url(d.get("post_image_url"),d.get("post_url") or ""),
+            "image_page_url": safe_image_url(d.get("image_page_url")),
+            "image_method": d.get("image_method"),
             "source_name": d.get("source_name"),
             "source_url": d.get("source_url"),
             "published_at": d.get("published_at"),
@@ -125,3 +127,13 @@ def update_activity(activity_id: int, req: ActivityUpdateIn) -> OkResponse:
             note=req.note,
         )
     return {"ok": True}
+
+
+@router.post("/activities/{activity_id}/image")
+def recover_image(activity_id: int):
+    if not database.get_activity(activity_id):
+        raise HTTPException(404, 'Không tìm thấy hoạt động.')
+    from backend.feed_media import recover_activity_image
+    image = recover_activity_image(activity_id)
+    return {'ok': True, 'found': bool(image), **(image or {}),
+            'message': 'Đã bổ sung ảnh từ nguồn phù hợp.' if image else 'Chưa tìm thấy ảnh đủ khớp với bài gốc. Giữ ảnh chờ để tránh gắn nhầm sự kiện.'}

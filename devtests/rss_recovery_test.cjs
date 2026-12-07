@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const base=process.env.BASE_URL||'http://127.0.0.1:20241';
  const response=await p.request.get(base+'/api/v1/crawler/sources');assert.equal(response.status(),200);
  const sources=await response.json();assert.equal(sources.supported_sources.length,7);
- assert.ok(!JSON.stringify(sources).includes('T7gM0hv4pxdmRErl'));
+ assert.ok(!JSON.stringify(sources.supported_sources).includes('T7gM0hv4pxdmRErl'),'removed feed stays out of automatic catalog');
  await p.addInitScript(()=>{sessionStorage.setItem('drl_buddy_bubble_entrance_v2','1');localStorage.setItem('drl_settings',JSON.stringify({theme:'light',pageAnim:false,introSound:false}));});
  await p.route('**/api/v1/**',r=>{const req=r.request(),key=new URL(req.url()).pathname.split('/api/v1/')[1];
   if(req.method()!=='GET'){writes.push(req.url());return r.fulfill({status:403,json:{detail:'No fixture writes'}});}
@@ -24,7 +24,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await p.locator('[data-nav-id="crawler"]').click();await p.locator('.crawler-source').first().waitFor();
  const extra=sources.sources.filter(s=>!sources.supported_sources.some(c=>c.key===s.source_type)).length;
  assert.equal(await p.locator('.crawler-source').count(),7+extra);
- assert.ok(!(await p.locator('.crawler-sources').innerText()).includes('rss.app'));
+ assert.ok(!sources.supported_sources.some(s=>s.key==='math_youth_rss'));
  const dir='/home/user/.cache/rss-recovery';fs.mkdirSync(dir,{recursive:true});
  for(const theme of ['light','dark'])for(const width of [1440,1024,768,390,320]){
   await p.setViewportSize({width,height:960});await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);await p.waitForTimeout(180);

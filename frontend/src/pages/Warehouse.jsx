@@ -141,6 +141,22 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
     };
   }, [sel, form, saving]);
 
+  const [imageStatus, setImageStatus] = useState({});
+  const findImage = async () => {
+    if (!sel || imageStatus.busy) return;
+    const id=sel.id;
+    setImageStatus({id,busy:true,message:'Đang kiểm tra RSS và đối chiếu tiêu đề gốc…'});
+    try {
+      const result=await api.post(`/activities/${id}/image`, {});
+      if(result.found){
+        const patch={image_url:result.image_url,image_page_url:result.image_page_url,image_method:result.image_method,image_revision:Date.now()};
+        setSel(current=>current?.id===id?{...current,...patch}:current);
+        setItems(current=>current?.map(row=>row.id===id?{...row,...patch}:row));
+      }
+      setImageStatus({id,busy:false,message:result.message});
+    } catch(e){setImageStatus({id,busy:false,message:e.message});}
+  };
+
   const load = useCallback(() => {
     const params = new URLSearchParams();
     if (label) params.set("label", label);
@@ -234,7 +250,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
           <button className="btn btn-ghost" onClick={requestBackToList} disabled={saving} title="Bạn cũng có thể bấm vùng trống bên ngoài khung để quay lại">
             <ArrowLeft size={17} className="text-ocean" /> Quay lại danh sách
           </button>
-          <ActivityDetail activity={sel} form={form} setForm={setForm} saving={saving} onSave={save} titleRef={detailTitle} labels={LABELS.slice(1)} statuses={STATUSES} statusText={STATUS_TEXT} />
+          <ActivityDetail activity={sel} form={form} setForm={setForm} saving={saving} onSave={save} onFindImage={findImage} imageStatus={imageStatus.id===sel.id?imageStatus:{}} titleRef={detailTitle} labels={LABELS.slice(1)} statuses={STATUSES} statusText={STATUS_TEXT} />
           <dialog ref={exitDialog} className="activity-exit-dialog" aria-labelledby="activity-exit-title">
             <h3 id="activity-exit-title">Bỏ thay đổi chưa lưu?</h3>
             <p>Nhãn, trạng thái hoặc ghi chú của bạn đã thay đổi. Quay lại lúc này sẽ không lưu các thay đổi đó.</p>

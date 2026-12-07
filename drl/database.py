@@ -260,6 +260,11 @@ def _migrate(conn) -> list[str]:
             conn.execute(f'ALTER TABLE {table} ADD COLUMN image_url TEXT')
             added.append(f'{table}.image_url')
 
+    for column in ('image_page_url', 'image_method'):
+        if column not in {row[1] for row in conn.execute('PRAGMA table_info(SourcePosts)')}:
+            conn.execute(f'ALTER TABLE SourcePosts ADD COLUMN {column} TEXT')
+            added.append(f'SourcePosts.{column}')
+
     # SQLite không ALTER được ràng buộc NOT NULL → dựng lại bảng nếu DB cũ
     # còn NOT NULL trên current_total_score. Không cho NULL thì không phân biệt
     # được "chưa đồng bộ điểm"với "0 điểm thật" — đúng lỗi người dùng báo.
@@ -756,7 +761,7 @@ def get_activities(include_demo: bool = True,
                    db_path: Optional[Path | str] = None) -> pd.DataFrame:
     sql = """
         SELECT a.*, p.url AS post_url, p.fetch_method, p.collected_at AS post_collected_at,
-               p.raw_text, p.published_at AS published_at, p.image_url AS post_image_url, s.name AS source_name, s.url AS source_url
+               p.raw_text, p.published_at AS published_at, p.image_url AS post_image_url, p.image_page_url, p.image_method, s.name AS source_name, s.url AS source_url
         FROM Activities a
         LEFT JOIN SourcePosts p ON p.id = a.source_post_id
         LEFT JOIN Sources s ON s.id = p.source_id

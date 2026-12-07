@@ -69,7 +69,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  await p.evaluate(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(ok,fail)=>{window.journeyGeoOK=ok;window.journeyGeoFail=fail;}}});});
  await p.getByRole('button',{name:'Dùng vị trí thiết bị'}).click();await p.getByRole('button',{name:'Xóa địa chỉ',exact:true}).click();await p.evaluate(()=>window.journeyGeoOK({coords:{latitude:10.75,longitude:106.66}}));
  assert.equal(await p.locator('#journey-home').inputValue(),'','late geolocation does not undo explicit clear');
- await p.getByRole('button',{name:'Dùng vị trí thiết bị'}).click();await p.evaluate(()=>window.journeyGeoOK({coords:{latitude:10.75,longitude:106.66}}));assert.equal(await p.locator('#journey-home').inputValue(),'10.750000,106.660000');
+ await p.getByRole('button',{name:'Dùng vị trí thiết bị'}).click();await p.evaluate(()=>window.journeyGeoOK({coords:{latitude:10.75,longitude:106.66}}));await p.waitForFunction(()=>document.querySelector('#journey-home')?.value==='10.750000,106.660000');assert.equal(await p.locator('#journey-home').inputValue(),'10.750000,106.660000');
  await p.getByRole('button',{name:'Dùng vị trí thiết bị'}).click();await p.evaluate(()=>window.journeyGeoFail({code:1}));assert.equal(await p.locator('#journey-home').inputValue(),'10.750000,106.660000','denied location preserves input');
  await p.getByRole('button',{name:'Xóa địa chỉ',exact:true}).click();assert.equal(await p.locator('#journey-home').inputValue(),'');assert.equal(await p.evaluate(()=>localStorage.getItem('drl_journey_v1:user:999')),null);assert.equal(await p.locator('.journey-timeline').count(),0);
  // Detail to journey hands off literal source fields, including room-only fallback.

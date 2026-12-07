@@ -92,23 +92,7 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
       <p className="sync-storage-note" role="status">{Number(syncStatus?.count)>0
         ? (accountUser?'Đã lưu theo tài khoản. Không cần nhập lại.':'Phiên khách: đăng nhập rồi nhập lại file để lưu.')
         : (accountUser?'Dữ liệu lưu riêng theo tài khoản.':'Đăng nhập trước để lưu dữ liệu theo tài khoản.')}</p>
-      <details ref={guideRef} id={guideId} className="sync-json-guide" open={guideOpen} onToggle={e=>{setGuideOpen(e.currentTarget.open);if(!e.currentTarget.open)setVideoOpen(false);}}>
-        <summary onClick={()=>{if(guideOpen)setVideoOpen(false);}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON từ portal HCMUS?</span><ChevronDown size={14} aria-hidden="true" /></summary>
-        <div className="sync-json-guide-content">
-          <p>Dùng <strong>Smart DRL Extension</strong> trên Chrome để xuất dữ liệu bạn đang xem thành file Schema 2.</p>
-          <div className="sync-tutorial-video">
-            <div className="sync-video-actions"><button type="button" className="sync-video-toggle" aria-expanded={videoOpen} aria-controls={`${guideId}-video`} onClick={()=>{setVideoError(false);setVideoOpen(value=>!value);}}>{videoOpen?<X size={16}/>:<Play size={16}/>}<span>{videoOpen?'Đóng video hướng dẫn':'Xem video hướng dẫn lấy file JSON'}</span></button><a className="sync-video-download" href="/tutorials/hcmus-json-guide.mp4" download="huong-dan-lay-file-json-hcmus.mp4"><Download size={14}/>Tải video</a></div>
-            {videoOpen&&<div id={`${guideId}-video`} className="sync-video-player"><video ref={videoRef} src="/tutorials/hcmus-json-guide.mp4" poster="/tutorials/hcmus-json-guide.jpg" controls playsInline preload="metadata" aria-label="Video hướng dẫn xuất file JSON từ HCMUS" aria-describedby={`${guideId}-video-help`} onError={()=>setVideoError(true)}>Trình duyệt chưa hỗ trợ phát video. Hãy dùng nút Tải video.</video><p id={`${guideId}-video-help`}>{videoError?'Chưa phát được video. Bạn có thể tải file hoặc mở bản gốc.':'Bấm phát để xem. Menu ⋮ có tốc độ phát, tải xuống và hình trong hình nếu trình duyệt hỗ trợ.'}</p><a className="sync-video-original" href="https://drive.google.com/file/d/1Dkv6CNLLC1w9XgYQ3ZkHoR48X-Hqql2p/view" target="_blank" rel="noopener noreferrer">Bản gốc Google Drive<ArrowUpRight size={13}/></a></div>}
-          </div>
-          <a className="sync-extension-download" href="/api/extension/download" download="smart-drl-extension.zip"><Download size={14} aria-hidden="true" />Tải Smart DRL Extension (.zip)</a>
-          <ol>
-            <li>Cài Smart DRL Extension trên Chrome/Edge. Giải nén → mở <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) → bật <strong>Developer mode</strong> → <strong>Load unpacked</strong>.</li>
-            <li>Tự đăng nhập <strong>HCMUS Portal</strong>, mở trang TKB hoặc điểm ĐRL. Bấm biểu tượng Extension → <strong>Quét trang</strong> → kiểm tra MSSV/học kỳ → <strong>Xuất hcmus_sync.json</strong>.</li>
-            <li>Quay lại đây, kéo thả file vừa tải vào khung bên trên để tự động đồng bộ. Hoặc chọn <strong>Copy JSON</strong> rồi dán bên dưới.</li>
-          </ol>
-          <p className="sync-guide-privacy">Không nhập mật khẩu HCMUS tại đây. Giữ file JSON riêng tư; ô dán trống sau đồng bộ không có nghĩa là mất dữ liệu.</p>
-        </div>
-      </details>
+
 
       <details className="sync-manual-entry"><summary>Dán JSON thủ công</summary><div className="sync-manual-content">
       <label className="sr-only" htmlFor="sync-json">Nội dung JSON</label>
@@ -125,6 +109,24 @@ export default function SyncCard({ onSynced, syncStatus, accountUser }) {
         <Zap size={15} /> {busy ? "Đang đồng bộ…" : "Đồng bộ nội dung JSON"}
       </button>
       </div></details>
+      <details ref={guideRef} id={guideId} className="sync-json-guide" data-testid="sync-file-guide" open={guideOpen} onToggle={e=>{setGuideOpen(e.currentTarget.open);if(!e.currentTarget.open)setVideoOpen(false);}}>
+        <summary aria-expanded={guideOpen} onClick={()=>{if(guideOpen)setVideoOpen(false);}}><CircleHelp size={15} aria-hidden="true" /><span>Cách lấy file JSON</span><ChevronDown size={14} aria-hidden="true" /></summary>
+        <div className="sync-json-guide-content">
+          <p>Dùng <strong>Smart DRL Extension</strong> trên Chrome để xuất dữ liệu bạn đang xem thành file Schema 2.</p>
+          <div className="sync-tutorial-video">
+            <div className="sync-video-actions"><button type="button" className="sync-video-toggle" aria-expanded={videoOpen} aria-controls={`${guideId}-video`} onClick={()=>{setVideoError(false);setVideoOpen(value=>!value);}}>{videoOpen?<X size={16}/>:<Play size={16}/>}<span>{videoOpen?'Đóng video hướng dẫn':'Xem video hướng dẫn lấy file JSON'}</span></button><a className="sync-video-download" href="/tutorials/hcmus-json-guide.mp4" download="huong-dan-lay-file-json-hcmus.mp4"><Download size={14}/>Tải video</a></div>
+            {videoOpen&&<div id={`${guideId}-video`} className="sync-video-player"><video ref={videoRef} src="/tutorials/hcmus-json-guide.mp4" poster="/tutorials/hcmus-json-guide.jpg" controls playsInline preload="metadata" aria-label="Video hướng dẫn xuất file JSON từ HCMUS" aria-describedby={`${guideId}-video-help`} onError={()=>setVideoError(true)}>Trình duyệt chưa hỗ trợ phát video. Hãy dùng nút Tải video.</video><p id={`${guideId}-video-help`}>{videoError?'Chưa phát được video. Bạn có thể tải file hoặc mở bản gốc.':'Bấm phát để xem. Menu ⋮ có tốc độ phát, tải xuống và hình trong hình nếu trình duyệt hỗ trợ.'}</p><a className="sync-video-original" href="https://drive.google.com/file/d/1Dkv6CNLLC1w9XgYQ3ZkHoR48X-Hqql2p/view" target="_blank" rel="noopener noreferrer">Bản gốc Google Drive<ArrowUpRight size={13}/></a></div>}
+          </div>
+          <a className="sync-extension-download" href="/api/extension/download" download="smart-drl-extension.zip"><Download size={14} aria-hidden="true" />Tải Smart DRL Extension (.zip)</a>
+          <ol>
+            <li>Cài Smart DRL Extension trên Chrome/Edge. Giải nén → mở <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) → bật <strong>Developer mode</strong> → <strong>Load unpacked</strong>.</li>
+            <li>Tự đăng nhập <strong>HCMUS Portal</strong>, mở trang TKB hoặc điểm ĐRL. Bấm biểu tượng Extension → <strong>Quét trang</strong> → kiểm tra MSSV/học kỳ → <strong>Xuất hcmus_sync.json</strong>.</li>
+            <li>Quay lại đây, kéo thả file vừa tải vào khung bên trên để tự động đồng bộ. Hoặc chọn <strong>Copy JSON</strong> rồi dán bên dưới.</li>
+          </ol>
+          <p className="sync-guide-privacy">Không nhập mật khẩu HCMUS tại đây. Giữ file JSON riêng tư; ô dán trống sau đồng bộ không có nghĩa là mất dữ liệu.</p>
+        </div>
+      </details>
+
       {msg && (
         <div role="status" aria-live="polite" className={`mt-3 rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
           msg.type === "ok" ? "bg-emerald-50 text-emerald-700" : msg.type === "err" ? "bg-red-50 text-red-700" : "bg-ocean-soft text-ocean-deep"

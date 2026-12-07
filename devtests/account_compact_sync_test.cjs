@@ -14,6 +14,11 @@ const assert=require('node:assert/strict');
   for(const width of [1440,1280,1100,1099,768,390,320]){
    await p.setViewportSize({width,height:1000});
    const a=await p.locator('.profile-card').boundingBox(),b=await p.locator('.sync-card').boundingBox();
+   const guide=p.getByTestId('sync-file-guide');
+   assert.ok(await guide.locator('summary').isVisible(),'file guide stays visible even when collapsed');
+   assert.equal(await guide.locator('summary').innerText(),'Cách lấy file JSON');
+   const manualBox=await p.locator('.sync-manual-entry').boundingBox(),guideBox=await guide.boundingBox();
+   assert.ok(guideBox.y>=manualBox.y+manualBox.height,'file guide is below manual JSON entry');
    // Two optional declaration cards + the explicitly taller JSON target have a new budget.
    if(width>=1100){assert.ok(Math.abs(a.height-b.height)<1);assert.ok(b.height<1050,`${theme}/${width} compact height ${b.height}`);}
    else assert.ok(b.y>=a.y+a.height);
@@ -27,5 +32,5 @@ const assert=require('node:assert/strict');
  await p.locator('.sync-json-guide > summary').click();assert.equal(await p.locator('.sync-json-guide').getAttribute('open'),null);assert.ok(Math.abs((await p.locator('.sync-card').boundingBox()).height-compact)<1,'closing restores compact geometry');
  await p.locator('.account-workspace').screenshot({path:'/home/user/previews/Buddy-account-compact-sync.png'});
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
- console.log(`PASS default closed for missing/zero/existing sync, compact ${compact}px vs expanded ${expanded}px, equal desktop heights, stacked mobile, both themes320–1440, help+video discoverable, close restores height, no API writes/errors`);
+ console.log(`PASS default closed for missing/zero/existing sync, compact ${compact}px vs expanded ${expanded}px, equal desktop heights, stacked mobile, both themes320–1440, file guide visible below manual JSON+video discoverable, close restores height, no API writes/errors`);
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1);});

@@ -78,6 +78,7 @@ RULES = [
 def reference():
  return dict(version=VERSION,source_url=SOURCE_URL,total_cap=100,group_caps_total=130,
   groups=[{**g,'rules':[r for r in RULES if r['code'].startswith(str(i)+'.')]} for i,g in enumerate(GROUPS,1)],
+  deduction_options=DEDUCTION_SPECS,
   deductions=[r for r in RULES if r['code'].startswith('6.')],
   classifications=[{'min':90,'label':'Xuất sắc'},{'min':80,'label':'Tốt'},{'min':65,'label':'Khá'}, {'min':50,'label':'Trung bình'},{'min':35,'label':'Yếu'},{'min':None,'label':'Kém'}],
   notes=['5 nhóm nội dung, 13 tiêu chí chi tiết; TC_1…TC_5 trong app là mã nhóm, không phải số tiêu chí trong PDF.',
@@ -100,3 +101,45 @@ def officer_bonus(profile):
         'Không cộng lại: bạn khai điểm này đã có trong điểm hiện tại/đồng bộ.' if eligible and status=='included' else
         'Chưa cộng: cần xác nhận điểm 4.7 chưa có trong dữ liệu hiện tại.' if eligible else
         'Chỉ Ban cán sự lớp được đánh giá hoàn thành tốt trở lên mới đủ điều kiện mục 4.7.'))
+
+# Numeric, auditable forecast rules; amounts are never accepted from the client.
+DEDUCTION_SPECS = [
+ dict(code='6.1',title='Thiếu / sai khảo sát bắt buộc',points=5,unit='đợt',max_count=1000),
+ dict(code='6.2',title='Chưa khai báo ngoại trú',points=15,unit='học kỳ',max_count=1),
+ dict(code='6.3',title='Không hoàn thành công tác cán bộ',points=5,unit='lần',max_count=1000),
+ dict(code='6.4',title='Chưa hoàn thành sinh hoạt công dân',points=20,unit='đợt',max_count=1000,
+      variants=[dict(value='absent',label='Thiếu nội dung',points=20),dict(value='report',label='Thiếu / chưa đạt bài thu hoạch',points=10)]),
+ dict(code='6.5',title='Kỷ luật khiển trách',points=10,unit='học kỳ quyết định',max_count=1),
+ dict(code='6.6',title='Kỷ luật cảnh cáo trở lên',points=20,unit='học kỳ quyết định',max_count=1),
+ dict(code='6.7',title='Đoàn viên không hoàn thành nhiệm vụ',points=5,unit='lần',max_count=1000),
+]
+
+
+def deduction_forecast(profile):
+ p=profile or {}
+ entries=p.get('deduction_entries') or []
+ if isinstance(entries,str):
+  import json
+  try: entries=json.loads(entries)
+  except (ValueError,TypeError): entries=[]
+ specs={s['code']:s for s in DEDUCTION_SPECS}
+ rows=[];seen=set()
+ for entry in entries if isinstance(entries,list) else []:
+  if not isinstance(entry,dict): continue
+  code=entry.get('code');spec=specs.get(code)
+  if not spec or code in seen: continue
+  count=entry.get('count',1)
+  if isinstance(count,bool) or not isinstance(count,int) or not 1<=count<=spec['max_count']: continue
+  rate=spec['points'];variant=entry.get('variant','absent')
+  if code=='6.4':
+   choices={v['value']:v['points'] for v in spec['variants']}
+   if variant not in choices: continue
+   rate=choices[variant]
+  seen.add(code)
+  rows.append(dict(code=code,title=spec['title'],count=count,rate=rate,points=rate*count,variant=variant if code=='6.4' else None))
+ total=sum(row['points'] for row in rows)
+ status=p.get('deduction_score_status','unknown')
+ return dict(entries=rows,declared_points=total,applied_points=total if status=='not_included' else 0,
+             score_status=status,source='SELF_DECLARED',official=False,
+             discipline_note=('Khiển trách: xếp loại không quá Khá.' if '6.5' in seen else '')+
+                (' Cảnh cáo: không quá Trung bình; đình chỉ/buộc thôi học: không đánh giá, cần đối chiếu quyết định.' if '6.6' in seen else ''))

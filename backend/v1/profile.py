@@ -35,7 +35,8 @@ def put_profile(body: StudentProfileIn) -> ProfileEnvelope:
         "score_type": score_type,
         "target_score": body.target_score or 0.0,
         "has_detailed_criteria": bool(old.get("has_detailed_criteria")),
-        **{k:getattr(body,k) for k in ('officer_role','officer_assessment','officer_score_status') if getattr(body,k) is not None},
+        **({'deduction_entries':[e.model_dump() for e in body.deduction_entries]} if body.deduction_entries is not None else {}),
+        **{k:getattr(body,k) for k in ('officer_role','officer_assessment','officer_score_status','deduction_score_status') if getattr(body,k) is not None},
     })
     return ProfileEnvelope(
         profile=database.latest_profile() or {},

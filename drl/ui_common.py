@@ -599,6 +599,8 @@ def apply_sync_payload(payload: dict, db_path=None) -> dict:
         "has_detailed_criteria": bool(progress_rows),
         # Any incoming score/detail may contain4.7, regardless of source label.
         # Timetable-only imports do not invalidate the existing declaration.
+        "deduction_score_status": ('unknown' if has_score or progress_rows else
+                                   old_profile.get('deduction_score_status','unknown')),
         "officer_score_status": ('unknown' if has_score or progress_rows else
                                  old_profile.get('officer_score_status','unknown')),
     }, db_path)

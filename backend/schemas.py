@@ -81,6 +81,21 @@ class SyncResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+class DeductionEntryIn(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    code: Literal['6.1','6.2','6.3','6.4','6.5','6.6','6.7']
+    count: int = Field(default=1, ge=1, le=1000, strict=True)
+    variant: Literal['absent','report'] = 'absent'
+
+    @model_validator(mode='after')
+    def semester_limits(self):
+        if self.code in ('6.2','6.5','6.6') and self.count != 1:
+            raise ValueError('Mục này chỉ tính một lần trong học kỳ quyết định.')
+        if self.code != '6.4' and self.variant != 'absent':
+            raise ValueError('Biến thể bài thu hoạch chỉ dùng cho mục 6.4.')
+        return self
+
+
 class StudentProfileIn(BaseModel):
     student_id: str = Field(min_length=1, max_length=32)
     semester: str = Field(min_length=1, max_length=32)
@@ -92,6 +107,15 @@ class StudentProfileIn(BaseModel):
     officer_role: Optional[Literal['none','class_committee','union_association','other']] = None
     officer_assessment: Optional[Literal['not_assessed','completed_well','completed_excellent','not_completed']] = None
     officer_score_status: Optional[Literal['unknown','included','not_included']] = None
+    deduction_entries: Optional[list[DeductionEntryIn]] = Field(default=None, max_length=7)
+    deduction_score_status: Optional[Literal['unknown','included','not_included']] = None
+
+    @field_validator('deduction_entries')
+    @classmethod
+    def unique_deductions(cls, value):
+        if value is not None and len({e.code for e in value}) != len(value):
+            raise ValueError('Mỗi mục điểm trừ chỉ khai một dòng.')
+        return value
 
     @field_validator("student_id", "semester")
     @classmethod

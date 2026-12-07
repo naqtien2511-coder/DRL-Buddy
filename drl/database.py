@@ -338,6 +338,9 @@ def init_db(db_path: Optional[Path | str] = None) -> Path:
         for col, default in [('officer_role','none'),('officer_assessment','not_assessed'),('officer_score_status','unknown')]:
             if col not in profile_cols:
                 conn.execute(f"ALTER TABLE StudentProfile ADD COLUMN {col} TEXT NOT NULL DEFAULT '{default}'")
+        for col,default in [('deduction_entries','[]'),('deduction_score_status','unknown')]:
+            if col not in profile_cols:
+                conn.execute(f"ALTER TABLE StudentProfile ADD COLUMN {col} TEXT NOT NULL DEFAULT '{default}'")
     return path
 
 
@@ -881,8 +884,16 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
         # Importing a new official score may already include item4.7. Require
         # confirmation again; retain role/assessment rather than deleting them.
         old=dict(row) if row else {}
+        score_changed=('current_total_score' in profile and _score_or_null(profile.get('current_total_score')) != _score_or_null(old.get('current_total_score')))
         reset_status=('officer_score_status' not in profile and
-                      (profile.get('has_detailed_criteria') or profile.get('score_type') in ('OFFICIAL','SYNCED',config.SCORE_TYPE_OFFICIAL)))
+                      (score_changed or profile.get('has_detailed_criteria') or profile.get('score_type') in ('OFFICIAL','SYNCED',config.SCORE_TYPE_OFFICIAL)))
+        deduction_entries=profile.get('deduction_entries',old.get('deduction_entries','[]'))
+        if not isinstance(deduction_entries,str):
+            deduction_entries=json.dumps(deduction_entries,ensure_ascii=False)
+        deduction_status=profile.get('deduction_score_status',old.get('deduction_score_status','unknown'))
+        if ('deduction_score_status' not in profile and
+            (score_changed or profile.get('has_detailed_criteria') or profile.get('score_type') in ('OFFICIAL','SYNCED',config.SCORE_TYPE_OFFICIAL))):
+            deduction_status='unknown'
         officer=(profile.get('officer_role',old.get('officer_role','none')),
                  profile.get('officer_assessment',old.get('officer_assessment','not_assessed')),
                  'unknown' if reset_status else profile.get('officer_score_status',old.get('officer_score_status','unknown')))
@@ -890,7 +901,7 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
             conn.execute(
                 """UPDATE StudentProfile SET full_name=?, faculty=?, current_total_score=?,
                        score_type=?, target_score=?, has_detailed_criteria=?, updated_at=?,
-                       officer_role=?, officer_assessment=?, officer_score_status=?
+                       officer_role=?, officer_assessment=?, officer_score_status=?, deduction_entries=?, deduction_score_status=?
                    WHERE owner_key=current_owner() AND id=?""",
                 (
                     profile.get("full_name", ""),
@@ -901,6 +912,7 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
                     1 if profile.get("has_detailed_criteria") else 0,
                     now,
                     *officer,
+                    deduction_entries,deduction_status,
                     int(row["id"]),
                 ),
             )
@@ -908,8 +920,8 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
         cur = conn.execute(
             """INSERT INTO StudentProfile(student_id, full_name, faculty, semester,
                    current_total_score, score_type, target_score, has_detailed_criteria, updated_at,
-                   officer_role, officer_assessment, officer_score_status, owner_key)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,current_owner())""",
+                   officer_role, officer_assessment, officer_score_status, deduction_entries, deduction_score_status, owner_key)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,current_owner())""",
             (
                 sid,
                 profile.get("full_name", ""),
@@ -921,9 +933,19 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
                 1 if profile.get("has_detailed_criteria") else 0,
                 now,
                 *officer,
+                deduction_entries,deduction_status,
             ),
         )
         return int(cur.lastrowid)
+
+
+def _profile_dict(row):
+    profile=row_to_dict(row)
+    if profile:
+        try: profile['deduction_entries']=json.loads(profile.get('deduction_entries') or '[]')
+        except (TypeError,ValueError): profile['deduction_entries']=[]
+        if not isinstance(profile['deduction_entries'],list): profile['deduction_entries']=[]
+    return profile
 
 
 def get_profile(student_id: str, semester: str | None = None,
@@ -941,7 +963,7 @@ def get_profile(student_id: str, semester: str | None = None,
                 "SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? ORDER BY updated_at DESC, id DESC LIMIT 1",
                 (student_id,),
             ).fetchone()
-        return row_to_dict(row)
+        return _profile_dict(row)
     finally:
         conn.close()
 
@@ -966,7 +988,7 @@ def update_profile_target(student_id: str, semester: str, target_score: float,
             return {}
         conn.execute("UPDATE StudentProfile SET target_score=?, updated_at=? WHERE owner_key=current_owner() AND id=?",
                      (target, utcnow_iso(), int(row["id"])))
-        return row_to_dict(conn.execute("SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND id=?", (int(row["id"]),)).fetchone())
+        return _profile_dict(conn.execute("SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND id=?", (int(row["id"]),)).fetchone())
 
 
 def latest_profile(db_path: Optional[Path | str] = None) -> dict:
@@ -975,7 +997,7 @@ def latest_profile(db_path: Optional[Path | str] = None) -> dict:
         row = conn.execute(
             "SELECT * FROM StudentProfile WHERE owner_key=current_owner() ORDER BY updated_at DESC, id DESC LIMIT 1"
         ).fetchone()
-        return row_to_dict(row)
+        return _profile_dict(row)
     finally:
         conn.close()
 

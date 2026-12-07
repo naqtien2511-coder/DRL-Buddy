@@ -103,6 +103,7 @@ export default function Dashboard({ onOpenWarehouse, onSummaryNavigate, onOpenAc
         onRefresh={() => load()}
         rows={d.progress_rows || []}
         totals={d.totals || {}}
+        deductions={d.deductions || {}}
         participationStats={stats}
         overflow={d.overflow || []}
         onExplore={onOpenWarehouse}

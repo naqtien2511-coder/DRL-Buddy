@@ -40,6 +40,7 @@ import "./readability-dashboard-account.css";
 import "./sync-drop-overlay.css";
 import "./readable-product-type.css";
 import "./interaction-polish.css";
+import "./regulation-adjustments.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 createRoot(document.getElementById("root")).render(

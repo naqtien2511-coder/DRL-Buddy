@@ -4,7 +4,7 @@
 
 - [PDF chính thức: QĐ 1028 ngày 04/09/2020 và sửa đổi QĐ 2739 ngày 12/12/2023](https://hcmus.edu.vn/wp-content/uploads/2026/06/QD-1028-2739-QC-DRL-2020_2023.pdf).
 - `drl/regulation.py` lưu bản tóm lược từng mục 1.1–6.7, điều kiện, sửa đổi 2023, xếp loại và ghi chú. Đây **không phải** văn bản thay thế PDF. Mục 5.2 giữ cảnh báo đối chiếu tên giải trong bản gốc, không đoán từ văn bản trích xuất.
-- Trang Quy chế có phần tra cứu độc lập với danh mục đã nhập; tìm được mã mục, điều kiện, mức điểm, điểm trừ; có liên kết PDF.
+- Trang Quy chế gộp quy tắc, trần điểm, minh chứng và tham chiếu thành một danh mục; không còn bảng lặp “Danh mục đang lưu”. Dữ liệu riêng vẫn được giữ và hiển thị trong hàng tương ứng; có tìm kiếm, bộ lọc điểm trừ và liên kết PDF.
 - `GET /api/v1/criteria` trả thêm `regulation`, giữ nguyên `items` để tương thích API cũ.
 
 ## Nhóm và điểm dự kiến
@@ -62,3 +62,44 @@ Kết quả kiểm tra bản cập nhật:
 - Build production và UI Playwright: đạt; khai báo → lưu → khôi phục → dự đoán; chọn “Đã tính” → không cộng lại; tra cứu 4.7/6.7; sáng/tối, 320–1440px. Hai bộ UI hồi quy compact account và disclosure/sync/tour cũng đạt.
 - Toàn bộ Python: **286 đạt, 7 lỗi đã có trước** ở xử lý ngày/thời lượng, crawler gate và fixture lộ trình phụ thuộc ngày; chưa sửa các lỗi ngoài phạm vi này. Không tuyên bố toàn bộ suite đều xanh.
 - Chưa xác minh triển khai Render hay chạy native Windows.
+
+
+## Bổ sung: giao diện hợp nhất và điểm trừ tự khai
+
+- Quy chế: một hàng cho mỗi nhóm, có biểu tượng, mã, trần điểm và mở rộng xem quy tắc + minh chứng. Các mục riêng không bị xóa khỏi DB.
+- Hồ sơ: hai thẻ tùy chọn **Công tác cán bộ lớp** / **Điểm trừ**, câu chữ ngắn; animation chiều cao cả mở lẫn đóng, xử lý bấm liên tục, hỗ trợ bàn phím, tắt chuyển động và reduced-motion.
+- Vùng thả JSON có chiều cao tối thiểu 262px desktop / 238px mobile, không phóng to chữ. Hai thẻ hồ sơ/JSON vẫn cao bằng nhau trên desktop.
+
+### Điểm trừ
+
+Người dùng chọn các mục 6.1–6.7, nhập số lần/đợt và xác nhận khoản trừ **chưa có trong dữ liệu**. Chưa rõ/đã tính: không trừ lại. Mọi mức điểm được tính phía server, không nhận số điểm tùy ý từ client.
+
+| Mục | Mức trừ | Số lượng |
+|---|---|---|
+| 6.1 Khảo sát bắt buộc thiếu/sai | 5đ/đợt | Nhập số đợt |
+| 6.2 Ngoại trú | 15đ/học kỳ | Một lần trong học kỳ |
+| 6.3 Không hoàn thành công tác cán bộ | 5đ/lần | Nhập số lần |
+| 6.4 Sinh hoạt công dân | Thiếu nội dung: 20đ; thiếu/không đạt thu hoạch: 10đ | Chọn một trường hợp và số đợt tương ứng |
+| 6.5 Khiển trách | 10đ | Học kỳ quyết định, một lần |
+| 6.6 Cảnh cáo trở lên | 20đ | Học kỳ quyết định, một lần |
+| 6.7 Đoàn viên không hoàn thành nhiệm vụ | 5đ/lần | Nhập số lần |
+
+Mỗi mã một dòng, không nhận mã lạ, số âm/lẻ/boolean hay mức điểm tự truyền. Số lần cần là số nguyên 1–1000 (giới hạn nhập liệu, không phải trần điểm trừ). Không tự suy ra vi phạm 6.3 chỉ vì cán sự “chưa đạt mức tốt”.
+
+Theo Điều 4.2–4, **cắt trần từng nhóm → cộng các nhóm và trừ vi phạm → chặn tổng trên ở 100**. Ví dụ 130 điểm sau trần nhóm −20 =110 →100, không phải100−20=80. Không tự đặt sàn0 vì PDF quy định điểm trừ không giới hạn; dự kiến chỉ có khoản trừ có thể là số âm. Giao diện không hiển thị vòng tiến độ âm; vẫn hiện giá trị và giải thích khoản trừ. Điểm dự kiến là nguồn độc lập, không lấy tổng đã đồng bộ làm nền để cộng/trừ chồng.
+
+Kỷ luật có ảnh hưởng xếp loại: khiển trách tối đa Khá, cảnh cáo tối đa Trung bình; đình chỉ/buộc thôi học không đánh giá. App nhắc điều kiện này, không tự xác nhận mức kỷ luật hoặc xếp loại chỉ từ khai báo.
+
+### Lưu trữ / API
+
+- Migration thêm `deduction_entries` (JSON trong SQLite, mảng khi trả API) và `deduction_score_status`; giữ dữ liệu/chủ tài khoản/học kỳ cũ.
+- `PUT /api/v1/profile` nhận danh sách `{code,count,variant}` và trạng thái `unknown|included|not_included`.
+- `GET /api/v1/dashboard` trả `deduction_options`, `deductions` (chi tiết theo mã, đơn giá, số lần, tổng khai/tổng áp dụng) và thống kê tiền trừ trong `totals`.
+- Đổi MSSV/học kỳ trên form sẽ xóa lựa chọn điểm trừ của bản nháp mới, không xóa hồ sơ học kỳ cũ. Đổi điểm/số lần/trường hợp phải xác nhận lại. Nhập JSON có điểm/bảng chi tiết mới giữ các mục đã khai nhưng đưa trạng thái về `unknown`; gói chỉ có TKB giữ xác nhận cũ. Cập nhật mục tiêu không thay khai báo.
+
+### Kiểm tra bản giao diện + điểm trừ
+
+- 116 kiểm thử tập trung: đạt (gồm 30 ca điểm trừ); build production và 3 kiểm thử Node phân bổ: đạt.
+- Playwright: hợp nhất đúng 6 hàng, tìm 4.7/lọc điểm trừ, animation mở/đóng/bấm liên tục/reduced-motion, thêm/sửa/khôi phục khoản trừ, không trừ lại khi đã tính; sáng/tối320–1440px: đạt.
+- Hồi quy JSON drop/recovery, tutorial/disclosure/sync, giao diện officer và compact account: đạt. Ngân sách chiều cao compact được cập nhật cho hai thẻ khai báo và vùng thả JSON dài hơn theo yêu cầu.
+- Toàn bộ Python: **316 đạt, 7 lỗi cũ ngoài phạm vi** (cùng các lỗi ngày/thời lượng, crawler gate và lộ trình phụ thuộc ngày đã ghi ở trên). Không có tuyên bố toàn suite xanh.

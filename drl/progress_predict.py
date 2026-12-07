@@ -25,7 +25,7 @@ from __future__ import annotations
 from typing import Iterable, Optional
 
 from . import config, database, score_estimate
-from .regulation import GROUPS, officer_bonus, VERSION
+from .regulation import GROUPS, officer_bonus, deduction_forecast, VERSION
 
 #: Nhãn dùng chung cho mọi con số do module này sinh ra.
 PREDICT_BADGE = "DỰ ĐOÁN"
@@ -125,6 +125,7 @@ def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
     if semester and profile.get('semester') != semester:
         profile = {}
     officer = officer_bonus(profile)
+    deductions = deduction_forecast(profile)
     if officer['applied_points'] and 'TC_4' in by_code:
         by_code['TC_4']['pred_min'] += officer['applied_points']
         by_code['TC_4']['pred_max'] += officer['applied_points']
@@ -171,13 +172,20 @@ def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
     return {
         "rows": framework,
         "officer_bonus": officer,
+        "deductions": deductions,
         "regulation_version": VERSION,
         "totals": {
-            "min": min(100.0,total_min),
-            "max": min(100.0,total_max),
-            "mid": round((min(100.0,total_min) + min(100.0,total_max)) / 2, 2),
-            "uncapped_min": total_min,
-            "uncapped_max": total_max,
+            "min": min(100.0,total_min-deductions['applied_points']),
+            "max": min(100.0,total_max-deductions['applied_points']),
+            "mid": round((min(100.0,total_min-deductions['applied_points']) + min(100.0,total_max-deductions['applied_points'])) / 2, 2),
+            "positive_min": total_min,
+            "positive_max": total_max,
+            "deductions": deductions['applied_points'],
+            "declared_deductions": deductions['declared_points'],
+            "deduction_status": deductions['score_status'],
+            "discipline_note": deductions['discipline_note'],
+            "uncapped_min": total_min-deductions['applied_points'],
+            "uncapped_max": total_max-deductions['applied_points'],
             "group_caps_total": capacity,
             "max_score": 100.0,
             "officer_bonus": officer['applied_points'],
@@ -194,6 +202,8 @@ def summarize(pred: dict) -> str:
     txt = f"{t['min']:g}–{t['max']:g}đ"if t["max"] > t["min"] else f"{t['min']:g}đ"
     cap = f" trên tổng {t['max_score']:g}đ"if t["max_score"] else ""
     n = t["n_activities"]
+    if t.get('deductions'):
+        return f"Dự đoán {txt}{cap} · đã trừ {t['deductions']:g}đ tự khai, chưa được trường xác nhận"
     if n == 0 and t.get("officer_bonus"):
         return f"Dự đoán {txt}{cap} · gồm khai báo cán bộ, chưa được trường xác nhận"
     if n == 0:

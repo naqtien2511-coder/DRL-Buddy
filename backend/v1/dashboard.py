@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from drl import config, database
+from drl.regulation import DEDUCTION_SPECS
 from drl import progress_predict as pp
 
 from ..deps import _clean
@@ -30,6 +31,8 @@ def dashboard():
         "progress_rows": pred.get("rows", []),
         "totals": pred.get("totals", {}),
         "officer_bonus": pred.get("officer_bonus", {}),
+        "deductions": pred.get("deductions", {}),
+        "deduction_options": DEDUCTION_SPECS,
         "regulation_version": pred.get("regulation_version"),
         "completed": pred.get("completed", []),
         "overflow": pred.get("overflow", []),

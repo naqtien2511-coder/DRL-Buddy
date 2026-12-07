@@ -1,0 +1,122 @@
+/* One regulation catalog and two small self-declaration cards. */
+.animated-disclosure{overflow:hidden;min-width:0;box-sizing:border-box}
+.animated-disclosure>summary{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;user-select:none;min-width:0}
+.animated-disclosure>summary::-webkit-details-marker{display:none}
+.animated-disclosure>summary::marker{content:''}
+.animated-disclosure>summary:focus-visible{outline:2px solid #2dd4bf;outline-offset:-3px;border-radius:14px}
+.disclosure-chevron{flex:none;margin-left:auto;color:var(--type-caption-ink,#64748b);transition:transform .28s cubic-bezier(.22,.8,.25,1)}
+.animated-disclosure[data-expanded="true"]>summary>.disclosure-chevron{transform:rotate(180deg)}
+.unified-regulation{--rule-tone:#38bdf8}
+.regulation-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.regulation-heading .studio-list-title{margin-top:4px}
+.regulation-eyebrow{font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--type-caption-ink,#64748b)}
+.regulation-heading p,.regulation-intro{font-size:12.5px;line-height:1.65;color:var(--type-caption-ink,#64748b);margin-top:6px}
+.regulation-heading .btn{flex:none}
+.regulation-cap-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:18px;padding:12px 14px;border:1px solid #14b8a62b;border-radius:12px;background:#14b8a60a;font-size:12.5px;color:var(--type-description-ink,#475569)}
+.regulation-cap-note b{margin-left:auto;color:var(--type-body-ink,#0f766e)}
+.regulation-intro{margin:10px 0 16px}
+.regulation-catalog{display:grid;gap:10px}
+.unified-regulation .regulation-group{border-color:var(--ui-border,rgba(148,163,184,.25));border-radius:16px;background:rgba(148,163,184,.025);transition:border-color .2s,background .2s}
+.unified-regulation .regulation-group:hover{border-color:color-mix(in srgb,var(--rule-tone) 42%,transparent)}
+.unified-regulation .regulation-group[data-expanded="true"]{border-color:color-mix(in srgb,var(--rule-tone) 36%,transparent);background:color-mix(in srgb,var(--rule-tone) 3%,transparent)}
+.unified-regulation .regulation-group>summary{padding:16px;justify-content:initial;gap:12px;font-size:14px;line-height:1.55}
+.regulation-group-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;color:var(--rule-tone);background:color-mix(in srgb,var(--rule-tone) 11%,transparent);border:1px solid color-mix(in srgb,var(--rule-tone) 19%,transparent)}
+.regulation-group-title{min-width:0;flex:1;display:grid;gap:3px}
+.regulation-group-title>small{color:var(--type-caption-ink,#64748b);font-size:11px;font-weight:650;letter-spacing:.035em}
+.regulation-group-title>b{font-size:14px;line-height:1.55;color:var(--type-body-ink,inherit);font-weight:700}
+.regulation-group-cap{display:grid;gap:2px;flex:none;text-align:right}
+.regulation-group-cap>b{font-size:18px;line-height:1.3;color:var(--rule-tone);font-weight:800;white-space:nowrap}
+.regulation-group-cap>small{font-size:10px;color:var(--type-caption-ink,#64748b)}
+.unified-regulation .disclosure-chevron{margin-left:0}
+.regulation-deductions{--rule-tone:#fb7185}
+.regulation-amendment{font-size:10px;color:var(--type-description-ink,#475569);padding:1px 7px;border:1px solid var(--ui-border,#cbd5e1);border-radius:6px}
+.unified-regulation .regulation-rule-code{color:var(--rule-tone);font-size:12px}
+.regulation-evidence{display:flex;align-items:flex-start;gap:9px;padding:15px 16px;border-top:1px solid var(--ui-border,rgba(148,163,184,.2));font-size:12.5px;line-height:1.7;color:var(--type-caption-ink,#64748b)}
+.regulation-evidence svg{flex:none;margin-top:3px;color:var(--rule-tone)}
+.regulation-evidence b{font-weight:650;color:var(--type-description-ink,#475569)}
+.regulation-evidence p{margin-top:4px}
+.regulation-notes{margin-top:14px;border-top:1px solid var(--ui-border,rgba(148,163,184,.2))}
+.regulation-notes>summary{padding:15px 2px 4px;font-size:12.5px;color:var(--type-description-ink,#475569)}
+.regulation-notes>.disclosure-body{padding:14px 2px 4px}
+.regulation-no-results{padding:22px 0;color:var(--type-caption-ink,#64748b);font-size:14px}
+.profile-adjustments{display:grid;gap:10px;min-width:0;margin-top:1px}
+.adjustments-eyebrow{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650;letter-spacing:.025em;color:var(--type-caption-ink,#64748b)}
+.adjustments-eyebrow small{margin-left:auto;font-weight:500;font-size:11px}
+.adjustment-card{--adjustment-tone:#14b8a6;border:1px solid var(--ui-border,rgba(148,163,184,.25));border-radius:15px;background:color-mix(in srgb,var(--adjustment-tone) 3%,transparent);transition:border-color .2s}
+.adjustment-card[data-expanded="true"]{border-color:color-mix(in srgb,var(--adjustment-tone) 36%,transparent)}
+.adjustment-card.deduction-declaration{--adjustment-tone:#fb7185}
+.adjustment-card>summary{padding:13px 12px;gap:9px;line-height:1.5}
+.adjustment-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--adjustment-tone) 11%,transparent);color:var(--adjustment-tone)}
+.adjustment-heading{flex:1;min-width:0;display:grid;gap:2px}
+.adjustment-heading b{font-size:13px;font-weight:700;line-height:1.6;color:var(--type-body-ink,inherit)}
+.adjustment-heading small{font-size:11px;color:var(--type-caption-ink,#64748b);font-weight:500}
+.adjustment-pill{flex:none;white-space:nowrap;font-size:10px;font-weight:650;border-radius:7px;padding:4px 6px;background:rgba(148,163,184,.07);color:var(--type-caption-ink,#64748b)}
+.adjustment-pill.is-active{background:color-mix(in srgb,var(--adjustment-tone) 13%,transparent);color:var(--type-body-ink,inherit)}
+.adjustment-card>.disclosure-body{padding:0 13px 14px}
+.adjustment-semester{padding:11px 0 12px;border-top:1px solid var(--ui-border,rgba(148,163,184,.2));font-size:12.5px;line-height:1.65;color:var(--type-caption-ink,#64748b)}
+.adjustment-fields{display:grid;gap:12px}
+.adjustment-card .fld{min-width:0;font-size:12.5px}
+.adjustment-card .fld>span{font-size:12.5px}
+.adjustment-card .input{width:100%;max-width:100%;min-width:0;font-size:14px}
+.adjustment-card .adjustment-result{display:flex;align-items:flex-start;gap:7px;padding:10px 11px;margin-top:12px;border-radius:10px;font-size:12.5px;line-height:1.65;background:color-mix(in srgb,var(--adjustment-tone) 6%,transparent);border:1px solid color-mix(in srgb,var(--adjustment-tone) 17%,transparent);color:var(--type-description-ink,#475569)}
+.adjustment-result svg{flex:none;margin-top:2px;color:var(--adjustment-tone)}
+.adjustments-footnote{font-size:12.5px;line-height:1.7;color:var(--type-caption-ink,#64748b);padding:0 2px}
+.deduction-picker{display:grid;gap:7px;margin-bottom:13px}
+.deduction-choice{border:1px solid var(--ui-border,rgba(148,163,184,.2));border-radius:11px;min-width:0;transition:background .2s,border-color .2s}
+.deduction-choice.is-selected{background:#fb718508;border-color:#fb718547}
+.deduction-choice-label{display:flex;align-items:flex-start;gap:10px;padding:11px;cursor:pointer}
+.deduction-choice-label>input{flex:none;width:16px;height:16px;margin-top:3px;accent-color:#e45b78}
+.deduction-choice-copy{display:grid;gap:4px;min-width:0;flex:1;font-size:12.5px;line-height:1.65}
+.deduction-choice-copy>b{font-weight:600;color:var(--type-body-ink,inherit)}
+.deduction-choice-copy>b>small{color:var(--type-caption-ink,#64748b);font-size:11px;margin-right:7px;font-weight:600}
+.deduction-choice-copy>span{font-size:11px;color:var(--type-caption-ink,#64748b)}
+.deduction-choice-controls{padding:0 11px 11px 37px;display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.deduction-choice-controls>.fld{width:100%}
+.deduction-counter{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--type-caption-ink,#64748b);flex-wrap:wrap}
+.deduction-counter>div{display:flex;align-items:center;border:1px solid var(--ui-border,#cbd5e1);border-radius:8px;overflow:hidden}
+.deduction-counter button{width:30px;height:32px;color:var(--type-body-ink,inherit);background:rgba(148,163,184,.06);font-size:16px}
+.deduction-counter button:disabled{opacity:.3}
+.deduction-counter input{appearance:textfield;-moz-appearance:textfield;min-width:0;width:42px;height:32px;background:transparent;border:0;text-align:center;color:var(--type-body-ink,inherit);font-size:14px}
+.deduction-counter input::-webkit-inner-spin-button{appearance:none}
+.deduction-line-total{margin-left:auto;white-space:nowrap;font-size:12px;color:var(--type-description-ink,#475569);padding-bottom:6px}
+.deduction-once{font-size:11px;color:var(--type-caption-ink,#64748b);align-self:center}
+.adjustment-caution{font-size:12.5px;line-height:1.7;margin-top:10px;color:var(--type-caption-ink,#64748b)}
+.forecast-deductions{display:flex;gap:10px;align-items:flex-start;margin:14px 20px 0;padding:13px 14px;border:1px solid #fb71852e;border-radius:13px;background:#fb718506;font-size:12.5px;line-height:1.7}
+.forecast-deduction-mark{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;background:#fb718515;color:#e75f7c;font-size:20px}
+.forecast-deductions b{color:var(--type-body-ink,inherit)}
+.forecast-deductions p{font-size:12px;color:var(--type-caption-ink,#64748b);margin-top:3px}
+/* Give the upload target real breathing room without enlarging the typography. */
+:root .ocean-app .account-refresh .sync-card .sync-dropzone{min-height:262px;justify-content:center;padding:32px 20px;gap:17px}
+:root .ocean-app .account-refresh .sync-card .sync-dropzone .sync-upload-icon{margin:0;width:50px;height:50px}
+:root .ocean-app .account-refresh .sync-card .sync-dropzone strong,
+:root .ocean-app .account-refresh .sync-card .sync-dropzone .sync-file-action{margin:0}
+@media(max-width:639px){
+ .unified-regulation .regulation-group>summary{padding:13px 11px;gap:9px}
+ .regulation-group-icon{width:32px;height:36px;border-radius:10px}
+ .regulation-group-title>b{font-size:13px}
+ .regulation-group-cap>b{font-size:16px}
+ .regulation-group-cap>small{font-size:9px}
+ .regulation-group-title>small{font-size:10px}
+ .regulation-heading{gap:8px;align-items:flex-start}
+ .regulation-heading .btn{padding:8px 10px;font-size:11px}
+ .regulation-heading p{font-size:11px}
+ .adjustment-card>summary{gap:7px;padding:12px 10px}
+ .adjustment-icon{width:29px;height:32px}
+ .adjustment-heading b{font-size:12.5px}
+ .adjustment-pill{font-size:9px;padding:3px 5px}
+ .adjustment-card .input,.deduction-counter input{font-size:16px}
+ :root .ocean-app .account-refresh .sync-card .sync-dropzone{min-height:238px;padding:28px 16px;gap:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-buddy-motion="on"] .adjustment-reveal{animation:disclosure-copy-in .24s ease-out both}
+}
+[data-buddy-motion="off"] .disclosure-chevron{transition:none}
+@media(prefers-reduced-motion:reduce){.disclosure-chevron{transition:none}}
+.forecast-deduction-details{margin-top:8px;min-width:0}
+.forecast-deduction-details>summary{font-size:12px;font-weight:600;gap:18px;color:var(--type-description-ink,#475569);padding:3px 0}
+.forecast-deduction-details .disclosure-body{padding-top:8px}
+.forecast-deduction-details li{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-top:1px solid #fb718522;padding:8px 0;font-size:12px}
+.forecast-deduction-details li>span{min-width:0}
+.forecast-deduction-details li>span>b{font-size:11px;margin-right:4px}
+.forecast-deduction-details li small{display:block;color:var(--type-caption-ink,#64748b);font-size:11px;margin-top:3px}
+.forecast-deduction-details li>b{white-space:nowrap}

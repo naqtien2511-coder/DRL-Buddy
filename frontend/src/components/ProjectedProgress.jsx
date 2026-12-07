@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, BookOpen, Check, HeartHandshake, Info, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
 
+import AnimatedDisclosure from "./AnimatedDisclosure.jsx";
 import DashboardStickerIcon from "./DashboardStickerIcon.jsx";
 
 import {forecastAllocation} from "./forecastAllocation.mjs";
@@ -18,7 +19,7 @@ const range = (min, max) => number(min) === number(max) ? fmt(min) : `${fmt(min)
 const remainingRange = (min, max) => min === max ? fmt(min) : `${fmt(min)} đến ${fmt(max)}`;
 const percent = (value, cap) => Math.min(100, Math.max(0, number(value) / cap * 100));
 
-export default function ProjectedProgress({ rows = [], totals = {}, participationStats = {}, overflow = [], onExplore, onRefresh }) {
+export default function ProjectedProgress({ rows = [], totals = {}, deductions = {}, participationStats = {}, overflow = [], onExplore, onRefresh }) {
   const detailId = useId();
   const [expanded, setExpanded] = useState({});
   const animations = useRef(new Map());
@@ -84,6 +85,7 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
 
       <p className="px-5 pt-3 text-xs leading-relaxed text-muted">Trần nhóm: 30 / 20 / 25 / 25 / 30 · tổng tối đa 100 điểm.</p>
       {number(totals.officer_bonus)>0&&<p className="px-5 pt-3 text-xs leading-relaxed text-muted" data-testid="officer-forecast">Gồm +10 điểm dự kiến nhóm 4, mục 4.7 từ khai báo cán sự lớp; áp dụng trần nhóm 25. Chưa được trường xác nhận, không cộng vào điểm đã đồng bộ.</p>}
+      {(number(totals.declared_deductions)>0)&&<div className="forecast-deductions" data-testid="deduction-forecast"><span className="forecast-deduction-mark">−</span><div><b>{number(totals.deductions)>0?`Đã trừ ${fmt(totals.deductions)}đ tự khai`:`${fmt(totals.declared_deductions)}đ điểm trừ chưa áp dụng`}</b><p>{totals.deduction_status==='not_included'?'Trừ sau trần nhóm, trước trần tổng 100. Chưa được trường xác nhận.':totals.deduction_status==='included'?'Đã có trong dữ liệu, không trừ lại.':'Chưa rõ đã tính hay chưa; cần xác nhận trong Hồ sơ.'}</p>{totals.discipline_note&&<p>{totals.discipline_note}</p>}{deductions.entries?.length>0&&<AnimatedDisclosure className="forecast-deduction-details" summary={<span>Xem {deductions.entries.length} mục đã khai</span>}><ul>{deductions.entries.map(entry=><li key={entry.code}><span><b>{entry.code}</b> {entry.title}{entry.code==='6.4'&&(entry.variant==='report'?' · bài thu hoạch':' · thiếu nội dung')}<small>{entry.count} × {entry.rate}đ</small></span><b>−{fmt(entry.points)}đ</b></li>)}</ul></AnimatedDisclosure>}</div></div>}
       <div className="forecast-breakdown">
         <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
           <div className="forecast-legend" aria-label="Chú giải khoảng dự đoán"><span><i className="legend-solid" />Mức thấp</span><span><i className="legend-range" />Khoảng ước tính</span></div>
@@ -117,7 +119,7 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
             );
           })}
         </div>
-        {count === 0 && !number(totals.officer_bonus) && <div className="forecast-empty"><p className="text-sm font-bold text-ink">Bắt đầu từ hoạt động đầu tiên</p><p className="mt-1 text-xs leading-relaxed text-muted">Đánh dấu “Đã tham gia” trong Kho hoạt động để cập nhật dự đoán theo từng nhóm.</p>{onExplore && <button className="forecast-explore" onClick={() => onExplore()}>Mở Kho hoạt động <ArrowUpRight size={15} /></button>}</div>}
+        {count === 0 && !number(totals.officer_bonus) && !number(totals.deductions) && <div className="forecast-empty"><p className="text-sm font-bold text-ink">Bắt đầu từ hoạt động đầu tiên</p><p className="mt-1 text-xs leading-relaxed text-muted">Đánh dấu “Đã tham gia” trong Kho hoạt động để cập nhật dự đoán theo từng nhóm.</p>{onExplore && <button className="forecast-explore" onClick={() => onExplore()}>Mở Kho hoạt động <ArrowUpRight size={15} /></button>}</div>}
         {overflow.length > 0 && <p className="mt-4 text-xs leading-relaxed text-muted">{overflow.length} nhóm có điểm vượt trần; dự đoán hiển thị đã được giới hạn theo mức tối đa của nhóm.</p>}
       </div>
       <div className="forecast-disclaimer"><Info size={15} className="shrink-0" /><p>Đây là khoảng điểm ước tính, không phải điểm chính thức. Kết quả phụ thuộc minh chứng và phê duyệt của nhà trường.</p></div>

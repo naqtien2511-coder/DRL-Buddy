@@ -14,7 +14,8 @@ const assert=require('node:assert/strict');
   for(const width of [1440,1280,1100,1099,768,390,320]){
    await p.setViewportSize({width,height:1000});
    const a=await p.locator('.profile-card').boundingBox(),b=await p.locator('.sync-card').boundingBox();
-   if(width>=1100){assert.ok(Math.abs(a.height-b.height)<1);assert.ok(b.height<850,`${theme}/${width} compact height ${b.height}`);}
+   // Two optional declaration cards + the explicitly taller JSON target have a new budget.
+   if(width>=1100){assert.ok(Math.abs(a.height-b.height)<1);assert.ok(b.height<1050,`${theme}/${width} compact height ${b.height}`);}
    else assert.ok(b.y>=a.y+a.height);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
@@ -22,7 +23,7 @@ const assert=require('node:assert/strict');
  await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>document.documentElement.dataset.theme='dark');
  const compact=(await p.locator('.sync-card').boundingBox()).height;
  await p.locator('.sync-guide-quick').click();assert.notEqual(await p.locator('.sync-json-guide').getAttribute('open'),null);await p.getByRole('button',{name:'Xem video hướng dẫn lấy file JSON',exact:true}).waitFor();
- const expanded=(await p.locator('.sync-card').boundingBox()).height;assert.ok(expanded>compact+150);
+ const expanded=(await p.locator('.sync-card').boundingBox()).height;assert.ok(expanded>compact);assert.ok((await p.locator('.sync-json-guide-content').boundingBox()).height>150);
  await p.locator('.sync-json-guide > summary').click();assert.equal(await p.locator('.sync-json-guide').getAttribute('open'),null);assert.ok(Math.abs((await p.locator('.sync-card').boundingBox()).height-compact)<1,'closing restores compact geometry');
  await p.locator('.account-workspace').screenshot({path:'/home/user/previews/Buddy-account-compact-sync.png'});
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);

@@ -6,12 +6,13 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from backend.schemas import ProfileTargetIn
 from backend.v1 import profile as routes
-from drl import database
+from drl import database, config
 
 
 @pytest.fixture
-def db(tmp_path):
+def db(tmp_path, monkeypatch):
     path = tmp_path / 'goal.sqlite'
+    monkeypatch.setattr(config,'DB_PATH',path)
     database.init_db(path)
     return path
 

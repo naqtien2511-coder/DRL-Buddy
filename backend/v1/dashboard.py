@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from drl import config, database
 from drl.regulation import DEDUCTION_SPECS
 from drl import progress_predict as pp
+from drl.profile_goals import goal_forecast
 
 from ..deps import _clean
 
@@ -26,6 +27,7 @@ def dashboard():
         "stats": stats,
         "sync_status": database.profile_sync_status(profile.get("student_id"), profile.get("semester")),
         "profile": profile,
+        "goal_forecast":goal_forecast(profile),
         "score_type_labels": config.SCORE_TYPE_LABELS,
         "summary": pp.summarize(pred),
         "progress_rows": pred.get("rows", []),

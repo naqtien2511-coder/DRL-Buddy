@@ -127,6 +127,7 @@ class StudentProfileIn(BaseModel):
 
 
 class ProfileEnvelope(BaseModel):
+    goal_forecast: dict[str, Any] = Field(default_factory=dict)
     profile: dict[str, Any]
     score_type_labels: dict[str, str]
 

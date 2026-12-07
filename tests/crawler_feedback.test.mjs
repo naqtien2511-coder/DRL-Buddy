@@ -15,7 +15,9 @@ test('maintenance preserves zero, real counters, missing/error responses', () =>
   assert.match(maintenanceFeedback('purge',{result:{deleted:12}}), /xóa 12 hoạt động đã qua ngày kết thúc/);
   assert.match(maintenanceFeedback('merge',{result:{groups_merged:3,rows_deleted:7}}), /3 nhóm.*7 bản ghi/);
   assert.match(maintenanceFeedback('merge',{result:{groups_merged:0,rows_deleted:0}}), /0 nhóm.*0 bản ghi/);
-  assert.match(maintenanceFeedback('purge',{}), /chưa trả số/);
+  const missing=maintenanceFeedback('purge',{});
+  assert.match(missing,/Các mục chưa rõ ngày kết thúc được giữ lại/);
+  assert.doesNotMatch(missing,/xóa \d+ hoạt động/,'missing counter must not become an invented number');
   assert.throws(() => maintenanceFeedback('merge',{ok:false}), /chưa hoàn tất/);
 });
 test('only shorten explicit known room/address and retain full original', () => {

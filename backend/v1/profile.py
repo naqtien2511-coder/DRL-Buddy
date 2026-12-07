@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 
 from drl import config, database
+from drl.profile_goals import goal_forecast
 
 from ..schemas import ProfileEnvelope, StudentProfileIn, ProfileTargetIn
 
@@ -14,6 +15,7 @@ router = APIRouter(tags=["profile"])
 def get_profile() -> ProfileEnvelope:
     return ProfileEnvelope(
         profile=database.latest_profile() or {},
+        goal_forecast=goal_forecast(database.latest_profile() or {}),
         score_type_labels=config.SCORE_TYPE_LABELS,
     )
 
@@ -40,6 +42,7 @@ def put_profile(body: StudentProfileIn) -> ProfileEnvelope:
     })
     return ProfileEnvelope(
         profile=database.latest_profile() or {},
+        goal_forecast=goal_forecast(database.latest_profile() or {}),
         score_type_labels=config.SCORE_TYPE_LABELS,
     )
 
@@ -49,4 +52,4 @@ def patch_profile_target(body: ProfileTargetIn) -> ProfileEnvelope:
     profile = database.update_profile_target(body.student_id, body.semester, body.target_score)
     if not profile:
         raise HTTPException(status_code=409, detail="Cần có hồ sơ sinh viên và học kỳ trước khi lưu mục tiêu.")
-    return ProfileEnvelope(profile=profile, score_type_labels=config.SCORE_TYPE_LABELS)
+    return ProfileEnvelope(profile=profile, goal_forecast=goal_forecast(profile), score_type_labels=config.SCORE_TYPE_LABELS)

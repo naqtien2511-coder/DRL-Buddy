@@ -306,14 +306,14 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                     </span>
                     <span className="activity-aside">
                       <span className="activity-score"><Award size={16} aria-hidden="true" /><strong data-morph-part="score">{it.score_range || "Chưa rõ"}</strong></span>
-                      <span className="activity-score-caption">điểm dự kiến</span>
+                      <span className="activity-score-caption">{it.scoring?.known ? (it.scoring.rule_code?`Mục ${it.scoring.rule_code} · có điều kiện`:it.scoring.label) : it.scoring?"Cần đối chiếu PDF":"điểm dự kiến"}</span>
                       <span className="activity-open">Chi tiết <ArrowUpRight size={14} aria-hidden="true" /></span>
                     </span>
                   </button>
                   <div className="activity-entry-footer">
                       <span className="activity-tags">
                         <span className={`activity-label ${LABEL_BADGES[it.label] || "b-candidate"}`}>{LABEL_TEXT[it.label] || it.label || "Chưa phân loại"}</span>
-                        {it.criterion_code && <span className="activity-criterion" data-criterion={it.criterion_code}>{it.criterion_code.replace("TC_", "Tiêu chí ")}</span>}
+                        {it.criterion_code && <span className="activity-criterion" data-criterion={it.criterion_code}>{it.criterion_code.replace("TC_", "Nhóm ")}</span>}
                         {!it.done && <span className={`activity-status status-${it.status?.toLowerCase()}`}><span className="status-dot" />{STATUS_TEXT[it.status] || it.status || "Chưa xác minh"}</span>}
                       </span>
                   <div className="activity-entry-actions">

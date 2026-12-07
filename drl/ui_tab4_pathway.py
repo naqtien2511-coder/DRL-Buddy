@@ -123,8 +123,7 @@ def _cost_param_controls() -> dict:
 def _prediction_demo() -> None:
     """Demo dự đoán điểm cho hoạt động MỚI / chưa công bố."""
     st.subheader("Dự đoán điểm cho HOẠT ĐỘNG MỚI / chưa công bố")
-    st.caption("Mô hình tuyến tính minh bạch theo đặc trưng (loại hình, đơn vị tổ chức, "
-               "thời lượng, có đăng ký). Hệ số công khai trong `score_estimate.PREDICT_COEF`.")
+    st.caption("Đối chiếu mục quy chế PDF và điều kiện; chưa đủ căn cứ thì không tự gán điểm.")
     c1, c2, c3 = st.columns([2, 1.3, 1])
     title = c1.text_input("Tên hoạt động mới", value="Cuộc thi Ý tưởng khởi nghiệp sinh viên",
                           key="pred_title")
@@ -137,14 +136,14 @@ def _prediction_demo() -> None:
         })
         col_a, col_b, col_c, col_d = st.columns(4)
         with col_a:
-            ui.cost_card("Điểm kỳ vọng (trung vị)", pred["mid"], "đ",
-                         f"khoảng {pred['min']:g}–{pred['max']:g}đ")
+            ui.cost_card("Mức theo quy chế", pred["mid"] if pred["known"] else "Chưa rõ", "đ",
+                         score_estimate.format_range(pred["min"],pred["max"]))
         with col_b:
             ui.cost_card("Loại hình nhận diện", pred["activity_type"])
         with col_c:
             ui.cost_card("Độ khó ước lượng", f"{pred['difficulty']}/5")
         with col_d:
-            ui.cost_card("Nguồn", "Mô hình dự đoán")
+            ui.cost_card("Nguồn", pred["label"])
         st.caption(f"Đặc trưng dùng: {pred['features']}")
 
 
@@ -215,7 +214,7 @@ def render() -> None:
     cs_max = cost_summary["gross_total_score_max"]
     m1, m2, m3, m4, m5 = st.columns(5)
     m1.metric("Tổng điểm ƯỚC LƯỢNG lộ trình", f"+{_rng(cs_min, cs_max)}",
-              help="Điểm mỗi hoạt động là ước lượng 3–5đ (bài đăng trường không công bố điểm).")
+              help="Điểm theo mục PDF có điều kiện, chưa được trường công nhận.")
     m2.metric("Giá trị ròng (điểm − chi phí)", f"{cost_summary['gross_net_value']:g}đ",
               help="Tổng điểm trừ đi chi phí đánh đổi (thời gian + khoảng cách + độ khó).")
     m3.metric("Tổng chi phí đánh đổi", f"{cost_summary['gross_cost_points']:g}đ",
@@ -243,7 +242,7 @@ def render() -> None:
         elif aid and st.button(f"Tôi đã tham gia (#{aid})", key=f"route_done_{aid}",
                                width="stretch"):
             database.mark_activity_done(aid, student_id=profile["student_id"])
-            st.toast(f"Đã cộng dự đoán 3–5đ của hoạt động #{aid} vào tiến độ.")
+            st.toast(f"Đã cập nhật dự kiến theo quy chế của hoạt động #{aid}.")
             st.rerun()
 
     # ---- Bảng phân tích chi phí ----

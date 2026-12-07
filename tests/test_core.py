@@ -278,6 +278,7 @@ def _synthetic_case():
          "is_missing_content": 0, "is_missing_score": 0, "verification_status": "ADMIN_APPROVED"},
     ]
     import pandas as pd
+    for a in activities: a["score_estimate_source"]="ADMIN_SET"  # Explicit solver fixture, not inferred PDF credit.
     return pd.DataFrame(activities), pd.DataFrame(schedule)
 
 
@@ -323,6 +324,7 @@ def test_criterion_cap_respected():
          "criterion_code": "TC_3", "is_missing_time": 0, "is_missing_location": 0,
          "is_missing_content": 0, "is_missing_score": 0, "verification_status": "ADMIN_APPROVED"},
     ])
+    activities["score_estimate_source"]="ADMIN_SET"  # Test graph caps independently of NLP.
     candidates, _, conflicts = pathway.prepare_candidates(
         activities, pd.DataFrame([]), include_past=True)
     assert len(candidates) == 3 and not conflicts
@@ -1320,9 +1322,9 @@ def test_score_estimate_default_range():
     from drl import score_estimate as se
 
     est = se.estimate_for_activity({})
-    assert est["min"] == config.SCORE_ESTIMATE_MIN == 3.0
-    assert est["max"] == config.SCORE_ESTIMATE_MAX == 5.0
-    assert est["source"] == config.SCORE_ESTIMATE_SOURCE_DEFAULT
+    assert est["min"] is None
+    assert est["max"] is None
+    assert est["source"] == "REGULATION_UNRESOLVED"
 
 
 def test_score_estimate_from_post_is_still_range():
@@ -1330,17 +1332,17 @@ def test_score_estimate_from_post_is_still_range():
     from drl import score_estimate as se
 
     est = se.estimate_for_activity({"expected_score": 4})
-    assert est["min"] < est["max"], "phải là khoảng, không phải 1 số"
-    assert est["source"] == config.SCORE_ESTIMATE_SOURCE_POST
+    assert est["min"] is None and est["max"] is None, "posted amount alone does not establish PDF eligibility"
+    assert est["source"] == "REGULATION_UNRESOLVED"
 
 
 def test_total_range_sums_both_bounds():
-    """Cộng nhiều hoạt động → cộng cả hai cận (3 HĐ = 9–15đ)."""
+    """Hoạt động chưa rõ mục quy chế không được tự cộng3–5đ."""
     from drl import score_estimate as se
 
     total = se.total_range([{}, {}, {}])
-    assert total["min"] == 9.0
-    assert total["max"] == 15.0
+    assert total["min"] == 0.0
+    assert total["max"] == 0.0
     assert total["n"] == 3
 
 
@@ -1353,7 +1355,7 @@ def test_missing_score_does_not_block_pathway():
     from drl import pathway
 
     acts = pd.DataFrame([{
-        "id": 1, "title": "Hội thảo không ghi điểm",
+        "id": 1, "title": "Hội thảo kỹ năng không ghi điểm",
         "start_time": "2026-12-01 09:00", "end_time": "2026-12-01 11:00",
         "location": "Hội trường I", "campus": "NVC",
         "relevance_label": config.LABEL_POTENTIAL,
@@ -1365,7 +1367,7 @@ def test_missing_score_does_not_block_pathway():
     }])
     cands, rejected, _ = pathway.prepare_candidates(acts, pd.DataFrame())
     assert len(cands) == 1, f"hoạt động bị loại oan: {rejected}"
-    assert cands[0]["_score_min"] == 3.0
+    assert cands[0]["_score_min"] == 0.0
     assert cands[0]["_score_max"] == 5.0
 
 
@@ -1374,7 +1376,7 @@ def test_pathway_without_criteria_catalog_still_returns_activities():
     from drl import pathway
 
     acts = pd.DataFrame([
-        {"id": i, "title": f"Hoạt động {i}",
+        {"id": i, "title": f"Hội thảo kỹ năng {i}",
          "start_time": f"2026-12-0{i} 09:00", "end_time": f"2026-12-0{i} 11:00",
          "location": "Hội trường", "campus": "NVC",
          "relevance_label": config.LABEL_POTENTIAL,
@@ -1413,7 +1415,7 @@ def test_pathway_still_respects_criteria_ceiling():
 
 
 def test_activities_display_shows_range_not_single_number():
-    """Bảng hiển thị phải ghi '3–5đ', không phải một con số như thể chắc chắn."""
+    """Bảng cũ3–5 phải hiển thị thiếu căn cứ nếu chưa rõ mục PDF."""
     from drl import ui_common
 
     df = pd.DataFrame([{
@@ -1422,8 +1424,7 @@ def test_activities_display_shows_range_not_single_number():
     }])
     shown = ui_common.activities_to_display_df(df)
     score_cell = str(shown["Điểm (ước lượng)"].iloc[0])
-    assert "–" in score_cell, f"phải là khoảng, nhận được {score_cell!r}"
-    assert "3" in score_cell and "5" in score_cell
+    assert score_cell == "Chưa đủ căn cứ", "Legacy3–5 bounds must not masquerade as PDF credit"
 
 
 # ---------------------------------------------------------------------------
@@ -1629,12 +1630,12 @@ def test_marking_done_adds_estimate_to_right_group(tmp_path):
     assert database.mark_activity_done(aid, db_path=db) is True
     pred = pp.predict_progress(db)
     by_code = {r["criterion_code"]: r for r in pred["rows"]}
-    assert by_code["TC_3"]["pred_min"] == 3.0
-    assert by_code["TC_3"]["pred_max"] == 5.0
-    assert by_code["TC_3"]["n_activities"] == 1
-    for code in ("TC_1", "TC_2", "TC_4", "TC_5"):
+    assert by_code["TC_1"]["pred_min"] == 0.0
+    assert by_code["TC_1"]["pred_max"] == 5.0
+    assert by_code["TC_1"]["n_activities"] == 1
+    for code in ("TC_3", "TC_2", "TC_4", "TC_5"):
         assert by_code[code]["pred_min"] == 0, f"{code} không được tự có điểm"
-    assert pred["totals"]["min"] == 3 and pred["totals"]["max"] == 5
+    assert pred["totals"]["min"] == 0 and pred["totals"]["max"] == 5
 
     # Đánh dấu lần 2 không nhân đôi điểm
     assert database.mark_activity_done(aid, db_path=db) is False
@@ -1658,7 +1659,7 @@ def test_predicted_progress_never_exceeds_group_cap(tmp_path):
         database.mark_activity_done(aid, db_path=db)
     pred = pp.predict_progress(db)
     tc4 = next(r for r in pred["rows"] if r["criterion_code"] == "TC_4")
-    assert tc4["pred_min"] == 25.0 and tc4["pred_max"] == 25.0
+    assert tc4["pred_min"] == 0.0 and tc4["pred_max"] == 25.0
     assert pred["totals"]["max"] <= 100
     assert pred["overflow"], "phải báo rõ nhóm nào bị cắt phần vượt trần"
 
@@ -1671,10 +1672,10 @@ def test_predicted_progress_ignores_official_score(tmp_path):
     database.init_db(db)
     database.upsert_profile({"student_id": "00000001", "semester": "HK1_2026_2027",
                              "current_total_score": 0, "target_score": 90}, db)
-    aid = _mk_act(db, "TÌNH NGUYỆN MÙA HÈ XANH", "TC_3")
+    aid = _mk_act(db, "HIẾN MÁU NHÂN ĐẠO", "TC_4")
     database.mark_activity_done(aid, db_path=db)
     pred = pp.predict_progress(db)
-    assert pred["totals"]["min"] == 3.0, "chỉ tính hoạt động đã đánh dấu"
+    assert pred["totals"]["min"] == 0.0 and pred["totals"]["max"] == 10.0, "Điểm hiến máu có điều kiện, không trộn điểm chính thức"
     assert database.latest_profile(db)["current_total_score"] == 0.0
 
 

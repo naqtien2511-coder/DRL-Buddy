@@ -202,11 +202,14 @@ def prepare_candidates(activities_df: pd.DataFrame,
         item["_start"] = start
         item["_end"] = end
         item["_campus"] = act.get("campus") or "NVC"
-        # Điểm của hoạt động LUÔN là ước lượng (bài đăng không công bố điểm).
-        # Không có điểm trong bài → vẫn lấy khoảng mặc định 3–5đ, KHÔNG loại.
+        # Lộ trình dùng điểm theo PDF có điều kiện; chưa rõ mục thì không tự tối ưu bằng điểm bịa.
         est = score_estimate.estimate_for_activity(act)
+        if not est.get('known'):
+            rejected_missing.append({'id':act.get('id'),'title':act.get('title'),'reason':'Chưa đủ căn cứ quy đổi điểm theo PDF: '+est['reason']})
+            continue
+        item['criterion_code']=est.get('criterion_code') or act.get('criterion_code')
         item["_score"] = est["mid"]
-        item["_score_min"] = est["min"]
+        item["_score_min"] = 0 if est.get("conditional",True) else est["min"]
         item["_score_max"] = est["max"]
         item["_score_source"] = est["source"]
         item["_verified"] = (
@@ -216,7 +219,15 @@ def prepare_candidates(activities_df: pd.DataFrame,
         candidates.append(item)
 
     candidates.sort(key=lambda a: (a["_start"], a["_end"]))
-    return candidates, rejected_missing, conflicts
+    unique=[];survey_seen=False
+    for candidate in candidates:
+        rule=score_estimate.estimate_for_activity(candidate).get('rule_code')
+        if rule=='2.2' and survey_seen:
+            rejected_missing.append({'id':candidate.get('id'),'title':candidate.get('title'),'reason':'Mục2.2 chỉ tính một lần/học kỳ.'})
+            continue
+        if rule=='2.2': survey_seen=True
+        unique.append(candidate)
+    return unique, rejected_missing, conflicts
 
 
 # ---------------------------------------------------------------------------

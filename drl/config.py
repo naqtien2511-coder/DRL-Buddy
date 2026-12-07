@@ -149,13 +149,9 @@ CAMPUS_ALIASES = [
 # ---------------------------------------------------------------------------
 # Điểm ĐRL của một HOẠT ĐỘNG: luôn là ƯỚC LƯỢNG, không phải sự thật
 # ---------------------------------------------------------------------------
-# Bài đăng của trường/Đoàn/Khoa gần như KHÔNG BAO GIỜ ghi "hoạt động này được
-# bao nhiêu điểm rèn luyện". Điểm chỉ được chốt sau khi có danh sách điểm danh
-# và Hội đồng/Phòng CTSV duyệt trên hcmus.drl.vn. Thông lệ mỗi hoạt động được
-# cộng khoảng 3–5 điểm tuỳ quy mô và tiêu chí.
-#
-# Vì vậy app KHÔNG được coi điểm trích từ bài đăng là sự thật, và cũng KHÔNG
-# được loại hoạt động chỉ vì bài đăng không ghi điểm.
+# Live scoring: drl.activity_scoring đối chiếu PDF, chưa rõ mục thì không gán điểm.
+# Giữ constant/source cũ để đọc dữ liệu lịch sử và tái lập thí nghiệm; không còn
+# dùng3–5 mặc định cho Kho, dự kiến hoặc lộ trình hiện hành.
 SCORE_ESTIMATE_MIN = 3.0 # điểm ước lượng thấp nhất cho 1 hoạt động
 SCORE_ESTIMATE_MAX = 5.0 # điểm ước lượng cao nhất cho 1 hoạt động
 SCORE_ESTIMATE_SOURCE_DEFAULT = "DEFAULT_RANGE"
@@ -169,9 +165,7 @@ SCORE_ESTIMATE_LABELS = {
     SCORE_ESTIMATE_SOURCE_PREDICTED: "Dự đoán mô hình (hoạt động mới)",
 }
 SCORE_ESTIMATE_NOTE = (
-    "Điểm của một hoạt động **luôn là ước lượng** (thường 3–5đ), vì bài đăng của "
-    "trường không công bố điểm chính thức. Điểm chính thức chỉ có sau khi Phòng CTSV "
-    "duyệt trên hcmus.drl.vn."
+    "Điểm được đối chiếu quy chế PDF, có điều kiện và cần minh chứng. Chưa đủ căn cứ thì chưa gán điểm; điểm chính thức chỉ có sau khi trường duyệt."
 )
 
 WARNING_TOTAL_SCORE_ONLY = (
@@ -186,7 +180,7 @@ WARNING_SCORE_NOT_SYNCED = (
 )
 
 DISCLAIMER = (
-    "Tiến độ trong app là **DỰ ĐOÁN** (3–5đ mỗi hoạt động), không phải điểm chính thức. "
+    "Tiến độ trong app là **DỰ KIẾN THEO QUY CHẾ**, phụ thuộc điều kiện và minh chứng; không phải điểm chính thức. "
     "Điểm chính thức do Phòng Công tác Sinh viên – HCMUS quyết định theo quy chế hiện hành "
     "trên hcmus.drl.vn."
 )

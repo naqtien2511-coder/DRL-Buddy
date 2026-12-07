@@ -8,7 +8,8 @@ một mô hình dự đoán, không phải bản sao của trang trường:
 
 1. Khung tiêu chí chỉ giữ **5 nhóm thật** của trang trường, mỗi nhóm có
    **điểm tối đa** (30/20/25/25/30; tổng cuối không quá 100đ).
-2. Mỗi hoạt động được gán **một khoảng điểm dự đoán** (thông lệ 3–5đ).
+2. Hoạt động được đối chiếu mục PDF; chưa rõ mục thì chưa cộng điểm.
+   Mức có điều kiện đóng góp khoảng0–mức quy chế, không phải điểm đã được duyệt.
 3. Khi sinh viên bấm **"Đã tham gia"**, khoảng điểm đó được cộng dồn vào đúng
    nhóm tiêu chí của hoạt động → tiến độ cập nhật ngay.
 4. Cộng dồn **không bao giờ vượt điểm tối đa** của nhóm.
@@ -70,7 +71,7 @@ def _framework(db_path=None) -> list[dict]:
 
 def _activity_range(act: dict) -> tuple[float, float]:
     est = score_estimate.estimate_for_activity(act)
-    return float(est["min"]), float(est["max"])
+    return (0.0 if est.get("conditional",True) else float(est["min"] or 0)), float(est["max"] or 0)
 
 
 def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
@@ -99,9 +100,15 @@ def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
 
     completed_rows: list[dict] = []
     unknown_code_rows: list[dict] = []
+    semester_rules_seen=set()
     for act in acts:
+        estimate=score_estimate.estimate_for_activity(act)
         lo, hi = _activity_range(act)
-        code = str(act.get("criterion_code") or "").strip()
+        code = str(estimate.get('criterion_code') or act.get("criterion_code") or "").strip()
+        repeat=estimate.get('rule_code') in semester_rules_seen
+        if estimate.get('rule_code')=='2.2':
+            semester_rules_seen.add('2.2')
+            if repeat: lo=hi=0.0
         item = {
             "activity_id": int(act["id"]),
             "title": str(act.get("title") or f"Hoạt động #{act['id']}"),
@@ -109,6 +116,9 @@ def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
             "min": lo,
             "max": hi,
             "start_time": act.get("start_time"),
+            "rule_code":estimate.get('rule_code'),
+            "score_known":estimate['known'],
+            "score_note":'Mục2.2 chỉ tính một lần trong học kỳ.' if repeat else estimate['reason'],
         }
         completed_rows.append(item)
         if code not in by_code:
@@ -190,6 +200,7 @@ def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
             "max_score": 100.0,
             "officer_bonus": officer['applied_points'],
             "n_activities": len(completed_rows),
+            "n_unresolved_scores":sum(not row["score_known"] for row in completed_rows),
         },
         "completed": sorted(completed_rows, key=lambda r: str(r.get("start_time") or "")),
         "overflow": overflow,

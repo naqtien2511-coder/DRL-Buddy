@@ -74,7 +74,7 @@ PROBLEM_DEFINITION = {
         "tổng điểm rèn luyện kỳ vọng (mục tiêu ĐRL) ĐỒNG THỜI lượng hóa và gánh "
         "các chi phí đánh đổi (thời gian, khoảng cách giữa cơ sở, độ khó) vào cùng "
         "một hàm mục tiêu có trọng số — thay vì chỉ đếm điểm. Điểm kỳ vọng s_i lấy "
-        "từ khoảng ước lượng (3–5đ) hoặc từ mô hình dự đoán với hoạt động mới."
+        "từ mức quy chế PDF có điều kiện; chưa rõ mục thì chưa gán điểm."
     ),
 }
 
@@ -311,10 +311,8 @@ def solve_optimization(db_path=None, student_id: Optional[str] = None,
         "candidates_enriched": enriched,
         "prediction_model": {
             "description": (
-                "Hoạt động MỚI / chưa công bố điểm được dự đoán bằng mô hình tuyến "
-                "tính theo đặc trưng (loại hình, đơn vị tổ chức, thời lượng, có đăng "
-                "ký). Hệ số trong score_estimate.PREDICT_COEF."),
-            "coefficients": score_estimate.PREDICT_COEF,
+                "Hoạt động được đối chiếu mục quy chế PDF và điều kiện. Chưa rõ mục/điều kiện thì không gán điểm để tối ưu."),
+            "policy": "PDF_CONDITIONAL",
             "example": predict_new_activity({"title": "Hội thi Olympic Tin học",
                                              "organizer": "Đoàn trường HCMUS",
                                              "duration_minutes": 240,

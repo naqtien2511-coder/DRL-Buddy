@@ -51,6 +51,7 @@ def optimize(req: OptimizeRequest):
             "titles": [a.get("title") for a in result["net_selection"]["activities"]],
         }),
         "excluded_conflicts": _clean(result["excluded_conflicts"]),
+        "excluded_missing": _clean(result.get("excluded_missing",[])),
         "prediction_model": _clean(result.get("prediction_model")),
     }
 

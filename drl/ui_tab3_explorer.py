@@ -96,10 +96,10 @@ def _verify_panel(activity_id: int) -> None:
             sc_a, sc_b = st.columns(2)
             est = score_estimate.estimate_for_activity(record)
             new_min = sc_a.number_input("Ước lượng thấp", min_value=0.0, max_value=30.0,
-                                        value=float(est["min"]), step=0.5,
+                                        value=float(est["min"] or 0), step=0.5,
                                         key=f"v_score_min_{activity_id}")
             new_max = sc_b.number_input("Ước lượng cao", min_value=0.0, max_value=30.0,
-                                        value=float(est["max"]), step=0.5,
+                                        value=float(est["max"] or 0), step=0.5,
                                         key=f"v_score_max_{activity_id}")
             if new_max < new_min:
                 st.error("Ước lượng cao phải ≥ ước lượng thấp.")

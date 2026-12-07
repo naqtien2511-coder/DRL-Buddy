@@ -1,3 +1,4 @@
+import {profileGoalForecast} from "./profileGoalForecast.mjs";
 import ProfileAdjustments from "./ProfileAdjustments.jsx";
 import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
 import { useEffect, useId, useRef, useState } from "react";
@@ -23,7 +24,7 @@ const profileValues=profile=>({
 });
 
 /** Thẻ hồ sơ + THANH TIẾN ĐỘ: Điểm hiện tại / Mục tiêu (90). */
-export default function ProfileCard({ profile, labels, onSaved, loading=false, accountUser, deductionOptions=[] }) {
+export default function ProfileCard({ profile, labels, onSaved, loading=false, accountUser, goalContext={}, deductionOptions=[] }) {
   const toast = useToast();
   const hintId=useId(),studentRef=useRef(null),semesterRef=useRef(null);
   const [missing,setMissing]=useState([]);
@@ -42,8 +43,8 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
 
   const set = (k) => (e) => {const value=e.target.value;setF(x=>({...x,[k]:value,...(['student_id','semester','current_total_score'].includes(k)?{officer_score_status:'unknown',deduction_score_status:'unknown',...(['student_id','semester'].includes(k)?{officer_assessment:'not_assessed',deduction_entries:[]}:{})}:{})}));if(value.trim())setMissing(keys=>keys.filter(key=>key!==k));};
 
-  const score = Number(f.current_total_score) || 0;
   const target = Number(f.target_score) || 90;
+  const goal=profileGoalForecast(f,deductionOptions,f.student_id===profile?.student_id&&f.semester===profile?.semester?goalContext.group4_current:null);
 
   const save = async () => {
     if(loading||saving)return;
@@ -87,7 +88,7 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
         </div>
       </header>
 
-      <ScoreCompletion score={score} target={target} />
+      <ScoreCompletion score={goal.score} target={target} baseScore={goal.base_score} adjustments={goal} />
 
       <div className="profile-fields mt-5 grid gap-4">
         <div className="grid gap-3 sm:grid-cols-2">

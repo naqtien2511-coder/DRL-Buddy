@@ -55,16 +55,16 @@ def _save_report(raw_text: str, url: str, fetch_method: str, report: dict,
         "start_time": act.get("start_time"),
         "end_time": act.get("end_time"),
         "registration_deadline": act.get("registration_deadline"),
-        # Điểm hoạt động = ƯỚC LƯỢNG dạng khoảng 3–5đ (xem drl/score_estimate.py)
-        **score_estimate.estimate_fields(act),
+        # Điểm theo mục PDF khi đủ dữ kiện; chưa rõ thì giữ trống.
+        **score_estimate.estimate_fields({**act,"description":raw_text}),
         "criterion_code": act.get("criterion_code"),
         "relevance_label": report["relevance_label"],
         "verification_status": report["drl_assessment"].get("status", config.VERIFY_NONE),
         "is_missing_time": int(bool(flags.get("is_missing_time"))),
         "is_missing_location": int(bool(flags.get("is_missing_location"))),
         "is_missing_content": int(bool(flags.get("is_missing_content"))),
-        # Mọi hoạt động đều có ước lượng điểm → không còn khái niệm "thiếu điểm"
-        "is_missing_score": 0,
+        # Giữ hoạt động chưa rõ mục trong Kho; không bịa điểm.
+        "is_missing_score": int(not score_estimate.estimate_for_activity({**act,"description":raw_text})["known"]),
         "ai_explanation": (
             f"{report['drl_assessment'].get('reason', '')}\n\n"
             f"**Vì sao nhãn này?**{report['relevance_reason']}"

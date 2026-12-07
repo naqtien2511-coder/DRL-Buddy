@@ -387,11 +387,7 @@ ACTIVITY_DISPLAY_COLUMNS = {
 }
 
 def activities_to_display_df(df: pd.DataFrame) -> pd.DataFrame:
-    """Bảng hiển thị. Điểm của hoạt động LUÔN hiện dạng khoảng (vd "3–5đ").
-
-    Bài đăng của trường không công bố điểm chính thức; app chỉ ước lượng theo
-    thông lệ 3–5đ/hoạt động, nên không được hiện một con số như thể chắc chắn.
-    """
+    """Bảng hiển thị điểm theo mục PDF hoặc chưa đủ căn cứ; không mặc định3–5đ."""
     from . import score_estimate
 
     out_df = df.copy()

@@ -10,9 +10,9 @@ export default function ProfileAdjustments({value:f,onChange:setF,deductionOptio
   const officer=eligible&&f.officer_score_status==='not_included';
   const entries=f.deduction_entries||[];
   const total=entries.reduce((sum,e)=>{const rule=deductionOptions.find(r=>r.code===e.code);return sum+(rule?(rule.variants?.find(v=>v.value===e.variant)?.points??rule.points)*e.count:0);},0);
-  const editOfficer=(key,value)=>setF(x=>({...x,[key]:value,officer_score_status:'unknown',...(key==='officer_role'?{officer_assessment:'not_assessed'}:{})}));
-  const editEntry=(code,patch)=>setF(x=>({...x,deduction_score_status:'unknown',deduction_entries:x.deduction_entries.map(e=>e.code===code?{...e,...patch}:e)}));
-  const toggle=code=>setF(x=>({...x,deduction_score_status:'unknown',deduction_entries:x.deduction_entries.some(e=>e.code===code)?x.deduction_entries.filter(e=>e.code!==code):[...x.deduction_entries,{code,count:1,variant:'absent'}]}));
+  const editOfficer=(key,value)=>setF(x=>({...x,[key]:value,officer_score_status:key==='officer_role'?'unknown':x.officer_score_status==='not_included'?'not_included':'unknown',...(key==='officer_role'?{officer_assessment:'not_assessed'}:{})}));
+  const editEntry=(code,patch)=>setF(x=>({...x,deduction_score_status:x.deduction_score_status==='not_included'?'not_included':'unknown',deduction_entries:x.deduction_entries.map(e=>e.code===code?{...e,...patch}:e)}));
+  const toggle=code=>setF(x=>({...x,deduction_score_status:x.deduction_score_status==='not_included'?'not_included':'unknown',deduction_entries:x.deduction_entries.some(e=>e.code===code)?x.deduction_entries.filter(e=>e.code!==code):[...x.deduction_entries,{code,count:1,variant:'absent'}]}));
   return <div className="profile-adjustments">
     <div className="adjustments-eyebrow"><ShieldCheck size={13}/><span>Khai báo thêm</span><small>Tùy chọn</small></div>
     <AnimatedDisclosure className="adjustment-card officer-declaration" data-testid="officer-declaration" summary={<><span className="adjustment-icon"><Users size={18}/></span><span className="adjustment-heading"><b>Công tác cán bộ lớp</b><small>Nhóm 4 · mục 4.7</small></span><span className={`adjustment-pill ${officer?'is-active':''}`}>{officer?'+10đ':'+10đ tối đa'}</span></>}>

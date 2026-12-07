@@ -382,6 +382,7 @@ def api_activities(label: str = "", q: str = "", limit: int = 400):
             "end_time": d.get("end_time"),
             "registration_deadline": d.get("registration_deadline"),
             "score_range": score_estimate.format_range(est["min"], est["max"]),
+            "scoring": est,
             "criterion_code": d.get("criterion_code"),
             "label": d.get("relevance_label"),
             "status": d.get("verification_status"),

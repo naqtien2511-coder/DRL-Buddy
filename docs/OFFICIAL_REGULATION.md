@@ -95,7 +95,7 @@ Kỷ luật có ảnh hưởng xếp loại: khiển trách tối đa Khá, cả
 - Migration thêm `deduction_entries` (JSON trong SQLite, mảng khi trả API) và `deduction_score_status`; giữ dữ liệu/chủ tài khoản/học kỳ cũ.
 - `PUT /api/v1/profile` nhận danh sách `{code,count,variant}` và trạng thái `unknown|included|not_included`.
 - `GET /api/v1/dashboard` trả `deduction_options`, `deductions` (chi tiết theo mã, đơn giá, số lần, tổng khai/tổng áp dụng) và thống kê tiền trừ trong `totals`.
-- Đổi MSSV/học kỳ trên form sẽ xóa lựa chọn điểm trừ của bản nháp mới, không xóa hồ sơ học kỳ cũ. Đổi điểm/số lần/trường hợp phải xác nhận lại. Nhập JSON có điểm/bảng chi tiết mới giữ các mục đã khai nhưng đưa trạng thái về `unknown`; gói chỉ có TKB giữ xác nhận cũ. Cập nhật mục tiêu không thay khai báo.
+- Đổi MSSV/học kỳ trên form sẽ xóa lựa chọn điểm trừ của bản nháp mới, không xóa hồ sơ học kỳ cũ. Đổi điểm nền phải xác nhận lại. Sửa số lần/trường hợp trong bản nháp đã xác nhận **chưa tính** giữ xác nhận để cập nhật trực tiếp; nếu trước đó **đã tính**, chuyển về chưa rõ để tránh coi mục vừa thêm/sửa cũng đã nằm trong điểm nền. Nhập JSON có điểm/bảng chi tiết mới giữ các mục đã khai nhưng đưa trạng thái về `unknown`; gói chỉ có TKB giữ xác nhận cũ. Cập nhật mục tiêu không thay khai báo.
 
 ### Kiểm tra bản giao diện + điểm trừ
 
@@ -103,3 +103,8 @@ Kỷ luật có ảnh hưởng xếp loại: khiển trách tối đa Khá, cả
 - Playwright: hợp nhất đúng 6 hàng, tìm 4.7/lọc điểm trừ, animation mở/đóng/bấm liên tục/reduced-motion, thêm/sửa/khôi phục khoản trừ, không trừ lại khi đã tính; sáng/tối320–1440px: đạt.
 - Hồi quy JSON drop/recovery, tutorial/disclosure/sync, giao diện officer và compact account: đạt. Ngân sách chiều cao compact được cập nhật cho hai thẻ khai báo và vùng thả JSON dài hơn theo yêu cầu.
 - Toàn bộ Python: **316 đạt, 7 lỗi cũ ngoài phạm vi** (cùng các lỗi ngày/thời lượng, crawler gate và lộ trình phụ thuộc ngày đã ghi ở trên). Không có tuyên bố toàn suite xanh.
+
+
+## Bổ sung: Kho theo PDF và thanh mục tiêu hồ sơ
+
+Xem [chính sách quy đổi và animation](PROFILE_GOAL_PDF_SCORING.md). Lưu ý có hai số liệu riêng: **dự kiến hoạt động** không cộng tổng đồng bộ; **thanh mục tiêu hồ sơ** là kịch bản điểm nền + khoản tự khai chưa tính. Không cộng cả hai nguồn vào cùng một tổng.

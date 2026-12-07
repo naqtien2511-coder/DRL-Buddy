@@ -143,3 +143,18 @@ def deduction_forecast(profile):
              score_status=status,source='SELF_DECLARED',official=False,
              discipline_note=('Khiển trách: xếp loại không quá Khá.' if '6.5' in seen else '')+
                 (' Cảnh cáo: không quá Trung bình; đình chỉ/buộc thôi học: không đánh giá, cần đối chiếu quyết định.' if '6.6' in seen else ''))
+
+
+def profile_goal_forecast(profile, group4_current=None):
+ """Scenario on top of the saved total, never a write to the school score.
+ No completed-activity forecast is added here (it may already be in the total).
+ """
+ p=profile or {};base=p.get('current_total_score')
+ officer=officer_bonus(p);deductions=deduction_forecast(p)
+ bonus=officer['applied_points']
+ if group4_current is not None: bonus=min(bonus,max(0,25-float(group4_current)))
+ value=None if base is None else round(min(100,float(base)+bonus-deductions['applied_points']),2)
+ return dict(base_score=base,score=value,officer_bonus=bonus,deductions=deductions['applied_points'],
+             group4_current=group4_current,group4_cap_known=group4_current is not None,
+             is_projected=bool(officer['applied_points'] or deductions['applied_points']),
+             officer_capped=bool(officer['applied_points'] and bonus<officer['applied_points']),official=False)

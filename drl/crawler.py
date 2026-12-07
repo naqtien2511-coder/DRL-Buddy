@@ -988,17 +988,16 @@ def save_crawled_posts(records: list[dict],
                 "start_raw": details["start_raw"] or duration_raw,
                 "end_raw": details["end_raw"] or speaker_raw,
                 "registration_deadline": registration_deadline,
-                # Điểm hoạt động = ƯỚC LƯỢNG dạng khoảng (bài đăng không công bố
-                # điểm chính thức; thông lệ mỗi hoạt động được 3–5đ).
-                **score_estimate.estimate_fields(act),
+                # Quy đổi theo mục PDF khi đủ dữ kiện; không tự gán3–5đ.
+                **score_estimate.estimate_fields({**act,"description":content}),
                 "criterion_code": act.get("criterion_code") or "",
                 "relevance_label": label,
                 "verification_status": report["drl_assessment"].get("status", "UNVERIFIED"),
                 "is_missing_time": int(not start_time or flags.get("is_missing_time", 0)),
                 "is_missing_location": int(not location or flags.get("is_missing_location", 0)),
                 "is_missing_content": int(flags.get("is_missing_content", 0)),
-                # KHÔNG còn đánh dấu "thiếu điểm": mọi hoạt động đều có ước lượng.
-                "is_missing_score": 0,
+                # Thiếu căn cứ quy chế vẫn giữ hoạt động trong Kho, không tự gán điểm.
+                "is_missing_score": int(not score_estimate.estimate_for_activity({**act,"description":content})["known"]),
                 "ai_explanation": (
                     ("[MỜI THAM GIA] "if is_activity_like(title, content)
                      and looks_like_invitation(title, content) else "")

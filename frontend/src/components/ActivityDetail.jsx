@@ -13,7 +13,7 @@ function dateText(value) {
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleDateString("vi-VN") + (String(value).length > 10 ? ` · ${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}` : "");
 }
-export default function ActivityDetail({ activity: a, form, setForm, saving, onSave, onFindImage, imageStatus={}, titleRef, labels, statuses, statusText }) {
+export default function ActivityDetail({ activity: a, form, setForm, saving, onSave, onPlanJourney, onFindImage, imageStatus={}, titleRef, labels, statuses, statusText }) {
   const location = activityLocation(a.location, a.campus);
   const sc=a.scoring||{};
   const criterion=sc.criterion_number?`Tiêu chí ${sc.criterion_number}`:a.criterion_code?.replace("TC_", "Phần ")||"Chưa phân loại";
@@ -31,6 +31,7 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
         </div>
         <div className="brief-header-action">
           <span className="brief-eyebrow">THAM GIA HOẠT ĐỘNG</span>
+          {onPlanJourney&&<button type="button" className="btn btn-ghost detail-journey-link" onClick={onPlanJourney}><MapPin size={15}/>Lập hành trình đến đây</button>}
           {registration ? <a className="btn btn-primary detail-register-link" href={registration} target="_blank" rel="noopener noreferrer">Đăng ký tham gia <ArrowUpRight size={16} aria-hidden="true" /></a> : <span className="brief-no-registration">Chưa có liên kết đăng ký</span>}
         </div>
       </header>

@@ -21,10 +21,11 @@ Có thể nhập dữ liệu của bạn qua luồng đồng bộ trong ứng d�
 ## Chức năng
 
 - Tổng quan và dự báo điểm ĐRL.
-- Thu thập bài đăng công khai từ8nguồn, gồm [Thư viện HCMUS](https://glib.hcmus.edu.vn/vi/news), và nhập nội dung hoạt động.
+- Thu thập bài đăng công khai từ 7 nguồn tự động, gồm [Thư viện HCMUS](https://glib.hcmus.edu.vn/vi/news), và nhập nội dung hoạt động.
 - Kho hoạt động dạng bản tin: ảnh gốc khi có, điểm có điều kiện nổi bật, check nhanh trên mọi thẻ; chi tiết chia poster/nội dung–ghi nhận. Quy chế có cột điểm và bảng GPA dễ tra cứu. Xem [chỉnh sửa khả năng đọc](docs/ACTIVITY_REGULATION_READING_POLISH.md) và [nguồn Thư viện](docs/LIBRARY_EDITORIAL_WAREHOUSE.md).
 - Thanh mục tiêu hồ sơ: lưu khai báo → cuộn tới thanh → animation cộng/trừ; không sửa điểm đồng bộ. Xem [chính sách tính điểm](docs/PROFILE_GOAL_PDF_SCORING.md).
 - Lịch học, quy chế và lộ trình theo thời gian/công sức; giải thích kết luận trước, công thức thu gọn, cảnh báo thời lượng nhiều ngày. Xem [đợt chỉnh sửa chi phí/DXC/giải cờ](docs/ROUTE_CAREER_TOURNAMENT_REFRESH.md).
+- **Hành trình Nhà → Trường → Sự kiện**: phương tiện chọn trong web, cơ sở NVC đổi được, tính giờ đi từ thời lượng tự nhập, cảnh báo chặng đi trùng lịch và xuất `.ics`. Không giả lập traffic/ETA; địa chỉ không gửi lên backend, chỉ chia sẻ với Maps khi đồng ý và bấm mở. Xem [hướng dẫn và giới hạn riêng tư](docs/JOURNEY_PLANNER.md).
 - Benchmark TF-IDF + LinearSVC so với từ khóa.
 - Tài khoản, cấu hình và tiện ích Chrome trong `chrome_plugin/`.
 
@@ -43,6 +44,7 @@ Không commit `.env`, private key, SQLite, phiên đăng nhập hoặc bản ch�
 
 ```bash
 pip install -r requirements-dev.txt
+node --test tests/*.test.mjs
 python -m pytest tests/test_activity_overview.py tests/test_verification_consistency.py tests/test_dashboard_participation_counts.py tests/test_registration_links.py -q
 ```
 

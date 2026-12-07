@@ -5,11 +5,11 @@ import { useToast } from "../context/ToastContext.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import SummaryStats from "../components/SummaryStats.jsx";
-import { CalendarDays, ChevronLeft, ChevronRight, Plus, Trash2, Clock3, BookOpen, MapPin, ListChecks } from "lucide-react";
+import { Navigation, ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Plus, Trash2, Clock3, BookOpen, MapPin, ListChecks } from "lucide-react";
 
 const DAYS = [["MON", "Thứ 2"], ["TUE", "Thứ 3"], ["WED", "Thứ 4"], ["THU", "Thứ 5"], ["FRI", "Thứ 6"], ["SAT", "Thứ 7"], ["SUN", "Chủ nhật"]];
 const dayText = value => DAYS.find(([v]) => v.toLowerCase() === String(value).toLowerCase().slice(0, 3))?.[1] || value || "Chưa rõ ngày";
-export default function Schedule({ onOpenSync }) {
+export default function Schedule({ onOpenSync, onOpenJourney }) {
   const toast = useToast();
   const [view, setView] = useState("month");
   const [offset, setOffset] = useState(0);
@@ -115,6 +115,7 @@ export default function Schedule({ onOpenSync }) {
         {cal?._view === "week" && <section className="calendar-week-agenda" aria-label="Lịch tuần theo ngày">{weekAgenda.map((day,i) => <article key={i}><h3>{day.day}</h3>{day.events.length ? <ul>{day.events.map((event,j) => <li key={j} className={event.personal ? "is-personal" : event.tone}><strong>{event.title}</strong><span><Clock3 size={13}/>{event.time}</span>{event.room && <span><MapPin size={13}/>{event.room}</span>}</li>)}</ul> : <p>Chưa có lịch</p>}</article>)}</section>}
         {calError && <div role="alert" className="p-4 text-xs text-red-600">{calError}<button className="ml-3 underline" onClick={loadCal}>Thử lại</button></div>}
         {list?.length > 0 && !list.some(i=>i.event_type !== 'personal' && Number(i.is_demo)!==1) && <aside className="schedule-empty-guidance"><p>Chưa có lịch học từ trường · <button type="button" onClick={onOpenSync}>Đồng bộ file JSON từ HCMUS →</button> để nhập TKB và tránh trùng giờ hoạt động.</p></aside>}
+        {onOpenJourney&&<div className="journey-calendar-shortcut"><span><Navigation size={16}/>Để dành thời gian di chuyển trước hoạt động.</span><button type="button" className="journey-text-button" onClick={onOpenJourney}>Lên hành trình<ArrowRight size={14}/></button></div>}
         <div className="schedule-legend"><span><i className="legend-class" />Lịch học · Màu theo môn</span><span><i className="legend-personal" />Cá nhân · Viền nét đứt</span><span className="ml-auto">{(cal?._view || view) === "month" ? "Chọn ngày để xem chi tiết" : "Lịch theo tuần"}</span></div>
       </section>
       <div className="grid items-start gap-5 xl:grid-cols-5">

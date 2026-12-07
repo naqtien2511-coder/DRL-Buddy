@@ -1,0 +1,16 @@
+import {useId} from 'react';
+/** Original schematic, not geographic coordinates or a claimed road route. */
+export default function JourneyScene({viaSchool=true,ready=false,compact=false}){
+ const id=useId().replace(/:/g,'');
+ return <svg className={`journey-scene ${ready?'is-ready':''} ${compact?'is-compact':''}`} viewBox="0 0 720 230" fill="none" aria-hidden="true" focusable="false">
+  <defs><pattern id={`grid-${id}`} width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="currentColor" strokeOpacity=".07"/></pattern><linearGradient id={`line-${id}`} x1="100" x2="610" y1="150" y2="90" gradientUnits="userSpaceOnUse"><stop stopColor="#14b8a6"/><stop offset="1" stopColor="#38bdf8"/></linearGradient></defs>
+  <rect x="1" y="1" width="718" height="228" rx="24" fill={`url(#grid-${id})`}/>
+  <g fill="currentColor" opacity=".035"><path d="M0 145H720V174H0ZM145 0H169V230H145ZM515 0H539V230H515Z"/><rect x="210" y="25" width="100" height="42" rx="12"/><rect x="425" y="166" width="65" height="36" rx="10"/></g>
+  <path d={viaSchool?'M115 156C195 205 238 91 356 125S506 200 610 94':'M115 156C270 220 430 40 610 94'} stroke="currentColor" strokeOpacity=".08" strokeWidth="16" strokeLinecap="round"/>
+  <path className="journey-path" pathLength="1" d={viaSchool?'M115 156C195 205 238 91 356 125S506 200 610 94':'M115 156C270 220 430 40 610 94'} stroke={`url(#line-${id})`} strokeWidth="4" strokeLinecap="round" strokeDasharray="1"/>
+  <g className="journey-pin pin-home" transform="translate(80 92)"><circle cx="35" cy="39" r="36" className="journey-pin-halo"/><rect x="7" y="12" width="56" height="54" rx="17" className="journey-pin-surface"/><path d="M20 35 35 23 50 35V51H20Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"/><path d="M31 51V40H40V51" stroke="currentColor" strokeWidth="2.5"/><circle cx="35" cy="72" r="5" fill="#2dd4bf"/><text x="35" y="100" textAnchor="middle" className="journey-map-label">NHÀ</text></g>
+  {viaSchool&&<g className="journey-pin pin-school" transform="translate(320 58)"><circle cx="35" cy="39" r="36" className="journey-pin-halo"/><rect x="7" y="12" width="56" height="54" rx="17" className="journey-pin-surface"/><path d="m16 32 19-9 19 9-19 9Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"/><path d="M23 37V47C31 53 39 53 47 47V37M54 32V46" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><circle cx="35" cy="72" r="5" fill="#5eead4"/><text x="35" y="100" textAnchor="middle" className="journey-map-label">TRƯỜNG</text></g>}
+  <g className="journey-pin pin-event" transform="translate(575 27)"><circle cx="35" cy="39" r="36" className="journey-pin-halo"/><rect x="7" y="12" width="56" height="54" rx="17" className="journey-pin-surface"/><path d="M22 30H48V52H22ZM22 36H48M28 25V32M42 25V32" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><path d="m29 44 4 4 9-8" stroke="#14b8a6" strokeWidth="2.5" strokeLinecap="round"/><circle cx="35" cy="72" r="5" fill="#38bdf8"/><text x="35" y="100" textAnchor="middle" className="journey-map-label">SỰ KIỆN</text></g>
+  <g stroke="currentColor" opacity=".15" strokeWidth="2"><path d="M41 49h12M47 43v12M664 161h12M670 155v12"/><circle cx="251" cy="170" r="4"/><circle cx="467" cy="50" r="3"/></g>
+ </svg>;
+}

@@ -8,7 +8,7 @@ const PRIMARY = [
   {id:'schedule', label:'Lịch học', Icon:CalendarDays},
   {id:'account', label:'Tài khoản', Icon:UserRound},
 ];
-const ICONS = {dashboard:Home,warehouse:Archive,schedule:CalendarDays,account:UserRound,crawler:Radar,ingest:FileUp,pathway:Route,criteria:BookOpen,ml:ChartNoAxesCombined,settings:Settings};
+const ICONS = {journey:Route,dashboard:Home,warehouse:Archive,schedule:CalendarDays,account:UserRound,crawler:Radar,ingest:FileUp,pathway:Route,criteria:BookOpen,ml:ChartNoAxesCombined,settings:Settings};
 const ALL = [...NAV_ITEMS, {id:'account',label:'Tài khoản & đồng bộ'}];
 
 /** Persistent mobile routes plus a real, keyboard-accessible all-sections sheet.

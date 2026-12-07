@@ -7,6 +7,7 @@ export const BANNER_THEMES = {
   crawler: { label: 'TRẠM DÒ TÍN HIỆU', light: '#e1f2fb', dark: '#142e43', ink: '#156e9e', bright: '#7dd3fc', soft: '#b5dff2', border: '#b1d8eb' },
   ingest: { label: 'XƯỞNG XỬ LÝ NỘI DUNG', light: '#f0eafb', dark: '#2b2344', ink: '#7951ac', bright: '#d8b4fe', soft: '#dbc9ef', border: '#d9c8ec' },
   schedule: { label: 'MỘT TUẦN CÓ NHỊP ĐIỆU', light: '#fff0df', dark: '#3a2b20', ink: '#b86a25', bright: '#fdba74', soft: '#f6d5ae', border: '#f1cda5' },
+  journey: {label:'CHÀO MỘT HÀNH TRÌNH MỚI',light:'#e4f6f2',dark:'#153834',ink:'#087f78',bright:'#5eead4',soft:'#b9e8de',border:'#a7d9cc'},
   pathway: { label: 'HÀNH TRÌNH CỦA BẠN', light: '#e7f4df', dark: '#283720', ink: '#557f30', bright: '#bef264', soft: '#cce3b7', border: '#c3dbae' },
   criteria: { label: 'THƯ VIỆN RÈN LUYỆN', light: '#eef2ff', dark: '#1e1b4b', ink: '#5b50b5', bright: '#a5b4fc', soft: '#d9ddfb', border: '#c7d2fe' },
   ml: { label: 'PHÒNG THÍ NGHIỆM DỮ LIỆU', light: '#f9edf4', dark: '#352436', ink: '#9d174d', bright: '#f9a8d4', soft: '#f2cee1', border: '#e8c6d9' },

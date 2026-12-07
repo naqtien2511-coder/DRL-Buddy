@@ -24,6 +24,7 @@ import Ingest from "./pages/Ingest.jsx";
 import Warehouse from "./pages/Warehouse.jsx";
 import Schedule from "./pages/Schedule.jsx";
 import Pathway from "./pages/Pathway.jsx";
+import Journey from "./pages/Journey.jsx";
 import Criteria from "./pages/Criteria.jsx";
 import ML from "./pages/ML.jsx";
 import Account from "./pages/Account.jsx";
@@ -35,7 +36,7 @@ import { useToast } from "./context/ToastContext.jsx";
 
 const TAB_ORDER = [
   "dashboard", "crawler", "ingest", "warehouse", "schedule",
-  "pathway", "criteria", "ml", "settings", "account",
+  "journey", "pathway", "criteria", "ml", "settings", "account",
 ];
 
 export default function App() {
@@ -45,7 +46,10 @@ export default function App() {
   const [dashKey, setDashKey] = useState(0);
   const [warehouseEntry, setWarehouseEntry] = useState({});
   const [accountEntry,setAccountEntry]=useState({});
+  const [journeyEntry,setJourneyEntry]=useState({});
+  const [journeySession,setJourneySession]=useState(null);
   const [user, setUser] = useState(null);
+  useEffect(()=>{setJourneySession(null);setJourneyEntry({});},[user?.id]);
   const [authResolved,setAuthResolved]=useState(false);
   const [guestExploring,setGuestExploring]=useState(false);
   const [loginMode,setLoginMode]=useState('login');
@@ -116,6 +120,7 @@ export default function App() {
   const nav = useCallback(
     (t, options) => {
       if (t === "warehouse") setWarehouseEntry(options || {});
+      if (t === "journey" && options?.activity) setJourneyEntry({activity:options.activity,scope:user?`user:${user.id}`:"guest",token:performance.now()});
       if (t === "account") setAccountEntry({section:options?.section || "",token:performance.now()});
       setTab((cur) => {
         if (t === cur) return cur;
@@ -123,7 +128,7 @@ export default function App() {
         return t;
       });
     },
-    []
+    [user?.id]
   );
 
   const syncBusy=useSyncBusy();
@@ -155,11 +160,13 @@ export default function App() {
       case "ingest":
         return <Ingest />;
       case "warehouse":
-        return <Warehouse collectionPhase={collection.phase} key={`${warehouseEntry.label || "all"}-${!!warehouseEntry.doneOnly}-${warehouseEntry.criterion || "all"}`} initialCriterion={warehouseEntry.criterion || ""} initialLabel={warehouseEntry.label || ""} initialDoneOnly={!!warehouseEntry.doneOnly} />;
+        return <Warehouse onPlanJourney={activity=>nav("journey",{activity})} collectionPhase={collection.phase} key={`${warehouseEntry.label || "all"}-${!!warehouseEntry.doneOnly}-${warehouseEntry.criterion || "all"}`} initialCriterion={warehouseEntry.criterion || ""} initialLabel={warehouseEntry.label || ""} initialDoneOnly={!!warehouseEntry.doneOnly} />;
       case "schedule":
-        return <Schedule onOpenSync={()=>nav("account",{section:"account-sync"})} />;
+        return <Schedule onOpenJourney={()=>nav("journey")} onOpenSync={()=>nav("account",{section:"account-sync"})} />;
+      case "journey":
+        return <Journey key={user?.id||"guest"} scope={user?`user:${user.id}`:"guest"} entry={journeyEntry.scope===(user?`user:${user.id}`:"guest")?journeyEntry:null} session={journeySession} onSessionChange={setJourneySession} onOpenSchedule={()=>nav("schedule")} onOpenWarehouse={()=>nav("warehouse")} />;
       case "pathway":
-        return <Pathway onOpenSync={()=>nav("account",{section:"account-sync"})} />;
+        return <Pathway onPlanJourney={activity=>nav("journey",{activity})} onOpenJourney={()=>nav("journey")} onOpenSync={()=>nav("account",{section:"account-sync"})} />;
       case "criteria":
         return <Criteria />;
       case "ml":
@@ -234,10 +241,11 @@ export default function App() {
       </div>
       </div>
 
-      <main className={`ocean-app product-editorial ${tab === "account" ? "account-editorial" : ""} relative isolate lg:ml-[264px]`}>
-        {["dashboard", "warehouse", "schedule", "crawler", "ingest", "pathway", "criteria", "ml", "settings", "account"].includes(tab) && <DashboardBackdrop />}
+      <a className="workspace-skip-link" href="#workspace-main">Bỏ qua điều hướng, đến nội dung</a>
+      <main id="workspace-main" tabIndex={-1} className={`ocean-app product-editorial ${tab === "account" ? "account-editorial" : ""} relative isolate lg:ml-[264px]`}>
+        {["dashboard", "warehouse", "schedule", "crawler", "ingest", "journey", "pathway", "criteria", "ml", "settings", "account"].includes(tab) && <DashboardBackdrop />}
         {/* One shared top inset for every workspace, matching Home and Crawler. */}
-        <div data-workspace-content className={`${tab === "dashboard" ? "dashboard-content-width" : ""} mx-auto flex min-h-[80vh] max-w-[1040px] flex-col px-5 pb-32 pt-[68px] sm:px-6 lg:pt-[92px]`}>
+        <div data-workspace-content className={`${tab === "dashboard" ? "dashboard-content-width" : tab === "journey" ? "journey-content-width" : ""} mx-auto flex min-h-[80vh] max-w-[1040px] flex-col px-5 pb-32 pt-[68px] sm:px-6 lg:pt-[92px]`}>
           {["dashboard", "warehouse"].includes(tab) && <CollectionNotice compact={tab === "warehouse"} collection={collection} onOpenWarehouse={() => { collection.dismiss(); nav("warehouse"); }} onOpenCrawler={() => nav("crawler")} onOpenIngest={() => nav("ingest")} />}
           <div
             key={`${tab}:${user?.id||"guest"}`}

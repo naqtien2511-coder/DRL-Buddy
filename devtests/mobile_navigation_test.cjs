@@ -30,7 +30,7 @@ const assert=require('node:assert/strict');
   await nav.getByRole('button',{name:'Tài khoản',exact:true}).click();await p.locator('.account-page').waitFor();
   await nav.getByRole('button',{name:'Trang chủ',exact:true}).click();await p.locator('[data-page="dashboard"]').waitFor();
   assert.equal(await p.locator('.account-page').count(),0);
-  for(const id of ['crawler','ingest','pathway','criteria','ml','settings']){
+  for(const id of ['crawler','ingest','journey','pathway','criteria','ml','settings']){
    await openPage(id);
    assert.equal(await nav.locator('[aria-current="page"]').getAttribute('data-mobile-nav'),'more');
    await nav.getByRole('button',{name:'Trang chủ',exact:true}).click();await p.locator('[data-page="dashboard"]').waitFor();
@@ -51,7 +51,7 @@ const assert=require('node:assert/strict');
    await p.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
    for(const [width,height] of [[320,568],[390,844],[768,900],[1023,768]]){
     await p.setViewportSize({width,height});await fit();await more();
-    assert.equal(await menu.locator('[data-mobile-menu]').count(),10);
+    assert.equal(await menu.locator('[data-mobile-menu]').count(),11);
     const box=await menu.boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1);
     await p.getByRole('button',{name:'Đóng menu điều hướng',exact:true}).click();
    }

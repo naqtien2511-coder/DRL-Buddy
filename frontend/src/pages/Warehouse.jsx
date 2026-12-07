@@ -46,7 +46,7 @@ function WarehousePagination({ position, page, pageSize, totalPages, total, onPa
             </nav>);
 }
 
-export default function Warehouse({ collectionPhase = "idle", initialLabel = "", initialDoneOnly = false, initialCriterion = "" }) {
+export default function Warehouse({ onPlanJourney, collectionPhase = "idle", initialLabel = "", initialDoneOnly = false, initialCriterion = "" }) {
   const toast = useToast();
   const [criterion, setCriterion] = useState(initialCriterion);
   const [label, setLabel] = useState(initialLabel);
@@ -250,7 +250,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
           <button className="btn btn-ghost" onClick={requestBackToList} disabled={saving} title="Bạn cũng có thể bấm vùng trống bên ngoài khung để quay lại">
             <ArrowLeft size={17} className="text-ocean" /> Quay lại danh sách
           </button>
-          <ActivityDetail activity={sel} form={form} setForm={setForm} saving={saving} onSave={save} onFindImage={findImage} imageStatus={imageStatus.id===sel.id?imageStatus:{}} titleRef={detailTitle} labels={LABELS.slice(1)} statuses={STATUSES} statusText={STATUS_TEXT} />
+          <ActivityDetail activity={sel} form={form} setForm={setForm} saving={saving} onSave={save} onPlanJourney={onPlanJourney?()=>onPlanJourney(sel):undefined} onFindImage={findImage} imageStatus={imageStatus.id===sel.id?imageStatus:{}} titleRef={detailTitle} labels={LABELS.slice(1)} statuses={STATUSES} statusText={STATUS_TEXT} />
           <dialog ref={exitDialog} className="activity-exit-dialog" aria-labelledby="activity-exit-title">
             <h3 id="activity-exit-title">Bỏ thay đổi chưa lưu?</h3>
             <p>Nhãn, trạng thái hoặc ghi chú của bạn đã thay đổi. Quay lại lúc này sẽ không lưu các thay đổi đó.</p>

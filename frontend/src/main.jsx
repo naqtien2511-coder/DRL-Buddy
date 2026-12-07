@@ -48,6 +48,8 @@ import "./warehouse-editorial.css";
 import "./activity-regulation-reading.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
+import "./journey.css";
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ThemeProvider>

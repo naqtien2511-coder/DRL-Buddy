@@ -11,7 +11,7 @@ export default function WorkspaceStickerIcon({kind='papers'}) {
    <path d="M12 9L35 11L39 43L9 41Z" fill={wash} {...ink}/><path d="M17 8L30 9L31 15L16 14Z" fill={paper} {...ink}/><path d="M16 22L30 23M15 28L27 29M15 34L23 35" {...ink}/><path d="M29 36L31 28L42 17L47 22L36 34Z" fill={paper} {...ink}/><path d="M38 21L43 26M30 33L34 35" {...ink}/><path d="M7 17L4 20M42 8V12M40 10H44" {...ink}/>
   </>:kind==='schedule'?<>
    <path d="M9 12L39 9L43 41L12 44Z" fill={paper} {...ink}/><path d="M9 13L39 10L40 19L10 22Z" fill={wash} {...ink}/><path d="M16 8L17 16M30 6L31 14M17 27L20 26M26 26L29 25M18 33L21 32" {...ink}/><circle cx="38" cy="37" r="10" fill={wash} {...ink}/><path d="M38 32V37L43 39" {...ink}/>
-  </>:kind==='pathway'?<>
+  </>:(kind==='pathway'||kind==='journey')?<>
    <path d="M6 15L18 10L31 14L43 9L47 39L34 44L20 39L9 44Z" fill={paper} {...ink}/><path d="M18 11L20 39M31 14L34 43" {...ink} opacity=".5"/><path d="M13 34C17 21 29 39 34 23" stroke="currentColor" strokeWidth="2" strokeDasharray="2 4"/><path d="M35 15L37 20L43 21L39 25V30L34 27L29 30L30 24L26 20L32 19Z" fill={wash} {...ink}/><circle cx="13" cy="34" r="2.5" fill={accent}/>
   </>:kind==='criteria'?<>
    <path d="M8 12C16 8 22 10 27 14C33 10 40 10 46 13L43 41C36 38 31 40 26 44C20 39 14 39 7 40Z" fill={paper} {...ink}/><path d="M27 14L26 44M13 18L21 20M13 24L21 26M33 19L40 18M32 25L39 24M12 31L20 33" {...ink}/><path d="M34 10V27L39 23L42 26V10Z" fill={wash} {...ink}/><path d="M10 44C17 42 21 44 26 47C31 43 37 42 43 44" {...ink}/>

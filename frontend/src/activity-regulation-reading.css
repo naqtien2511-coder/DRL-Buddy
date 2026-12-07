@@ -1,0 +1,116 @@
+/* Reading polish: points are a scan target, not an official award. */
+:root{--reading-credit:#087f8c;--reading-credit-bg:#0891b20a;--reading-line:#b8cbd8}
+:root[data-theme="dark"]{--reading-credit:#67e8f9;--reading-credit-bg:#22d3ee0b;--reading-line:#334155}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry{border-color:var(--reading-line)}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-preview{font-size:15px;line-height:1.8;color:var(--type-description-ink);margin:10px 0 13px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-cover{aspect-ratio:16/9}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-cover img{object-fit:cover;object-position:center top}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-cover.is-poster img{object-fit:contain;object-position:center top}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside{margin:12px 20px 15px;padding:11px 13px;background:var(--reading-credit-bg);border:1px solid color-mix(in srgb,var(--reading-credit) 25%,transparent);border-radius:11px;gap:4px 11px;align-self:end;min-height:65px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score{color:var(--reading-credit);gap:7px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score strong{font-size:29px;line-height:1.3;font-weight:850;text-align:left}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score-caption{font-size:12px;line-height:1.6;max-width:190px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-open{font-size:12px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-quick-toggle{position:absolute;top:12px;right:12px;z-index:3;display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;margin:0;border-radius:11px;border:1px solid var(--reading-line);color:var(--type-body-ink);background:var(--ui-surface);box-shadow:0 3px 10px #00000015;cursor:pointer;transition:background .2s,border-color .2s}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-quick-toggle.is-checked{background:var(--reading-credit);color:var(--ui-surface);border-color:var(--reading-credit)}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-quick-toggle:focus-visible{outline:3px solid var(--reading-credit);outline-offset:3px}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-quick-toggle:disabled{opacity:.55;cursor:wait}
+.activity-joined-note{display:flex;align-items:center;gap:5px;color:var(--reading-credit);font-size:12px;font-weight:650;line-height:1.7}
+@media(min-width:1100px){
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-aside{margin:12px 24px 20px;padding:12px 14px}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-cover{aspect-ratio:auto}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-body{padding-right:52px}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-score strong{font-size:32px}
+ :root .ocean-app .workspace-page .warehouse-editorial .news-activity-grid>.activity-entry:first-child .activity-preview{font-size:15px;line-height:1.8}
+}
+/* Poster and reading/action pane share the same row. No fixed-height scroll cages. */
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split{padding:16px 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split:has(.activity-cover.is-detail){grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split .activity-article-figure{margin:0;min-width:0;background:var(--ui-inset);border-color:var(--reading-line);border-radius:12px;overflow:hidden}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split .activity-cover.is-detail{height:auto;max-height:none;aspect-ratio:auto;border:0}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split .activity-article-figure img{position:static;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:center top}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split figcaption{font-size:12px;line-height:1.75;padding:12px 13px;color:var(--type-description-ink)}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split .activity-detail-layout{padding:0;gap:16px;min-width:0;border:0;align-items:start}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split:has(.activity-cover.is-detail) .activity-detail-layout{display:grid;grid-template-columns:minmax(0,1fr)}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split :is(.detail-facts,.detail-update){padding:16px;border:1px solid var(--ui-border);border-radius:12px;min-width:0}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split .detail-facts{padding:0 0 14px;border:0;border-bottom:1px solid var(--ui-border);border-radius:0}
+:root .ocean-app .workspace-page .activity-brief-card .activity-content-split .detail-update{background:var(--reading-credit-bg);border-color:color-mix(in srgb,var(--reading-credit) 23%,transparent)}
+:root .ocean-app .workspace-page .activity-brief-card :is(.activity-overview-heading h3,.brief-update-heading h3){font-size:15px;line-height:1.6}
+:root .ocean-app .workspace-page .activity-brief-card :is(.activity-overview-intro,.brief-insight p){font-size:15px;line-height:1.8;color:var(--type-description-ink)}
+:root .ocean-app .workspace-page .activity-brief-card .brief-insight h4{font-size:13px;line-height:1.6}
+:root .ocean-app .workspace-page .activity-brief-card .brief-insights{grid-template-columns:minmax(0,1fr);gap:8px}
+:root .ocean-app .workspace-page .activity-brief-card .brief-insight{padding:10px 12px}
+:root .ocean-app .workspace-page .activity-brief-card .participation-guidance{font-size:13px;line-height:1.7;margin:5px 0 10px}
+:root .ocean-app .workspace-page .activity-brief-card .detail-done{display:flex;align-items:center;gap:10px;padding:12px;min-height:78px;background:var(--ui-surface)}
+:root .ocean-app .workspace-page .activity-brief-card .detail-done-copy{min-width:0;font-size:14px;font-weight:650;line-height:1.6;flex:1}
+:root .ocean-app .workspace-page .activity-brief-card .detail-done-copy small{display:block;font-size:11px;font-weight:450}
+:root .ocean-app .workspace-page .activity-brief-card .participation-score{display:grid;gap:2px;flex:none;text-align:right;max-width:48%;min-width:0}
+:root .ocean-app .workspace-page .activity-brief-card .participation-score strong{font-size:29px;line-height:1.3;color:var(--reading-credit);font-weight:850;overflow-wrap:anywhere}
+:root .ocean-app .workspace-page .activity-brief-card .participation-score small{font-size:10.5px;font-weight:500;color:var(--type-caption-ink)}
+:root .ocean-app .workspace-page .activity-brief-card .participation-score.is-pending strong{font-size:14px;color:var(--type-caption-ink)}
+:root .ocean-app .workspace-page .activity-brief-card .brief-fact-score [data-morph-part="score"]{color:var(--reading-credit);font-size:30px;font-weight:850}
+:root .ocean-app .workspace-page .activity-brief-card .title-adjustment-note{font-size:11px;line-height:1.7;margin-bottom:5px;color:var(--type-caption-ink)}
+/* Sidebar help is now under the brand, in the normal keyboard reading order. */
+:root .sidebar-shell .tutorial-launcher-desktop{margin:0 16px 9px;min-height:42px;font-size:13px}
+:root .sidebar-shell .sidebar-brand{padding-bottom:15px}
+:root .sidebar-shell .brand-tagline{font-size:14px;line-height:1.7;color:#475569}
+:root[data-theme="dark"] .sidebar-shell .brand-tagline{color:#cbd5e1}
+/* A regulation row has two independent reading lanes: conditions and points. */
+:root .ocean-app .workspace-page .unified-regulation .regulation-rules{padding:0 20px 5px}
+:root .ocean-app .workspace-page .unified-regulation .regulation-split-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,.42fr);gap:20px;padding:20px 0;border-top:1px solid var(--reading-line);align-items:start}
+:root .ocean-app .workspace-page .unified-regulation .regulation-split-row:has(.is-tiers){grid-template-columns:minmax(0,1fr) minmax(250px,.72fr)}
+.regulation-rule-copy{min-width:0}
+.regulation-rule-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+:root .ocean-app .workspace-page .unified-regulation .regulation-rule-heading h4{flex:1;min-width:130px;font-size:16px;font-weight:700;line-height:1.75;color:var(--type-body-ink)}
+:root .ocean-app .workspace-page .unified-regulation .regulation-rule-code{font-size:13px;font-weight:750;color:var(--reading-credit)}
+:root .ocean-app .workspace-page .unified-regulation .regulation-rule-note{font-size:15px;line-height:1.85;color:var(--type-description-ink);margin:8px 0 0 42px}
+:root .ocean-app .workspace-page .unified-regulation .regulation-points{min-width:0;text-align:right;color:var(--reading-credit)}
+.regulation-points.is-single{display:grid;justify-items:end;gap:5px}
+.regulation-points.is-single strong{font-size:28px;line-height:1.35;font-weight:850;white-space:nowrap}
+.regulation-points.is-single>span{font-size:13px;line-height:1.8;color:var(--type-description-ink);max-width:190px}
+.regulation-point-tiers{display:grid;gap:6px}
+.regulation-point-tiers>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:8px 10px;border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-inset);text-align:left}
+.regulation-point-tiers dt{font-size:13px;line-height:1.75;color:var(--type-description-ink);overflow-wrap:anywhere}
+.regulation-point-tiers dd{font-size:20px;font-weight:800;line-height:1.5;white-space:nowrap}
+.regulation-points-unit{font-size:12px;line-height:1.75;color:var(--type-description-ink);margin-top:5px}
+.regulation-points.is-text p{font-size:15px;line-height:1.8;color:var(--type-body-ink)}
+:root .ocean-app .workspace-page .unified-regulation :is(.regulation-evidence,.regulation-notes .disclosure-body){font-size:15px;line-height:1.85;color:var(--type-description-ink)}
+:root .ocean-app .workspace-page .unified-regulation .regulation-notes :is(p,ul){font-size:15px;line-height:1.85}
+:root .ocean-app .workspace-page .unified-regulation .regulation-evidence{padding:18px 20px}
+:root .ocean-app .workspace-page .unified-regulation .regulation-group-cap>b{color:var(--reading-credit);font-size:23px}
+:root .ocean-app .workspace-page .unified-regulation .regulation-deductions .regulation-points{color:#be3b60}
+:root[data-theme="dark"] .ocean-app .workspace-page .unified-regulation .regulation-deductions .regulation-points{color:#fda4af}
+@media(max-width:1099px){
+ :root .ocean-app .workspace-page .activity-brief-card .activity-content-split:has(.activity-cover.is-detail){grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
+}
+@media(max-width:767px){
+ :root .ocean-app .workspace-page .activity-brief-card .activity-content-split,:root .ocean-app .workspace-page .activity-brief-card .activity-content-split:has(.activity-cover.is-detail){grid-template-columns:minmax(0,1fr);padding:14px;gap:16px}
+ :root .ocean-app .workspace-page .activity-brief-card .activity-content-split .activity-detail-layout{grid-template-columns:minmax(0,1fr)}
+ :root .ocean-app .workspace-page .activity-brief-card .activity-content-split .activity-article-figure img{max-height:480px}
+ :root .ocean-app .workspace-page .unified-regulation .regulation-split-row,:root .ocean-app .workspace-page .unified-regulation .regulation-split-row:has(.is-tiers){grid-template-columns:minmax(0,1fr) 100px;gap:12px;padding:17px 0}
+ :root .ocean-app .workspace-page .unified-regulation .regulation-split-row:has(.is-tiers){grid-template-columns:minmax(0,1fr)}
+ :root .ocean-app .workspace-page .unified-regulation .regulation-rules{padding:0 13px 4px}
+ :root .ocean-app .workspace-page .unified-regulation .regulation-rule-heading{gap:6px}
+ :root .ocean-app .workspace-page .unified-regulation .regulation-rule-heading h4{min-width:0;flex-basis:100%;font-size:15px}
+ :root .ocean-app .workspace-page .unified-regulation .regulation-rule-note{margin-left:0}
+ .regulation-points.is-single strong{font-size:25px}
+ .regulation-points.is-single>span{font-size:12px}
+ .regulation-point-tiers>div{padding:9px 11px}
+ .regulation-point-tiers dt{font-size:14px}
+ :root .ocean-app .workspace-page .unified-regulation .regulation-evidence{padding:15px 13px}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside{margin-left:16px;margin-right:16px}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score strong{font-size:27px}
+}
+@media(max-width:389px){
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside{gap:5px 7px}
+ :root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-score-caption{font-size:11px;max-width:130px}
+ :root .ocean-app .workspace-page .activity-brief-card .detail-done{padding:10px;gap:7px}
+ :root .ocean-app .workspace-page .activity-brief-card .participation-score strong{font-size:24px}
+ :root .ocean-app .workspace-page .activity-brief-card .participation-score.is-pending strong{font-size:12px}
+}
+
+@media(min-width:480px){.regulation-point-tiers.is-numeric{grid-template-columns:repeat(2,minmax(0,1fr))}.regulation-point-tiers.is-numeric>div{gap:6px;padding:9px}.regulation-point-tiers.is-numeric dt{font-size:12.5px}.regulation-point-tiers.is-numeric dd{font-size:19px}}
+
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside.is-unresolved{background:var(--ui-inset);border-color:var(--ui-border)}
+:root .ocean-app .workspace-page .warehouse-editorial .activity-entry .activity-aside.is-unresolved .activity-score strong{font-size:16px;line-height:1.6;color:var(--type-description-ink)}
+:root .ocean-app .workspace-page .activity-brief-card .brief-fact-score[data-score-known="false"] [data-morph-part="score"]{font-size:16px;line-height:1.6;color:var(--type-description-ink)}

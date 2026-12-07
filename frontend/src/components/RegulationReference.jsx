@@ -1,4 +1,5 @@
 import { BookOpen, ShieldCheck, HeartHandshake, Users, Trophy, CircleMinus, FileCheck2, ArrowUpRight } from 'lucide-react';
+import RegulationPoints from './RegulationPoints.jsx';
 import AnimatedDisclosure from './AnimatedDisclosure.jsx';
 const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
 const icons=[BookOpen,ShieldCheck,HeartHandshake,Users,Trophy];
@@ -14,7 +15,7 @@ export default function RegulationReference({regulation:r,items=[],query='',grou
   }).filter(g=>g.visible&&(!group||group===g.code||group===g.category));
   const deductions=(!group||group==='deductions')?r.deductions.filter(matchRule):[];
   const custom=items.filter(c=>!r.groups.some(g=>g.code===c.code)&&(!group||group===c.code)&&match([c.code,c.name,c.evidence_required,c.rule_reference].join(' ')));
-  const rows=rules=><ul className="regulation-rules">{rules.map(rule=><li key={rule.code}><div className="flex flex-wrap items-start gap-2"><b className="regulation-rule-code">{rule.code}</b><h4 className="min-w-0 flex-1 font-semibold text-ink">{rule.title}</h4>{rule.amended_2023&&<span className="regulation-amendment">2023</span>}</div><p className="mt-2 font-semibold text-ink">{rule.points}</p>{rule.note&&<p className="mt-1 text-muted">{rule.note}</p>}</li>)}</ul>;
+  const rows=rules=><ul className="regulation-rules">{rules.map(rule=><li key={rule.code} data-rule-code={rule.code} className="regulation-split-row"><div className="regulation-rule-copy"><div className="regulation-rule-heading"><b className="regulation-rule-code">{rule.code}</b><h4>{rule.title}</h4>{rule.amended_2023&&<span className="regulation-amendment">2023</span>}</div>{rule.note&&<p className="regulation-rule-note">{rule.note}</p>}</div><RegulationPoints points={rule.points}/></li>)}</ul>;
   return <section className="card studio-panel regulation-reference unified-regulation" aria-label="Quy chế chính thức 2020 và sửa đổi 2023">
     <header className="regulation-heading"><div><span className="regulation-eyebrow">Quy chế HCMUS</span><h2 className="studio-list-title">Tiêu chí & điểm rèn luyện</h2><p>QĐ 1028/2020 · sửa đổi 2739/2023</p></div>{r.source_url&&<a className="btn btn-ghost" href={r.source_url} target="_blank" rel="noreferrer">PDF gốc <ArrowUpRight size={14}/></a>}</header>
     <div className="regulation-cap-note"><span>5 nhóm nội dung</span><b>Tổng tối đa 100đ</b></div>

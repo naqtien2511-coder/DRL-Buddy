@@ -7,6 +7,7 @@ import PageHeader from "../components/PageHeader.jsx";
 import SummaryStats from "../components/SummaryStats.jsx";
 import {activityListLocation} from "../components/activityLocation.mjs";
 import {activityKind,activityWhen} from "../components/activityCard.mjs";
+import {activityPoints,activityTeaser} from "../components/activityReading.mjs";
 import ActivityCover from "../components/ActivityCover.jsx";
 import {articleOrigin,publishedDate} from "../components/articleMedia.mjs";
 import ActivityDetail from "../components/ActivityDetail.jsx";
@@ -292,6 +293,9 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                 const Icon = ({academic:GraduationCap,career:BriefcaseBusiness,community:HeartHandshake,skills:Wrench})[kind.id] || CalendarDays;
                 return (
                   <article key={it.id} className={`card warehouse-surface activity-entry ${it.done ? "is-participated" : participationWaves[it.id]?.direction === "leave" ? "is-leaving" : ""}`} data-done={!!it.done} data-kind={kind.id}>
+                  <button type="button" className={`activity-mark-done activity-quick-toggle ${it.done?"is-checked":""}`} title={it.done?"Bỏ đánh dấu tham gia":"Đánh dấu đã tham gia"} aria-label={`${it.done ? "Bỏ đánh dấu tham gia" : "Đánh dấu đã tham gia"}: ${it.title}`} aria-pressed={!!it.done} disabled={pendingDone.has(it.id)} onClick={() => toggleDone(it)}>
+                    <CheckCircle2 size={18} aria-hidden="true" /><span className="sr-only">{pendingDone.has(it.id)?"Đang lưu…":it.done?"Đã tham gia":"Đánh dấu tham gia"}</span>
+                  </button>
                   {participationWaves[it.id] && <span key={participationWaves[it.id].id} className={`activity-participation-wave is-${participationWaves[it.id].direction}`} aria-hidden="true" onAnimationEnd={() => setParticipationWaves(current => { const next = { ...current }; if (next[it.id]?.id === participationWaves[it.id]?.id) delete next[it.id]; return next; })} />}
                   <button type="button" data-activity-id={it.id}
                     className={`activity-tile tone-${it.label || "EVENT_CANDIDATE"}`}
@@ -301,14 +305,14 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                       <span className="activity-news-origin"><span>{articleOrigin(it)}</span>{publishedDate(it.published_at)&&<time>Đăng {publishedDate(it.published_at)}</time>}</span>
                       <span className="activity-type">{kind.label}<span>{kind.format}</span></span>
                       <span className="activity-title" data-morph-part="title" title={it.title}>{it.title}</span>
-                      <span className="activity-preview">{it.preview || "Mở chi tiết để đọc nội dung và điều kiện từ bài đăng gốc."}</span>
+                      <span className="activity-preview">{activityTeaser(it)}</span>
                       <span className="activity-meta activity-date"><CalendarDays size={13} aria-hidden="true" /><span>{activityWhen(it.start_time)}</span></span>
                       <span className="activity-meta"><Building2 size={12} aria-hidden="true" /><span>{it.organizer || "Chưa rõ đơn vị tổ chức"}</span></span>
                       <span className="activity-meta activity-location"><MapPin size={12} aria-hidden="true" /><span title={it.location || undefined}>{activityListLocation(it.location,it.campus) || "Địa điểm sẽ được cập nhật"}</span></span>
 
                     </span>
-                    <span className="activity-aside">
-                      <span className="activity-score"><Award size={16} aria-hidden="true" /><strong data-morph-part="score">{it.score_range || "Chưa rõ"}</strong></span>
+                    <span className={`activity-aside ${it.scoring&&!it.scoring.known?"is-unresolved":""}`}>
+                      <span className="activity-score"><Award size={16} aria-hidden="true" /><strong data-morph-part="score">{activityPoints(it)}</strong></span>
                       <span className="activity-score-caption">{it.scoring?.known ? (it.scoring.rule_code?`Mục ${it.scoring.rule_code} · ${it.scoring.level_pending?"chờ xác nhận cấp":"có điều kiện"}`:it.scoring.label) : it.scoring?"Cần đối chiếu PDF":"điểm dự kiến"}</span>
                       <span className="activity-open">Chi tiết <ArrowUpRight size={14} aria-hidden="true" /></span>
                     </span>
@@ -320,10 +324,9 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                         {!it.done && <span className={`activity-status status-${it.status?.toLowerCase()}`}><span className="status-dot" />{STATUS_TEXT[it.status] || it.status || "Chưa xác minh"}</span>}
                       </span>
                   <div className="activity-entry-actions">
+                  {it.done&&<span className="activity-joined-note"><CheckCircle2 size={13}/>Đã tham gia</span>}
                   {/^https?:\/\//i.test(it.registration_url || "") && <a className="activity-register-link" href={it.registration_url} target="_blank" rel="noopener noreferrer" aria-label={`Đăng ký tham gia: ${it.title}`}>Đăng ký tham gia <ArrowUpRight size={14} aria-hidden="true" /></a>}
-                  <button type="button" className="activity-mark-done" aria-label={`${it.done ? "Bỏ đánh dấu tham gia" : "Đánh dấu đã tham gia"}: ${it.title}`} aria-pressed={!!it.done} disabled={pendingDone.has(it.id)} onClick={() => toggleDone(it)}>
-                    <CheckCircle2 size={15} aria-hidden="true" />{pendingDone.has(it.id) ? "Đang lưu…" : it.done ? "Đã tham gia" : "Đánh dấu tham gia"}
-                  </button>
+
                   </div>
                   </div>
                   </article>

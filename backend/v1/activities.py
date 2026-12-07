@@ -10,6 +10,7 @@ from drl.article_media import safe_image_url
 
 from ..registration_links import registration_links
 from ..activity_overview import activity_overview
+from ..activity_display import title_presentation
 from ..deps import _clean
 from ..schemas import ActivityUpdateIn, OkResponse
 
@@ -45,7 +46,7 @@ def list_activities(label: str = "", q: str = "", limit: int = 400):
         preview = overview["intro"] or next(iter(overview["highlights"]), "")
         rows.append({
             "id": aid,
-            "title": d.get("title"),
+            **title_presentation(d.get("title")),
             "organizer": d.get("organizer"),
             "image_url": safe_image_url(d.get("image_url"),d.get("post_url") or "") or safe_image_url(d.get("post_image_url"),d.get("post_url") or ""),
             "source_name": d.get("source_name"),

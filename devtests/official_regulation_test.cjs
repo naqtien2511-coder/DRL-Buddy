@@ -47,17 +47,18 @@ const assert=require('node:assert/strict');
    await page.setViewportSize({width,height:1000});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`account ${theme}/${width} no overflow`);
   }
-  await page.setViewportSize({width:1440,height:1000});await page.locator('.profile-save').click();
-  await page.waitForFunction(()=>document.querySelector('.toast')||document.body.textContent.includes('Đã lưu hồ sơ sinh viên'));
+  await page.setViewportSize({width:1440,height:1000});
+  const saved=page.waitForResponse(r=>r.url().endsWith('/api/v1/profile')&&r.request().method()==='PUT'&&r.status()===200);
+  await page.locator('.profile-save').click();await saved;await page.locator('.profile-save:not(:disabled)').waitFor();
   assert.equal(profile.officer_score_status,'not_included');assert.equal(profile.current_total_score,50);
   await go('dashboard');await page.getByTestId('officer-forecast').waitFor();
-  assert.match(await page.getByTestId('officer-forecast').innerText(),/Chưa được trường xác nhận/);
+  assert.match(await page.getByTestId('officer-forecast').innerText(),/tự khai, chờ duyệt/);
   assert.match(await page.locator('.hero-forecast-value').innerText(),/10/);
   assert.equal(await page.locator('.forecast-empty').count(),0,'no misleading zero progress empty state');
   await go('criteria');await page.locator('.regulation-reference').waitFor();
   const search=page.getByPlaceholder('Tìm mã, tên tiêu chí hoặc minh chứng…');
   await search.fill('4.7');assert.equal(await page.locator('.regulation-group').count(),1);
-  assert.match(await page.locator('.regulation-rules').innerText(),/\+10 điểm tại học kỳ đánh giá/);
+  assert.match(await page.locator('.regulation-points').innerText(),/\+10đ/);assert.match(await page.locator('.regulation-points').innerText(),/tại học kỳ đánh giá/);
   for(const theme of ['dark','light'])for(const width of [1440,1024,768,390,320]){
    await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);await page.setViewportSize({width,height:1000});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`reference ${theme}/${width} no overflow`);

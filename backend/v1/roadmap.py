@@ -7,6 +7,7 @@ from drl import optimization_problem as op
 from drl import score_estimate
 
 from ..roadmap_explain import explain_activity
+from ..activity_display import title_presentation
 from ..deps import _clean
 from ..schemas import OptimizeRequest, PredictRequest
 
@@ -31,6 +32,7 @@ def optimize(req: OptimizeRequest):
         if explanation and basis=='net':
             explanation={**explanation,'basis':'net','reason':'Được chọn theo giá trị sau chi phí, trong ngân sách thời gian/công sức và trần điểm. Đây là lựa chọn tham lam, không bảo đảm tối ưu toàn cục.'}
         return {**{key:a.get(key,candidate.get(key)) for key in ('id','title','start_time','end_time','criterion_code','cost_points','net_value','difficulty','time_cost','location','campus')},
+                **title_presentation(a.get('title',candidate.get('title'))),
                 'expected_score':candidate.get('_score',candidate.get('gross_score',a.get('expected_score'))),
                 'score_min':candidate.get('_score_min',a.get('expected_score_min')),
                 'score_max':candidate.get('_score_max',a.get('expected_score_max')),

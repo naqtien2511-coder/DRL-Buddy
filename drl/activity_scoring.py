@@ -10,7 +10,7 @@ from .regulation import RULES, VERSION, SOURCE_URL, rule_context
 RULE_MAP={r['code']:r for r in RULES}
 
 def norm(value):
-    text=unicodedata.normalize('NFD',str(value or '')).lower().replace('đ','d')
+    text=unicodedata.normalize('NFKD',str(value or '')).lower().replace('đ','d')
     return ''.join(c for c in text if unicodedata.category(c)!='Mn')
 
 def finite(value):
@@ -23,7 +23,7 @@ def finite(value):
 def evaluate(activity):
     a=activity or {}
     result=dict(min=None,max=None,mid=None,source='REGULATION_UNRESOLVED',label='Chưa đủ căn cứ',
-                known=False,official=False,rule_code=None,criterion_code=a.get('criterion_code') or '',
+                known=False,official=False,rule_code=None,criterion_code='',
                 conditions=[],reason='Chưa xác định được mục quy chế và điều kiện áp dụng.',
                 version=VERSION,source_url=SOURCE_URL,role='Người tham gia',conditional=True)
     def matched(code,lo,hi=None,extra=None):
@@ -43,6 +43,7 @@ def evaluate(activity):
         if lo is not None and hi is not None and min(lo,hi)>=0:
             lo,hi=sorted((lo,hi))
             return {**result,'min':lo,'max':hi,'mid':(lo+hi)/2,'source':'ADMIN_SET','known':True,
+                    'criterion_code':a.get('criterion_code') or '',
                     'label':'Nhập tay · chưa đối chiếu PDF','conditional':False,'reason':'Điểm do người quản lý nhập, không phải quy đổi tự động theo PDF.',
                     'conditions':['Cần kiểm tra mục quy chế và minh chứng trước khi công nhận.']}
     title=norm(a.get('title'))
@@ -58,12 +59,39 @@ def evaluate(activity):
     if campaign and (re.search(r'\b(?:hiv|aids)\b',primary) or any(k in primary for k in ('phong chong dich','phong chong ma tuy','tuyen truyen phap luat','tim hieu phap luat','hien phap'))):
         return matched('4.6',10,extra=['Hoạt động tuyên truyền pháp luật/phòng chống tệ nạn, dịch bệnh theo mục4.6; cần xác nhận tham gia hợp lệ.'])
     political=any(k in primary for k in ('khoa hoc chinh tri','mac-lenin','mac lenin','tu tuong ho chi minh'))
-    sports=any(k in primary for k in ('bong da','bong ro','bong chuyen','cau long','the duc','the thao'))
+    sports=any(k in primary for k in ('bong da','bong ro','bong chuyen','cau long','the duc','the thao','co vua','co tuong','chess','badminton','football','basketball','volleyball'))
     def contest31():
-        level=title+' '+norm(a.get('organizer'))
-        rate=10 if re.search(r'cap truong|doan truong|toan truong',level) else 5 if re.search(r'cap khoa|doan khoa',level) else None
-        return matched('3.1',rate or 5,rate or 10,extra=['Phải hoàn tất vòng đầu tiên; cấp Khoa5đ, cấp Trường trở lên10đ. Cần xác nhận cấp tổ chức.'])
+        # Only an explicit competition level, not a club's school affiliation.
+        context=title+' '+body
+        school=bool(re.search(r'(?:cap|quy mo|pham vi)\s+(?:truong|dai hoc|dhqg|quoc gia|quoc te)|toan truong',context))
+        faculty=bool(re.search(r'(?:cap|quy mo|pham vi)\s+khoa',context))
+        organizer=norm(a.get('organizer'))
+        if not school and not faculty:
+            school=bool(re.search(r'^doan truong\b',organizer))
+            faculty=bool(re.search(r'^doan khoa\b',organizer))
+        if not school and not faculty and re.search(r'(?:cap|quy mo|pham vi)\s+(?:lop|clb|cau lac bo)',context):
+            return {**result,**rule_context('3.1'),'rule_code':'3.1','criterion_code':'TC_3',
+                    'reason':'Mục3.1 cần từ cấp Khoa. Bài ghi cấp lớp/CLB, chưa đủ căn cứ áp mức5–10đ.',
+                    'conditions':['Cần xác nhận cấp tổ chức thực tế trước khi quy đổi.']}
+        rate=None if school and faculty else 10 if school else 5 if faculty else None
+        return {**matched('3.1',rate or 5,rate or 10,extra=['Phải hoàn tất vòng đầu tiên; cấp Khoa +5đ, cấp Trường trở lên +10đ. Chưa rõ cấp hoặc thấp hơn cấp Khoa: cần đơn vị xác nhận trước khi tính.']),
+                'level_pending':rate is None,'point_options':[{'label':'Cấp Khoa','points':5},{'label':'Cấp Trường trở lên','points':10}],
+                'match_note':'Giải đấu phù hợp nhóm thể thao/văn hóa; mức điểm phụ thuộc cấp tổ chức và việc hoàn tất vòng đầu.'}
     if (political and any(k in primary for k in ('cuoc thi','hoi thi','olympic'))) or (sports and 'hoi thao' in primary):
+        return contest31()
+    # A career-oriented company visit is a proposed1.9 match, not automatically3.8.
+    if any(k in primary for k in ('tu van tuyen sinh','ngay hoi viec lam')):
+        return matched('3.8',5,extra=['Hoạt động từ cấp Khoa trở lên, tính theo đợt.'])
+    visit=any(k in title+' '+body[:1200] for k in ('tham quan cong ty','tham tham cong ty','tham quan doanh nghiep','tham quan van phong','company visit','office tour'))
+    career=any(k in title+' '+body for k in ('huong nghiep','phat trien su nghiep','co hoi nghe nghiep','tu van nghe nghiep','kien tap nghe nghiep','career'))
+    if visit and career:
+        return {**matched('1.9',5,extra=['Nội dung hướng nghiệp là căn cứ gợi ý mục1.9; cần Khoa xác nhận cách quy đổi.',
+                    'Có tên trong danh sách chính thức và tham gia theo yêu cầu của Khoa; chỉ đăng ký chưa đủ.',
+                    'Chỉ áp dụng một mục cho hoạt động này; không tự cộng thêm3.8.']),
+                'match_note':'Tham quan doanh nghiệp có nội dung định hướng nghề nghiệp; đề xuất mục1.9, chờ Khoa xác nhận.'}
+    tournament=any(k in primary for k in ('giai dau','tournament','giai co','giai bong','hoi thao the thao'))
+    sport_evidence=sports or any(k in body for k in ('co vua','co tuong','chess','the thao','bong da','bong ro','cau long','nguoi yeu co'))
+    if tournament and sport_evidence:
         return contest31()
     academic=any(k in primary for k in ('hoc thuat','khoa hoc','ky nang','huong nghiep','nghien cuu','lap trinh','cong nghe','tri tue nhan tao','so cap cuu','ngoai ngu','tieng anh','toan hoc','xac suat','thong ke','dai so','giai tich','hinh hoc','vat ly','hoa hoc','sinh hoc','logistic regression','machine learning','mathematics','aben','topo','to hop','phuong trinh','dinh ly','ly thuyet so','algebra','statistics','probability')) or bool(re.search(r'\bAI\b',str(a.get('title') or '')))
     seminar=any(k in primary for k in ('hoi thao','workshop','seminar','toa dam','chuyen de','tap huan','talkshow','talk show'))
@@ -89,8 +117,6 @@ def evaluate(activity):
         return matched('2.2',5,extra=['Phải đánh giá trên50% môn đăng ký; năm cuối còn có đánh giá khóa học. Không cộng mỗi môn5đ.'])
     if any(k in primary for k in ('khao sat','dieu tra xa hoi')):
         return matched('2.3',5,extra=['Không trùng nội dung mục2.2; phải thuộc đợt khảo sát được công nhận.'])
-    if any(k in primary for k in ('tu van tuyen sinh','ngay hoi viec lam')):
-        return matched('3.8',5,extra=['Hoạt động từ cấp Khoa trở lên, tính theo đợt.'])
     if 'doi thoai' in primary and any(k in primary for k in ('sinh vien','nha truong','hieu truong')):
         return matched('3.10',5)
     if any(k in primary for k in ('tim hieu lich su truong','tim hieu lich su nha truong','tim hieu lich su dhqg')): return matched('3.9',5)

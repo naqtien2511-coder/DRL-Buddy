@@ -212,7 +212,7 @@ def prepare_candidates(activities_df: pd.DataFrame,
         if not est.get('known'):
             rejected_missing.append({'id':act.get('id'),'title':act.get('title'),'reason':'Chưa đủ căn cứ quy đổi điểm theo PDF: '+est['reason']})
             continue
-        item['criterion_code']=est.get('criterion_code') or act.get('criterion_code')
+        item['criterion_code']=est.get('criterion_code') or ''
         item["_score"] = est["mid"]
         item["_score_min"] = 0 if est.get("conditional",True) else est["min"]
         item["_score_max"] = est["max"]

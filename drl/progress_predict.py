@@ -104,7 +104,7 @@ def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
     for act in acts:
         estimate=score_estimate.estimate_for_activity(act)
         lo, hi = _activity_range(act)
-        code = str(estimate.get('criterion_code') or act.get("criterion_code") or "").strip()
+        code = str(estimate.get('criterion_code') or "").strip()
         repeat=estimate.get('rule_code') in semester_rules_seen
         if estimate.get('rule_code')=='2.2':
             semester_rules_seen.add('2.2')

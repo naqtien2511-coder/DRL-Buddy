@@ -17,6 +17,8 @@ def explain_activity(activity, result):
         'net_rejection_reasons': rejection.get('reasons', []),
         'gross_score': enriched.get('gross_score'),
         'duration_minutes': enriched.get('duration_minutes'),
+        'duration_basis': 'calendar_span' if enriched.get('_start') and enriched.get('_end') else 'declared_duration',
+        'duration_needs_review': bool((enriched.get('duration_minutes') or 0)>=1440),
         'buffer_minutes': p.get('buffer_minutes'),
         'travel_minutes': enriched.get('travel_from_home'),
         'time_cost_minutes': enriched.get('time_cost'),

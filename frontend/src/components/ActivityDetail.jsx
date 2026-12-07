@@ -34,10 +34,11 @@ export default function ActivityDetail({ activity: a, form, setForm, saving, onS
       <dl className="detail-info-list brief-fact-strip" aria-label="Thông tin chính">
         <div className="brief-fact-time"><dt><CalendarDays size={17} />Thời gian</dt><dd>{dateText(a.start_time)}</dd>{a.end_time && a.end_time !== a.start_time && <dd className="brief-end-time">Đến {dateText(a.end_time)}</dd>}{a.registration_deadline&&<dd className="brief-deadline-inline">Đăng ký trước {dateText(a.registration_deadline)}</dd>}</div>
         <div className="brief-fact-place"><dt><MapPin size={17} />Địa điểm{location.badge && <span className="detail-campus-badge">{location.badge}</span>}</dt><dd><span className="brief-place-name" title={location.full || undefined}>{location.short || "Chưa cập nhật"}</span>{(location.shortened || location.full.length>90) && <details className="detail-address-full"><summary>Xem địa chỉ đầy đủ</summary><p>{location.full}</p></details>}<ActivityMap key={a.id} location={location.full} /></dd></div>
-        <div className="brief-fact-score"><dt><Award size={17} />Mức theo quy chế</dt><dd><span data-morph-part="score">{amount}</span><span className="brief-score-note">{a.scoring?.rule_code?`Mục ${a.scoring.rule_code} · có điều kiện`:a.scoring?.label||"Chưa đối chiếu quy chế"}</span></dd></div>
+        <div className="brief-fact-score"><dt><Award size={17} />Mức theo quy chế</dt><dd><span data-morph-part="score">{amount}</span><span className="brief-score-note">{a.scoring?.rule_code?`Mục ${a.scoring.rule_code} · ${sc.level_pending?'chờ xác nhận cấp':'có điều kiện'}`:a.scoring?.label||"Chưa đối chiếu quy chế"}</span></dd></div>
       </dl>
       {a.scoring&&<section className="activity-rule-evidence rule-reading-card" aria-label="Căn cứ quy đổi điểm">
-        <AnimatedDisclosure className="activity-rule-disclosure" summary={<><Award size={18}/><span><b>{hierarchy}</b><small>{sc.known?'Xem điều kiện tính điểm':'Xem thông tin còn thiếu'}</small></span></>}>
+        <AnimatedDisclosure className="activity-rule-disclosure" summary={<><Award size={18}/><span><b>{hierarchy}</b><small>{sc.level_pending?'Cấp Khoa +5đ · cấp Trường trở lên +10đ':sc.known?'Xem điều kiện tính điểm':'Xem thông tin còn thiếu'}</small></span></>}>
+          {sc.match_note&&<p className="rule-match-note"><b>Gợi ý đối chiếu:</b> {sc.match_note}</p>}
           {sc.part_title&&<p><b>Phần {sc.part_number}:</b> {sc.part_title}</p>}
           {sc.criterion_title&&<p><b>Tiêu chí {sc.criterion_number}:</b> {sc.criterion_title}</p>}
           <p><b>{sc.rule_code?`Mục ${sc.rule_code}: `:''}</b>{sc.reason}</p>

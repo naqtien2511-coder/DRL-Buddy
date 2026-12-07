@@ -54,7 +54,7 @@ def list_activities(label: str = "", q: str = "", limit: int = 400):
             "registration_deadline": d.get("registration_deadline"),
             "score_range": score_estimate.format_range(est["min"], est["max"]) if est["known"] else "Chưa đủ căn cứ",
             "scoring": est,
-            "criterion_code": est.get("criterion_code") or d.get("criterion_code"),
+            "criterion_code": est.get("criterion_code") or "",
             "label": d.get("relevance_label"),
             "status": d.get("verification_status"),
             "is_verified": verified,

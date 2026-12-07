@@ -186,12 +186,12 @@ from drl import config as _config  # noqa: E402  (giá trị mặc định y nh�
 class CostParams(BaseModel):
     model_config = ConfigDict(extra="allow")
 
-    lambda_time: float = _config.COST_PARAMS_DEFAULT["lambda_time"]
-    lambda_distance: float = _config.COST_PARAMS_DEFAULT["lambda_distance"]
-    lambda_difficulty: float = _config.COST_PARAMS_DEFAULT["lambda_difficulty"]
-    buffer_minutes: int = _config.COST_PARAMS_DEFAULT["buffer_minutes"]
-    time_budget_minutes: float = _config.COST_PARAMS_DEFAULT["time_budget_minutes"]
-    effort_budget: float = _config.COST_PARAMS_DEFAULT["effort_budget"]
+    lambda_time: float = Field(default=_config.COST_PARAMS_DEFAULT["lambda_time"], ge=0, allow_inf_nan=False)
+    lambda_distance: float = Field(default=_config.COST_PARAMS_DEFAULT["lambda_distance"], ge=0, allow_inf_nan=False)
+    lambda_difficulty: float = Field(default=_config.COST_PARAMS_DEFAULT["lambda_difficulty"], ge=0, allow_inf_nan=False)
+    buffer_minutes: int = Field(default=_config.COST_PARAMS_DEFAULT["buffer_minutes"], ge=0)
+    time_budget_minutes: float = Field(default=_config.COST_PARAMS_DEFAULT["time_budget_minutes"], ge=0, allow_inf_nan=False)
+    effort_budget: float = Field(default=_config.COST_PARAMS_DEFAULT["effort_budget"], ge=0, allow_inf_nan=False)
     home_campus: str = _config.COST_PARAMS_DEFAULT["home_campus"]
 
 

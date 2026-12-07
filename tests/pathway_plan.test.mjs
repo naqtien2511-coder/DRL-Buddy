@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {PLAN_DEFAULTS,planView} from '../frontend/src/components/pathwayPlan.mjs';
+test('default penalty uses0.01 not1 per minute',()=>{assert.equal(PLAN_DEFAULTS.lambda_time,.01);assert.equal(PLAN_DEFAULTS.lambda_distance,.02);});
+test('totals describe the visible route and selected basis, no GROSS/NET mix',()=>{const a={id:1,score_max:5,time_cost:135},b={id:2,score_max:10,time_cost:210};const r={route:[a,b],net_selection:{activities:[a],n:1},excluded_conflicts:[{}]};assert.deepEqual(planView(r,'net'),{route:[a],count:1,maxScore:5,time:135,excluded:1});assert.equal(planView(r,'gross').maxScore,15);assert.equal(planView(r,'gross').count,2);});
+test('missing metadata never becomes fabricated zero and empty route remains explicit',()=>{assert.equal(planView({net_selection:{activities:[{id:1}]}}).maxScore,null);assert.equal(planView({net_selection:{activities:[{id:1}]}}).time,null);assert.equal(planView({route:[{id:1,expected_score:5}]}).count,0);});

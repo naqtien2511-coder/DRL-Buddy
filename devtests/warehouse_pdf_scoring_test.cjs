@@ -25,8 +25,10 @@ const scores=JSON.parse(execFileSync('python',['-c',"import json;from drl.activi
   await p.locator(`[data-activity-id="${id}"]`).click();
   await p.getByRole('region',{name:'Căn cứ quy đổi điểm'}).waitFor();
   const evidence=p.locator('.activity-rule-evidence');
+  await evidence.locator('summary').click();await p.waitForTimeout(330);
   assert.match(await evidence.innerText(),id===998?/giấy chứng nhận/:/Chưa xác định được mục quy chế/);
   assert.equal(await evidence.locator('a').getAttribute('href'),scores[id-998].source_url);
+  await evidence.locator('summary').click();await p.waitForTimeout(330);
   for(const theme of ['dark','light'])for(const width of [1440,1024,768,390,320]){
    await p.setViewportSize({width,height:900});await p.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`no overflow ${id}/${theme}/${width}`);

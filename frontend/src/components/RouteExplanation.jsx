@@ -9,8 +9,8 @@ export default function RouteExplanation({ explanation: e }) {
     <div className="route-explanation-body">
       <div className="route-explanation-reason">{e.reason}</div>
       <div className={`route-selection-note ${e.net_selected ? "is-selected" : "is-caution"}`}>
-        <strong>{e.net_selected ? "Cũng được chọn theo NET" : "Không được chọn trong tập tối ưu chi phí (NET)"}</strong>
-        {e.net_rejection_reasons?.length > 0 && <ul>{e.net_rejection_reasons.map((reason, index) => <li key={index}>{reason.replace(/TC_(\d+)/g, "Tiêu chí $1")}</li>)}</ul>}
+        <strong>{e.net_selected ? "Được chọn trong ngân sách" : "Không chọn theo chi phí"}</strong>
+        {e.net_rejection_reasons?.length > 0 && <ul>{e.net_rejection_reasons.map((reason, index) => <li key={index}>{reason.replace(/TC_(\d+)/g, "Phần $1")}</li>)}</ul>}
         {!e.net_selected && !e.net_rejection_reasons?.length && <div>Máy chủ chưa trả lý do loại cụ thể; không thể kết luận hoạt động đáp ứng ngân sách NET.</div>}
       </div>
       <dl className="route-cost-grid">

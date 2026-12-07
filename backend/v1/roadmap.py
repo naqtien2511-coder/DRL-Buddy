@@ -24,36 +24,34 @@ def optimize(req: OptimizeRequest):
         raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}")
     if "error" in result:
         raise HTTPException(status_code=400, detail=result["error"])
-    return {
+    def activity_json(a,basis='gross'):
+        candidate=next((c for c in result.get('candidates_enriched',[]) if c.get('id')==a.get('id')),a)
+        scoring=score_estimate.estimate_for_activity(candidate)
+        explanation=explain_activity(a,result)
+        if explanation and basis=='net':
+            explanation={**explanation,'basis':'net','reason':'Được chọn theo giá trị sau chi phí, trong ngân sách thời gian/công sức và trần điểm. Đây là lựa chọn tham lam, không bảo đảm tối ưu toàn cục.'}
+        return {**{key:a.get(key,candidate.get(key)) for key in ('id','title','start_time','end_time','criterion_code','cost_points','net_value','difficulty','time_cost','location','campus')},
+                'expected_score':candidate.get('_score',candidate.get('gross_score',a.get('expected_score'))),
+                'score_min':candidate.get('_score_min',a.get('expected_score_min')),
+                'score_max':candidate.get('_score_max',a.get('expected_score_max')),
+                'scoring':scoring,'explanation':explanation}
+    net=result['net_selection']
+    return _clean({
         "problem": result["problem"]["name_vi"],
-        "params": _clean(result["params"]),
-        "cost_summary": _clean(result["cost_summary"]),
-        "comparison": _clean(result["comparison"]),
-        "route": _clean([
-            {
-                "id": a.get("id"), "title": a.get("title"),
-                "start_time": a.get("start_time"), "end_time": a.get("end_time"),
-                "criterion_code": a.get("criterion_code"),
-                "expected_score": a.get("expected_score"),
-                "cost_points": a.get("cost_points"),
-                "net_value": a.get("net_value"),
-                "difficulty": a.get("difficulty"),
-                "time_cost": a.get("time_cost"),
-                "location": a.get("location"),
-                "campus": a.get("campus"),
-                "explanation": explain_activity(a, result),
-            } for a in result["route_activities"]
-        ]),
-        "net_selection": _clean({
-            "n": result["net_selection"]["n"],
-            "total_gross_score": result["net_selection"]["total_gross_score"],
-            "total_net_value": result["net_selection"]["total_net_value"],
-            "titles": [a.get("title") for a in result["net_selection"]["activities"]],
-        }),
-        "excluded_conflicts": _clean(result["excluded_conflicts"]),
-        "excluded_missing": _clean(result.get("excluded_missing",[])),
-        "prediction_model": _clean(result.get("prediction_model")),
-    }
+        "params": result["params"],
+        "cost_summary": result["cost_summary"],
+        "comparison": result["comparison"],
+        "route": [activity_json(a) for a in result['route_activities']],
+        "net_selection": {
+            "n":net['n'],"total_gross_score":net['total_gross_score'],"total_net_value":net['total_net_value'],
+            "titles":[a.get('title') for a in net['activities']],
+            "activities":[activity_json(a,'net') for a in sorted(net['activities'],key=lambda a:str(a.get('start_time') or ''))],
+            "rejected_due_to_cost":net.get('rejected_due_to_cost',[]),
+        },
+        "excluded_conflicts":result['excluded_conflicts'],
+        "excluded_missing":result.get('excluded_missing',[]),
+        "prediction_model":result.get('prediction_model'),
+    })
 
 
 @router.post("/predict")

@@ -1,3 +1,4 @@
+import {scrollToGoal} from "./scrollToGoal.mjs";
 import {profileGoalForecast} from "./profileGoalForecast.mjs";
 import ProfileAdjustments from "./ProfileAdjustments.jsx";
 import WorkspaceStickerIcon from "./WorkspaceStickerIcon.jsx";
@@ -32,14 +33,20 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
   const googlePreview=googleName.replace(/\s*\([^)]*\)\s*$/u,'').trim()||googleName;
   const [f, setF] = useState(()=>profileValues(profile));
   const [saving, setSaving] = useState(false);
+  const goalAnchor=useRef(null),saveRun=useRef(null);
+  const [view,setView]=useState(()=>({goal:profileGoalForecast(profile,deductionOptions,goalContext.group4_current),target:Number(profile?.target_score)||90}));
+  const [savedValues,setSavedValues]=useState(()=>JSON.stringify(profileValues(profile)));
+  useEffect(()=>()=>saveRun.current?.abort(),[]);
   const [loaded, setLoaded] = useState(!!profile&&!loading);
 
   useEffect(() => {
-    if (profile && !loaded) {
+    if (profile && !loading && !loaded) {
       setF(profileValues(profile));
+      setView({goal:profileGoalForecast(profile,deductionOptions,goalContext.group4_current),target:Number(profile.target_score)||90});
+      setSavedValues(JSON.stringify(profileValues(profile)));
       setLoaded(true);
     }
-  }, [profile, loaded]);
+  }, [profile, loaded, loading, deductionOptions, goalContext]);
 
   const set = (k) => (e) => {const value=e.target.value;setF(x=>({...x,[k]:value,...(['student_id','semester','current_total_score'].includes(k)?{officer_score_status:'unknown',deduction_score_status:'unknown',...(['student_id','semester'].includes(k)?{officer_assessment:'not_assessed',deduction_entries:[]}:{})}:{})}));if(value.trim())setMissing(keys=>keys.filter(key=>key!==k));};
 
@@ -52,8 +59,9 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
     setMissing(required);
     if(required.length){toast(validationMessage(required.map(key=>({loc:["body",key],type:"missing"}))),"err");(required[0]==="student_id"?studentRef:semesterRef).current?.focus();return;}
     setSaving(true);
+    saveRun.current?.abort();const run=new AbortController();saveRun.current=run;
     try {
-      await api.put("/profile", {
+      const response=await api.put("/profile", {
         student_id: f.student_id.trim(),
         semester: f.semester.trim(),
         full_name: f.full_name,
@@ -67,12 +75,18 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
         deduction_entries:f.deduction_entries,
         deduction_score_status:f.deduction_score_status,
       });
-      toast("Đã lưu hồ sơ sinh viên", "ok");
-      onSaved?.();
+      if(run.signal.aborted)return;
+      const arrived=await scrollToGoal(goalAnchor.current,{signal:run.signal});
+      if(!arrived)return;
+      const saved=response?.profile||f;
+      setView({goal:response?.goal_forecast?.score!==undefined?response.goal_forecast:goal,target:Number(saved.target_score)||target});
+      setSavedValues(JSON.stringify(f));
+      toast("Đã lưu · đang cập nhật tiến độ", "ok");
+      onSaved?.(response);
     } catch (e) {
       toast(e.message, "err");
     } finally {
-      setSaving(false);
+      if(!run.signal.aborted)setSaving(false);
     }
   };
 
@@ -88,9 +102,12 @@ export default function ProfileCard({ profile, labels, onSaved, loading=false, a
         </div>
       </header>
 
-      <ScoreCompletion score={goal.score} target={target} baseScore={goal.base_score} adjustments={goal} />
+      <div ref={goalAnchor} className="profile-goal-destination" tabIndex={-1} aria-label="Tiến độ sau khi lưu">
+        <ScoreCompletion score={view.goal.score} target={view.target} baseScore={view.goal.base_score} adjustments={view.goal} />
+        {JSON.stringify(f)!==savedValues&&<p className="goal-pending-note">Có thay đổi chưa lưu. Lưu hồ sơ để cập nhật thanh điểm.</p>}
+      </div>
 
-      <div className="profile-fields mt-5 grid gap-4">
+      <div className="profile-fields mt-5 grid gap-4" inert={saving?"":undefined}>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="fld">
             <span>Mã số sinh viên <span className="text-red-500">*</span></span>

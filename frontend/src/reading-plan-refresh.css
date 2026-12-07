@@ -1,0 +1,100 @@
+/* Read first, expand only when needed. The stored group IDs remain unchanged. */
+.forecast-heading-compact{display:flex;flex-wrap:nowrap;gap:12px;padding-bottom:14px}
+.forecast-heading-compact .forecast-heading-copy{flex:1}
+.forecast-heading-compact h2{font-size:17px;font-weight:800;line-height:1.5}
+.forecast-heading-compact .forecast-heading-copy>p{margin-top:2px}
+.forecast-adjustment-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 22px 12px}
+.forecast-adjustment-strip:has(>article:only-child){grid-template-columns:minmax(0,1fr)}
+.forecast-adjustment-tile{display:flex;gap:10px;border:1px solid var(--ui-border);border-radius:12px;padding:12px;background:var(--ui-inset);min-width:0;font-size:12px;line-height:1.6}
+.forecast-adjustment-tile>div{flex:1;min-width:0}
+.forecast-adjustment-tile b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-weight:700;font-size:13px;color:var(--type-body-ink)}
+.forecast-adjustment-tile em{font-style:normal;white-space:nowrap}
+.forecast-adjustment-tile.is-credit em{color:#087f74}
+.forecast-adjustment-tile.is-debit em{color:#bd3e61}
+.forecast-adjustment-sign{display:grid;place-items:center;width:25px;height:25px;flex:none;background:#14b8a612;color:#0d9488;border-radius:8px;font-size:18px}
+.is-debit .forecast-adjustment-sign{color:#df6588;background:#fb718515}
+.forecast-adjustment-tile p{font-size:12px;line-height:1.6;margin:4px 0 0;color:var(--type-caption-ink)}
+.forecast-adjustment-tile .forecast-deduction-details{margin-top:7px}
+.forecast-adjustment-tile .forecast-deduction-details>summary{font-size:11.5px;min-height:28px;padding:0;gap:12px}
+.forecast-adjustment-tile .forecast-deduction-details .disclosure-body{padding-top:8px}
+.forecast-adjustment-tile .forecast-deduction-details li>b{display:inline;font-size:12px}
+.forecast-discipline-note{margin:0 22px 10px;padding-left:10px;border-left:2px solid #fbbf24;font-size:12px;line-height:1.7;color:var(--type-caption-ink)}
+.forecast-how{margin:0 22px 4px;font-size:12px;line-height:1.7;color:var(--type-caption-ink)}
+.forecast-how>summary{display:flex;gap:7px;align-items:center;cursor:pointer;min-height:34px;font-weight:600;width:fit-content}
+.forecast-how>div{padding:9px 12px;margin-top:3px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-inset)}
+.forecast-how p+p{margin-top:5px}
+.profile-goal-destination{scroll-margin-top:100px;border-radius:15px;outline:none}
+.profile-goal-destination:focus-visible{outline:2px solid #14b8a666;outline-offset:4px}
+.goal-pending-note{margin:9px 3px 0;font-size:12px;line-height:1.6;color:var(--type-caption-ink)}
+/* 3 facts, 1 collapsed rule row, then content + one obvious participation action. */
+:root .ocean-app .workspace-page .activity-brief-card .brief-fact-strip{grid-template-columns:minmax(0,1.1fr) minmax(0,1.25fr) minmax(155px,.7fr);border-bottom:0;padding-bottom:12px}
+.activity-brief-card .brief-fact-strip .brief-deadline-inline{font-size:11.5px;font-weight:500;color:var(--type-caption-ink);margin-top:6px}
+.activity-rule-evidence.rule-reading-card{padding:0;margin:0 20px 8px;border-color:var(--ui-border);background:var(--ui-inset);border-radius:12px;font-size:12px}
+.rule-reading-card .activity-rule-disclosure>summary{padding:11px 14px;min-height:58px;gap:10px}
+.rule-reading-card .activity-rule-disclosure>summary>svg:first-child{flex:none;color:#0d9488}
+.rule-reading-card .activity-rule-disclosure>summary>span{display:grid;gap:2px;min-width:0}
+.rule-reading-card summary b{font-weight:700;color:var(--type-body-ink);font-size:12.5px;line-height:1.5}
+.rule-reading-card summary small{color:var(--type-caption-ink);font-size:11.5px}
+.rule-reading-card .disclosure-body{padding:4px 15px 14px;border-top:1px solid var(--ui-border)}
+.rule-reading-card .disclosure-body>p{margin-top:9px}
+.rule-reading-card .disclosure-body>a{display:inline-block;margin-top:10px;color:#0d9488;font-weight:650}
+.rule-reading-card .rule-approval-note{color:var(--type-caption-ink)}
+.activity-brief-card .activity-detail-layout{padding-top:16px;padding-bottom:18px;align-items:start}
+.activity-brief-card .brief-update-heading h3{font-size:13px;line-height:1.5}
+.participation-guidance{font-size:12px;line-height:1.6;color:var(--type-caption-ink);margin:8px 0 12px}
+.activity-brief-card .brief-update-form{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.activity-brief-card .brief-update-form>.detail-done{order:1;margin:0;min-height:56px}
+.activity-brief-card .brief-update-form>.detail-save{order:2;min-height:42px}
+.activity-brief-card .brief-update-form>.activity-admin-fields{order:3;border-top:1px solid var(--ui-border);padding-top:4px;font-size:12px}
+.activity-admin-fields>summary{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:35px;color:var(--type-caption-ink)}
+.activity-admin-fields>div{display:grid;gap:10px;padding:6px 0 3px}
+.activity-brief-card .brief-update-heading{padding-bottom:0}
+/* Consistent result basis: the visible totals always describe the visible list. */
+.pathway-results{scroll-margin-top:90px;min-width:0}
+.pathway-results[aria-busy="true"]{opacity:.55;pointer-events:none}
+.plan-result-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.plan-result-toolbar h2{font-size:22px;font-weight:800;letter-spacing:-.4px;margin-top:4px}
+.plan-basis-switch{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--ui-border);border-radius:14px;background:var(--ui-inset)}
+.plan-basis-switch>button{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border-radius:10px;color:var(--type-caption-ink);font-size:12.5px;font-weight:700;min-height:40px}
+.plan-basis-switch>button[aria-pressed="true"]{background:#14b8a619;color:#087f74;box-shadow:inset 0 0 0 1px #14b8a63b}
+.plan-basis-switch>button>span{font-size:11px;min-width:21px;padding:0 5px;border-radius:5px;background:#94a3b81a}
+.plan-reading-note{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border:1px solid #38bdf825;background:#38bdf808;border-radius:12px;margin-bottom:22px;font-size:12.5px;line-height:1.7;color:var(--type-description-ink)}
+.plan-reading-note>svg{flex:none;margin-top:3px;color:#0e9fbb}
+.pathway-results .ui-stat-value{font-size:clamp(20px,1.9vw,29px);line-height:1.4;overflow-wrap:anywhere}
+.pathway-results .ui-stat-label{font-size:12px;line-height:1.5}
+.pathway-results .studio-route-heading .plan-score-tag{color:#087f74;background:#14b8a612;border-color:#14b8a630;white-space:nowrap;font-size:15px;font-weight:800}
+.plan-stale-note{font-size:12px;line-height:1.6;color:#b45309}
+.plan-empty-result{padding:22px 14px}
+.plan-empty-result>p{max-width:540px;margin:10px auto 16px;line-height:1.8}
+.plan-method-details>summary{padding:16px 19px;font-size:13px;font-weight:650}
+.plan-method-details>.disclosure-body{padding:0 19px 18px;font-size:12.5px;line-height:1.8;color:var(--type-caption-ink)}
+.plan-method-details p+p{margin-top:9px}
+.plan-method-details details{margin-top:13px;padding-top:11px;border-top:1px solid var(--ui-border)}
+.plan-method-details details>summary{cursor:pointer;color:var(--type-body-ink);font-weight:600}
+.plan-method-details li{padding-top:10px;display:grid;gap:3px}
+.plan-method-details li b{font-weight:650;color:var(--type-body-ink)}
+[data-theme="dark"] .forecast-adjustment-tile.is-credit em,[data-theme="dark"] .plan-basis-switch>button[aria-pressed="true"],[data-theme="dark"] .pathway-results .studio-route-heading .plan-score-tag{color:#5eead4}
+[data-theme="dark"] .forecast-adjustment-tile.is-debit em{color:#fda4af}
+[data-theme="dark"] .plan-stale-note{color:#fcd34d}
+@media(prefers-reduced-motion:no-preference){
+ [data-buddy-motion="on"] .pathway-results{animation:plan-reveal .45s ease both}
+ [data-buddy-motion="on"] .plan-animated-timeline>li{animation:plan-reveal .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--plan-step,0)*65ms + 70ms)}
+ [data-buddy-motion="on"] .pathway-studio .studio-action-row button:disabled svg:first-child{animation:plan-working 1.5s linear infinite}
+}
+@keyframes plan-reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes plan-working{to{transform:rotate(360deg)}}
+@media(max-width:767px){
+ .forecast-adjustment-strip{padding:0 16px 10px;grid-template-columns:minmax(0,1fr)}
+ .forecast-how{margin-left:16px;margin-right:16px}
+ .forecast-discipline-note{margin-left:16px;margin-right:16px}
+ :root .ocean-app .workspace-page .activity-brief-card .brief-fact-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+ .activity-brief-card .brief-fact-score{grid-column:1/-1}
+ .activity-brief-card .brief-fact-score dd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .activity-brief-card .brief-fact-score .brief-score-note{margin:0;text-align:right;line-height:1.5}
+ .activity-rule-evidence.rule-reading-card{margin-left:12px;margin-right:12px}
+ .plan-result-toolbar{align-items:flex-start}
+ .plan-basis-switch{width:100%}.plan-basis-switch>button{flex:1;padding-left:6px;padding-right:6px;font-size:12px}
+ .pathway-results .ui-stat-value{font-size:21px}.pathway-results .ui-stat-icon{width:32px;height:32px;min-width:32px}
+ .plan-result-toolbar h2{font-size:20px}
+}
+.activity-brief-card .detail-done>span:last-child>small{display:block;margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--type-caption-ink)}

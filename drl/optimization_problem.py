@@ -143,6 +143,15 @@ def _overlaps(a: dict, b: dict) -> bool:
     return sa < eb and sb < ea
 
 
+def _incompatible(a,b,buffer_minutes):
+    if _overlaps(a,b): return True
+    if not all(x.get('_start') and x.get('_end') for x in (a,b)): return False
+    first,second=sorted((a,b),key=lambda x:x['_start'])
+    gap=(second['_start']-first['_end']).total_seconds()/60
+    travel=pathway.travel_minutes(first.get('_campus') or first.get('campus'),second.get('_campus') or second.get('campus'))
+    return gap<travel+buffer_minutes
+
+
 # =============================================================================
 # GIẢI THUẬT CHI PHÍ (net) — tham lam giá trị ròng, cắt tỉa theo ngân sách/trần
 # =============================================================================
@@ -182,8 +191,8 @@ def net_greedy_selection(candidates: list[dict], caps: dict[str, float],
             reasons.append("vượt ngân sách thời gian")
         if used_effort + d > effort_budget:
             reasons.append("vượt ngân sách công sức")
-        if any(_overlaps(c, picked_c) for picked_c in picked):
-            reasons.append("trùng giờ với hoạt động đã chọn")
+        if any(_incompatible(c,picked_c,float(p['buffer_minutes'])) for picked_c in picked):
+            reasons.append("trùng giờ hoặc không đủ thời gian di chuyển/đệm")
         if c.get("net_value", 0.0) <= 0:
             reasons.append("giá trị ròng ≤ 0 (chi phí đánh đổi lớn hơn điểm)")
 

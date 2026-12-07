@@ -56,8 +56,13 @@ def parse_dt(value: Optional[str]) -> Optional[datetime]:
 
 def travel_minutes(campus_from: str, campus_to: str) -> int:
     """Thời gian di chuyển giữa 2 cơ sở theo cấu hình TRAVEL_MATRIX."""
-    a = campus_from or "NVC"
-    b = campus_to or "NVC"
+    def canonical(campus):
+        text=str(campus or 'NVC').strip()
+        for alias,value in config.CAMPUS_ALIASES:
+            if alias in text.lower(): return value
+        return text
+    a = canonical(campus_from)
+    b = canonical(campus_to)
     if a == b:
         return 0
     return config.TRAVEL_MATRIX.get((a, b), config.DEFAULT_TRAVEL_MINUTES)

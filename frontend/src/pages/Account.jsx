@@ -35,10 +35,15 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
   useEffect(() => {
     let active = true;
     setError("");
-    setData(null);
     api.get("/dashboard").then(value => { if (active) setData(value); }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
   }, [refreshToken, retry, user?.id]);
+
+  useEffect(()=>{setData(null);},[user?.id]);
+  const profileSaved = response => {
+    if(response?.profile)setData(old=>({...old,...response}));
+    onDataChanged();
+  };
 
   const synced = () => {
     setSyncVersion(value => value + 1);
@@ -54,7 +59,7 @@ export default function Account({ entry, tutorialStage = null, user, onAuthChang
     <div className="account-data-heading"><div className="product-section-label"><span>01</span><h2>Hồ sơ & dữ liệu học kỳ</h2></div><a className="account-security-jump" href="#account-login" aria-current={activeSection==='account-login'?'location':undefined} onClick={e=>navigateSection(e,"account-login")}>Tài khoản & bảo mật<ChevronDown size={14}/></a></div>
     {error && <div className="account-load-error" role="alert"><p>Không tải được hồ sơ: {error}</p><button className="btn btn-ghost" onClick={() => setRetry(value => value + 1)}>Thử tải lại hồ sơ</button></div>}
     <section className="account-workspace grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Hồ sơ và đồng bộ HCMUS">
-      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} accountUser={user} labels={data.score_type_labels} goalContext={data.goal_forecast || {}} deductionOptions={data.deduction_options || []} onSaved={onDataChanged} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <ProfileCard loading profile={{}} accountUser={user} />}</div>
+      <div tabIndex={-1} id="account-profile" className="min-w-0">{data ? <ProfileCard key={syncVersion} profile={data.profile || {}} accountUser={user} labels={data.score_type_labels} goalContext={data.goal_forecast || {}} deductionOptions={data.deduction_options || []} onSaved={profileSaved} /> : error ? <div className="card p-6 text-sm text-muted">Hồ sơ chưa tải được. Bạn có thể thử lại ở thông báo phía trên.</div> : <ProfileCard loading profile={{}} accountUser={user} />}</div>
       <div tabIndex={-1} id="account-sync" className={`min-w-0 ${highlightSync ? "is-guided-focus" : ""}`}><SyncCard accountUser={user} syncStatus={data?.sync_status} onSynced={synced} /></div>
     </section>
     <section className="account-workspace-intro account-overview-strip" aria-label="Tổng quan hồ sơ và dữ liệu">

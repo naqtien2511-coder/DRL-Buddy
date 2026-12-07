@@ -23,7 +23,7 @@ Có thể nhập dữ liệu của bạn qua luồng đồng bộ trong ứng d�
 - Tổng quan và dự báo điểm ĐRL.
 - Thu thập bài đăng công khai và nhập nội dung hoạt động.
 - Kho hoạt động: điểm có điều kiện theo mục PDF, nguồn gốc/minh chứng; chưa đủ căn cứ thì chưa gán điểm.
-- Thanh mục tiêu hồ sơ cập nhật bản nháp cán bộ/điểm trừ, animation giảm điểm; không sửa điểm đồng bộ. Xem [chính sách tính điểm](docs/PROFILE_GOAL_PDF_SCORING.md).
+- Thanh mục tiêu hồ sơ: lưu khai báo → cuộn tới thanh → animation cộng/trừ; không sửa điểm đồng bộ. Xem [chính sách tính điểm](docs/PROFILE_GOAL_PDF_SCORING.md).
 - Lịch học, quy chế và lộ trình theo thời gian/công sức.
 - Benchmark TF-IDF + LinearSVC so với từ khóa.
 - Tài khoản, cấu hình và tiện ích Chrome trong `chrome_plugin/`.

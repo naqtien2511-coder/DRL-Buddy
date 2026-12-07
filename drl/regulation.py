@@ -75,9 +75,57 @@ RULES = [
 ]
 
 
+# PDF hierarchy: TC_1..TC_5 remain storage GROUP ids, never criterion numbers.
+CRITERION_TITLES = {
+ 1:'Chấp hành các quy chế, quy định liên quan học vụ và khảo thí',
+ 2:'Có kết quả học tập tốt và sự tiến bộ của mỗi học kỳ',
+ 3:'Sự chủ động tham gia nghiên cứu khoa học và các hoạt động học thuật ngoại khóa',
+ 4:'Chấp hành nội quy, quy chế và các quy định được áp dụng trong Nhà trường',
+ 5:'Chủ động tham gia các hoạt động chính trị - xã hội, văn hóa - văn nghệ, thể dục - thể thao',
+ 6:'Tham gia phòng chống tội phạm và các tệ nạn xã hội trong nhà trường và nơi lưu trú',
+ 7:'Chủ động tham gia xây dựng, đóng góp, quảng bá hình ảnh của Nhà trường và ĐHQG-HCM',
+ 8:'Chấp hành pháp luật và các văn bản quy phạm pháp luật',
+ 9:'Sự chủ động tham gia các hoạt động tình nguyện, hành động giải quyết vấn đề xã hội, các hoạt động chung của lớp, khoa và Nhà trường',
+ 10:'Tham gia tuyên truyền các chủ trương của Đảng, chính sách, pháp luật của Nhà nước trong cộng đồng',
+ 11:'Thành tích xuất sắc trong các kỳ thi, cuộc thi, học tập và rèn luyện',
+ 12:'Có tinh thần vượt khó, phấn đấu vươn lên trong học tập và cuộc sống',
+ 13:'Các trường hợp có hoàn cảnh đặc biệt',
+}
+PART_TITLES = {
+ 1:'Tham gia học tập và nghiên cứu khoa học',
+ 2:'Chấp hành nội quy, quy chế và các quy định được áp dụng trong Nhà trường',
+ 3:'Tham gia các hoạt động chính trị - xã hội, văn hóa - văn nghệ, thể dục - thể thao; phòng chống tội phạm và các tệ nạn xã hội',
+ 4:'Hành động hướng đến xây dựng và phát triển cộng đồng',
+ 5:'Các nội dung khuyến khích cộng thêm',6:'Điểm trừ',
+}
+
+def rule_context(code):
+ """Reference hierarchy, not evidence that a person satisfies a rule.
+ The PDF shares a heading for criteria5/6; do not invent a unique parent
+ for the mixed security/club and mobilization content.3.14 spans5–7.
+ """
+ try: part,item=map(int,code.split('.'))
+ except (ValueError,AttributeError): return {}
+ if not any(r['code']==code for r in RULES): return {}
+ numbers=[]
+ if part==1: numbers=[1 if item==1 else 2 if item<=4 else 3]
+ elif part==2: numbers=[4]
+ elif part==3:
+  numbers=([7] if 8<=item<=13 else [5,6,7] if item==14 else
+           [6] if item==7 else [5,6] if item in (3,4) else [5])
+ elif part==4: numbers=[8 if item==1 else 9 if item<=5 else 10]
+ elif part==5: numbers=[11 if item<=6 else 12 if item==7 else 13]
+ return dict(part_number=part,part_title=PART_TITLES[part],group_code=f'TC_{part}' if part<6 else None,
+             criterion_number=numbers[0] if len(numbers)==1 else None,criterion_numbers=numbers,
+             criterion_title=CRITERION_TITLES[numbers[0]] if len(numbers)==1 else '',
+             criterion_titles=[CRITERION_TITLES[n] for n in numbers],
+             source_url=SOURCE_URL+('#page=10' if code=='1.9' else '#page=9' if part==1 else ''),
+             amended_2023=next(r['amended_2023'] for r in RULES if r['code']==code))
+
+
 def reference():
  return dict(version=VERSION,source_url=SOURCE_URL,total_cap=100,group_caps_total=130,
-  groups=[{**g,'rules':[r for r in RULES if r['code'].startswith(str(i)+'.')]} for i,g in enumerate(GROUPS,1)],
+  groups=[{**g,'rules':[{**r,**rule_context(r['code'])} for r in RULES if r['code'].startswith(str(i)+'.')]} for i,g in enumerate(GROUPS,1)],
   deduction_options=DEDUCTION_SPECS,
   deductions=[r for r in RULES if r['code'].startswith('6.')],
   classifications=[{'min':90,'label':'Xuất sắc'},{'min':80,'label':'Tốt'},{'min':65,'label':'Khá'}, {'min':50,'label':'Trung bình'},{'min':35,'label':'Yếu'},{'min':None,'label':'Kém'}],

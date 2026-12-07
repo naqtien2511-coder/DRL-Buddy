@@ -40,7 +40,7 @@ export default function ActivityOverview({ activityId, source, activity={} }) {
   ].filter(item => item.text);
   const fullText = data?.source_text || [data?.intro, ...(data?.highlights || []), ...(data?.audience || []), ...(data?.notes || []),...(data?.registration||[]),...(data?.preparation||[])].filter(Boolean).join('\n\n');
   return <section className="activity-overview brief-overview" aria-labelledby={titleId} aria-busy={raw===null && !error}>
-    <div className="activity-overview-heading"><FileText size={17} aria-hidden="true" /><h3 id={titleId}>Tóm tắt hoạt động</h3><span className="brief-excerpt-label">TRÍCH NỘI DUNG</span></div>
+    <div className="activity-overview-heading"><FileText size={17} aria-hidden="true" /><h3 id={titleId}>02 / Nội dung & chuẩn bị</h3></div>
     {error&&<div className="activity-overview-unavailable" role="status"><p>{error}{data.from_preview?' Đang hiển thị trích đoạn đã tải từ danh sách.':''}</p><button className="btn btn-ghost" type="button" onClick={()=>setRetry(n=>n+1)}><RefreshCw size={13}/>Thử lại</button></div>}
     {data.has_content ? <>
       {data.from_preview&&<p className="activity-overview-muted">Trích nhanh từ danh sách{raw===null&&!error?' · Đang tải bản đầy đủ…':''}</p>}

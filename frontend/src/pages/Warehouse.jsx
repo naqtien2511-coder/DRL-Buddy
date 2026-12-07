@@ -263,7 +263,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                 {LABELS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
               </select>
             </label>
-            <label className="fld warehouse-criterion-filter"><span>Tiêu chí</span><select className="input" aria-label="Lọc theo tiêu chí" value={criterion} onChange={e => setCriterion(e.target.value)}><option value="">Tất cả tiêu chí</option>{[1,2,3,4,5].map(n => <option key={n} value={`TC_${n}`}>Tiêu chí {n}</option>)}{criterion && !/^TC_[1-5]$/.test(criterion) && <option value={criterion}>{criterion.replace(/^TC_(\d+)$/, "Tiêu chí $1")}</option>}</select></label>
+            <label className="fld warehouse-criterion-filter"><span>Phần quy chế</span><select className="input" aria-label="Lọc theo phần" value={criterion} onChange={e => setCriterion(e.target.value)}><option value="">Tất cả phần</option>{[1,2,3,4,5].map(n => <option key={n} value={`TC_${n}`}>Phần {n}</option>)}{criterion && !/^TC_[1-5]$/.test(criterion) && <option value={criterion}>{criterion.replace(/^TC_(\d+)$/, "Phần $1")}</option>}</select></label>
             <button type="button" className="btn btn-ghost warehouse-done-filter" aria-pressed={doneOnly} onClick={() => setDoneOnly(v => !v)}><CheckCircle2 size={15} />Đã tham gia</button>
             {activeFilterCount > 0 && <button type="button" className="btn btn-ghost mobile-filter-clear" onClick={() => { setLabel(""); setCriterion(""); setDoneOnly(false); }}>Xóa bộ lọc ({activeFilterCount})</button>}
             </div>
@@ -313,7 +313,7 @@ export default function Warehouse({ collectionPhase = "idle", initialLabel = "",
                   <div className="activity-entry-footer">
                       <span className="activity-tags">
                         <span className={`activity-label ${LABEL_BADGES[it.label] || "b-candidate"}`}>{LABEL_TEXT[it.label] || it.label || "Chưa phân loại"}</span>
-                        {it.criterion_code && <span className="activity-criterion" data-criterion={it.criterion_code}>{it.criterion_code.replace("TC_", "Nhóm ")}</span>}
+                        {it.criterion_code && <span className="activity-criterion" data-criterion={it.criterion_code}>{it.scoring?.criterion_number?`Tiêu chí ${it.scoring.criterion_number}`:it.criterion_code.replace("TC_", "Phần ")}</span>}
                         {!it.done && <span className={`activity-status status-${it.status?.toLowerCase()}`}><span className="status-dot" />{STATUS_TEXT[it.status] || it.status || "Chưa xác minh"}</span>}
                       </span>
                   <div className="activity-entry-actions">

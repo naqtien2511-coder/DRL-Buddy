@@ -68,28 +68,31 @@ export default function ProjectedProgress({ rows = [], totals = {}, deductions =
   const activeGroups = new Set(rows.filter(r => number(r.pred_max) > 0).map(r => r.criterion_code)).size;
   return (
     <section className="forecast card overflow-hidden" aria-labelledby="forecast-title">
-      <div className="forecast-heading">
-        <div className="flex items-center gap-3">
-          <span className="forecast-main-icon" aria-hidden="true"><DashboardStickerIcon kind="allocation"/></span>
-          <div className="forecast-heading-copy"><div className="forecast-title-line"><h2 id="forecast-title" className="text-base font-extrabold text-ink sm:text-lg">Phân bổ điểm theo tiêu chí</h2>{(unavailable > 0 || verifiedOutsideParticipation > 0) && <details className="forecast-info" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.stopPropagation(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}><summary aria-label="Giải thích số liệu tham gia và xác minh"><Info size={16} aria-hidden="true" /></summary><div className="forecast-info-panel" role="note">{verifiedOutsideParticipation > 0 && <p className="forecast-verification-context">Kho có {fmt(participationStats.n_verified)} hoạt động đã xác minh; {verifiedOutsideParticipation === 1 ? "hoạt động này chưa được đánh dấu tham gia" : `${fmt(verifiedOutsideParticipation)} hoạt động trong số đó chưa được đánh dấu tham gia`}. Số đã xác minh bên dưới tiêu đề chỉ tính trong nhóm đã tham gia.</p>}{unavailable > 0 && <p className={verifiedOutsideParticipation > 0 ? "mt-2" : undefined}>Có {fmt(unavailable)} dấu tham gia cũ gắn với hoạt động không còn trong Kho. Các dấu này được giữ trong lịch sử, nhưng không tính vào số hoạt động và điểm dự kiến hiện tại.</p>}</div></details>}</div><p className="mt-1 text-xs leading-relaxed text-muted">{fmt(count)} hoạt động đã tham gia · {activeGroups} nhóm có tiến độ</p>{count > 0 && <p className="forecast-participation-note">Trong {fmt(count)} hoạt động đã tham gia: {fmt(verified)} đã xác minh · {fmt(count - verified)} chưa xác minh.</p>}</div>
-        </div>
-        <span className="forecast-badge"><Sparkles size={12} aria-hidden="true" /> Dự đoán</span>
+      <div className="forecast-heading forecast-heading-compact">
+        <span className="forecast-main-icon" aria-hidden="true"><DashboardStickerIcon kind="allocation"/></span>
+        <div className="forecast-heading-copy"><h2 id="forecast-title">Điểm dự kiến theo phần</h2><p>{fmt(count)} hoạt động · {activeGroups} phần có điểm</p></div>
+        <span className="forecast-badge">Dự kiến</span>
       </div>
+      {(number(totals.officer_bonus)>0||number(totals.declared_deductions)>0)&&<div className="forecast-adjustment-strip">
+        {number(totals.officer_bonus)>0&&<article className="forecast-adjustment-tile is-credit" data-testid="officer-forecast"><span className="forecast-adjustment-sign">+</span><div><b>Cán bộ lớp <em>+{fmt(totals.officer_bonus)}đ</em></b><p>Mục 4.7 · tự khai, chờ duyệt</p></div></article>}
+        {number(totals.declared_deductions)>0&&<article className="forecast-adjustment-tile is-debit" data-testid="deduction-forecast"><span className="forecast-adjustment-sign">−</span><div><b>Điểm trừ <em>{fmt(totals.declared_deductions)}đ</em></b><p>{totals.deduction_status==='not_included'?`Đã trừ ${fmt(totals.deductions)}đ vào dự kiến`:totals.deduction_status==='included'?'Đã tính trong điểm gốc · không trừ lại':'Chưa rõ đã tính · chưa áp dụng'}</p>
+          {deductions.entries?.length>0&&<AnimatedDisclosure className="forecast-deduction-details" summary={<span>{deductions.entries.length} khoản đã khai</span>}><ul>{deductions.entries.map(entry=><li key={entry.code}><span><b>{entry.code}</b> {entry.title}{entry.code==='6.4'&&(entry.variant==='report'?' · thu hoạch':' · thiếu nội dung')}<small>{entry.count} × {entry.rate}đ</small></span><b>−{fmt(entry.points)}đ</b></li>)}</ul></AnimatedDisclosure>}
+        </div></article>}
+      </div>}
+      {totals.discipline_note&&<p className="forecast-discipline-note">{totals.discipline_note}</p>}
+      <details className="forecast-how"><summary><Info size={14}/>Cách tính & giới hạn</summary><div><p>Chỉ tính hoạt động đã tham gia và khai báo đã lưu. Không cộng vào điểm gốc.</p><p>Trần 5 phần: 30 / 20 / 25 / 25 / 30. Trừ vi phạm rồi giới hạn tổng 100 điểm.</p><p>Điểm theo quy chế, cần minh chứng và trường duyệt.</p>{unavailable>0&&<p>{fmt(unavailable)} dấu tham gia cũ không còn hoạt động trong Kho, không tính điểm.</p>}{verifiedOutsideParticipation>0&&<p>{fmt(verifiedOutsideParticipation)} hoạt động đã xác minh nhưng chưa tham gia.</p>}{count>0&&<p>Trong {fmt(count)} hoạt động: {fmt(verified)} đã xác minh · {fmt(count-verified)} chưa xác minh.</p>}</div></details>
 
-      {allocation.groups.length>0&&<nav className="forecast-allocation" aria-label="Hoạt động theo tiêu chí"><span>Đã phân bổ:</span>{allocation.groups.map(item=><button type="button" key={item.code} onClick={()=>{
+      {allocation.groups.length>0&&<nav className="forecast-allocation" aria-label="Hoạt động theo phần"><span>Đã phân bổ:</span>{allocation.groups.map(item=><button type="button" key={item.code} onClick={()=>{
         const target=document.getElementById(`${detailId}-group-${item.index}`);
         const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||target?.closest('[data-buddy-motion="off"]');
         target?.scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});target?.querySelector('summary')?.focus({preventScroll:true});
-      }}>{/^TC_\d+$/.test(item.code)?item.code.replace('TC_','Nhóm '):'Chưa rõ tiêu chí'} · {item.count} hoạt động</button>)}</nav>}
+      }}>{/^TC_\d+$/.test(item.code)?item.code.replace('TC_','Phần '):'Chưa rõ tiêu chí'} · {item.count} hoạt động</button>)}</nav>}
       {allocation.consistent===false&&<p className="forecast-sync-warning" role="status">Phân bổ hiện có {allocation.sum} hoạt động, khác tổng {fmt(count)}. {onRefresh&&<button type="button" onClick={onRefresh}>Tải lại số liệu</button>}</p>}
 
-      <p className="px-5 pt-3 text-xs leading-relaxed text-muted">Trần nhóm: 30 / 20 / 25 / 25 / 30 · tổng tối đa 100 điểm.</p>
-      {number(totals.officer_bonus)>0&&<p className="px-5 pt-3 text-xs leading-relaxed text-muted" data-testid="officer-forecast">Gồm +10 điểm dự kiến nhóm 4, mục 4.7 từ khai báo cán sự lớp; áp dụng trần nhóm 25. Chưa được trường xác nhận, không cộng vào điểm đã đồng bộ.</p>}
-      {(number(totals.declared_deductions)>0)&&<div className="forecast-deductions" data-testid="deduction-forecast"><span className="forecast-deduction-mark">−</span><div><b>{number(totals.deductions)>0?`Đã trừ ${fmt(totals.deductions)}đ tự khai`:`${fmt(totals.declared_deductions)}đ điểm trừ chưa áp dụng`}</b><p>{totals.deduction_status==='not_included'?'Trừ sau trần nhóm, trước trần tổng 100. Chưa được trường xác nhận.':totals.deduction_status==='included'?'Đã có trong dữ liệu, không trừ lại.':'Chưa rõ đã tính hay chưa; cần xác nhận trong Hồ sơ.'}</p>{totals.discipline_note&&<p>{totals.discipline_note}</p>}{deductions.entries?.length>0&&<AnimatedDisclosure className="forecast-deduction-details" summary={<span>Xem {deductions.entries.length} mục đã khai</span>}><ul>{deductions.entries.map(entry=><li key={entry.code}><span><b>{entry.code}</b> {entry.title}{entry.code==='6.4'&&(entry.variant==='report'?' · bài thu hoạch':' · thiếu nội dung')}<small>{entry.count} × {entry.rate}đ</small></span><b>−{fmt(entry.points)}đ</b></li>)}</ul></AnimatedDisclosure>}</div></div>}
       {number(totals.n_unresolved_scores)>0&&<p className="px-5 pt-3 text-xs text-muted">{totals.n_unresolved_scores} hoạt động đã tham gia chưa đủ căn cứ quy đổi; chưa cộng điểm cho các hoạt động này.</p>}
       <div className="forecast-breakdown">
         <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
-          <div className="forecast-legend" aria-label="Chú giải khoảng dự đoán"><span><i className="legend-solid" />Mức thấp</span><span><i className="legend-range" />Khoảng ước tính</span></div>
+          <div className="forecast-legend" aria-label="Chú giải khoảng dự đoán"><span><i className="legend-solid" />Mức thấp</span><span><i className="legend-range" />Tối đa dự kiến</span></div>
         </div>
         <div className="space-y-2.5">
           {rows.map((row, index) => {
@@ -110,7 +113,7 @@ export default function ProjectedProgress({ rows = [], totals = {}, deductions =
                 <div id={`${detailId}-${index}`} className="forecast-row-detail"><p className="font-semibold text-ink">{row.name || title}</p>{row.officer_bonus>0&&<p className="mt-2 text-xs text-muted">Mục 4.7: +10 dự kiến theo tự khai (trước trần nhóm), không phải một hoạt động.</p>}<p className="mt-1.5 text-xs leading-relaxed text-muted">{row.filled ? "Nhóm này đã đạt mức điểm dự đoán tối đa." : max > 0 ? `Còn khoảng ${remainingRange(Math.max(0, max - high), Math.max(0, max - low))} điểm so với trần nhóm, tùy điểm được duyệt.` : "Chưa xác định giới hạn điểm. Cần đối chiếu và gán đúng tiêu chí."}</p></div>
               </details>
               <div className="forecast-row-footer">
-                <span className="forecast-row-caption">{row.criterion_code?.replace(/^TC_(\d+)$/, "Nhóm $1") || "Chưa phân nhóm"} · {fmt(row.n_activities)} hoạt động</span>
+                <span className="forecast-row-caption">{row.criterion_code?.replace(/^TC_(\d+)$/, "Phần $1") || "Chưa phân phần"} · {fmt(row.n_activities)} hoạt động</span>
                 <div className="forecast-row-actions">
                   {onExplore && row.criterion_code && <button type="button" className="forecast-quick-explore" onClick={() => onExplore(row.criterion_code)} aria-label={`Tìm hoạt động cho ${title}`}>Tìm hoạt động +</button>}
                   <button type="button" className="forecast-detail-hint" aria-expanded={!!expanded[index]} aria-controls={`${detailId}-${index}`} aria-label={`${expanded[index] ? "Thu gọn" : "Xem thêm"}: ${title}`} onClick={event => toggleGroup(event, index)}>{expanded[index] ? "Thu gọn" : "Xem thêm"} <ChevronDown size={14} aria-hidden="true" /></button>

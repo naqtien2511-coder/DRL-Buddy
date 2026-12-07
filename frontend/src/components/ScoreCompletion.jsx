@@ -6,7 +6,7 @@ const percentage=(score,target)=>Math.max(0,Math.min(score>=target?100:99,Math.r
 export default function ScoreCompletion({score,target,baseScore=score,adjustments={}}){
  const known=score!=null&&Number.isFinite(Number(score)),value=known?Number(score):0;
  const percent=percentage(value,target);
- const initial=baseScore==null?value:Number(baseScore);
+ const initial=value;
  const current=useRef({value:initial,percent:percentage(initial,target)});
  const [display,setDisplay]=useState(current.current),[change,setChange]=useState(null);
  const [ghost,setGhost]=useState(null);

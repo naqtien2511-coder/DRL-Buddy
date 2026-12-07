@@ -1437,7 +1437,7 @@ def test_progress_null_max_falls_back_to_rule_framework(tmp_path):
 
     db = tmp_path / "null_max.db"
     database.init_db(db)
-    database.ensure_rule_framework(db)   # khung quy chế: TC_1 = 20, TC_2 = 20 (5 nhóm, tổng 100)
+    database.ensure_rule_framework(db)   # PDF: TC_1 = 30, TC_2 = 20; tổng bị chặn riêng ở 100
 
     payload = {
         "sync_source": "HCMUS_CHROME_EXTENSION_V1",
@@ -1455,11 +1455,11 @@ def test_progress_null_max_falls_back_to_rule_framework(tmp_path):
 
     df = database.get_criterion_progress("00000001", "HK1_2026_2027", db)
     assert len(df) == 2
-    assert float(df["max_score"].sum()) == 40.0, "max 20 (TC_1) + 20 (TC_2) lấy từ khung quy chế"
+    assert float(df["max_score"].sum()) == 50.0, "max 30 (TC_1) + 20 (TC_2) lấy từ khung quy chế"
     assert float(df["current_score"].sum()) == 23.0
-    # Đây là con số người dùng thấy: còn thiếu 17 điểm (40 − 23)
+    # Còn thiếu theo 2 nhóm: 27 điểm (50 − 23)
     missing = (df["max_score"] - df["current_score"]).clip(lower=0).sum()
-    assert float(missing) == 17.0
+    assert float(missing) == 27.0
     # Thời khóa biểu vẫn phải lưu cùng lúc
     assert len(database.get_schedule("00000001", db_path=db)) == 1
 
@@ -1484,7 +1484,7 @@ def test_progress_auto_loads_rule_framework_when_missing(tmp_path):
     ui_common.apply_sync_payload(payload, db_path=db)
     assert len(database.get_criteria(db)) == 5, "phải tự nạp khung quy chế (5 nhóm)"
     df = database.get_criterion_progress("00000001", "HK1_2026_2027", db)
-    assert float(df["max_score"].iloc[0]) == 20.0
+    assert float(df["max_score"].iloc[0]) == 30.0
 
 
 def test_progress_explicit_max_wins_over_framework(tmp_path):
@@ -1515,19 +1515,17 @@ def test_progress_explicit_max_wins_over_framework(tmp_path):
 # Extension cũ chỉ tìm mã TC_x.y nên trả về RỖNG → app báo "chưa có bảng điểm".
 # ---------------------------------------------------------------------------
 def test_rule_framework_has_five_real_groups():
-    """Khung quy chế phải là 5 nhóm đúng như trang trường, tổng 100 điểm."""
+    """Khung PDF có 5 nhóm, tổng trần nhóm 130 và trần kết quả 100."""
     from drl import seed_data
 
     crits = seed_data.DEMO_CRITERIA
     assert len(crits) == 5, f"phải có 5 nhóm, đang có {len(crits)}"
     assert [c["code"] for c in crits] == ["TC_1", "TC_2", "TC_3", "TC_4", "TC_5"]
-    assert sum(c["max_score"] for c in crits) == 100
-    # Tên phải khớp văn bản trên trang thật
-    assert crits[0]["name"].startswith("Trách nhiệm chấp hành pháp luật")
-    assert crits[1]["name"].startswith("Trách nhiệm, tinh thần và thái độ")
-    assert crits[2]["name"].startswith("Trách nhiệm tham gia các hoạt động chính trị")
-    assert crits[3]["name"].startswith("Trách nhiệm công dân trong quan hệ cộng đồng")
-    assert crits[4]["name"].startswith("Trách nhiệm và kết quả tham gia công tác cán bộ lớp")
+    assert [c['max_score'] for c in crits] == [30,20,25,25,30]
+    from drl.regulation import GROUPS, reference
+    assert [c['name'] for c in crits] == [c['name'] for c in GROUPS]
+    assert reference()['total_cap'] == 100
+
 
 
 def test_zero_scores_from_real_page_are_saved(tmp_path):
@@ -1566,8 +1564,8 @@ def test_zero_scores_from_real_page_are_saved(tmp_path):
     df = database.get_criterion_progress("00000001", "HK1_2026_2027", db)
     assert len(df) == 5
     assert float(df["current_score"].sum()) == 0.0
-    # Điểm tối đa lấy từ khung quy chế → tổng 100
-    assert float(df["max_score"].sum()) == 100.0
+    # Tổng trần nhóm 130; tổng kết quả học kỳ có trần riêng 100
+    assert float(df["max_score"].sum()) == 130.0
     # TKB vẫn lưu cùng lúc
     assert len(database.get_schedule("00000001", db_path=db)) == 1
 
@@ -1576,8 +1574,8 @@ def test_criterion_mapping_to_five_groups(catalog):
     """Phân loại hoạt động phải rơi vào đúng 1 trong 5 nhóm thật."""
     cases = {
         "NGÀY HỘI HIẾN MÁU NHÂN ĐẠO\nĐịa điểm: Sân Trường": "TC_4",
-        "HỘI THẢO KHOA HỌC VỀ AI\nĐịa điểm: Giảng đường I": "TC_3",
-        "CHIẾN DỊCH TÌNH NGUYỆN MÙA HÈ XANH\nĐịa điểm: Xã Bình Phước": "TC_3",
+        "HỘI THẢO KHOA HỌC VỀ AI\nĐịa điểm: Giảng đường I": "TC_1",
+        "CHIẾN DỊCH TÌNH NGUYỆN MÙA HÈ XANH\nĐịa điểm: Xã Bình Phước": "TC_4",
         "GIẢI BÓNG ĐÁ SINH VIÊN\nĐịa điểm: Sân vận động": "TC_3",
         "TUYÊN DƯƠNG SINH VIÊN 5 TỐT\nĐịa điểm: Hội trường": "TC_5",
     }
@@ -1601,7 +1599,7 @@ def _mk_act(db, title, code, day="2026-12-01 08:00"):
 
 
 def test_predicted_progress_lists_only_capped_groups(tmp_path):
-    """Bảng tiến độ dự đoán chỉ gồm các nhóm CÓ điểm tối đa, tổng trần = 100."""
+    """Bảng dự đoán có trần từng nhóm theo PDF và trần tổng riêng 100."""
     from drl import database, progress_predict as pp
 
     db = tmp_path / "p.db"
@@ -1610,7 +1608,7 @@ def test_predicted_progress_lists_only_capped_groups(tmp_path):
     rows = pred["rows"]
     assert len(rows) == 5, "phải đúng 5 nhóm như trang trường"
     assert all(r["max_score"] for r in rows), "mọi nhóm phải có điểm tối đa"
-    assert [r["max_score"] for r in rows] == [20, 20, 30, 15, 15]
+    assert [r["max_score"] for r in rows] == [30, 20, 25, 25, 30]
     assert pred["totals"]["max_score"] == 100
     assert pred["totals"]["n_activities"] == 0
     assert pred["totals"]["min"] == 0 and pred["totals"]["max"] == 0
@@ -1655,12 +1653,12 @@ def test_predicted_progress_never_exceeds_group_cap(tmp_path):
     database.init_db(db)
     database.upsert_profile({"student_id": "00000001", "semester": "HK1_2026_2027",
                              "current_total_score": None, "target_score": 90}, db)
-    for k in range(10):   # 10 × 3–5đ = 30–50đ nhưng trần TC_4 chỉ 15đ
+    for k in range(10):   # 10 × 3–5đ = 30–50đ nhưng trần TC_4 là 25đ
         aid = _mk_act(db, f"HIẾN MÁU NHÂN ĐẠO đợt {k+1}", "TC_4")
         database.mark_activity_done(aid, db_path=db)
     pred = pp.predict_progress(db)
     tc4 = next(r for r in pred["rows"] if r["criterion_code"] == "TC_4")
-    assert tc4["pred_min"] == 15.0 and tc4["pred_max"] == 15.0
+    assert tc4["pred_min"] == 25.0 and tc4["pred_max"] == 25.0
     assert pred["totals"]["max"] <= 100
     assert pred["overflow"], "phải báo rõ nhóm nào bị cắt phần vượt trần"
 
@@ -1700,6 +1698,6 @@ def test_sync_payload_cannot_overwrite_framework_names(tmp_path):
     }, db_path=db)
     df = database.get_criteria(db)
     assert len(df) == 5
-    assert all(str(n).startswith("Trách nhiệm") for n in df["name"]), \
+    assert list(df["name"]) == [g["name"] for g in __import__("drl.regulation",fromlist=["GROUPS"]).GROUPS], \
         f"tên nhóm bị ghi đè: {list(df['name'])}"
-    assert float(df["max_score"].sum()) == 100.0
+    assert float(df["max_score"].sum()) == 130.0

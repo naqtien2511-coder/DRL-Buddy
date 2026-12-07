@@ -21,7 +21,7 @@ def get_profile() -> ProfileEnvelope:
 @router.put("/profile", response_model=ProfileEnvelope)
 def put_profile(body: StudentProfileIn) -> ProfileEnvelope:
     """Sinh viên tự điền/sửa hồ sơ: MSSV, họ tên, khoa, học kỳ, điểm, ĐRL mong muốn…"""
-    old = database.latest_profile() or {}
+    old = database.get_profile(body.student_id, body.semester) or {}
     score_type = body.score_type.strip()
     if score_type not in config.SCORE_TYPE_LABELS:
         score_type = str(old.get("score_type") or config.SCORE_TYPE_SELF_DECLARED)
@@ -35,6 +35,7 @@ def put_profile(body: StudentProfileIn) -> ProfileEnvelope:
         "score_type": score_type,
         "target_score": body.target_score or 0.0,
         "has_detailed_criteria": bool(old.get("has_detailed_criteria")),
+        **{k:getattr(body,k) for k in ('officer_role','officer_assessment','officer_score_status') if getattr(body,k) is not None},
     })
     return ProfileEnvelope(
         profile=database.latest_profile() or {},

@@ -17,7 +17,7 @@ from drl.storage import backup_storage, initialize_storage, storage_status
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_initialize_one_file_empty_and_idempotent(tmp_path):
+def test_initialize_one_file_no_personal_data_and_idempotent(tmp_path):
     path = tmp_path / 'nested' / 'buddy.sqlite'
     initialize_storage(path)
     status = storage_status(path)
@@ -26,7 +26,8 @@ def test_initialize_one_file_empty_and_idempotent(tmp_path):
                 'StudentProfile', 'StudentCriterionProgress', 'StudentSchedule',
                 'StudentActivityDone', 'DRLCriteria', 'AIAnalyses', 'AuditLogs'}
     assert set(status['tables']) == expected
-    assert all(value == 0 for value in status['tables'].values())
+    assert status['tables']['DRLCriteria'] == 5  # Official reference, not demo/personal data.
+    assert all(value == 0 for table,value in status['tables'].items() if table != 'DRLCriteria')
     initialize_storage(path)
     assert storage_status(path) == status
 

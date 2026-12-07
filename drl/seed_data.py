@@ -1,10 +1,9 @@
 """Dữ liệu [DEMO] khởi tạo sẵn + tập dữ liệu Benchmark cho module ML.
 
-TẤT CẢ dữ liệu trong file này đều mang nhãn [DEMO]:
+Hoạt động, hồ sơ và thời khóa biểu trong file này là [DEMO]; riêng khung nhóm là quy chế chính thức:
 - Thời khóa biểu mẫu theo định dạng CTĐB HCMUS (không phải lịch thật của bất kỳ
   sinh viên nào).
-- Bộ tiêu chí ĐRL mẫu theo cấu trúc quy chế; điểm tối đa là số minh hoạ, phải
-  đối chiếu với quy chế chính thức trên hcmus.drl.vn trước khi dùng thật.
+- Khung nhóm theo QĐ 1028/2020 và sửa đổi 2739/2023, không phải điểm mẫu.
 - 8+ bài đăng mẫu mô phỏng văn phong fanpage OSA HCMUS, gồm đủ các tình huống:
   đủ thông tin, thiếu địa điểm, thiếu thời gian, nhắc hạn đăng ký, quảng bá
   không liên quan.
@@ -19,65 +18,11 @@ from . import config, database, nlp_engine
 DEMO = config.DEMO_TAG
 
 # ---------------------------------------------------------------------------
-# 1. Bộ tiêu chí ĐRL [DEMO] – tổng 100 điểm
+# 1. Khung 5 nhóm theo QĐ 1028/2020 + sửa đổi 2739/2023 (trần tổng 100)
 # ---------------------------------------------------------------------------
-#: KHUNG QUY CHẾ ĐRL theo đúng 5 nhóm hiển thị trên hcmus.drl.vn.
-#: Đối chiếu ảnh chụp trang thật ngày 2026-11-16: bảng "Danh mục chung"liệt kê
-#: đúng 5 dòng, mỗi dòng là một nhóm trách nhiệm (không chia nhỏ thành TC_x.y).
-#: Điểm tối đa của từng nhóm KHÔNG hiển thị trên trang — giá trị dưới đây là
-#: khung tham chiếu theo quy chế, người dùng đối chiếu lại ở tab Quy chế ĐRL.
-DEMO_CRITERIA = [
-    {
-        "code": "TC_1",
-        "name": "Trách nhiệm chấp hành pháp luật và nội quy, quy chế của nhà trường",
-        "category": "1. Chấp hành pháp luật & nội quy",
-        "max_score": 20,
-        "mandatory": True,
-        "evidence_required": "Xác nhận của Cố vấn học tập / Phòng CTSV",
-        "rule_reference": "Nhóm 1 – Trách nhiệm chấp hành pháp luật và nội quy, quy chế của nhà trường.",
-    },
-    {
-        "code": "TC_2",
-        "name": "Trách nhiệm, tinh thần và thái độ trong học tập",
-        "category": "2. Tinh thần thái độ học tập",
-        "max_score": 20,
-        "mandatory": True,
-        "evidence_required": "Bảng điểm học kỳ / xác nhận của Khoa",
-        "rule_reference": "Nhóm 2 – Trách nhiệm, tinh thần và thái độ trong học tập.",
-    },
-    {
-        "code": "TC_3",
-        "name": ("Trách nhiệm tham gia các hoạt động chính trị, xã hội, văn hóa, "
-                 "văn nghệ, thể thao, phòng chống tội phạm, tệ nạn xã hội"),
-        "category": "3. Hoạt động chính trị – xã hội – văn hóa",
-        "max_score": 30,
-        "mandatory": False,
-        "evidence_required": "Giấy chứng nhận / xác nhận của đơn vị tổ chức",
-        "rule_reference": ("Nhóm 3 – Trách nhiệm tham gia các hoạt động chính trị, xã hội, "
-                           "văn hóa, văn nghệ, thể thao…"),
-    },
-    {
-        "code": "TC_4",
-        "name": "Trách nhiệm công dân trong quan hệ cộng đồng",
-        "category": "4. Trách nhiệm với cộng đồng",
-        "max_score": 15,
-        "mandatory": False,
-        "evidence_required": "Xác nhận của địa phương / Ban điều hành khu phố / KTX",
-        "rule_reference": "Nhóm 4 – Trách nhiệm công dân trong quan hệ cộng đồng.",
-    },
-    {
-        "code": "TC_5",
-        "name": ("Trách nhiệm và kết quả tham gia công tác cán bộ lớp, công tác đoàn thể, "
-                 "các tổ chức khác của nhà trường hoặc có thành tích xuất sắc trong "
-                 "học tập, rèn luyện được cơ quan có thẩm quyền khen thưởng"),
-        "category": "5. Công tác cán bộ lớp & khen thưởng",
-        "max_score": 15,
-        "mandatory": False,
-        "evidence_required": "Quyết định công nhận cán bộ lớp / giấy khen",
-        "rule_reference": ("Nhóm 5 – Trách nhiệm và kết quả tham gia công tác cán bộ lớp, "
-                           "công tác đoàn thể…"),
-    },
-]
+# Mã TC_x là mã nhóm trong app, không phải số thứ tự tiêu chí của PDF.
+from .regulation import GROUPS as _OFFICIAL_GROUPS
+DEMO_CRITERIA = [dict(group) for group in _OFFICIAL_GROUPS]
 
 # ---------------------------------------------------------------------------
 # 2. Thời khóa biểu [DEMO] – đúng khung dữ liệu CTĐB (portal.ctdb.hcmus.edu.vn)

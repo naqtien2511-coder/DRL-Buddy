@@ -6,11 +6,11 @@ import DashboardStickerIcon from "./DashboardStickerIcon.jsx";
 import {forecastAllocation} from "./forecastAllocation.mjs";
 
 const GROUPS = {
-  TC_1: { title: "Chấp hành nội quy", Icon: ShieldCheck, color: "#0ea5e9" },
-  TC_2: { title: "Tinh thần học tập", Icon: BookOpen, color: "#8b5cf6" },
+  TC_1: { title: "Học tập & nghiên cứu", Icon: BookOpen, color: "#0ea5e9" },
+  TC_2: { title: "Chấp hành nội quy", Icon: ShieldCheck, color: "#8b5cf6" },
   TC_3: { title: "Hoạt động & phong trào", Icon: HeartHandshake, color: "#10b981" },
   TC_4: { title: "Trách nhiệm cộng đồng", Icon: Users, color: "#f59e0b" },
-  TC_5: { title: "Cán bộ lớp & khen thưởng", Icon: Trophy, color: "#ec4899" },
+  TC_5: { title: "Khuyến khích cộng thêm", Icon: Trophy, color: "#ec4899" },
 };
 const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const fmt = value => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(number(value));
@@ -79,9 +79,11 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
         const target=document.getElementById(`${detailId}-group-${item.index}`);
         const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||target?.closest('[data-buddy-motion="off"]');
         target?.scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});target?.querySelector('summary')?.focus({preventScroll:true});
-      }}>{/^TC_\d+$/.test(item.code)?item.code.replace('TC_','Tiêu chí '):'Chưa rõ tiêu chí'} · {item.count} hoạt động</button>)}</nav>}
+      }}>{/^TC_\d+$/.test(item.code)?item.code.replace('TC_','Nhóm '):'Chưa rõ tiêu chí'} · {item.count} hoạt động</button>)}</nav>}
       {allocation.consistent===false&&<p className="forecast-sync-warning" role="status">Phân bổ hiện có {allocation.sum} hoạt động, khác tổng {fmt(count)}. {onRefresh&&<button type="button" onClick={onRefresh}>Tải lại số liệu</button>}</p>}
 
+      <p className="px-5 pt-3 text-xs leading-relaxed text-muted">Trần nhóm: 30 / 20 / 25 / 25 / 30 · tổng tối đa 100 điểm.</p>
+      {number(totals.officer_bonus)>0&&<p className="px-5 pt-3 text-xs leading-relaxed text-muted" data-testid="officer-forecast">Gồm +10 điểm dự kiến nhóm 4, mục 4.7 từ khai báo cán sự lớp; áp dụng trần nhóm 25. Chưa được trường xác nhận, không cộng vào điểm đã đồng bộ.</p>}
       <div className="forecast-breakdown">
         <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
           <div className="forecast-legend" aria-label="Chú giải khoảng dự đoán"><span><i className="legend-solid" />Mức thấp</span><span><i className="legend-range" />Khoảng ước tính</span></div>
@@ -102,10 +104,10 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
 
                   </span>
                 </summary>
-                <div id={`${detailId}-${index}`} className="forecast-row-detail"><p className="font-semibold text-ink">{row.name || title}</p><p className="mt-1.5 text-xs leading-relaxed text-muted">{row.filled ? "Nhóm này đã đạt mức điểm dự đoán tối đa." : max > 0 ? `Còn khoảng ${remainingRange(Math.max(0, max - high), Math.max(0, max - low))} điểm so với trần nhóm, tùy điểm được duyệt.` : "Chưa xác định giới hạn điểm. Cần đối chiếu và gán đúng tiêu chí."}</p></div>
+                <div id={`${detailId}-${index}`} className="forecast-row-detail"><p className="font-semibold text-ink">{row.name || title}</p>{row.officer_bonus>0&&<p className="mt-2 text-xs text-muted">Mục 4.7: +10 dự kiến theo tự khai (trước trần nhóm), không phải một hoạt động.</p>}<p className="mt-1.5 text-xs leading-relaxed text-muted">{row.filled ? "Nhóm này đã đạt mức điểm dự đoán tối đa." : max > 0 ? `Còn khoảng ${remainingRange(Math.max(0, max - high), Math.max(0, max - low))} điểm so với trần nhóm, tùy điểm được duyệt.` : "Chưa xác định giới hạn điểm. Cần đối chiếu và gán đúng tiêu chí."}</p></div>
               </details>
               <div className="forecast-row-footer">
-                <span className="forecast-row-caption">{row.criterion_code?.replace(/^TC_(\d+)$/, "Tiêu chí $1") || "Chưa phân nhóm"} · {fmt(row.n_activities)} hoạt động</span>
+                <span className="forecast-row-caption">{row.criterion_code?.replace(/^TC_(\d+)$/, "Nhóm $1") || "Chưa phân nhóm"} · {fmt(row.n_activities)} hoạt động</span>
                 <div className="forecast-row-actions">
                   {onExplore && row.criterion_code && <button type="button" className="forecast-quick-explore" onClick={() => onExplore(row.criterion_code)} aria-label={`Tìm hoạt động cho ${title}`}>Tìm hoạt động +</button>}
                   <button type="button" className="forecast-detail-hint" aria-expanded={!!expanded[index]} aria-controls={`${detailId}-${index}`} aria-label={`${expanded[index] ? "Thu gọn" : "Xem thêm"}: ${title}`} onClick={event => toggleGroup(event, index)}>{expanded[index] ? "Thu gọn" : "Xem thêm"} <ChevronDown size={14} aria-hidden="true" /></button>
@@ -115,7 +117,7 @@ export default function ProjectedProgress({ rows = [], totals = {}, participatio
             );
           })}
         </div>
-        {count === 0 && <div className="forecast-empty"><p className="text-sm font-bold text-ink">Bắt đầu từ hoạt động đầu tiên</p><p className="mt-1 text-xs leading-relaxed text-muted">Đánh dấu “Đã tham gia” trong Kho hoạt động để cập nhật dự đoán theo từng nhóm.</p>{onExplore && <button className="forecast-explore" onClick={() => onExplore()}>Mở Kho hoạt động <ArrowUpRight size={15} /></button>}</div>}
+        {count === 0 && !number(totals.officer_bonus) && <div className="forecast-empty"><p className="text-sm font-bold text-ink">Bắt đầu từ hoạt động đầu tiên</p><p className="mt-1 text-xs leading-relaxed text-muted">Đánh dấu “Đã tham gia” trong Kho hoạt động để cập nhật dự đoán theo từng nhóm.</p>{onExplore && <button className="forecast-explore" onClick={() => onExplore()}>Mở Kho hoạt động <ArrowUpRight size={15} /></button>}</div>}
         {overflow.length > 0 && <p className="mt-4 text-xs leading-relaxed text-muted">{overflow.length} nhóm có điểm vượt trần; dự đoán hiển thị đã được giới hạn theo mức tối đa của nhóm.</p>}
       </div>
       <div className="forecast-disclaimer"><Info size={15} className="shrink-0" /><p>Đây là khoảng điểm ước tính, không phải điểm chính thức. Kết quả phụ thuộc minh chứng và phê duyệt của nhà trường.</p></div>

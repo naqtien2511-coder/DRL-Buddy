@@ -334,6 +334,10 @@ def init_db(db_path: Optional[Path | str] = None) -> Path:
         conn.execute("BEGIN IMMEDIATE")
         _migrate(conn)
         _migrate_academic_owners(conn)
+        profile_cols={r[1] for r in conn.execute('PRAGMA table_info(StudentProfile)')}
+        for col, default in [('officer_role','none'),('officer_assessment','not_assessed'),('officer_score_status','unknown')]:
+            if col not in profile_cols:
+                conn.execute(f"ALTER TABLE StudentProfile ADD COLUMN {col} TEXT NOT NULL DEFAULT '{default}'")
     return path
 
 
@@ -871,13 +875,22 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
     semester = str(profile["semester"]).strip()
     with transaction(db_path) as conn:
         row = conn.execute(
-            "SELECT id FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? AND semester=?",
+            "SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? AND semester=?",
             (sid, semester),
         ).fetchone()
+        # Importing a new official score may already include item4.7. Require
+        # confirmation again; retain role/assessment rather than deleting them.
+        old=dict(row) if row else {}
+        reset_status=('officer_score_status' not in profile and
+                      (profile.get('has_detailed_criteria') or profile.get('score_type') in ('OFFICIAL','SYNCED',config.SCORE_TYPE_OFFICIAL)))
+        officer=(profile.get('officer_role',old.get('officer_role','none')),
+                 profile.get('officer_assessment',old.get('officer_assessment','not_assessed')),
+                 'unknown' if reset_status else profile.get('officer_score_status',old.get('officer_score_status','unknown')))
         if row:
             conn.execute(
                 """UPDATE StudentProfile SET full_name=?, faculty=?, current_total_score=?,
-                       score_type=?, target_score=?, has_detailed_criteria=?, updated_at=?
+                       score_type=?, target_score=?, has_detailed_criteria=?, updated_at=?,
+                       officer_role=?, officer_assessment=?, officer_score_status=?
                    WHERE owner_key=current_owner() AND id=?""",
                 (
                     profile.get("full_name", ""),
@@ -887,14 +900,16 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
                     float(profile.get("target_score", 0) or 0),
                     1 if profile.get("has_detailed_criteria") else 0,
                     now,
+                    *officer,
                     int(row["id"]),
                 ),
             )
             return int(row["id"])
         cur = conn.execute(
             """INSERT INTO StudentProfile(student_id, full_name, faculty, semester,
-                   current_total_score, score_type, target_score, has_detailed_criteria, updated_at, owner_key)
-               VALUES (?,?,?,?,?,?,?,?,?,current_owner())""",
+                   current_total_score, score_type, target_score, has_detailed_criteria, updated_at,
+                   officer_role, officer_assessment, officer_score_status, owner_key)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,current_owner())""",
             (
                 sid,
                 profile.get("full_name", ""),
@@ -905,6 +920,7 @@ def upsert_profile(profile: dict, db_path: Optional[Path | str] = None) -> int:
                 float(profile.get("target_score", 0) or 0),
                 1 if profile.get("has_detailed_criteria") else 0,
                 now,
+                *officer,
             ),
         )
         return int(cur.lastrowid)
@@ -917,12 +933,12 @@ def get_profile(student_id: str, semester: str | None = None,
         if semester:
             row = conn.execute(
                 "SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? AND semester=? "
-                "ORDER BY updated_at DESC LIMIT 1",
+                "ORDER BY updated_at DESC, id DESC LIMIT 1",
                 (student_id, semester),
             ).fetchone()
         else:
             row = conn.execute(
-                "SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? ORDER BY updated_at DESC LIMIT 1",
+                "SELECT * FROM StudentProfile WHERE owner_key=current_owner() AND student_id=? ORDER BY updated_at DESC, id DESC LIMIT 1",
                 (student_id,),
             ).fetchone()
         return row_to_dict(row)
@@ -957,7 +973,7 @@ def latest_profile(db_path: Optional[Path | str] = None) -> dict:
     conn = get_connection(db_path)
     try:
         row = conn.execute(
-            "SELECT * FROM StudentProfile WHERE owner_key=current_owner() ORDER BY updated_at DESC LIMIT 1"
+            "SELECT * FROM StudentProfile WHERE owner_key=current_owner() ORDER BY updated_at DESC, id DESC LIMIT 1"
         ).fetchone()
         return row_to_dict(row)
     finally:
@@ -1175,7 +1191,7 @@ def clear_criterion_progress(student_id: str, semester: str,
 
 
 def ensure_rule_framework(db_path: Optional[Path | str] = None) -> int:
-    """Nạp KHUNG QUY CHẾ ĐRL (điểm tối đa từng tiêu chí) nếu danh mục còn trống.
+    """Nạp khung PDF nếu trống; chỉ nâng cấp đúng bộ khung cũ của ứng dụng.
 
     Vì sao cần tự nạp: extension không đọc được cột "điểm tối đa" trên trang ĐRL,
     nên gói JSON gửi ``max_score = null``. Không có điểm tối đa thì app không thể
@@ -1183,16 +1199,39 @@ def ensure_rule_framework(db_path: Optional[Path | str] = None) -> int:
     Khung quy chế KHÔNG phải dữ liệu mẫu: đây là cấu trúc điểm theo quy chế, dùng
     để đối chiếu, không phải hoạt động/hồ sơ giả của sinh viên.
     """
-    from . import seed_data
-
-    existing = get_criteria(db_path)
-    if not existing.empty:
-        return 0
-    n = 0
-    for crit in seed_data.DEMO_CRITERIA:
-        upsert_criterion({**crit, "is_demo": 0}, db_path)
-        n += 1
-    return n
+    from .regulation import GROUPS
+    with transaction(db_path) as conn:
+        rows=[dict(row) for row in conn.execute('SELECT * FROM DRLCriteria')]
+        legacy=False
+        if rows:
+            legacy_names=['Trách nhiệm chấp hành pháp luật và nội quy, quy chế của nhà trường',
+              'Trách nhiệm, tinh thần và thái độ trong học tập',
+              'Trách nhiệm tham gia các hoạt động chính trị, xã hội, văn hóa, văn nghệ, thể thao, phòng chống tội phạm, tệ nạn xã hội',
+              'Trách nhiệm công dân trong quan hệ cộng đồng',
+              'Trách nhiệm và kết quả tham gia công tác cán bộ lớp, công tác đoàn thể, các tổ chức khác của nhà trường hoặc có thành tích xuất sắc trong học tập, rèn luyện được cơ quan có thẩm quyền khen thưởng']
+            expected={f'TC_{i}':(name,cap) for i,(name,cap) in enumerate(zip(legacy_names,[20,20,30,15,15]),1)}
+            legacy=(len(rows)==5 and all(r['code'] in expected and r['name']==expected[r['code']][0]
+                    and float(r['max_score'])==expected[r['code']][1] for r in rows))
+            if not legacy:
+                return 0  # Preserve user/imported catalogs; show official reference separately.
+        # Only the exact old bundled framework is migrated. Never relabel imported
+        # StudentCriterionProgress or change a student's official total.
+        if legacy:
+            conn.execute("UPDATE Activities SET criterion_code=CASE criterion_code WHEN 'TC_1' THEN 'TC_2' WHEN 'TC_2' THEN 'TC_1' ELSE criterion_code END WHERE criterion_code IN ('TC_1','TC_2')")
+            from . import nlp_engine
+            for activity in conn.execute("SELECT id,title,description,criterion_code FROM Activities").fetchall():
+                text=str(activity['title'] or '')+' '+str(activity['description'] or '')
+                inferred=nlp_engine.ExtractionResult(title=activity['title'] or '')
+                nlp_engine.extract_criterion(text,GROUPS,inferred)
+                if inferred.criterion_code:
+                    conn.execute('UPDATE Activities SET criterion_code=? WHERE id=?',(inferred.criterion_code,activity['id']))
+        for crit in GROUPS:
+            values=(crit['name'],crit['category'],crit['max_score'],0,crit['evidence_required'],crit['rule_reference'],0,utcnow_iso(),crit['code'])
+            if conn.execute('SELECT 1 FROM DRLCriteria WHERE code=?',(crit['code'],)).fetchone():
+                conn.execute('UPDATE DRLCriteria SET name=?,category=?,max_score=?,mandatory=?,evidence_required=?,rule_reference=?,is_demo=?,updated_at=? WHERE code=?',values)
+            else:
+                conn.execute('INSERT INTO DRLCriteria(name,category,max_score,mandatory,evidence_required,rule_reference,is_demo,updated_at,code) VALUES(?,?,?,?,?,?,?,?,?)',values)
+        return len(GROUPS)
 
 
 def replace_criterion_progress(student_id: str, semester: str, rows: list[dict],

@@ -1,3 +1,4 @@
+import RegulationReference from "../components/RegulationReference.jsx";
 import WorkspaceStickerIcon from "../components/WorkspaceStickerIcon.jsx";
 import useStickyTools from "../components/useStickyTools.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -41,16 +42,17 @@ export default function Criteria() {
   const stickyTools = useStickyTools();
   const toast = useToast();
   const [items, setItems] = useState(null);
+  const [regulation, setRegulation] = useState(null);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
   const [error, setError] = useState("");
   const load = useCallback(() => {
     setError("");
-    api.get("/criteria").then(r => setItems(r.items || [])).catch(e => { setError(e.message); toast(e.message, "err"); });
+    api.get("/criteria").then(r => { setItems(r.items || []); setRegulation(r.regulation || null); }).catch(e => { setError(e.message); toast(e.message, "err"); });
   }, [toast]);
   useEffect(load, [load]);
-  const groups = useMemo(() => [...new Set((items || []).map(categoryOf))], [items]);
+  const groups = useMemo(() => [...new Set([...(regulation?.groups || []).map(categoryOf), ...(items || []).map(categoryOf)])], [items, regulation]);
   const filtered = (items || []).filter(c => (!group || categoryOf(c) === group) && normalize([c.code,c.name,categoryOf(c),c.evidence_required].join(" ")).includes(normalize(query)));
   const loadFramework = async () => {
     setBusy(true);
@@ -81,8 +83,9 @@ export default function Criteria() {
         </div>
       </section>
 
+      {regulation && <RegulationReference regulation={regulation} query={query} group={group} />}
       {error ? <div className="card p-5 text-sm text-red-600">Không tải được tiêu chí. {error}<button className="btn btn-ghost ml-3" onClick={load}>Thử lại</button></div> : !items ? <TableSkeleton rows={5} cols={3} /> : <section aria-label="Danh mục tiêu chí" className="space-y-3">
-        <div className="flex items-center justify-between"><div className="criteria-catalog-title"><h2 className="studio-list-title">Danh mục tiêu chí</h2><details className="forecast-info criteria-source-info" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.stopPropagation(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}><summary aria-label="Lưu ý về dữ liệu quy chế"><Info size={16} aria-hidden="true" /></summary><div className="forecast-info-panel" role="note">Dữ liệu bên dưới là danh mục đang lưu trong hệ thống. Hãy đối chiếu quy chế chính thức áp dụng cho học kỳ của bạn. Điểm tối đa từng tiêu chí không nhất thiết cộng trực tiếp thành điểm tổng.</div></details></div><span className="text-xs text-muted" aria-live="polite">{filtered.length} / {items.length} tiêu chí</span></div>
+        <div className="flex items-center justify-between"><div className="criteria-catalog-title"><h2 className="studio-list-title">Danh mục đang lưu</h2><details className="forecast-info criteria-source-info" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.stopPropagation(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}><summary aria-label="Lưu ý về dữ liệu quy chế"><Info size={16} aria-hidden="true" /></summary><div className="forecast-info-panel" role="note">Dữ liệu bên dưới là danh mục đang lưu trong hệ thống. Hãy đối chiếu quy chế chính thức áp dụng cho học kỳ của bạn. Điểm tối đa từng tiêu chí không nhất thiết cộng trực tiếp thành điểm tổng.</div></details></div><span className="text-xs text-muted" aria-live="polite">{filtered.length} / {items.length} tiêu chí</span></div>
         {filtered.map((c,i)=>{
           const tone=TONES[Math.max(0,groups.indexOf(categoryOf(c)))%TONES.length];
           return <CriterionDisclosure key={c.code || i} className="criteria-item card overflow-hidden" style={{"--criterion-color":tone}}>

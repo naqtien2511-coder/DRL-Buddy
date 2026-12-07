@@ -242,53 +242,35 @@ DRL_MENTION_RE = re.compile(
 #: Cấu trúc: (các từ khoá để NHẬN RA nhóm khi tên nhóm chứa chúng, các từ khoá
 #: dùng để SO KHỚP nội dung bài đăng).
 CRITERION_KEYWORD_RULES: list[tuple[list[str], list[str]]] = [
-    # Nhóm 1 – Trách nhiệm chấp hành pháp luật, nội quy, quy chế nhà trường
-    (["phap luat", "noi quy", "quy che", "ky luat"], [
-        "noi quy", "quy che", "phap luat", "ky luat", "an toan giao thong",
-        "phong chay chua chay", "chuyen can", "di hoc dung gio", "khong vi pham",
-        "ky luat thi", "quy dinh cua truong",
-    ]),
-    # Nhóm 2 – Trách nhiệm, tinh thần và thái độ trong học tập
-    (["hoc tap", "thai do", "tinh than", "ket qua hoc tap"], [
-        "ket qua hoc tap", "hoc tap", "gpa", "hoc bong", "thi dua hoc tap",
-        "tinh than hoc tap", "thai do hoc tap", "y thuc hoc tap", "diem trung binh",
-        "khong dat mon", "hoc lai", "thi lai",
-    ]),
-    # Nhóm 3 – Hoạt động chính trị, xã hội, văn hoá, văn nghệ, thể thao
-    (["chinh tri", "xa hoi", "van hoa", "van nghe", "the thao", "tinh nguyen"], [
-        # Chính trị – xã hội – tình nguyện
-        "tinh nguyen", "mua he xanh", "chien dich", "xuan tinh nguyen", "ra quan",
-        "chinh tri", "cong tac xa hoi", "ngay hoi tinh nguyen", "mua xuan cho em",
-        # Học thuật / hội thảo
+    (["hoc tap", "nghien cuu", "hoc thuat"], [
+        "hoc tap", "gpa", "diem trung binh", "thi dua hoc tap", "ket qua hoc tap",
         "hoi thao", "seminar", "workshop", "toa dam", "nghien cuu khoa hoc", "nckh",
-        "olympic", "cuoc thi hoc thuat", "bao cao khoa hoc",
-        # Văn hoá – văn nghệ
-        "van nghe", "van hoa", "ca nhac", "bieu dien", "dem nhac", "trien lam",
-        "giao luu van hoa", "cuoc thi van nghe", "am nhac",
-        # Thể thao
-        "the thao", "the duc", "bong da", "bong ro", "bong chuyen", "cau long",
-        "chay bo", "giai chay", "marathon", "viet da",
-        # Phòng chống tội phạm, tệ nạn
+        "olympic", "cuoc thi hoc thuat", "bao cao khoa hoc", "ky nang", "ky nang mem",
+        "huong nghiep", "thuyet trinh", "giao tiep", "phat trien ban than",
+    ]),
+    (["noi quy", "quy che"], [
+        "noi quy", "quy che", "ky luat", "quy dinh cua truong", "danh gia mon hoc",
+        "khao sat", "dieu tra xa hoi", "danh gia khoa hoc",
+    ]),
+    (["chinh tri", "xa hoi", "van hoa", "van nghe", "the thao"], [
+        "chinh tri", "van nghe", "van hoa", "ca nhac", "bieu dien", "dem nhac", "trien lam",
+        "giao luu van hoa", "cuoc thi van nghe", "am nhac", "the thao", "the duc",
+        "bong da", "bong ro", "bong chuyen", "cau long", "chay bo", "giai chay", "marathon", "viet da",
         "phong chong toi pham", "te nan xa hoi", "ma tuy", "an toan xa hoi",
-        # Kỹ năng / hội nhập (thuộc nhóm hoạt động)
-        "ky nang", "ky nang mem", "hoi nhap", "ngoai ngu", "tieng anh", "ielts",
-        "thuyet trinh", "giao tiep", "phat trien ban than", "cau lac bo", "clb",
-        "tap huan", "khoi nghiep", "startup", "doi moi sang tao",
+        "tu van tuyen sinh", "ngay hoi viec lam", "truyen thong", "giao luu quoc te",
     ]),
-    # Nhóm 4 – Trách nhiệm công dân trong quan hệ cộng đồng
     (["cong dong", "cong dan", "quan he cong dong"], [
-        "hien mau", "hien mau nhan dao", "giot hong", "gio t hon giong",
-        "ngay hoi hien mau", "benh vien truyen mau",
-        "cong dong", "vi cong dong", "du an cong dong", "ho tro cong dong",
+        "hien mau", "hien mau nhan dao", "giot hong", "ngay hoi hien mau", "benh vien truyen mau",
+        "tinh nguyen", "mua he xanh", "chien dich tinh nguyen", "xuan tinh nguyen", "ra quan",
+        "cong tac xa hoi", "ngay hoi tinh nguyen", "mua xuan cho em", "quyen gop", "ung ho",
+        "cong dong", "vi cong dong", "du an cong dong", "ho tro cong dong", "phap luat",
         "ky tuc xa", "khu pho", "dia phuong", "ngay chu nhat xanh", "don ve sinh",
-        "xay dung nong thon", "hieu hoc", "tre em", "nguoi gia",
+        "xay dung nong thon", "hieu hoc", "tre em", "nguoi gia", "can su lop", "can bo lop", "lop truong", "lop pho",
     ]),
-    # Nhóm 5 – Công tác cán bộ lớp, đoàn thể, khen thưởng
-    (["can bo lop", "doan the", "khen thuong", "cong tac can bo"], [
-        "can bo lop", "lop truong", "lop pho", "bi thu chi doan", "bi thu doan",
-        "cong tac doan", "cong tac hoi", "doan thanh nien", "hoi sinh vien",
-        "khen thuong", "giay khen", "bang khen", "thanh tich xuat sac",
-        "sinh vien 5 tot", "sinh vien gioi",
+    (["khuyen khich", "khen thuong", "thanh tich"], [
+        "khen thuong", "giay khen", "bang khen", "thanh tich xuat sac", "sinh vien 5 tot", "sinh vien gioi",
+        "giai thuong", "bai bao", "tap chi", "hoi thao khoa hoc quoc te", "hoc bong vuot kho",
+        "mo coi", "khuyet tat", "ho ngheo", "can ngheo", "mien giam hoc phi",
     ]),
 ]
 
@@ -840,7 +822,8 @@ def extract_score(text: str, result: ExtractionResult) -> None:
 # ---------------------------------------------------------------------------
 def _build_criterion_spaces(criteria_catalog: Optional[Iterable[dict]]
                             ) -> list[tuple[str, str, set[str]]]:
-    catalog = list(criteria_catalog or [])
+    from .regulation import GROUPS
+    catalog = list(criteria_catalog or GROUPS)
     spaces: list[tuple[str, str, set[str]]] = []
     if catalog:
         for c in catalog:
@@ -858,26 +841,6 @@ def _build_criterion_spaces(criteria_catalog: Optional[Iterable[dict]]
             spaces.append((code, name, keywords))
         return spaces
 
-    # Khung 5 nhóm đúng như hcmus.drl.vn hiển thị (xem drl/seed_data.py).
-    defaults = {
-        "TC_1": ("trach nhiem chap hanh phap luat noi quy quy che nha truong "
-                 "y thuc ky luat"),
-        "TC_2": ("trach nhiem tinh than thai do trong hoc tap ket qua hoc tap "
-                 "diem hoc tap"),
-        "TC_3": ("hoat dong chinh tri xa hoi van hoa van nghe the thao "
-                 "tinh nguyen hoi thao workshop cuoc thi phong chong toi pham "
-                 "te nan xa hoi"),
-        "TC_4": ("trach nhiem cong dan quan he cong dong hien mau nhan dao "
-                 "hoat dong vi cong dong ky tuc xa dia phuong"),
-        "TC_5": ("cong tac can bo lop cong tac doan the can bo doan hoi "
-                 "thanh tich xuat sac khen thuong"),
-    }
-    for code, name in defaults.items():
-        keywords = {w for w in name.split() if len(w) > 3 and w not in CRITERION_STOPWORDS}
-        for trigger, kws in CRITERION_KEYWORD_RULES:
-            if any(t in name for t in trigger):
-                keywords.update(kws)
-        spaces.append((code, name, keywords))
     return spaces
 
 

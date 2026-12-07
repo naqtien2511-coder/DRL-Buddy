@@ -1,7 +1,7 @@
 """Pydantic v2 schemas, validate chặt chẽ dữ liệu đầu vào & Response chuẩn."""
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Optional, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -89,6 +89,9 @@ class StudentProfileIn(BaseModel):
     current_total_score: Optional[float] = Field(default=None, ge=0, le=100)
     target_score: Optional[float] = Field(default=None, ge=0, le=100)
     score_type: str = ""
+    officer_role: Optional[Literal['none','class_committee','union_association','other']] = None
+    officer_assessment: Optional[Literal['not_assessed','completed_well','completed_excellent','not_completed']] = None
+    officer_score_status: Optional[Literal['unknown','included','not_included']] = None
 
     @field_validator("student_id", "semester")
     @classmethod

@@ -7,7 +7,7 @@ hoạt động của trường **không** công bố điểm. Vì vậy phần t
 một mô hình dự đoán, không phải bản sao của trang trường:
 
 1. Khung tiêu chí chỉ giữ **5 nhóm thật** của trang trường, mỗi nhóm có
-   **điểm tối đa** (20/20/30/15/15 = 100đ).
+   **điểm tối đa** (30/20/25/25/30; tổng cuối không quá 100đ).
 2. Mỗi hoạt động được gán **một khoảng điểm dự đoán** (thông lệ 3–5đ).
 3. Khi sinh viên bấm **"Đã tham gia"**, khoảng điểm đó được cộng dồn vào đúng
    nhóm tiêu chí của hoạt động → tiến độ cập nhật ngay.
@@ -25,6 +25,7 @@ from __future__ import annotations
 from typing import Iterable, Optional
 
 from . import config, database, score_estimate
+from .regulation import GROUPS, officer_bonus, VERSION
 
 #: Nhãn dùng chung cho mọi con số do module này sinh ra.
 PREDICT_BADGE = "DỰ ĐOÁN"
@@ -64,17 +65,7 @@ def completed_ids(db_path=None) -> set[int]:
 def _framework(db_path=None) -> list[dict]:
     """Khung 5 nhóm + điểm tối đa. Luôn bảo đảm khung tồn tại."""
     database.ensure_rule_framework(db_path)
-    df = database.get_criteria(db_path)
-    if df.empty:
-        return []
-    rows = []
-    for _, r in df.iterrows():
-        rows.append({
-            "criterion_code": str(r["code"]),
-            "name": str(r.get("name") or r["code"]),
-            "max_score": float(r.get("max_score") or 0) or None,
-        })
-    return rows
+    return [dict(criterion_code=g['code'],name=g['name'],max_score=float(g['max_score'])) for g in GROUPS]
 
 
 def _activity_range(act: dict) -> tuple[float, float]:
@@ -130,18 +121,27 @@ def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
         row["pred_max"] += hi
         row["n_activities"] += 1
 
+    profile = database.latest_profile(db_path) or {}
+    if semester and profile.get('semester') != semester:
+        profile = {}
+    officer = officer_bonus(profile)
+    if officer['applied_points'] and 'TC_4' in by_code:
+        by_code['TC_4']['pred_min'] += officer['applied_points']
+        by_code['TC_4']['pred_max'] += officer['applied_points']
+        by_code['TC_4']['officer_bonus'] = officer['applied_points']
+
     # Cắt trần từng nhóm theo điểm tối đa (nếu biết).
     overflow: list[dict] = []
     for row in framework:
         cap = row["max_score"]
-        if cap is not None and row["pred_min"] > cap:
+        if cap is not None and row["pred_max"] > cap:
             overflow.append({
                 "criterion_code": row["criterion_code"],
                 "name": row["name"],
                 "min": round(row["pred_min"], 2),
                 "max": round(row["pred_max"], 2),
                 "max_score": cap,
-                "cut_min": round(row["pred_min"] - cap, 2),
+                "cut_min": round(max(0.0,row["pred_min"] - cap), 2),
                 "cut_max": round(max(0.0, row["pred_max"] - cap), 2),
             })
         if cap is not None:
@@ -170,11 +170,17 @@ def predict_progress(db_path=None, semester: Optional[str] = None) -> dict:
 
     return {
         "rows": framework,
+        "officer_bonus": officer,
+        "regulation_version": VERSION,
         "totals": {
-            "min": total_min,
-            "max": total_max,
-            "mid": round((total_min + total_max) / 2, 2),
-            "max_score": capacity,
+            "min": min(100.0,total_min),
+            "max": min(100.0,total_max),
+            "mid": round((min(100.0,total_min) + min(100.0,total_max)) / 2, 2),
+            "uncapped_min": total_min,
+            "uncapped_max": total_max,
+            "group_caps_total": capacity,
+            "max_score": 100.0,
+            "officer_bonus": officer['applied_points'],
             "n_activities": len(completed_rows),
         },
         "completed": sorted(completed_rows, key=lambda r: str(r.get("start_time") or "")),
@@ -188,6 +194,8 @@ def summarize(pred: dict) -> str:
     txt = f"{t['min']:g}–{t['max']:g}đ"if t["max"] > t["min"] else f"{t['min']:g}đ"
     cap = f" trên tổng {t['max_score']:g}đ"if t["max_score"] else ""
     n = t["n_activities"]
+    if n == 0 and t.get("officer_bonus"):
+        return f"Dự đoán {txt}{cap} · gồm khai báo cán bộ, chưa được trường xác nhận"
     if n == 0:
         return f"Dự đoán 0đ{cap} · chưa có hoạt động nào được đánh dấu"
     return f"Dự đoán {txt}{cap} · {n} hoạt động đã hoàn thành"

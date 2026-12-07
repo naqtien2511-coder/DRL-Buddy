@@ -29,6 +29,8 @@ def dashboard():
         "summary": pp.summarize(pred),
         "progress_rows": pred.get("rows", []),
         "totals": pred.get("totals", {}),
+        "officer_bonus": pred.get("officer_bonus", {}),
+        "regulation_version": pred.get("regulation_version"),
         "completed": pred.get("completed", []),
         "overflow": pred.get("overflow", []),
         "audit": audit_rows,

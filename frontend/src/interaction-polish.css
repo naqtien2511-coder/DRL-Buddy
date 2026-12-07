@@ -51,3 +51,16 @@
 }
 [data-buddy-motion="off"] .sync-card .sync-dropzone { transition:none; }
 @media(prefers-reduced-motion:reduce) { :root .sync-card .sync-dropzone { transition:none; } }
+
+/* Official regulation reference, compact and theme-aware. */
+.regulation-group{border:1px solid var(--line,rgba(148,163,184,.25));border-radius:14px;overflow:hidden;min-width:0}
+.regulation-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;font-weight:650;font-size:14px;line-height:1.6}
+.regulation-group>summary>b{white-space:nowrap;font-size:12.5px}
+.regulation-rules{padding:0 16px 4px;font-size:14px;line-height:1.7}
+.regulation-rules>li{padding:14px 0;border-top:1px solid var(--line,rgba(148,163,184,.2));overflow-wrap:anywhere}
+.regulation-rule-code{color:#14b8a6;min-width:32px;font-variant-numeric:tabular-nums}
+.regulation-rules>li>p.text-muted{font-size:12.5px}
+.officer-declaration summary{line-height:1.7}
+.officer-declaration .fld{min-width:0}
+.officer-declaration .input{width:100%;min-width:0;max-width:100%}
+.officer-forecast-note{padding:10px 12px;border:1px solid rgba(20,184,166,.24);border-radius:12px;color:var(--text-primary,inherit);background:rgba(20,184,166,.06)}

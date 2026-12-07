@@ -18,6 +18,7 @@ def initialize_storage(db_path: Path | str | None = None) -> Path:
     """Create/migrate both schemas in one file without replacing existing rows."""
     path = Path(db_path) if db_path is not None else config.DB_PATH
     database.init_db(path)
+    database.ensure_rule_framework(path)
     auth.init_auth(path)
     return path
 

@@ -597,6 +597,10 @@ def apply_sync_payload(payload: dict, db_path=None) -> dict:
         # Nếu để `or old_...` thì sau khi xoá bảng, cờ vẫn = 1 và giao diện
         # tưởng còn dữ liệu chi tiết.
         "has_detailed_criteria": bool(progress_rows),
+        # Any incoming score/detail may contain4.7, regardless of source label.
+        # Timetable-only imports do not invalidate the existing declaration.
+        "officer_score_status": ('unknown' if has_score or progress_rows else
+                                 old_profile.get('officer_score_status','unknown')),
     }, db_path)
 
     # 3. Tiến độ từng tiêu chí.

@@ -12,9 +12,11 @@ router = APIRouter(prefix="/criteria", tags=["criteria"])
 
 @router.get("")
 def list_criteria():
+    from drl.regulation import reference
+    database.ensure_rule_framework()
     df = database.get_criteria()
     items = df.to_dict("records") if df is not None and not df.empty else []
-    return {"items": _clean(items)}
+    return {"items": _clean(items), "regulation": reference()}
 
 
 @router.post("/framework")

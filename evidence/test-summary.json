@@ -1,0 +1,28 @@
+{
+  "source_commit": "062f47301114ac3e61526695ff02c11d83c21ddc",
+  "test_environment": {
+    "python": "3.13.18"
+  },
+  "focused_backend": {
+    "passed": 80,
+    "failed": 0,
+    "duration_seconds": 9.86
+  },
+  "full_pytest": {
+    "passed": 251,
+    "failed": 7,
+    "warnings": 4,
+    "duration_seconds": 18.98
+  },
+  "node_tests": {
+    "passed": 48,
+    "failed": 1
+  },
+  "frontend_build": "passed",
+  "playwright": {
+    "account_compact": "passed",
+    "account_tutorial": "passed",
+    "native_video": "passed"
+  },
+  "interpretation": "A passing focused suite is not evidence that the full project is passing. Benchmark results use 36 synthetic examples, not independently annotated real university posts."
+}

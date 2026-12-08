@@ -1,0 +1,83 @@
+{
+  "labels": [
+    "NOT_RELEVANT",
+    "INSUFFICIENT_INFO",
+    "EVENT_CANDIDATE",
+    "POTENTIAL_DRL"
+  ],
+  "y_test": [
+    "POTENTIAL_DRL",
+    "POTENTIAL_DRL",
+    "INSUFFICIENT_INFO",
+    "POTENTIAL_DRL",
+    "EVENT_CANDIDATE",
+    "INSUFFICIENT_INFO",
+    "EVENT_CANDIDATE",
+    "NOT_RELEVANT",
+    "EVENT_CANDIDATE",
+    "NOT_RELEVANT",
+    "NOT_RELEVANT"
+  ],
+  "ml_pred": [
+    "POTENTIAL_DRL",
+    "POTENTIAL_DRL",
+    "INSUFFICIENT_INFO",
+    "POTENTIAL_DRL",
+    "EVENT_CANDIDATE",
+    "INSUFFICIENT_INFO",
+    "EVENT_CANDIDATE",
+    "NOT_RELEVANT",
+    "EVENT_CANDIDATE",
+    "NOT_RELEVANT",
+    "NOT_RELEVANT"
+  ],
+  "baseline_pred": [
+    "POTENTIAL_DRL",
+    "POTENTIAL_DRL",
+    "INSUFFICIENT_INFO",
+    "POTENTIAL_DRL",
+    "INSUFFICIENT_INFO",
+    "POTENTIAL_DRL",
+    "INSUFFICIENT_INFO",
+    "NOT_RELEVANT",
+    "INSUFFICIENT_INFO",
+    "INSUFFICIENT_INFO",
+    "INSUFFICIENT_INFO"
+  ],
+  "metrics_ml": {
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0
+  },
+  "metrics_baseline": {
+    "accuracy": 0.45454545454545453,
+    "precision_macro": 0.4791666666666667,
+    "recall_macro": 0.4583333333333333,
+    "f1_macro": 0.4017857142857143,
+    "precision_weighted": 0.5075757575757577,
+    "recall_weighted": 0.45454545454545453,
+    "f1_weighted": 0.41558441558441556
+  },
+  "report_ml": "                   precision    recall  f1-score   support\n\n  EVENT_CANDIDATE      1.000     1.000     1.000         3\nINSUFFICIENT_INFO      1.000     1.000     1.000         2\n     NOT_RELEVANT      1.000     1.000     1.000         3\n    POTENTIAL_DRL      1.000     1.000     1.000         3\n\n         accuracy                          1.000        11\n        macro avg      1.000     1.000     1.000        11\n     weighted avg      1.000     1.000     1.000        11\n",
+  "report_baseline": "                   precision    recall  f1-score   support\n\n  EVENT_CANDIDATE      0.000     0.000     0.000         3\nINSUFFICIENT_INFO      0.167     0.500     0.250         2\n     NOT_RELEVANT      1.000     0.333     0.500         3\n    POTENTIAL_DRL      0.750     1.000     0.857         3\n\n         accuracy                          0.455        11\n        macro avg      0.479     0.458     0.402        11\n     weighted avg      0.508     0.455     0.416        11\n",
+  "confusion_ml": "[[3 0 0 0]\n [0 2 0 0]\n [0 0 3 0]\n [0 0 0 3]]",
+  "confusion_baseline": "[[1 2 0 0]\n [0 1 0 1]\n [0 3 0 0]\n [0 0 0 3]]",
+  "n_train": 25,
+  "n_test": 11,
+  "cv_scores": {
+    "splits": 3,
+    "f1_macro_scores": [
+      0.8035714285714286,
+      0.9142857142857144,
+      1.0
+    ],
+    "f1_macro_mean": 0.905952380952381,
+    "f1_macro_std": 0.08040783233699181
+  },
+  "dataset_size": 36,
+  "python": "3.13.18"
+}

@@ -1,0 +1,1 @@
+PASS summaries/retry/timeout/no stale ID, removed copy/calendar, actual native Full HD playback+range206+download, no autoplay/Drive request, close cleanup, light-dark320–1440, all interaction silent including legacy prefs, no writes

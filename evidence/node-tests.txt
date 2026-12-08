@@ -1,0 +1,275 @@
+TAP version 13
+# Subtest: guest tutorial distinguishes alternative sign-ins and no-config fallback
+ok 1 - guest tutorial distinguishes alternative sign-ins and no-config fallback
+  ---
+  duration_ms: 1.423518
+  ...
+# Subtest: signed-in tutorial never requests reauthentication and explains per-account data
+ok 2 - signed-in tutorial never requests reauthentication and explains per-account data
+  ---
+  duration_ms: 0.24638
+  ...
+# Subtest: discovery categories describe literal title, independently of score/verification
+ok 3 - discovery categories describe literal title, independently of score/verification
+  ---
+  duration_ms: 3.429684
+  ...
+# Subtest: cards show saved date/time only and do not invent missing times
+ok 4 - cards show saved date/time only and do not invent missing times
+  ---
+  duration_ms: 82.691488
+  ...
+# Subtest: map searches only the full literal place, preserving Vietnamese and punctuation
+ok 5 - map searches only the full literal place, preserving Vietnamese and punctuation
+  ---
+  duration_ms: 5.716689
+  ...
+# Subtest: missing, vague, room-only and online venues never get a guessed map
+ok 6 - missing, vague, room-only and online venues never get a guessed map
+  ---
+  duration_ms: 0.576065
+  ...
+# Subtest: untrusted characters remain encoded query text, never a URL origin or script
+ok 7 - untrusted characters remain encoded query text, never a URL origin or script
+  ---
+  duration_ms: 0.389607
+  ...
+# Subtest: markers preserve source text and cap emphasis at three spans per paragraph
+ok 8 - markers preserve source text and cap emphasis at three spans per paragraph
+  ---
+  duration_ms: 12.802908
+  ...
+# Subtest: date range, eligibility and source quantities are literal spans
+ok 9 - date range, eligibility and source quantities are literal spans
+  ---
+  duration_ms: 0.273362
+  ...
+# Subtest: seminar highlights preserve literal mathematical terms
+ok 10 - seminar highlights preserve literal mathematical terms
+  ---
+  duration_ms: 0.820254
+  ...
+# Subtest: partial/old API flags cannot hide actual saved excerpts
+ok 11 - partial/old API flags cannot hide actual saved excerpts
+  ---
+  duration_ms: 4.834863
+  ...
+# Subtest: fallback uses only saved preview, never activity title or invented eligibility
+ok 12 - fallback uses only saved preview, never activity title or invented eligibility
+  ---
+  duration_ms: 6.569222
+  ...
+# Subtest: saved prose remains readable even if extractor fields are absent
+ok 13 - saved prose remains readable even if extractor fields are absent
+  ---
+  duration_ms: 0.511954
+  ...
+# Subtest: source keyword markers escape regex punctuation and preserve exact text
+ok 14 - source keyword markers escape regex punctuation and preserve exact text
+  ---
+  duration_ms: 3.963061
+  ...
+# Subtest: StrictMode/route remounts cause only one automatic start; complete refreshes inventory
+ok 15 - StrictMode/route remounts cause only one automatic start; complete refreshes inventory
+  ---
+  duration_ms: 2.181407
+  ...
+# Subtest: existing inventory never starts a job
+ok 16 - existing inventory never starts a job
+  ---
+  duration_ms: 0.309316
+  ...
+# Subtest: server rechecks inventory race and cooldown never auto retries
+ok 17 - server rechecks inventory race and cooldown never auto retries
+  ---
+  duration_ms: 1.226801
+  ...
+# Subtest: reload resumes existing job with GET, zero results stay done without auto loop
+ok 18 - reload resumes existing job with GET, zero results stay done without auto loop
+  ---
+  duration_ms: 0.96652
+  ...
+# Subtest: progress connection failures are bounded and retry resumes same job, not POST
+ok 19 - progress connection failures are bounded and retry resumes same job, not POST
+  ---
+  duration_ms: 0.68954
+  ...
+# Subtest: inventory failure is not mistaken for empty; completion read failure is not zero results
+ok 20 - inventory failure is not mistaken for empty; completion read failure is not zero results
+  ---
+  duration_ms: 0.51278
+  ...
+# Subtest: lost session job after restart uses guarded bootstrap, never automatic manual start
+ok 21 - lost session job after restart uses guarded bootstrap, never automatic manual start
+  ---
+  duration_ms: 0.367736
+  ...
+# Subtest: source completion refreshes committed inventory exactly once per source advance
+ok 22 - source completion refreshes committed inventory exactly once per source advance
+  ---
+  duration_ms: 0.406122
+  ...
+# Subtest: compact status uses actual counters and avoids duplicate technical sentences
+ok 23 - compact status uses actual counters and avoids duplicate technical sentences
+  ---
+  duration_ms: 1.595683
+  ...
+# Subtest: saved sources overlap supported sources by type, not total DB count
+ok 24 - saved sources overlap supported sources by type, not total DB count
+  ---
+  duration_ms: 0.76762
+  ...
+# Subtest: failed/partial sources never imply no new posts; catalog fills missing URL without fake DB row
+ok 25 - failed/partial sources never imply no new posts; catalog fills missing URL without fake DB row
+  ---
+  duration_ms: 5.602657
+  ...
+# Subtest: health reports HTTP, JSON readability and unverified content separately
+ok 26 - health reports HTTP, JSON readability and unverified content separately
+  ---
+  duration_ms: 1.64506
+  ...
+# Subtest: maintenance preserves zero, real counters, missing/error responses
+not ok 27 - maintenance preserves zero, real counters, missing/error responses
+  ---
+  duration_ms: 1.823715
+  location: '/home/user/smart_drl_assistant/tests/crawler_feedback.test.mjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /chưa trả số/. Input:
+    
+    'Đã hoàn tất dọn bài hết hạn. Các mục chưa rõ ngày kết thúc được giữ lại.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Đã hoàn tất dọn bài hết hạn. Các mục chưa rõ ngày kết thúc được giữ lại.'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/smart_drl_assistant/tests/crawler_feedback.test.mjs:18:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: only shorten explicit known room/address and retain full original
+ok 28 - only shorten explicit known room/address and retain full original
+  ---
+  duration_ms: 1.857921
+  ...
+# Subtest: short venue labels use only explicit NVC or DHQG address/campus evidence
+ok 29 - short venue labels use only explicit NVC or DHQG address/campus evidence
+  ---
+  duration_ms: 9.598555
+  ...
+# Subtest: signed-in display name becomes a friendly short name, without mutating identity
+ok 30 - signed-in display name becomes a friendly short name, without mutating identity
+  ---
+  duration_ms: 1.964676
+  ...
+# Subtest: greeting respects morning/afternoon/evening boundaries and never hardcodes Harry
+ok 31 - greeting respects morning/afternoon/evening boundaries and never hardcodes Harry
+  ---
+  duration_ms: 0.204963
+  ...
+# Subtest: guest/email-only/malformed identity cannot be mistaken for the shared student profile
+ok 32 - guest/email-only/malformed identity cannot be mistaken for the shared student profile
+  ---
+  duration_ms: 0.270582
+  ...
+# Subtest: committed inventory, not saved deltas, wins the triggering stale response
+ok 33 - committed inventory, not saved deltas, wins the triggering stale response
+  ---
+  duration_ms: 1.845228
+  ...
+# Subtest: a later ordinary refresh may decrease totals after real deletions
+ok 34 - a later ordinary refresh may decrease totals after real deletions
+  ---
+  duration_ms: 0.170687
+  ...
+# Subtest: no coercion, negative, fractional, unsafe or unrelated injected fields
+ok 35 - no coercion, negative, fractional, unsafe or unrelated injected fields
+  ---
+  duration_ms: 0.254041
+  ...
+# Subtest: date keys reject impossible/missing dates and respect Vietnam timezone
+ok 36 - date keys reject impossible/missing dates and respect Vietnam timezone
+  ---
+  duration_ms: 39.030456
+  ...
+# Subtest: streak uses consecutive actual activity days, deduplicates and permits yesterday
+ok 37 - streak uses consecutive actual activity days, deduplicates and permits yesterday
+  ---
+  duration_ms: 6.854976
+  ...
+# Subtest: weekly classes filter specific dates, expired repeat, personal/demo and invalid weekdays
+ok 38 - weekly classes filter specific dates, expired repeat, personal/demo and invalid weekdays
+  ---
+  duration_ms: 0.521004
+  ...
+# Subtest: no invented 90-point target or current total; zero current is valid
+ok 39 - no invented 90-point target or current total; zero current is valid
+  ---
+  duration_ms: 0.799389
+  ...
+# Subtest: criterion 5 remains allocated even if below the fold
+ok 40 - criterion 5 remains allocated even if below the fold
+  ---
+  duration_ms: 10.031373
+  ...
+# Subtest: unknown rows aggregate their own counts without moving them into real criteria
+ok 41 - unknown rows aggregate their own counts without moving them into real criteria
+  ---
+  duration_ms: 0.215655
+  ...
+# Subtest: mismatched totals are flagged, never repaired; missing counts are unknown
+ok 42 - mismatched totals are flagged, never repaired; missing counts are unknown
+  ---
+  duration_ms: 0.263724
+  ...
+# Subtest: screenshot validation explains exactly which fields are missing, not Pydantic internals
+ok 43 - screenshot validation explains exactly which fields are missing, not Pydantic internals
+  ---
+  duration_ms: 2.344078
+  ...
+# Subtest: known fields have actionable length, numeric, range and selection guidance
+ok 44 - known fields have actionable length, numeric, range and selection guidance
+  ---
+  duration_ms: 1.880484
+  ...
+# Subtest: unknown/malformed errors never expose field internals, submitted values, traces or objects
+ok 45 - unknown/malformed errors never expose field internals, submitted values, traces or objects
+  ---
+  duration_ms: 0.995192
+  ...
+# Subtest: network/auth/timeout/server/rate limits explain cause and next step without pretending success
+ok 46 - network/auth/timeout/server/rate limits explain cause and next step without pretending success
+  ---
+  duration_ms: 1.882628
+  ...
+# Subtest: API translates validation and transport failures, keeps raw diagnostics out of message
+ok 47 - API translates validation and transport failures, keeps raw diagnostics out of message
+  ---
+  duration_ms: 7.417326
+  ...
+# Subtest: top-right login below, Google button right, left-menu right; edges flip
+ok 48 - top-right login below, Google button right, left-menu right; edges flip
+  ---
+  duration_ms: 1.808958
+  ...
+# Subtest: narrow/short viewports keep panel and spotlight nonoverlapping and clamped
+ok 49 - narrow/short viewports keep panel and spotlight nonoverlapping and clamped
+  ---
+  duration_ms: 0.643516
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 48
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1630.347366

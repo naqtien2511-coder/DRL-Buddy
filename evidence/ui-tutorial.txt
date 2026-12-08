@@ -1,0 +1,1 @@
+PASS opt-in/replay,real Prev/Next/Skip/Finish,arrows/Escape,focus trap+return,10px ring,teal CTA,light+dark320–1440,unconfigured Google,signed-in path,no auth/writes/errors

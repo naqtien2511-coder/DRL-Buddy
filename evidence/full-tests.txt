@@ -1,0 +1,220 @@
+........................................................................ [ 27%]
+........................................................FF.F.FF......... [ 55%]
+...........FF........................................................... [ 83%]
+..........................................                               [100%]
+=================================== FAILURES ===================================
+_______________________ test_deadline_is_not_event_date ________________________
+
+    def test_deadline_is_not_event_date():
+        """Hạn nộp hồ sơ KHÔNG được ghi thành ngày diễn ra.
+    
+        Đây là lỗi nghiêm trọng nhất có thể xảy ra: lưu workshop với ngày hết hạn
+        đăng ký khiến sinh viên tưởng đã hết hạn và bỏ lỡ buổi thật.
+        """
+        from drl import event_details as ed
+    
+        text = """THÔNG BÁO
+    2. Thời gian: 14g00, ngày 31/10/2026 (Thứ 7).
+    3. Địa điểm: Giảng đường 1, Trường ĐH KHTN.
+    4. Báo cáo viên: BS.CKII. Trần Quang Khải - Bệnh viện đa khoa Tân Phú.
+    6. Hình thức đăng ký: sinh viên đăng ký từ 20g00 ngày 26/10/2026
+       đến hết ngày 28/10/2026.
+    """
+        w = ed.extract_when(text)
+>       assert w["start_time"].startswith("2026-10-31"), w["start_time"]
+E       AssertionError: 
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7fc0ef6c2240>('2026-10-31')
+E        +    where <built-in method startswith of str object at 0x7fc0ef6c2240> = ''.startswith
+
+tests/test_core.py:775: AssertionError
+________________________ test_duration_from_time_range _________________________
+
+    def test_duration_from_time_range():
+        from drl import event_details as ed
+    
+        mins, raw = ed.extract_duration("Thời gian: từ 13g30 đến 16g30 cùng ngày.")
+        assert mins == 180
+        assert raw
+>       assert ed.extract_duration("Thời lượng: 90 phút")[0] == 90
+E       assert None == 90
+
+tests/test_core.py:788: AssertionError
+________________ test_gate_blocks_incomplete_and_keeps_speaker _________________
+
+    def test_gate_blocks_incomplete_and_keeps_speaker():
+        """save_crawled_posts: mục thiếu địa điểm bị chặn, mục đủ được lưu kèm chi tiết."""
+        from drl import crawler, database
+    
+        import tempfile
+        from pathlib import Path as _P
+    
+        db = _P(tempfile.mkdtemp()) / "gate.db"
+        database.init_db(db)
+    
+        content = ("2. Thời gian: 14g00, ngày 18/11/2026. "
+                   "3. Địa điểm: Giảng đường 1, Trường ĐH KHTN. "
+                   "4. Báo cáo viên: ThS. Nguyễn Văn A. "
+                   "Thời lượng: 90 phút.")
+        good = {
+            "source_key": "ctsv_api", "source_name": "Phòng Công tác Sinh viên HCMUS",
+            "title": "Workshop đủ thông tin", "content": content,
+            "url": "https://ctsv.hcmus.edu.vn/x", "published_at": "2026-11-01",
+        }
+        bad = dict(good)
+        bad["title"] = "Workshop thiếu địa điểm"
+        bad["content"] = "2. Thời gian: 14g00, ngày 18/11/2026. Không có địa điểm."
+        bad["url"] = "https://ctsv.hcmus.edu.vn/y"
+    
+        res = crawler.save_crawled_posts([good, bad], db_path=db)
+        titles = set(database.get_activities(db_path=db)["title"])
+>       assert "Workshop đủ thông tin" in titles
+E       AssertionError: assert 'Workshop đủ thông tin' in set()
+
+tests/test_core.py:836: AssertionError
+____________________ test_duration_not_computed_across_days ____________________
+
+    def test_duration_not_computed_across_days():
+        """Sự kiện nhiều ngày không được suy ra 'thời lượng' vô nghĩa."""
+        from drl import crawler, database
+    
+        import tempfile
+        from pathlib import Path as _P
+    
+        db = _P(tempfile.mkdtemp()) / "multi.db"
+        database.init_db(db)
+        rec = {
+            "source_key": "hcmus_events", "source_name": "Trường HCMUS – Lịch sự kiện",
+            "title": "Hội nghị nhiều ngày", "content": "Địa điểm: Hội trường A.",
+            "url": "https://hcmus.edu.vn/e/1", "published_at": "2026-11-01",
+            "start_time": "2026-11-20 08:00", "end_time": "2026-11-27 17:00",
+        }
+        crawler.save_crawled_posts([rec], db_path=db)
+>       row = database.get_activities(db_path=db).iloc[0]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_core.py:876: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/site-packages/pandas/core/indexing.py:1191: in __getitem__
+    return self._getitem_axis(maybe_callable, axis=axis)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/site-packages/pandas/core/indexing.py:1752: in _getitem_axis
+    self._validate_integer(key, axis)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <pandas.core.indexing._iLocIndexer object at 0x7fc0e055adf0>, key = 0
+axis = 0
+
+    def _validate_integer(self, key: int | np.integer, axis: AxisInt) -> None:
+        """
+        Check that 'key' is a valid position in the desired axis.
+    
+        Parameters
+        ----------
+        key : int
+            Requested position.
+        axis : int
+            Desired axis.
+    
+        Raises
+        ------
+        IndexError
+            If 'key' is not a valid position in axis 'axis'.
+        """
+        len_axis = len(self.obj._get_axis(axis))
+        if key >= len_axis or key < -len_axis:
+>           raise IndexError("single positional indexer is out-of-bounds")
+E           IndexError: single positional indexer is out-of-bounds
+
+/usr/local/lib/python3.13/site-packages/pandas/core/indexing.py:1685: IndexError
+_________________ test_date_range_and_procedural_dates_ignored _________________
+
+    def test_date_range_and_procedural_dates_ignored():
+        """Khoảng ngày '23/11 – 30/11/2026' phải hiểu là start→end.
+    
+        Và mốc thủ tục như "thời gian tích luỹ: từ 01/2026 đến 05/01/2027" KHÔNG
+        được dùng làm ngày diễn ra (từng gây ra end_time < start_time).
+        """
+        from drl import event_details as ed
+    
+        w = ed.extract_when("Thời gian: Từ ngày 23/11 – 30/11/2026, theo thông báo.")
+>       assert w["start_time"].startswith("2026-11-23"), w["start_time"]
+E       AssertionError: 
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7fc0ef6c2240>('2026-11-23')
+E        +    where <built-in method startswith of str object at 0x7fc0ef6c2240> = ''.startswith
+
+tests/test_core.py:889: AssertionError
+__________________ test_missing_score_does_not_block_pathway ___________________
+
+    def test_missing_score_does_not_block_pathway():
+        """Hoạt động KHÔNG có điểm trong bài vẫn phải vào được lộ trình.
+    
+        Đây là lỗi nghiệp vụ: trước đây nhãn EVENT_CANDIDATE + điều kiện
+        `expected_score is None` khiến gần như MỌI hoạt động thật bị loại khỏi lộ trình.
+        """
+        from drl import pathway
+    
+        acts = pd.DataFrame([{
+            "id": 1, "title": "Hội thảo không ghi điểm",
+            "start_time": "2026-12-01 09:00", "end_time": "2026-12-01 11:00",
+            "location": "Hội trường I", "campus": "NVC",
+            "relevance_label": config.LABEL_POTENTIAL,
+            "verification_status": config.VERIFY_NONE,
+            "expected_score": 4.0, "expected_score_min": 3.0, "expected_score_max": 5.0,
+            "criterion_code": "TC_2",
+            "is_missing_time": 0, "is_missing_location": 0, "is_missing_content": 0,
+            "is_missing_score": 0,
+        }])
+        cands, rejected, _ = pathway.prepare_candidates(acts, pd.DataFrame())
+>       assert len(cands) == 1, f"hoạt động bị loại oan: {rejected}"
+E       AssertionError: hoạt động bị loại oan: [{'id': 1, 'title': 'Hội thảo không ghi điểm', 'reason': 'Hoạt động đã kết thúc (2026-12-01 11:00).'}]
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_core.py:1367: AssertionError
+________ test_pathway_without_criteria_catalog_still_returns_activities ________
+
+    def test_pathway_without_criteria_catalog_still_returns_activities():
+        """Chưa nạp khung tiêu chí (headroom rỗng) KHÔNG được làm rỗng lộ trình."""
+        from drl import pathway
+    
+        acts = pd.DataFrame([
+            {"id": i, "title": f"Hoạt động {i}",
+             "start_time": f"2026-12-0{i} 09:00", "end_time": f"2026-12-0{i} 11:00",
+             "location": "Hội trường", "campus": "NVC",
+             "relevance_label": config.LABEL_POTENTIAL,
+             "verification_status": config.VERIFY_NONE,
+             "expected_score": 4.0, "expected_score_min": 3.0, "expected_score_max": 5.0,
+             "criterion_code": f"TC_{i}.1",
+             "is_missing_time": 0, "is_missing_location": 0, "is_missing_content": 0,
+             "is_missing_score": 0}
+            for i in (1, 2, 3)
+        ])
+        cands, _, _ = pathway.prepare_candidates(acts, pd.DataFrame())
+        graph = pathway.build_activity_graph(cands)
+        result = pathway.dynamic_programming_path(cands, graph, {}, 0.0)
+>       assert len(result["activities"]) == 3, "headroom rỗng không được loại hết hoạt động"
+E       AssertionError: headroom rỗng không được loại hết hoạt động
+E       assert 0 == 3
+E        +  where 0 = len([])
+
+tests/test_core.py:1391: AssertionError
+=============================== warnings summary ===============================
+tests/test_core.py::test_ml_vs_baseline
+tests/test_core.py::test_ml_vs_baseline
+tests/test_core.py::test_ml_vs_baseline
+tests/test_core.py::test_ml_vs_baseline
+  /usr/local/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: DeprecationWarning: scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are deprecated and will be removed in SciPy 1.18.0.
+    opt_res = optimize.minimize(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_core.py::test_deadline_is_not_event_date - AssertionError: 
+FAILED tests/test_core.py::test_duration_from_time_range - assert None == 90
+FAILED tests/test_core.py::test_gate_blocks_incomplete_and_keeps_speaker - As...
+FAILED tests/test_core.py::test_duration_not_computed_across_days - IndexErro...
+FAILED tests/test_core.py::test_date_range_and_procedural_dates_ignored - Ass...
+FAILED tests/test_core.py::test_missing_score_does_not_block_pathway - Assert...
+FAILED tests/test_core.py::test_pathway_without_criteria_catalog_still_returns_activities
+7 failed, 251 passed, 4 warnings in 18.98s

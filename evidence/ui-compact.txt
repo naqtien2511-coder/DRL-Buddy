@@ -1,0 +1,1 @@
+PASS default closed for missing/zero/existing sync, compact 793.640625px vs expanded 1231.609375px, equal desktop heights, stacked mobile, both themes320–1440, help+video discoverable, close restores height, no API writes/errors

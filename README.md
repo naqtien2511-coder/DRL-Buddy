@@ -5,6 +5,24 @@
 Trợ lý hoạt động và điểm rèn luyện: React 18/Vite + FastAPI + SQLite.
 Điểm dự kiến chỉ mang tính tham khảo, không thay thế điểm chính thức của nhà trường.
 
+## Báo cáo và tài liệu
+
+- [Báo cáo cuối kỳ — Nhóm 7 (PDF)](DRL_Buddy_Report_Group_7.pdf).
+- [Minh chứng thực nghiệm trong báo cáo](evidence/README.md): log gốc, benchmark và giới hạn của kết quả đánh giá.
+- [Mục lục tài liệu kỹ thuật](docs/README.md): triển khai, dữ liệu, quy chế, thuật toán và tiện ích Chrome.
+
+## Cấu trúc chính
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `frontend/` | Giao diện React/Vite của website |
+| `backend/` | API FastAPI và các dịch vụ web |
+| `drl/` | Xử lý dữ liệu, NLP, tính điểm và lập lộ trình |
+| `chrome_plugin/` | Tiện ích Chrome hỗ trợ nhập dữ liệu |
+| `tests/`, `devtests/` | Kiểm thử logic, tích hợp và giao diện |
+| `docs/` | Tài liệu sử dụng, kỹ thuật và vận hành |
+| `evidence/` | Kết quả thực nghiệm gốc phục vụ báo cáo |
+
 ## Chạy tại máy
 
 Yêu cầu Python 3.11+ và Node.js 22.
@@ -24,9 +42,9 @@ Có thể nhập dữ liệu của bạn qua luồng đồng bộ trong ứng d�
 
 - Tổng quan và dự báo điểm ĐRL.
 - Thu thập bài đăng công khai từ 7 nguồn tự động, gồm [Thư viện HCMUS](https://glib.hcmus.edu.vn/vi/news), và nhập nội dung hoạt động.
-- Kho hoạt động dạng bản tin: ảnh gốc khi có, điểm có điều kiện nổi bật, check nhanh trên mọi thẻ; chi tiết chia poster/nội dung–ghi nhận. Quy chế có cột điểm và bảng GPA dễ tra cứu. Xem [chỉnh sửa khả năng đọc](docs/ACTIVITY_REGULATION_READING_POLISH.md) và [nguồn Thư viện](docs/LIBRARY_EDITORIAL_WAREHOUSE.md).
+- Kho hoạt động dạng bản tin: ảnh gốc khi có, điểm có điều kiện nổi bật, check nhanh trên mọi thẻ; chi tiết chia poster/nội dung–ghi nhận. Quy chế có cột điểm và bảng GPA dễ tra cứu. Xem [quy chế và giới hạn tính điểm](docs/OFFICIAL_REGULATION.md) và [nguồn Thư viện](docs/LIBRARY_EDITORIAL_WAREHOUSE.md).
 - Thanh mục tiêu hồ sơ: lưu khai báo → cuộn tới thanh → animation cộng/trừ; không sửa điểm đồng bộ. Xem [chính sách tính điểm](docs/PROFILE_GOAL_PDF_SCORING.md).
-- Lịch học, quy chế và lộ trình theo thời gian/công sức; giải thích kết luận trước, công thức thu gọn, cảnh báo thời lượng nhiều ngày. Xem [đợt chỉnh sửa chi phí/DXC/giải cờ](docs/ROUTE_CAREER_TOURNAMENT_REFRESH.md).
+- Lịch học, quy chế và lộ trình theo thời gian/công sức; giải thích kết luận trước, công thức thu gọn, cảnh báo thời lượng nhiều ngày. Xem [cách tính chi phí và điều kiện điểm hoạt động](docs/ROUTE_CAREER_TOURNAMENT_REFRESH.md).
 - **Hành trình Nhà → Trường → Sự kiện**: phương tiện chọn trong web, cơ sở NVC đổi được, tính giờ đi từ thời lượng tự nhập, cảnh báo chặng đi trùng lịch và xuất `.ics`. Không giả lập traffic/ETA; địa chỉ không gửi lên backend, chỉ chia sẻ với Maps khi đồng ý và bấm mở. Xem [hướng dẫn và giới hạn riêng tư](docs/JOURNEY_PLANNER.md).
 - Benchmark TF-IDF + LinearSVC so với từ khóa.
 - Tài khoản, cấu hình và tiện ích Chrome trong `chrome_plugin/`.

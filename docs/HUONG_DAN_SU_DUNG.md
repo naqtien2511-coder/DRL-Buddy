@@ -1,3 +1,5 @@
+> **Phạm vi:** tài liệu này mô tả giao diện Streamlit cũ (`app.py`), không phải hướng dẫn giao diện React đang triển khai trên Render. Cách chạy website hiện tại nằm ở [README](../README.md#chạy-tại-máy); cấu hình AI hiện tại nằm ở [SERVER_AI.md](SERVER_AI.md).
+
 # Hướng dẫn sử dụng – Smart DRL Assistant HCMUS
 
 Tài liệu này hướng dẫn **thao tác thực tế trên 8 tab** và kèm **kịch bản trình bày 7 phút**

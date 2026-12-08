@@ -33,7 +33,7 @@
 
 ## Đánh giá
 
-- [Báo cáo cuối kỳ (PDF)](../DRL_Buddy_Report_Group_7.pdf).
+- [Báo cáo cuối kỳ (PDF)](../Final%20Report/DRL_Buddy_Report_Group_7.pdf).
 - [Minh chứng thực nghiệm gốc](../evidence/README.md).
 
 Các tài liệu kỹ thuật có thể ghi lại kết quả ở những đợt phát triển khác nhau. Kết quả lịch sử không đồng nghĩa với kết quả khi chạy lại mã nguồn hiện tại; cần đọc phạm vi và giới hạn đi kèm. Chức năng Hành trình được bổ sung sau buổi vấn đáp và thuộc hướng phát triển trong báo cáo.

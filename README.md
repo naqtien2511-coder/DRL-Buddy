@@ -7,7 +7,7 @@ Trợ lý hoạt động và điểm rèn luyện: React 18/Vite + FastAPI + SQL
 
 ## Báo cáo và tài liệu
 
-- [Báo cáo cuối kỳ — Nhóm 7 (PDF)](DRL_Buddy_Report_Group_7.pdf).
+- [Báo cáo cuối kỳ — Nhóm 7 (PDF)](Final%20Report/DRL_Buddy_Report_Group_7.pdf).
 - [Minh chứng thực nghiệm trong báo cáo](evidence/README.md): log gốc, benchmark và giới hạn của kết quả đánh giá.
 - [Mục lục tài liệu kỹ thuật](docs/README.md): triển khai, dữ liệu, quy chế, thuật toán và tiện ích Chrome.
 
@@ -20,6 +20,7 @@ Trợ lý hoạt động và điểm rèn luyện: React 18/Vite + FastAPI + SQL
 | `drl/` | Xử lý dữ liệu, NLP, tính điểm và lập lộ trình |
 | `chrome_plugin/` | Tiện ích Chrome hỗ trợ nhập dữ liệu |
 | `tests/`, `devtests/` | Kiểm thử logic, tích hợp và giao diện |
+| `Final Report/` | Báo cáo cuối kỳ của Nhóm 7 (PDF) |
 | `docs/` | Tài liệu sử dụng, kỹ thuật và vận hành |
 | `evidence/` | Kết quả thực nghiệm gốc phục vụ báo cáo |
 

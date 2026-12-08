@@ -1,5 +1,9 @@
 # ĐRL Buddy
 
+**Nhóm 7: Ngũ Long Công Tử**
+
+🌐 **Website:** [https://drl-buddy.onrender.com/](https://drl-buddy.onrender.com/)
+
 Trợ lý hoạt động và điểm rèn luyện: React 18/Vite + FastAPI + SQLite.
 Điểm dự kiến chỉ mang tính tham khảo, không thay thế điểm chính thức của nhà trường.
 

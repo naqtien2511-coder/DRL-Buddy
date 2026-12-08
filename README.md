@@ -1,4 +1,4 @@
-# ĐRL Buddy — Nhóm 7: Ngũ Long Công Tử
+# ĐRL Buddy - Nhóm 7: Ngũ Long Công Tử
 
 🌐 **Website:** [https://drl-buddy.onrender.com/](https://drl-buddy.onrender.com/)
 
